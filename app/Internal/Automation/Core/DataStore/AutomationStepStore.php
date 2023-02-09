@@ -1,0 +1,256 @@
+<?php
+/**
+ * Manage Automation Step related database operations
+ *
+ * @package MintMail\App\Internal\Automation
+ * @namespace MintMail\App\Internal\Automation
+ * @author [MRM Team]
+ * @email [support@rextheme.com]
+ * @create date 2022-08-09 11:03:17
+ * @modify date 2022-08-09 11:03:17
+ */
+
+namespace MintMail\App\Internal\Automation;
+
+use Mint\Mrm\Internal\Traits\Singleton;
+use Mint\MRM\DataBase\Tables\AutomationStepSchema;
+use Mint\MRM\DataBase\Tables\AutomationLogSchema;
+use Mint\MRM\DataBase\Tables\AutomationStepMetaSchema;
+use wpdb;
+
+/**
+ * AutomationStepModel class
+ *
+ * Manage Automation step database related operations.
+ *
+ * @package MintMail\App\Internal\Automation
+ * @namespace MintMail\App\Internal\Automation
+ *
+ * @version 1.0.0
+ */
+class AutomationStepModel {
+	use Singleton;
+
+	/**
+	 * Create or update automation step
+	 *
+	 * @param array $payload payload.
+	 * @return int Step id.
+	 */
+	public function create_or_update( $payload ) {
+		try {
+			if ( isset( $payload['automation_id'], $payload['step_id'], $payload['key'], $payload['type'], $payload['next_step_id'] ) ) {
+				$automation_step_id = '';
+				if ( empty( $payload['id'] ) ) {
+					if ( !$this->is_automation_step_exist_by_step_id( $payload['step_id'] ) ) {
+						$automation_step_id = $this->create( $payload );
+					}
+				} else {
+					$response = $this->update( $payload );
+					if ( $response ) {
+						$automation_step_id = $payload['id'];
+					}
+				}
+				if ( $automation_step_id ) {
+					return $automation_step_id;
+				} else {
+					return false;
+				}
+			}
+		} catch ( \Exception $e ) {
+			return false;
+		}
+	}
+
+
+	/**
+	 * Create automation step
+	 *
+	 * @param array $payload payload.
+	 * @return mixed.
+	 */
+	public function create( $payload ) {
+		global $wpdb;
+		$automation_step_table = $wpdb->prefix . AutomationStepSchema::$table_name;
+		try {
+			if ( 'sendEmail' === $payload['key'] ) {
+				if ( isset( $payload['settings']['message_data']['body'] ) ) {
+					$payload['settings']['message_data']['body'] = html_entity_decode( $payload['settings']['message_data']['body'] ); //phpcs:ignore
+				}
+			}
+			$wpdb->insert(
+				$automation_step_table,
+				array(
+					'automation_id' => $payload['automation_id'],
+					'step_id'       => $payload['step_id'],
+					'key'           => $payload['key'],
+					'type'          => $payload['type'],
+					'settings'      => isset( $payload['settings'] ) ? serialize( $payload['settings'] ) : array(), //phpcs:ignore
+					'next_step_id'  => is_array( $payload['next_step_id'] ) ? serialize( $payload['next_step_id'] ) : $payload['next_step_id'], //phpcs:ignore
+					'created_at'    => current_time( 'mysql' ),
+					'updated_at'    => current_time( 'mysql' ),
+				)
+			); // db call ok.
+			$automation_step_id = $wpdb->insert_id;
+			return $automation_step_id;
+		} catch ( \Exception $e ) {
+			return false;
+		}
+	}
+
+
+	/**
+	 * Create automation step
+	 *
+	 * @param array $payload payload.
+	 * @return bool.
+	 */
+	public function update( $payload ) {
+		try {
+			global $wpdb;
+			$automation_step_table = $wpdb->prefix . AutomationStepSchema::$table_name;
+
+			if ( isset( $payload['created_at'] ) ) {
+				unset( $payload['created_at'] );
+			}
+			if ( isset( $payload['settings'] ) ) {
+				$payload['settings'] = serialize( $payload['settings'] ); //phpcs:ignore
+			}
+
+			if ( isset( $payload['next_step_id'] ) ) {
+				$payload['next_step_id'] = is_array( $payload['next_step_id'] ) ? serialize( $payload['next_step_id'] ) : $payload['next_step_id']; //phpcs:ignore
+			}
+			$payload['updated_at'] = current_time( 'mysql' );
+
+			if ( 'sendMail' === $payload['key'] ) {
+				$settings = maybe_unserialize( $payload['settings'] );
+				if ( isset( $settings['message_data']['body'] ) ) {
+					$settings['message_data']['body'] = html_entity_decode( $settings['message_data']['body'] ); //phpcs:ignore
+					$payload['settings']              = serialize( $settings ); //phpcs:ignore
+				}
+			}
+
+			$updated = $wpdb->update(
+				$automation_step_table,
+				$payload,
+				array( 'id' => $payload['id'] )
+			); // db call ok. ; no-cache ok.
+
+			if ( $updated ) {
+				return true;
+			} else {
+				return false;
+			}
+		} catch ( \Exception $e ) {
+			return false;
+		}
+	}
+
+
+	/**
+	 * Delete step by id
+	 *
+	 * @param int $id Set Automation ID.
+	 */
+	public function destroy( $id ) {
+		global $wpdb;
+		$automation_step_table = $wpdb->prefix . AutomationStepSchema::$table_name;
+		if ( ! $this->is_automation_step_exist( $id ) ) {
+			return false;
+		}
+		self::delete_child_row_by_step_id( $id );
+		return $wpdb->delete( $automation_step_table, array( 'id' => $id ) ); // db call ok. ; no-cache ok.
+	}
+
+
+	/**
+	 * Check existing automation step on database
+	 *
+	 * @param mixed $id  id.
+	 *
+	 * @return bool
+	 * @since 1.0.0
+	 */
+	public function is_automation_step_exist( $id ) {
+		global $wpdb;
+		$automation_step_table = $wpdb->prefix . AutomationStepSchema::$table_name;
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$select_query = $wpdb->prepare( "SELECT * FROM $automation_step_table WHERE id = %d", array( $id ) );
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared
+		$results = $wpdb->get_results( $select_query ); // db call ok. ; no-cache ok.
+		// phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
+
+		if ( $results ) {
+			return true;
+		}
+		return false;
+	}
+
+
+	/**
+	 * Check existing automation step on database
+	 *
+	 * @param mixed $step_id step id.
+	 *
+	 * @return bool
+	 * @since 1.0.0
+	 */
+	public function is_automation_step_exist_by_step_id( $step_id ) {
+		global $wpdb;
+		$automation_step_table = $wpdb->prefix . AutomationStepSchema::$table_name;
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$select_query = $wpdb->prepare( "SELECT * FROM $automation_step_table WHERE step_id = %s", array( $step_id ) );
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared
+		$results = $wpdb->get_results( $select_query ); // db call ok. ; no-cache ok.
+		// phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
+		if ( $results ) {
+			return true;
+		}
+		return false;
+	}
+
+
+
+	/**
+	 * Delete all row from child table by step ids
+	 *
+	 * @param string $step_ids Automation Step IDs.
+	 * @return bool
+	 */
+	public static function delete_all_child_row_by_step_ids( $step_ids ) {
+		if ( $step_ids ) {
+			global $wpdb;
+			$automation_log_table       = $wpdb->prefix . AutomationLogSchema::$table_name;
+			$automation_step_meta_table = $wpdb->prefix . AutomationStepMetaSchema::$table_name;
+			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$wpdb->query( $wpdb->prepare( 'DELETE FROM %1s WHERE step_id IN(%1s)', $automation_log_table, $step_ids ) ); //  phpcs:ignore.
+			$wpdb->query( $wpdb->prepare( 'DELETE FROM %1s WHERE automation_step_id IN(%1s)', $automation_step_meta_table, $step_ids ) ); //  phpcs:ignore.
+			return true;
+		}
+		return false;
+	}
+
+
+	/**
+	 * Delete row from child table by step id
+	 *
+	 * @param int $step_id Automation Step ID.
+	 * @return bool
+	 */
+	public static function delete_child_row_by_step_id( $step_id ) {
+		if ( $step_id ) {
+			global $wpdb;
+			$automation_log_table       = $wpdb->prefix . AutomationLogSchema::$table_name;
+			$automation_step_meta_table = $wpdb->prefix . AutomationStepMetaSchema::$table_name;
+
+			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$wpdb->delete( $automation_log_table, array( 'step_id' => $step_id ) ); // db call ok. ; no-cache ok. //  phpcs:ignore.
+			$wpdb->delete( $automation_step_meta_table, array( 'automation_step_id' => $step_id ) ); // db call ok. ; no-cache ok. //  phpcs:ignore.
+			return true;
+		}
+		return false;
+	}
+
+}

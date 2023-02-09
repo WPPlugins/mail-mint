@@ -1,0 +1,18 @@
+{
+  "name": "mailmint-form-block",
+  "version": "1.0.0",
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "wp-scripts start",
+    "build": "wp-scripts build"
+  },
+  "dependencies": {
+    "@wordpress/api-fetch": "^3.21.0"
+  },
+  "devDependencies": {
+    "@wordpress/scripts": "^19.1.0"
+  }
+}
