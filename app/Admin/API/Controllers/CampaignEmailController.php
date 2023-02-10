@@ -275,15 +275,13 @@ class CampaignEmailController extends BaseController {
 		$headers    = Email::get_mail_header( $from, $from_name, $reply, $reply_name, array() );
 		$user_id    = ! empty( $params[ 'json_data' ][ 'current_user' ] ) ? $params[ 'json_data' ][ 'current_user' ] : null;
 
-		$replaced_data = CampaignModel::replace_email_place_holders( $subject, '', $content, $user_id );
-
-		$subject = !empty( $replaced_data[ 'subject' ] ) ? $replaced_data[ 'subject' ] : $subject;
-		$content = !empty( $replaced_data[ 'content' ] ) ? $replaced_data[ 'content' ] : $content;
+        $subject = CampaignModel::replace_test_mail_dynamic_placeholders( $subject,$user_id );
+        $content = CampaignModel::replace_test_mail_dynamic_placeholders( $content,$user_id );
 
         $content = str_replace('</html>', CampaignEmailBuilderModel::get_email_footer_watermark() . '</html>', $content);
 		$response = array(
 			'status'  => 'success',
-			'message' => 'A test email has been sent successfully',
+			'message' => __('A test email has been sent successfully', 'mrm'),
 		);
 
 		$false_emails = array();

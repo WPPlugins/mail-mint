@@ -186,7 +186,7 @@ class SendMail extends AbstractAutomationAction {
 		$to      = isset( $data['receiver_email'] ) ? $data['receiver_email'] : '';
 		$subject = isset( $data['subject'] ) ? $data['subject'] : 'Mail from Mint Email';
 		$body    = isset( $data['body'] ) ? html_entity_decode( $data['body'] ) : ''; //phpcs:ignore
-        $body = str_replace('</html>', CampaignEmailBuilderModel::get_email_footer_watermark() . '</html>', $body);
+		$body    = str_replace( '</html>', CampaignEmailBuilderModel::get_email_footer_watermark() . '</html>', $body );
 		$headers = isset( $data['header'] ) ? $data['header'] : '';
 		if ( $to ) {
 			try {

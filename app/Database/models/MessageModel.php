@@ -996,16 +996,9 @@ class EmailModel {
 	public static function delete_scheduled_emails( $column_name, $value ) {
 		global $wpdb;
 		$broadcast_table = $wpdb->prefix . EmailSchema::$table_name;
-
-		try {
-			$delete_meta = self::delete_scheduled_emails_meta( $column_name, $value );
-			if ( $delete_meta ) {
-				return $wpdb->delete( $broadcast_table, array( $column_name => $value ) ); //phpcs:ignore
-			}
-			return false;
-		} catch ( \Exception $e ) {
-			return false;
-		}
+        self::delete_scheduled_emails_meta( $column_name, $value );
+        $wpdb->delete( $broadcast_table, array( $column_name => $value ) );
+        return true;
 	}
 
 	/**
@@ -1020,23 +1013,15 @@ class EmailModel {
 		global $wpdb;
 		$broadcast_table      = $wpdb->prefix . EmailSchema::$table_name;
 		$broadcast_meta_table = $wpdb->prefix . EmailMetaSchema::$table_name;
-
-		try {
-			$sql           = $wpdb->prepare( 'SELECT `id` FROM %1s WHERE %1s = %d', $broadcast_table, $column_name, $value ); //phpcs:ignore
-			$broadcast_ids = $wpdb->get_col( $sql ); //phpcs:ignore
-			if ( !empty( $broadcast_ids ) ) {
-				$broadcast_ids = implode( ',', array_map( 'absint', $broadcast_ids ) );
-				$id_sql        = $wpdb->prepare( 'DELETE FROM %1s WHERE `mint_email_id` IN(%1s)', $broadcast_meta_table, $broadcast_ids ); //phpcs:ignore
-
-				return $wpdb->query( $id_sql ); //phpcs:ignore
-			}
-			return true;
-		} catch ( \Exception $e ) {
-			return false;
-		}
+        $sql           = $wpdb->prepare( 'SELECT `id` FROM %1s WHERE %1s = %d', $broadcast_table, $column_name, $value ); //phpcs:ignore
+        $broadcast_ids = $wpdb->get_col( $sql ); //phpcs:ignore
+        if (empty($broadcast_ids)) {
+           return true;
+        }
+        $broadcast_ids = implode( ',', array_map( 'absint', $broadcast_ids ) );
+        $id_sql        = $wpdb->prepare( 'DELETE FROM %1s WHERE `mint_email_id` IN(%1s)', $broadcast_meta_table, $broadcast_ids ); //phpcs:ignore
+        return $wpdb->query( $id_sql ); //phpcs:ignore
 	}
-
-
 	// phpcs:enable WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 	// phpcs:enable WordPress.DB.SlowDBQuery.slow_db_query_meta_key
 }

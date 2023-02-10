@@ -18,6 +18,8 @@ return array(
     'MintMail\\App\\Internal\\Automation' => $baseDir . '/app/Internal/Automation/Automation.php',
     'MintMail\\App\\Internal\\Automation\\ActionScheduler' => $baseDir . '/app/Internal/Automation/Scheduler/ActionScheduler.php',
     'MintMail\\App\\Internal\\Automation\\Action\\AbstractAutomationAction' => $baseDir . '/app/Internal/Automation/Actions/AbstractAutomationAction.php',
+    'MintMail\\App\\Internal\\Automation\\Action\\AddList' => $baseDir . '/app/Internal/Automation/Actions/AddList.php',
+    'MintMail\\App\\Internal\\Automation\\Action\\AddTag' => $baseDir . '/app/Internal/Automation/Actions/AddTag.php',
     'MintMail\\App\\Internal\\Automation\\Action\\AutomationAction' => $baseDir . '/app/Internal/Automation/Actions/AutomationActions.php',
     'MintMail\\App\\Internal\\Automation\\Action\\Condition' => $baseDir . '/app/Internal/Automation/Actions/Conditions/Condition.php',
     'MintMail\\App\\Internal\\Automation\\Action\\Delay' => $baseDir . '/app/Internal/Automation/Actions/Delay.php',

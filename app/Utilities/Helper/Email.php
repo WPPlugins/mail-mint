@@ -135,14 +135,13 @@ class Email {
 	 * @param string $hash contact hash key.
 	 */
 	public static function get_mail_template( $email_body = '', $domain_link = '', $hash = '' ) {
+		$is_watermark = apply_filters( 'mail_mint_remove_email_footer_watermark', true );
 
-        $is_watermark   = apply_filters( 'mail_mint_remove_email_footer_watermark', true );
+		$watermark_text = '';
 
-        $watermark_text = '';
-
-        if ( $is_watermark ) {
-            $watermark_text = "Powered by <a href=\"https://getwpfunnels.com/email-marketing-automation-mail-mint/?utm_source=emailfooter&utm_medium=freeusers&utm_campaign=poweredbymailmint\" style=\"text-decoration: underline; color: black;\">Mail Mint</a>";
-        }
+		if ( $is_watermark ) {
+			$watermark_text = 'Powered by <a href="https://getwpfunnels.com/email-marketing-automation-mail-mint/?utm_source=emailfooter&utm_medium=freeusers&utm_campaign=poweredbymailmint" style="text-decoration: underline; color: black;">Mail Mint</a>';
+		}
 
 		return '
     <!doctype html>

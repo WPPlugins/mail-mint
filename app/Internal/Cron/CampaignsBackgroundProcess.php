@@ -170,7 +170,7 @@ class CampaignsBackgroundProcess {
 				$email_headers      = ! empty( $recipient[ 'email_headers' ] ) ? json_decode( $recipient[ 'email_headers' ] ) : '';
 				$email_subject      = ! empty( $recipient[ 'email_subject' ] ) ? $recipient[ 'email_subject' ] : '';
 
-                $email_body = str_replace('</html>', CampaignEmailBuilderModel::get_email_footer_watermark() . '</html>', $email_body);
+				$email_body = str_replace( '</html>', CampaignEmailBuilderModel::get_email_footer_watermark() . '</html>', $email_body );
 
 				if ( 1000000 <= ( microtime( true ) - $start_time ) ) {
 					break;

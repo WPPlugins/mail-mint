@@ -34,6 +34,8 @@ class ComposerStaticInit051ec416f78923bcaeeff8553f149333
         'MintMail\\App\\Internal\\Automation' => __DIR__ . '/../..' . '/app/Internal/Automation/Automation.php',
         'MintMail\\App\\Internal\\Automation\\ActionScheduler' => __DIR__ . '/../..' . '/app/Internal/Automation/Scheduler/ActionScheduler.php',
         'MintMail\\App\\Internal\\Automation\\Action\\AbstractAutomationAction' => __DIR__ . '/../..' . '/app/Internal/Automation/Actions/AbstractAutomationAction.php',
+        'MintMail\\App\\Internal\\Automation\\Action\\AddList' => __DIR__ . '/../..' . '/app/Internal/Automation/Actions/AddList.php',
+        'MintMail\\App\\Internal\\Automation\\Action\\AddTag' => __DIR__ . '/../..' . '/app/Internal/Automation/Actions/AddTag.php',
         'MintMail\\App\\Internal\\Automation\\Action\\AutomationAction' => __DIR__ . '/../..' . '/app/Internal/Automation/Actions/AutomationActions.php',
         'MintMail\\App\\Internal\\Automation\\Action\\Condition' => __DIR__ . '/../..' . '/app/Internal/Automation/Actions/Conditions/Condition.php',
         'MintMail\\App\\Internal\\Automation\\Action\\Delay' => __DIR__ . '/../..' . '/app/Internal/Automation/Actions/Delay.php',

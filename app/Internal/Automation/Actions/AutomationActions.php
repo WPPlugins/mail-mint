@@ -82,6 +82,8 @@ class AutomationAction {
 		$actions = array(
 			'delay'    => 'Delay',
 			'sendMail' => 'Send mail',
+			'addTag'   => 'Add tag',
+			'addList'  => 'Add list',
 		);
 		$actions = apply_filters( 'mint_supported_automation_actions', $actions );
 		return $actions;

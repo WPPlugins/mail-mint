@@ -5,7 +5,7 @@ Tags: email marketing automation, email marketing, email campaigns, marketing fu
 Requires at least: 5.8
 Tested up to:  6.1.1
 Requires PHP: 7.4
-Stable tag:  1.0.0
+Stable tag:  1.0.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -458,6 +458,12 @@ Right now, we have integration with Gravity forms, and we are planning to integr
 10. Visual Automation Workflow
 
 == Changelog ==
+
+= 1.0.1 (2023-02-10) =
+* New: Automation Action - "Add to List".
+* New: Automation Action - "Assign Tag".
+* Tweak: PIPE support on dynamic tags for test emails.
+* Fix: Issue with deleting draft campaign
 
 = 1.0.0 (2023-02-09) =
 * Initial Release

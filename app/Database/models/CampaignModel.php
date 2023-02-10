@@ -12,8 +12,8 @@
 
 namespace Mint\MRM\DataBase\Models;
 
+use MailMint\App\Helper;
 use Mint\MRM\DataBase\Tables\CampaignEmailBuilderSchema;
-use Mint\MRM\DataBase\Tables\EmailMetaSchema;
 use Mint\MRM\DataBase\Tables\EmailSchema;
 use Mint\MRM\DataBase\Tables\CampaignSchema;
 use Mint\Mrm\Internal\Traits\Singleton;
@@ -498,7 +498,6 @@ class CampaignModel {
 
 		try {
 			$scheduled_email_delete = EmailModel::delete_scheduled_emails( 'campaign_id', $id );
-
 			if ( $scheduled_email_delete ) {
 				return $wpdb->delete( $campaign_table, array( 'id' => $id ) ); // db call ok. ; no-cache ok.
 			}
@@ -877,63 +876,42 @@ class CampaignModel {
 		return !empty( $result );
 	}
 
-	/**
-	 * Replace dynamic placeholders in email subject/preview/body text
-	 *
-	 * @param string     $subject Email subject text.
-	 * @param string     $preview Email preview text.
-	 * @param string     $body Email body text.
-	 * @param string|int $user_id Current logged in user id.
-	 *
-	 * @return array
-	 */
-	public static function replace_email_place_holders( $subject, $preview, $body, $user_id = null ) {
-		$unsubscribe_url = add_query_arg(
-			array(
-				'mrm'   => '1',
-				'route' => 'unsubscribe',
-			),
-			site_url()
-		);
-		$preference_url  = add_query_arg(
-			array(
-				'mrm'   => '1',
-				'route' => 'mrm-preference',
-			),
-			site_url()
-		);
 
-		$default_business_settings = MrmCommon::business_settings_default_configuration();
-		$business_settings         = get_option( '_mrm_business_basic_info_setting', $default_business_settings );
-		$image                     = self::replace_image_tag_with_placeholder_for_test( $business_settings );
-		$address                   = MrmCommon::business_address_formate_for_email( $business_settings );
-		$body                      = str_replace( '{{link.unsubscribe}}', $unsubscribe_url, $body );
-		$body                      = str_replace( '{{link.preference}}', $preference_url, $body );
-		$body                      = str_replace( '{{business.name}}', !empty( $business_settings[ 'business_name' ] ) ? $business_settings[ 'business_name' ] : get_user_meta( $user_id, 'shipping_company', true ), $body );
-		$body                      = str_replace( '{{business.address}}', $address, $body );
-		$body                      = str_replace( '{{business.logo_url}}', $image, $body );
-		$body                      = str_replace( '{{business.phone}}', $business_settings[ 'phone' ], $body );
-		$body                      = str_replace( '{{site.url}}', site_url(), $body );
-		$body                      = str_replace( '{{site.title}}', get_bloginfo(), $body );
 
-		if ( $user_id ) {
-			$body = str_replace( '{{contact.email}}', get_userdata( $user_id )->user_email, $body );
-			$body = str_replace( '{{contact.firstName}}', get_user_meta( $user_id, 'first_name', true ), $body );
-			$body = str_replace( '{{contact.lastName}}', get_user_meta( $user_id, 'last_name', true ), $body );
-			$body = str_replace( '{{contact.companyName}}', !empty( $business_settings[ 'business_name' ] ) ? $business_settings[ 'business_name' ] : get_user_meta( $user_id, 'shipping_company', true ), $body );
-			$body = str_replace( '{{contact.address_1}}', get_user_meta( $user_id, 'shipping_address_1', true ), $body );
-			$body = str_replace( '{{contact.address_1}}', get_user_meta( $user_id, 'shipping_address_2', true ), $body );
+    /**
+     * Replace custom placeholders from email subject
+     *
+     * @param string $data String value of email subject/preview/body text.
+     * @param int    $contact_id MRM contact id.
+     *
+     * @return array|string
+     * @since 1.0.0
+     */
+    public static function replace_test_mail_dynamic_placeholders( string $data, int $contact_id ) {
+        $contact     = ContactModel::get( $contact_id );
+        if( empty( $contact ) ){
+            $user_info = get_userdata($contact_id);
+            $first_name = $user_info->first_name;
+            $last_name = $user_info->last_name;
+        }else{
+            $first_name  = isset( $contact['first_name'] ) ? $contact['first_name'] : '';
+            $last_name   = isset( $contact['last_name'] ) ? $contact['last_name'] : '';
+        }
+        $email       = isset( $contact['email'] ) ? $contact['email'] : '';
+        $company     = isset( $contact['meta_fields']['company'] ) ? $contact['meta_fields']['company'] : '';
+        $designation = isset( $contact['meta_fields']['designation'] ) ? $contact['meta_fields']['designation'] : '';
+        $city        = isset( $contact['meta_fields']['city'] ) ? $contact['meta_fields']['city'] : '';
+        $state       = isset( $contact['meta_fields']['state'] ) ? $contact['meta_fields']['state'] : '';
+        $country     = isset( $contact['meta_fields']['country'] ) ? $contact['meta_fields']['country'] : '';
+        $address_1   = isset( $contact['meta_fields']['address_line_1'] ) ? $contact['meta_fields']['address_line_1'] : '';
+        $address_2   = isset( $contact['meta_fields']['address_line_2'] ) ? $contact['meta_fields']['address_line_2'] : '';
+        $hash        = isset( $contact['hash'] ) ? $contact['hash'] : '#';
+        $data        = Helper::replace_placeholder_email_subject_preview( $data, $first_name, $last_name, $email, $city, $state, $country, $company, $designation );
+        $data        = Helper::replace_placeholder_email_body( $data, $first_name, $last_name, $email, $address_1, $address_2, $company, $designation );
+        $data        = Helper::replace_placeholder_business_setting( $data, $hash );
+        return $data;
+    }
 
-			$subject = str_replace( '{{first_name}}', get_user_meta( $user_id, 'first_name', true ), $subject );
-			$subject = str_replace( '{{last_name}}', get_user_meta( $user_id, 'last_name', true ), $subject );
-			$subject = str_replace( '{{company}}', !empty( $business_settings[ 'business_name' ] ) ? $business_settings[ 'business_name' ] : get_user_meta( $user_id, 'shipping_company', true ), $subject );
-		}
-		return array(
-			'subject' => $subject,
-			'preview' => $preview,
-			'content' => $body,
-		);
-	}
 
 	/**
 	 * Replace image placeholder
