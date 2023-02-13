@@ -132,11 +132,13 @@ class CampaignEmailBuilderModel {
 		global $wpdb;
 		$email_builder_table = $wpdb->prefix . CampaignEmailBuilderSchema::$table_name;
 
-		$select_query = $wpdb->prepare( "SELECT `email_body` FROM {$email_builder_table} WHERE email_id=%s", $id ); //phpcs:ignore
+		$select_query = $wpdb->prepare( "SELECT `email_body`, `editor_type` FROM {$email_builder_table} WHERE email_id=%s", $id ); //phpcs:ignore
 
 		$email = $wpdb->get_row( $select_query, ARRAY_A ); //phpcs:ignore
 
-		return !empty( $email[ 'email_body' ] ) ? maybe_unserialize( $email[ 'email_body' ] ) : '';
+		$email[ 'email_body' ] = !empty( $email[ 'email_body' ] ) ? maybe_unserialize( $email[ 'email_body' ] ) : '';
+
+		return $email;
 	}
 
 	/**

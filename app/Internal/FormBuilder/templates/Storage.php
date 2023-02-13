@@ -219,6 +219,7 @@ class Storage {
                 <!-- /wp:group -->',
 				'settings'       => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"flyins","form_animation":"slide-in-up","close_button_color":"#ffffff","close_background_color":"#888d93"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2022-12-22","time":"11:39:39"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""}}}',
 			),
+
 		);
 
 		return apply_filters( 'mint_mail_form_template', $forms );

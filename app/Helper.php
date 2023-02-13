@@ -110,9 +110,10 @@ class Helper {
 	 * @param array  $business_settings Business setting for set email footer.
 	 * @param array  $data email data.
 	 * @param string $email_data email data.
+	 * @param string $hash Automation and contact email hash.
 	 * @return array|string|string[]
 	 */
-	public static function replace_placeholder( $business_settings, $data, $email_data ) {
+	public static function replace_placeholder( $business_settings, $data, $email_data ,$hash) {
 		$exist_email     = ContactModel::is_contact_exist( $email_data );
 		$preference_url  = '#';
 		$unsubscribe_url = '#';
@@ -140,9 +141,9 @@ class Helper {
 			$designation     = isset( $contact['meta_fields']['designation'] ) ? $contact['meta_fields']['designation'] : '';
 			$address_1       = isset( $contact['meta_fields']['address_line_1'] ) ? $contact['meta_fields']['address_line_1'] : '';
 			$address_2       = isset( $contact['meta_fields']['address_line_2'] ) ? $contact['meta_fields']['address_line_2'] : '';
-			$hash            = isset( $contact['hash'] ) ? $contact['hash'] : '#';
+			$contact_hash    = isset( $contact['hash'] ) ? $contact['hash'] : '#';
 			$unsubscribe_url = self::get_unsubscribed_url( $hash );
-			$preference_url  = self::get_preferance_url( $hash );
+			$preference_url  = self::get_preferance_url( $contact_hash );
 		}
 		$data = self::helper_for_replace_business_setting_data( $data, $business_settings, $unsubscribe_url, $preference_url );
 		$data = self::replace_placeholder_email_subject_preview( $data, $first_name, $last_name, $email, $city, $state, $country, $company, $designation );
@@ -192,7 +193,7 @@ class Helper {
 	/**
 	 * Replace Email Subject and Preview.
 	 *
-	 * @param array  $data Get all Email Data.
+	 * @param string $data Get all Email Data.
 	 * @param string $first_name Recipient First Name.
 	 * @param string $last_name  Recipient Fast Name.
 	 * @param string $email Recipient email Name.
@@ -234,7 +235,7 @@ class Helper {
 	 * Replace all Placeholder.
 	 *
 	 * @param string $placeholder Get Placeholder.
-	 * @param array  $data Get All email body.
+	 * @param string $data Get All email body.
 	 * @param string $name Get Name value eatch Data.
 	 * @return array|string|string[]
 	 */
@@ -318,6 +319,13 @@ class Helper {
 	 * @return array|string|string[]
 	 */
 	public static function helper_for_replace_business_setting_data( $data, $business_settings, $unsubscribe_url, $preference_url ) {
+
+		// Replace for classic editor.
+		$classice_preferance_url = '<a href ="' . $preference_url . '">Prefernace</a>';
+		$classic_unsubscribe_url = '<a href ="' . $unsubscribe_url . '">Unsubscribe</a>';
+		$data                    = str_replace( '{{{link.unsubscribe}}}', $classic_unsubscribe_url, $data );
+		$data                    = str_replace( '{{{link.preference}}}', $classice_preferance_url, $data );
+
 		$image   = self::replace_image_tag_with_placeholder( $business_settings );
 		$address = MrmCommon::business_address_formate_for_email( $business_settings );
 

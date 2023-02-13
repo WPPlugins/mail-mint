@@ -59,6 +59,7 @@ class CampaignEmailBuilderSchema {
 		$sql = "CREATE TABLE IF NOT EXISTS {$table} (
             `id` BIGINT UNSIGNED NOT NULL PRIMARY KEY AUTO_INCREMENT,
             `email_id` BIGINT UNSIGNED NOT NULL,
+            `editor_type` VARCHAR(50) NOT NULL DEFAULT 'advanced-builder' COMMENT 'advanced-builder, classic-editor',
             `email_body` longtext,
             `json_data` longtext,
             `created_at` TIMESTAMP NULL,

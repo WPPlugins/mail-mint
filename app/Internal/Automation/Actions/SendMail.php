@@ -94,11 +94,14 @@ class SendMail extends AbstractAutomationAction {
 				$headers[]   = $from . ' <' . $step_data['settings']['message_data']['sender_email'] . '>';
 				$reply_name  = isset( $step_data['settings']['message_data']['reply_name'] ) ? $step_data['settings']['message_data']['reply_name'] : '';
 				$reply_email = isset( $step_data['settings']['message_data']['reply_email'] ) ? $step_data['settings']['message_data']['reply_email'] : '';
+				$preview     = isset( $step_data['settings']['message_data']['email_preview_text'] ) ? $step_data['settings']['message_data']['email_preview_text'] : '';
 				if ( $reply_name && $reply_email ) {
 					$headers[] = 'Reply-To: ' . $reply_name . ' <' . $reply_email . '>';
 				} elseif ( $reply_email ) {
 					$headers[] = $reply_email;
 				}
+
+				$headers[] = 'X-PreHeader: ' . $preview;
 
 				$email_data         = array(
 					'receiver_email' => !empty( $data['data']['user_email'] ) ? $data['data']['user_email'] : '',
@@ -119,15 +122,16 @@ class SendMail extends AbstractAutomationAction {
 				$image_url          = "<img src= $track_url />";
 				$email_data['body'] = $email_data['body'] . $image_url;
 				$email_data['body'] = Helper::replace_url( $email_data['body'], $rand_hash );
-				$email_data['body'] = Helper::replace_placeholder( $business_settings, $email_data['body'], $email_data['receiver_email'] );
+				$email_data['body'] = Helper::replace_placeholder( $business_settings, $email_data['body'], $email_data['receiver_email'] , $rand_hash);
 				$is_sent            = $this->send_message( $email_data );
-
+                $contact_id         = HelperFunctions::get_contact_id_by_broadcast_table( $data['data']['user_email'] );
 				$payload = array(
 					'automation_id' => $data['automation_id'],
 					'step_id'       => $data['step_id'],
 					'email_id'      => $data['step_id'],
 					'email_type'    => __( 'automation', 'mrm' ),
 					'email_address' => !empty( $data['data']['user_email'] ) ? $data['data']['user_email'] : '',
+					'contact_id'    => $contact_id,
 					'email_hash'    => $rand_hash,
 					'email_subject' => !empty( $step_data['settings']['message_data']['subject'] ) ? $step_data['settings']['message_data']['subject'] : 'Welcome to Mint email',
 					'email_body'    => !empty( $step_data['settings']['message_data']['body'] ) ? $step_data['settings']['message_data']['body'] : '',

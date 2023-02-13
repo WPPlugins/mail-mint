@@ -27,11 +27,11 @@ class DefaultEmailTemplates {
 	 * @since 1.0.0
 	 */
 	public static function get_default_templates() {
-		$image_path = plugins_url( 'images', __FILE__ );
-		$pinterest  = '/pinterest.png';
-		$instagram  = '/instagram.png';
-		$facebook   = '/facebook.png';
-		$twitter    = '/twitter.png';
+		$image_path = plugins_url( 'images', __FILE__ ) . '/';
+		$pinterest  = 'pinterest.png';
+		$instagram  = 'instagram.png';
+		$facebook   = 'facebook.png';
+		$twitter    = 'twitter.png';
 
 		return apply_filters(
 			'mail_mint_email_templates',
@@ -40,2886 +40,2889 @@ class DefaultEmailTemplates {
 					'id'              => 1,
 					'is_pro'          => false,
 					'title'           => 'Email Confirmation',
-					'json_content'    => array(
-						'subject'  => 'Welcome to MINT CRM email',
+					'json_content'    => [
+						'subject' => 'Welcome to MINT CRM email',
 						'subTitle' => 'Nice to meet you!',
-						'content'  =>
-							array(
-								'type'       => 'page',
-								'data'       =>
-									array(
-										'value' =>
-											array(
-												'breakpoint'     => '480px',
-												'headAttributes' => '',
-												'font-size'      => '14px',
-												'line-height'    => '1.7',
-												'headStyles'     =>
-													array(),
-												'fonts'          =>
-													array(),
-												'responsive'     => true,
-												'font-family'    => 'lucida Grande,Verdana,Microsoft YaHei',
-												'text-color'     => '#000000',
-											),
-									),
-								'attributes' =>
-									array(
-										'background-color' => '#ececec',
-										'width'            => '600px',
-										'css-class'        => 'mjml-body',
-									),
-								'children'   =>
-									array(
-										0 =>
-											array(
-												'type'       => 'advanced_wrapper',
-												'data'       =>
-													array(
-														'value' =>
-															array(),
-													),
-												'attributes' =>
-													array(
-														'padding'          => '24px 24px 47px 24px',
-														'border'           => 'none',
-														'direction'        => 'ltr',
-														'text-align'       => 'center',
-														'background-color' => '#F4F5FB',
-													),
-												'children'   =>
-													array(
-														0 =>
-															array(
-																'type'       => 'advanced_image',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(),
-																	),
-																'attributes' =>
-																	array(
-																		'align'   => 'center',
-																		'height'  => 'auto',
-																		'padding' => '0px 0px 24px 0px',
-																		'src'     => $image_path . '/voice-logo.png',
-																		'width'   => '100%',
-																	),
-																'children'   =>
-																	array(),
-															),
-														1 =>
-															array(
-																'type'       => 'advanced_hero',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(),
-																	),
-																'attributes' =>
-																	array(
-																		'background-color'    => '#ffffff',
-																		'background-position' => 'center center',
-																		'mode'                => 'fluid-height',
-																		'padding'             => '24px 0px 50px 0px',
-																		'vertical-align'      => 'top',
-																		'background-url'      => '',
-																	),
-																'children'   =>
-																	array(
-																		0 =>
-																			array(
-																				'type'       => 'advanced_image',
-																				'data'       =>
-																					array(
-																						'value' =>
-																							array(),
-																					),
-																				'attributes' =>
-																					array(
-																						'align'   => 'center',
-																						'height'  => 'auto',
-																						'padding' => '0px 0px 0px 0px',
-																						'src'     => $image_path . '/voice-hero-image.png',
-																						'width'   => '252px',
-																					),
-																				'children'   =>
-																					array(),
-																			),
-																		1 =>
-																			array(
-																				'type'       => 'text',
-																				'data'       =>
-																					array(
-																						'value' =>
-																							array(
-																								'content' => 'Confirm your email',
-																							),
-																					),
-																				'attributes' =>
-																					array(
-																						'padding'         => '0px 25px 0px 25px',
-																						'align'           => 'center',
-																						'color'           => '2C2A2A',
-																						'font-size'       => '34px',
-																						'line-height'     => '1.06',
-																						'font-family'     => 'Arial',
-																						'font-weight'     => '600',
-																						'text-decoration' => '',
-																					),
-																				'children'   =>
-																					array(),
-																			),
-																	),
-															),
-														2 =>
-															array(
-																'type'       => 'advanced_spacer',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(),
-																	),
-																'attributes' =>
-																	array(
-																		'height'  => '24px',
-																		'padding' => '   ',
-																	),
-																'children'   =>
-																	array(),
-															),
-														3 =>
-															array(
-																'type'       => 'advanced_section',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(
-																				'noWrap' => false,
-																			),
-																	),
-																'attributes' =>
-																	array(
-																		'padding'             => '30px 0px 40px 0px',
-																		'background-repeat'   => 'repeat',
-																		'background-size'     => 'auto',
-																		'background-position' => 'top center',
-																		'border'              => 'none',
-																		'direction'           => 'ltr',
-																		'text-align'          => 'center',
-																		'background-color'    => '#2C2A2A',
-																	),
-																'children'   =>
-																	array(
-																		0 =>
-																			array(
-																				'type'       => 'advanced_column',
-																				'attributes' =>
-																					array(
-																						'width'   =>
-																							array(
-																								0 => '25%',
-																								1 => '25%',
-																								2 => '25%',
-																								3 => '25%',
-																							),
-																						'padding' => '0px 0px 0px 0px',
-																					),
-																				'data'       =>
-																					array(
-																						'value' =>
-																							array(),
-																					),
-																				'children'   =>
-																					array(
-																						0 =>
-																							array(
-																								'type'       => 'advanced_text',
-																								'data'       =>
-																									array(
-																										'value' =>
-																											array(
-																												'content' => 'Jack Shaw,',
-																											),
-																									),
-																								'attributes' =>
-																									array(
-																										'padding'     => '10px 5px 10px 5px',
-																										'align'       => 'center',
-																										'color'       => '#FFFFFF',
-																										'font-weight' => '500',
-																										'font-family' => 'Arial',
-																										'font-size'   => '24px',
-																										'line-height' => '1',
-																									),
-																								'children'   =>
-																									array(),
-																							),
-																						1 =>
-																							array(
-																								'type'       => 'advanced_text',
-																								'data'       =>
-																									array(
-																										'value' =>
-																											array(
-																												'content' => 'Thank you for signing up with Voice! Please confirm your email address by clicking on the button below.
-																											',
-																											),
-																									),
-																								'attributes' =>
-																									array(
-																										'padding'     => '0px 40px 0px 40px',
-																										'align'       => 'center',
-																										'color'       => 'rgba(255, 255, 255, 0.7);',
-																										'font-weight' => '400',
-																										'font-family' => 'Arial',
-																										'font-size'   => '16px',
-																										'line-height' => '1.63',
-																									),
-																								'children'   =>
-																									array(),
-																							),
-																						2 =>
-																							array(
-																								'type'       => 'advanced_button',
-																								'data'       =>
-																									array(
-																										'value' =>
-																											array(
-																												'content' => 'Confirm Email Address',
-																											),
-																									),
-																								'attributes' =>
-																									array(
-																										'align'            => 'center',
-																										'background-color' => '#B370F4',
-																										'color'            => '#ffffff',
-																										'font-weight'      => '500',
-																										'border-radius'    => '4px',
-																										'padding'          => '40px 25px 12px 25px',
-																										'inner-padding'    => '10px 25px 10px 25px',
-																										'line-height'      => '1',
-																										'target'           => '_blank',
-																										'vertical-align'   => 'middle',
-																										'border'           => 'none',
-																										'text-align'       => 'center',
-																										'href'             => '#',
-																										'font-family'      => 'Arial',
-																										'font-size'        => '15px',
-																										'letter-spacing'   => '',
-																									),
-																								'children'   =>
-																									array(),
-																							),
-																						3 =>
-																							array(
-																								'type'       => 'advanced_text',
-																								'data'       =>
-																									array(
-																										'value' =>
-																											array(
-																												'content' => 'Thanks, The Voice Team ',
-																											),
-																									),
-																								'attributes' =>
-																									array(
-																										'padding'     => '0px 40px 0px 40px',
-																										'align'       => 'center',
-																										'color'       => 'rgba(255, 255, 255, 0.7);',
-																										'font-weight' => '400',
-																										'font-family' => 'Arial',
-																										'font-size'   => '16px',
-																										'line-height' => '1.63',
-																									),
-																								'children'   =>
-																									array(),
-																							),
-																					),
-																			),
-																	),
-															),
-														4 =>
-															array(
-																'type'       => 'advanced_social',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(
-																				'elements' =>
-																					array(
-																						0 =>
-																							array(
-																								'href'    => '#',
-																								'target'  => '_blank',
-																								'src'     => $image_path . $pinterest,
-																								'content' => '',
-																							),
-																						1 =>
-																							array(
-																								'href'    => '#',
-																								'target'  => '_blank',
-																								'src'     => $image_path . $facebook,
-																								'content' => '',
-																							),
-																						2 =>
-																							array(
-																								'href'    => '',
-																								'target'  => '_blank',
-																								'src'     => $image_path . $instagram,
-																								'content' => '',
-																							),
-																						3 =>
-																							array(
-																								'href'    => '',
-																								'target'  => '_blank',
-																								'src'     => $image_path . $twitter,
-																								'content' => '',
-																							),
-																					),
-																			),
-																	),
-																'attributes' =>
-																	array(
-																		'align'         => 'center',
-																		'color'         => '#333333',
-																		'mode'          => 'horizontal',
-																		'font-size'     => '13px',
-																		'font-weight'   => 'normal',
-																		'border-radius' => '3px',
-																		'padding'       => '36px 25px 36px 25px',
-																		'inner-padding' => '4px 5px 4px 5px',
-																		'line-height'   => '22px',
-																		'text-padding'  => '4px 4px 4px 0px',
-																		'icon-padding'  => '0px',
-																		'icon-size'     => '40px',
-																	),
-																'children'   =>
-																	array(),
-															),
-														5 =>
-															array(
-																'type'       => 'advanced_divider',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(),
-																	),
-																'attributes' =>
-																	array(
-																		'align'        => 'center',
-																		'border-width' => '1px',
-																		'border-style' => 'solid',
-																		'border-color' => '#E5E7F2',
-																		'padding'      => '0px 0px 0px 0px',
-																	),
-																'children'   =>
-																	array(),
-															),
-														6 =>
-															array(
-																'type'       => 'advanced_text',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(
-																				'content' => 'No longer want to be bosom friends? <b><a href="{{link.preference}}" target="_blank" style="color: inherit; text-decoration: underline;">Email Preference</a></b> . <b><a href="{{link.unsubscribe}}" target="_blank" style="color: inherit; text-decoration: underline;">Unsubscribe</a></b>',
-																			),
-																	),
-																'attributes' =>
-																	array(
-																		'padding'     => '36px 25px 12px 25px',
-																		'align'       => 'center',
-																		'color'       => '#8189A9',
-																		'line-height' => '1.47',
-																		'font-size'   => '15px',
-																		'font-family' => 'Arial',
-																		'font-weight' => '400',
-																	),
-																'children'   =>
-																	array(),
-															),
-														7 =>
-															array(
-																'type'       => 'advanced_text',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(
-																				'content' => '© 2022 EUGEN, 120 Market St #45689, New York, CA10010',
-																			),
-																	),
-																'attributes' =>
-																	array(
-																		'padding'     => '0px 25px 0px 25px',
-																		'align'       => 'center',
-																		'color'       => '#8189A9',
-																		'font-family' => 'Arial',
-																		'line-height' => '1.21',
-																		'font-size'   => '14px',
-																		'font-style'  => 'normal',
-																	),
-																'children'   =>
-																	array(),
-															),
-													),
-											),
-									),
-							),
-					),
+						'content' => [
+							'type' => 'page',
+							'data' => [
+								'value' => [
+									'breakpoint' => '480px',
+									'headAttributes' => '',
+									'font-size' => '14px',
+									'line-height' => '1.7',
+									'headStyles' => [
+									],
+									'fonts' => [
+									],
+									'responsive' => true,
+									'font-family' => 'lucida Grande,Verdana,Microsoft YaHei',
+									'text-color' => '#000000',
+								],
+							],
+							'attributes' => [
+								'background-color' => '#ececec',
+								'width' => '600px',
+								'css-class' => 'mjml-body',
+							],
+							'children' => [
+								0 => [
+									'type' => 'advanced_wrapper',
+									'data' => [
+										'value' => [
+										],
+									],
+									'attributes' => [
+										'background-color' => '#F4F5FB',
+										'padding' => '24px 24px 40px 24px',
+										'border' => 'none',
+										'direction' => 'ltr',
+										'text-align' => 'center',
+									],
+									'children' => [
+										0 => [
+											'type' => 'advanced_image',
+											'data' => [
+												'value' => [
+												],
+											],
+											'attributes' => [
+												'align' => 'center',
+												'height' => 'auto',
+												'padding' => '0px 0px 20px 0px',
+												'src' => $image_path . 'your-logo.png',
+												'width' => '100%',
+												'href' => '#',
+											],
+											'children' => [
+											],
+										],
+										1 => [
+											'type' => 'advanced_hero',
+											'data' => [
+												'value' => [
+												],
+											],
+											'attributes' => [
+												'background-color' => '#fff',
+												'background-position' => 'center center',
+												'mode' => 'fluid-height',
+												'padding' => '50px 90px 50px 90px',
+												'vertical-align' => 'top',
+												'background-url' => '',
+												'background-width' => '',
+											],
+											'children' => [
+												0 => [
+													'type' => 'advanced_image',
+													'data' => [
+														'value' => [
+														],
+													],
+													'attributes' => [
+														'align' => 'center',
+														'height' => 'auto',
+														'padding' => '0px 0px 0px 0px',
+														'src' => $image_path . 'email-icon.png',
+														'width' => '140%',
+													],
+													'children' => [
+													],
+												],
+												1 => [
+													'type' => 'text',
+													'data' => [
+														'value' => [
+															'content' => 'That was Mail Mint',
+														],
+													],
+													'attributes' => [
+														'padding' => '20px 0px 10px 0px',
+														'align' => 'center',
+														'color' => '#0E1D3F',
+														'font-size' => '40px',
+														'line-height' => '1',
+														'font-weight' => '800',
+														'font-family' => 'Lato',
+													],
+													'children' => [
+													],
+												],
+											],
+										],
+										2 => [
+											'type' => 'advanced_spacer',
+											'data' => [
+												'value' => [
+												],
+											],
+											'attributes' => [
+												'height' => '20px',
+												'padding' => '   ',
+											],
+											'children' => [
+											],
+										],
+										3 => [
+											'type' => 'advanced_section',
+											'data' => [
+												'value' => [
+													'noWrap' => false,
+												],
+											],
+											'attributes' => [
+												'background-color' => '#0E1D3F',
+												'padding' => '40px 60px 40px 60px',
+												'background-repeat' => 'repeat',
+												'background-size' => 'auto',
+												'background-position' => 'top center',
+												'border' => 'none',
+												'direction' => 'ltr',
+												'text-align' => 'center',
+											],
+											'children' => [
+												0 => [
+													'type' => 'advanced_column',
+													'attributes' => [
+														'width' => '100%',
+														'padding' => '0px 0px 0px 0px',
+														'vertical-align' => 'middle',
+													],
+													'data' => [
+														'value' => [
+														],
+													],
+													'children' => [
+														0 => [
+															'type' => 'advanced_text',
+															'data' => [
+																'value' => [
+																	'content' => 'Jack Shaw,',
+																],
+															],
+															'attributes' => [
+																'padding' => '0px 0 0px 0',
+																'align' => 'center',
+																'font-family' => 'Lato',
+																'font-size' => '24px',
+																'font-weight' => '600',
+																'line-height' => '1.45',
+																'letter-spacing' => 'normal',
+																'color' => '#fff',
+															],
+															'children' => [
+															],
+														],
+														1 => [
+															'type' => 'advanced_text',
+															'data' => [
+																'value' => [
+																	'content' => 'Thank you signing up with Voice! Please confirm your email address by clicking the link below',
+																],
+															],
+															'attributes' => [
+																'padding' => '6px 10px 0 10px',
+																'align' => 'center',
+																'font-family' => 'Lato',
+																'font-size' => '16px',
+																'font-weight' => '400',
+																'line-height' => '1.6',
+																'letter-spacing' => 'normal',
+																'color' => 'rgba(255, 255, 255, 0.7)',
+															],
+															'children' => [
+															],
+														],
+														2 => [
+															'type' => 'advanced_button',
+															'data' => [
+																'value' => [
+																	'content' => 'Confirm email address',
+																],
+															],
+															'attributes' => [
+																'align' => 'center',
+																'font-family' => 'Lato',
+																'background-color' => '#B370F4',
+																'color' => '#ffffff',
+																'font-weight' => '800',
+																'font-style' => 'normal',
+																'border-radius' => '100px',
+																'padding' => '35px 0px 20px 0',
+																'inner-padding' => '17px 35px 17px 35px',
+																'font-size' => '15px',
+																'line-height' => '1.05',
+																'target' => '_blank',
+																'vertical-align' => 'middle',
+																'border' => 'none',
+																'text-align' => 'center',
+																'letter-spacing' => 'normal',
+																'href' => '#',
+																'container-background-color' => '',
+															],
+															'children' => [
+															],
+														],
+														3 => [
+															'type' => 'advanced_text',
+															'data' => [
+																'value' => [
+																	'content' => 'Thanks, The Voice Team ',
+																],
+															],
+															'attributes' => [
+																'padding' => '6px 10px 0 10px',
+																'align' => 'center',
+																'font-family' => 'Lato',
+																'font-size' => '16px',
+																'font-weight' => '400',
+																'line-height' => '1.6',
+																'letter-spacing' => 'normal',
+																'color' => 'rgba(255, 255, 255, 0.7)',
+															],
+															'children' => [
+															],
+														],
+													],
+												],
+											],
+										],
+										4 => [
+											'type' => 'advanced_social',
+											'data' => [
+												'value' => [
+													'elements' => [
+														0 => [
+															'href' => '#',
+															'target' => '_blank',
+															'src' => $image_path . $pinterest,
+															'content' => '',
+														],
+														1 => [
+															'href' => '#',
+															'target' => '_blank',
+															'src' => $image_path . $facebook,
+															'content' => '',
+														],
+														2 => [
+															'href' => '',
+															'target' => '_blank',
+															'src' => $image_path . $instagram,
+															'content' => '',
+														],
+														3 => [
+															'href' => '',
+															'target' => '_blank',
+															'src' => $image_path . $twitter,
+															'content' => '',
+														],
+													],
+												],
+											],
+											'attributes' => [
+												'align' => 'center',
+												'color' => '#333333',
+												'mode' => 'horizontal',
+												'font-size' => '13px',
+												'font-weight' => 'normal',
+												'border-radius' => '3px',
+												'padding' => '36px 25px 36px 25px',
+												'inner-padding' => '4px 5px 4px 5px',
+												'line-height' => '22px',
+												'text-padding' => '4px 4px 4px 0px',
+												'icon-padding' => '0px',
+												'icon-size' => '40px',
+											],
+											'children' => [
+											],
+										],
+										5 => [
+											'type' => 'advanced_divider',
+											'data' => [
+												'value' => [
+												],
+											],
+											'attributes' => [
+												'align' => 'center',
+												'border-width' => '1px',
+												'border-style' => 'solid',
+												'border-color' => '#E2E3EC',
+												'padding' => '0px 0px 0px 0px',
+											],
+											'children' => [
+											],
+										],
+										6 => [
+											'type' => 'advanced_text',
+											'data' => [
+												'value' => [
+													'content' => 'No longer want to be Mail Mint friends?<br>&nbsp;<a href="{{link.preference}}" target="_blank" style="color: inherit; text-decoration: underline;" tabindex="-1">Email Preference</a>&nbsp; |&nbsp;&nbsp;<a href="{{link.unsubscribe}}" target="_blank" style="color: inherit; text-decoration: underline;" tabindex="-1">Unsubscribe</a><b><br></b>',
+												],
+											],
+											'attributes' => [
+												'padding' => '36px 25px 12px 25px',
+												'align' => 'center',
+												'color' => 'rgba(135, 135, 146, 1)',
+												'line-height' => '1.47',
+												'font-size' => '15px',
+												'font-family' => 'Lato',
+												'font-weight' => '400',
+											],
+											'children' => [
+											],
+										],
+										7 => [
+											'type' => 'advanced_text',
+											'data' => [
+												'value' => [
+													'content' => '© 2022 {{business.name}}, {{business.address}}',
+												],
+											],
+											'attributes' => [
+												'padding' => '10px 35px 10px 35px',
+												'align' => 'center',
+												'font-family' => 'Lato',
+												'font-size' => '14px',
+												'font-weight' => '400',
+												'line-height' => '1.7',
+												'letter-spacing' => 'normal',
+												'color' => 'rgba(135, 135, 146, 1)',
+											],
+											'children' => [
+											],
+										],
+									],
+								],
+							],
+						],
+					],
 					'html_content'    => '',
-					'thumbnail_image' => $image_path . '/thumbnails/confirm-your-email.jpg',
+					'thumbnail_image' => $image_path . '/thumbnails/email-confirmation.png',
 				),
 				array(
 					'id'              => 2,
-					'is_pro'          => false,
-					'title'           => 'Password Reset',
-					'json_content'    => array(
-						'subject'  => 'Welcome to MINT CRM email',
-						'subTitle' => 'Nice to meet you!',
-						'content'  =>
-							array(
-								'type'       => 'page',
-								'data'       =>
-									array(
-										'value' =>
-											array(
-												'breakpoint'     => '480px',
-												'headAttributes' => '',
-												'font-size'      => '14px',
-												'line-height'    => '1.7',
-												'headStyles'     =>
-													array(),
-												'fonts'          =>
-													array(),
-												'responsive'     => true,
-												'font-family'    => 'lucida Grande,Verdana,Microsoft YaHei',
-												'text-color'     => '#000000',
-											),
-									),
-								'attributes' =>
-									array(
-										'background-color' => '#ececec',
-										'width'            => '600px',
-										'css-class'        => 'mjml-body',
-									),
-								'children'   =>
-									array(
-										0 =>
-											array(
-												'type'       => 'advanced_wrapper',
-												'data'       =>
-													array(
-														'value' =>
-															array(),
-													),
-												'attributes' =>
-													array(
-														'padding'          => '22px 24px 47px 24px',
-														'border'           => 'none',
-														'direction'        => 'ltr',
-														'text-align'       => 'center',
-														'background-color' => '#F6F6F6',
-													),
-												'children'   =>
-													array(
-														0  =>
-															array(
-																'type'       => 'advanced_image',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(),
-																	),
-																'attributes' =>
-																	array(
-																		'align'   => 'center',
-																		'height'  => 'auto',
-																		'padding' => '0px 0px 22px 0px',
-																		'src'     => $image_path . '/innovate-logo.png',
-																		'width'   => '100%',
-																	),
-																'children'   =>
-																	array(),
-															),
-														1  =>
-															array(
-																'type'       => 'advanced_hero',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(),
-																	),
-																'attributes' =>
-																	array(
-																		'background-color'    => '#ffffff',
-																		'background-position' => 'center center',
-																		'mode'                => 'fluid-height',
-																		'padding'             => '36px 50px 0px 50px',
-																		'vertical-align'      => 'top',
-																		'background-url'      => '',
-																	),
-																'children'   =>
-																	array(
-																		0 =>
-																			array(
-																				'type'       => 'advanced_image',
-																				'data'       =>
-																					array(
-																						'value' =>
-																							array(),
-																					),
-																				'attributes' =>
-																					array(
-																						'align'   => 'center',
-																						'height'  => 'auto',
-																						'padding' => '0px 0px 0px 0px',
-																						'src'     => $image_path . '/innovate-hero-bg.png',
-																					),
-																				'children'   =>
-																					array(),
-																			),
-																		1 =>
-																			array(
-																				'type'       => 'text',
-																				'data'       =>
-																					array(
-																						'value' =>
-																							array(
-																								'content' => 'Forgot Your Password?',
-																							),
-																					),
-																				'attributes' =>
-																					array(
-																						'padding'                    => '40px 0px 16px 0px',
-																						'align'                      => 'center',
-																						'color'                      => '#2C2A2A',
-																						'font-size'                  => '32px',
-																						'line-height'                => '1.13',
-																						'container-background-color' => 'FFFFFF',
-																						'font-weight'                => '600',
-																						'font-family'                => 'Arial',
-																					),
-																				'children'   =>
-																					array(),
-																			),
-																		2 =>
-																			array(
-																				'type'       => 'text',
-																				'data'       =>
-																					array(
-																						'value' =>
-																							array(
-																								'content' => 'Not to worry, Let’s get you a new password.<br>',
-																							),
-																					),
-																				'attributes' =>
-																					array(
-																						'align'            => 'center',
-																						'background-color' => '#414141',
-																						'color'            => '#9C9C9C',
-																						'font-weight'      => 'normal',
-																						'border-radius'    => '3px',
-																						'padding'          => '0px 0px 0px 0px',
-																						'inner-padding'    => '10px 25px 10px 25px',
-																						'line-height'      => '1.5',
-																						'target'           => '_blank',
-																						'vertical-align'   => 'middle',
-																						'border'           => 'none',
-																						'text-align'       => 'center',
-																						'href'             => '#',
-																						'font-size'        => '14px',
-																						'font-family'      => 'Arial',
-																					),
-																				'children'   =>
-																					array(),
-																			),
-																		3 =>
-																			array(
-																				'type'       => 'button',
-																				'data'       =>
-																					array(
-																						'value' =>
-																							array(
-																								'content' => 'Reset Password',
-																							),
-																					),
-																				'attributes' =>
-																					array(
-																						'align'            => 'center',
-																						'background-color' => '#2C2A2A',
-																						'color'            => '#ffffff',
-																						'font-size'        => '15px',
-																						'font-weight'      => '600',
-																						'border-radius'    => '0px',
-																						'padding'          => '25px 25px 40px 25px',
-																						'inner-padding'    => '15px 20px 15px 20px',
-																						'line-height'      => '1',
-																						'target'           => '_blank',
-																						'vertical-align'   => 'middle',
-																						'border'           => 'none',
-																						'text-align'       => 'center',
-																						'href'             => '#',
-																						'font-family'      => 'Arial',
-																					),
-																				'children'   =>
-																					array(),
-																			),
-																	),
-															),
-														2  =>
-															array(
-																'type'       => 'advanced_divider',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(),
-																	),
-																'attributes' =>
-																	array(
-																		'align'        => 'center',
-																		'border-width' => '1px',
-																		'border-style' => 'solid',
-																		'border-color' => '#E5E7F2',
-																		'padding'      => '0px 0px 0px 0px',
-																	),
-																'children'   =>
-																	array(),
-															),
-														3  =>
-															array(
-																'type'       => 'advanced_text',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(
-																				'content' => 'Ignore if you no longer want to reset your password.',
-																			),
-																	),
-																'attributes' =>
-																	array(
-																		'padding'                    => '20px 25px 20px 25px',
-																		'align'                      => 'center',
-																		'container-background-color' => '#ffffff',
-																		'color'                      => '#9C9C9C',
-																		'font-family'                => 'Arial',
-																		'font-size'                  => '15px',
-																		'line-height'                => '1.67',
-																		'font-weight'                => '400',
-																		'font-style'                 => 'normal',
-																	),
-																'children'   =>
-																	array(),
-															),
-														4  =>
-															array(
-																'type'       => 'advanced_spacer',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(),
-																	),
-																'attributes' =>
-																	array(
-																		'height'  => '24px',
-																		'padding' => '   ',
-																	),
-																'children'   =>
-																	array(),
-															),
-														5  =>
-															array(
-																'type'       => 'advanced_section',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(
-																				'noWrap' => false,
-																			),
-																	),
-																'attributes' =>
-																	array(
-																		'padding'             => '10px 40px 10px 40px',
-																		'background-repeat'   => 'repeat',
-																		'background-size'     => 'auto',
-																		'background-position' => 'top center',
-																		'border'              => 'none',
-																		'direction'           => 'ltr',
-																		'text-align'          => 'center',
-																		'background-color'    => '#ffffff',
-																	),
-																'children'   =>
-																	array(
-																		0 =>
-																			array(
-																				'type'       => 'advanced_column',
-																				'attributes' =>
-																					array(
-																						'width'          => '20%',
-																						'padding'        => '10px 0px 10px 0px',
-																						'background-url' => '',
-																						'vertical-align' => 'middle',
-																					),
-																				'data'       =>
-																					array(
-																						'value' =>
-																							array(),
-																					),
-																				'children'   =>
-																					array(
-																						0 =>
-																							array(
-																								'type'       => 'advanced_image',
-																								'data'       =>
-																									array(
-																										'value' =>
-																											array(),
-																									),
-																								'attributes' =>
-																									array(
-																										'align'   => 'left',
-																										'height'  => 'auto',
-																										'padding' => '0px 0px 0px 0px',
-																										'src'     => $image_path . '/innovate-call.png',
-																										'width'   => '80px',
-																									),
-																								'children'   =>
-																									array(),
-																							),
-																					),
-																			),
-																		1 =>
-																			array(
-																				'type'       => 'advanced_column',
-																				'attributes' =>
-																					array(
-																						'width'          => '80%',
-																						'padding'        => '0px 20px 0px 20px',
-																						'vertical-align' => 'middle',
-																					),
-																				'data'       =>
-																					array(
-																						'value' =>
-																							array(),
-																					),
-																				'children'   =>
-																					array(
-																						0 =>
-																							array(
-																								'type'       => 'advanced_text',
-																								'data'       =>
-																									array(
-																										'value' =>
-																											array(
-																												'content' => 'Call Us',
-																											),
-																									),
-																								'attributes' =>
-																									array(
-																										'padding'     => '0px 0px 10px 0px',
-																										'align'       => 'left',
-																										'color'       => '#2C2A2A',
-																										'font-family' => 'Arial',
-																										'font-weight' => '600',
-																										'font-size'   => '20px',
-																										'line-height' => '1.4',
-																									),
-																								'children'   =>
-																									array(),
-																							),
-																						1 =>
-																							array(
-																								'type'       => 'advanced_text',
-																								'data'       =>
-																									array(
-																										'value' =>
-																											array(
-																												'content' => '(875) 778-89545',
-																											),
-																									),
-																								'attributes' =>
-																									array(
-																										'padding'     => '0px 0px 10px 0px',
-																										'align'       => 'left',
-																										'color'       => '#9C9C9C',
-																										'font-weight' => '400',
-																										'font-family' => 'Arial',
-																										'font-size'   => '16px',
-																										'line-height' => '1',
-																									),
-																								'children'   =>
-																									array(),
-																							),
-																					),
-																			),
-																	),
-															),
-														6  =>
-															array(
-																'type'       => 'advanced_spacer',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(),
-																	),
-																'attributes' =>
-																	array(
-																		'height'  => '16px',
-																		'padding' => '   ',
-																	),
-																'children'   =>
-																	array(),
-															),
-														7  =>
-															array(
-																'type'       => 'advanced_section',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(
-																				'noWrap' => false,
-																			),
-																	),
-																'attributes' =>
-																	array(
-																		'padding'             => '10px 40px 10px 40px',
-																		'background-repeat'   => 'repeat',
-																		'background-size'     => 'auto',
-																		'background-position' => 'top center',
-																		'border'              => 'none',
-																		'direction'           => 'ltr',
-																		'text-align'          => 'center',
-																		'background-color'    => '#ffffff',
-																	),
-																'children'   =>
-																	array(
-																		0 =>
-																			array(
-																				'type'       => 'advanced_column',
-																				'attributes' =>
-																					array(
-																						'width'          => '20%',
-																						'padding'        => '10px 0px 10px 0px',
-																						'background-url' => '',
-																						'vertical-align' => 'middle',
-																					),
-																				'data'       =>
-																					array(
-																						'value' =>
-																							array(),
-																					),
-																				'children'   =>
-																					array(
-																						0 =>
-																							array(
-																								'type'       => 'advanced_image',
-																								'data'       =>
-																									array(
-																										'value' =>
-																											array(),
-																									),
-																								'attributes' =>
-																									array(
-																										'align'   => 'left',
-																										'height'  => 'auto',
-																										'padding' => '0px 0px 0px 0px',
-																										'src'     => $image_path . '/innovate-reply.png',
-																										'width'   => '80px',
-																									),
-																								'children'   =>
-																									array(),
-																							),
-																					),
-																			),
-																		1 =>
-																			array(
-																				'type'       => 'advanced_column',
-																				'attributes' =>
-																					array(
-																						'width'          => '80%',
-																						'padding'        => '0px 20px 0px 20px',
-																						'vertical-align' => 'middle',
-																					),
-																				'data'       =>
-																					array(
-																						'value' =>
-																							array(),
-																					),
-																				'children'   =>
-																					array(
-																						0 =>
-																							array(
-																								'type'       => 'advanced_text',
-																								'data'       =>
-																									array(
-																										'value' =>
-																											array(
-																												'content' => 'Email Support',
-																											),
-																									),
-																								'attributes' =>
-																									array(
-																										'padding'     => '0px 0px 10px 0px',
-																										'align'       => 'left',
-																										'color'       => '#2C2A2A',
-																										'font-family' => 'Arial',
-																										'font-weight' => '600',
-																										'font-size'   => '20px',
-																										'line-height' => '1.4',
-																									),
-																								'children'   =>
-																									array(),
-																							),
-																						1 =>
-																							array(
-																								'type'       => 'advanced_text',
-																								'data'       =>
-																									array(
-																										'value' =>
-																											array(
-																												'content' => 'support@gmail.com',
-																											),
-																									),
-																								'attributes' =>
-																									array(
-																										'padding'     => '0px 0px 10px 0px',
-																										'align'       => 'left',
-																										'color'       => '#9C9C9C',
-																										'font-weight' => '400',
-																										'font-family' => 'Arial',
-																										'font-size'   => '16px',
-																										'line-height' => '1',
-																									),
-																								'children'   =>
-																									array(),
-																							),
-																					),
-																			),
-																	),
-															),
-														8  =>
-															array(
-																'type'       => 'advanced_social',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(
-																				'elements' =>
-																					array(
-																						0 =>
-																							array(
-																								'href'    => '#',
-																								'target'  => '_blank',
-																								'src'     => $image_path . $pinterest,
-																								'content' => '',
-																							),
-																						1 =>
-																							array(
-																								'href'    => '#',
-																								'target'  => '_blank',
-																								'src'     => $image_path . $facebook,
-																								'content' => '',
-																							),
-																						2 =>
-																							array(
-																								'href'    => '',
-																								'target'  => '_blank',
-																								'src'     => $image_path . $instagram,
-																								'content' => '',
-																							),
-																						3 =>
-																							array(
-																								'href'    => '',
-																								'target'  => '_blank',
-																								'src'     => $image_path . $twitter,
-																								'content' => '',
-																							),
-																					),
-																			),
-																	),
-																'attributes' =>
-																	array(
-																		'align'         => 'center',
-																		'color'         => '#333333',
-																		'mode'          => 'horizontal',
-																		'font-size'     => '13px',
-																		'font-weight'   => 'normal',
-																		'border-radius' => '3px',
-																		'padding'       => '36px 25px 36px 25px',
-																		'inner-padding' => '4px 5px 4px 5px',
-																		'line-height'   => '22px',
-																		'text-padding'  => '4px 4px 4px 0px',
-																		'icon-padding'  => '0px',
-																		'icon-size'     => '40px',
-																	),
-																'children'   =>
-																	array(),
-															),
-														9  =>
-															array(
-																'type'       => 'advanced_divider',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(),
-																	),
-																'attributes' =>
-																	array(
-																		'align'        => 'center',
-																		'border-width' => '1px',
-																		'border-style' => 'solid',
-																		'border-color' => '#E3E3E3',
-																		'padding'      => '0px 0px 0px 0px',
-																	),
-																'children'   =>
-																	array(),
-															),
-														10 =>
-															array(
-																'type'       => 'advanced_text',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(
-																				'content' => 'Change <b><a href="{{link.preference}}" target="_blank" style="color: inherit; text-decoration: underline;">Email Preference</a></b> or <b><a href="{{link.unsubscribe}}" target="_blank" style="color: inherit; text-decoration: underline;">Unsubscribe</a></b> if you no longer want to receive emails from us.',
-																			),
-																	),
-																'attributes' =>
-																	array(
-																		'padding'     => '36px 25px 12px 25px',
-																		'align'       => 'center',
-																		'color'       => '#9C9C9C',
-																		'line-height' => '1.47',
-																		'font-size'   => '15px',
-																		'font-family' => 'Arial',
-																		'font-weight' => '400',
-																	),
-																'children'   =>
-																	array(),
-															),
-														11 =>
-															array(
-																'type'       => 'advanced_text',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(
-																				'content' => '© 2022 EUGEN, 120 Market St #45689, New York, CA10010',
-																			),
-																	),
-																'attributes' =>
-																	array(
-																		'padding'     => '0px 25px 0px 25px',
-																		'align'       => 'center',
-																		'color'       => '#9C9C9C',
-																		'font-family' => 'Arial',
-																		'line-height' => '1.21',
-																		'font-size'   => '14px',
-																		'font-style'  => 'normal',
-																	),
-																'children'   =>
-																	array(),
-															),
-													),
-											),
-									),
-							),
-					),
+					'is_pro'          => true,
+					'title'           => 'Product Offer',
+					'json_content'    => [],
 					'html_content'    => '',
-					'thumbnail_image' => $image_path . '/thumbnails/forgot-your-password.jpg',
+					'thumbnail_image' => $image_path . '/thumbnails/product-offer.png',
 				),
 				array(
 					'id'              => 3,
 					'is_pro'          => false,
-					'title'           => 'Product Suggestion',
-					'json_content'    => array(
-						'subject'  => 'Welcome to MINT CRM email',
+					'title'           => 'Password Reset',
+					'json_content'    => [
+						'subject' => 'Welcome to MINT CRM email',
 						'subTitle' => 'Nice to meet you!',
-						'content'  =>
-							array(
-								'type'       => 'page',
-								'data'       =>
-									array(
-										'value' =>
-											array(
-												'breakpoint'     => '480px',
-												'headAttributes' => '',
-												'font-size'      => '14px',
-												'line-height'    => '1.7',
-												'headStyles'     =>
-													array(),
-												'fonts'          =>
-													array(),
-												'responsive'     => true,
-												'font-family'    => 'lucida Grande,Verdana,Microsoft YaHei',
-												'text-color'     => '#000000',
-											),
-									),
-								'attributes' =>
-									array(
-										'background-color' => '#ececec',
-										'width'            => '600px',
-										'css-class'        => 'mjml-body',
-									),
-								'children'   =>
-									array(
-										0 =>
-											array(
-												'type'       => 'advanced_wrapper',
-												'data'       =>
-													array(
-														'value' =>
-															array(),
-													),
-												'attributes' =>
-													array(
-														'padding'          => '28px 24px 40px 24px',
-														'border'           => 'none',
-														'direction'        => 'ltr',
-														'text-align'       => 'center',
-														'background-color' => '#F4F5FB',
-														'background-url'   => '',
-													),
-												'children'   =>
-													array(
-														0 =>
-															array(
-																'type'       => 'advanced_image',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(),
-																	),
-																'attributes' =>
-																	array(
-																		'align'   => 'center',
-																		'height'  => 'auto',
-																		'padding' => '0px 0px 28px 0px',
-																		'src'     => $image_path . '/eugen-logo-top.png',
-																		'width'   => '100%',
-																	),
-																'children'   =>
-																	array(),
-															),
-														1 =>
-															array(
-																'type'       => 'advanced_hero',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(),
-																	),
-																'attributes' =>
-																	array(
-																		'background-color'    => '#74CAE3',
-																		'background-position' => 'center center',
-																		'mode'                => 'fluid-height',
-																		'padding'             => '48px 0px 43px 0px',
-																		'vertical-align'      => 'top',
-																		'background-url'      => '',
-																	),
-																'children'   =>
-																	array(
-																		0 =>
-																			array(
-																				'type'       => 'text',
-																				'data'       =>
-																					array(
-																						'value' =>
-																							array(
-																								'content' => 'See Something you like?',
-																							),
-																					),
-																				'attributes' =>
-																					array(
-																						'padding'     => '0px 25px 20px 25px',
-																						'align'       => 'center',
-																						'color'       => '##2C2A2A',
-																						'font-size'   => '36px',
-																						'line-height' => '1',
-																						'font-family' => 'Arial',
-																						'font-weight' => '500',
-																					),
-																				'children'   =>
-																					array(),
-																			),
-																		1 =>
-																			array(
-																				'type'       => 'text',
-																				'data'       =>
-																					array(
-																						'value' =>
-																							array(
-																								'content' => 'Hi there, we noticed that you were browsing our site but that you haven’t checket out yet. Please feel to contact our Customer Service team if you have any questions<br>',
-																							),
-																					),
-																				'attributes' =>
-																					array(
-																						'align'            => 'center',
-																						'background-color' => '#414141',
-																						'color'            => '#2C2A2A',
-																						'font-weight'      => 'normal',
-																						'border-radius'    => '3px',
-																						'padding'          => '0px 40px 24px 40px',
-																						'inner-padding'    => '10px 25px 10px 25px',
-																						'line-height'      => '1.75',
-																						'target'           => '_blank',
-																						'vertical-align'   => 'middle',
-																						'border'           => 'none',
-																						'text-align'       => 'center',
-																						'href'             => '#',
-																						'font-size'        => '16px',
-																						'font-style'       => 'normal',
-																						'font-family'      => 'Arial',
-																					),
-																				'children'   =>
-																					array(),
-																			),
-																		2 =>
-																			array(
-																				'type'       => 'button',
-																				'data'       =>
-																					array(
-																						'value' =>
-																							array(
-																								'content' => 'Shop Now',
-																							),
-																					),
-																				'attributes' =>
-																					array(
-																						'align'            => 'center',
-																						'background-color' => '#2C2A2A',
-																						'color'            => '#FFFFFF',
-																						'font-size'        => '15px',
-																						'font-weight'      => '500',
-																						'border-radius'    => '0px',
-																						'padding'          => '0px 25px 0px 25px',
-																						'inner-padding'    => '16px 38px 16px 38px',
-																						'line-height'      => '1',
-																						'target'           => '_blank',
-																						'vertical-align'   => 'middle',
-																						'border'           => 'none',
-																						'text-align'       => 'center',
-																						'href'             => '#',
-																						'font-style'       => 'normal',
-																						'font-family'      => 'Arial',
-																					),
-																				'children'   =>
-																					array(),
-																			),
-																	),
-															),
-														2 =>
-															array(
-																'type'       => 'advanced_spacer',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(),
-																	),
-																'attributes' =>
-																	array(
-																		'height'  => '20px',
-																		'padding' => '   ',
-																	),
-																'children'   =>
-																	array(),
-															),
-														3 =>
-															array(
-																'type'       => 'advanced_section',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(
-																				'noWrap' => false,
-																			),
-																	),
-																'attributes' =>
-																	array(
-																		'padding'             => '0px 0px 0px 0px',
-																		'background-repeat'   => 'repeat',
-																		'background-size'     => 'auto',
-																		'background-position' => 'top center',
-																		'border'              => 'none',
-																		'direction'           => 'ltr',
-																		'text-align'          => 'center',
-																		'background-color'    => '#ffffff',
-																	),
-																'children'   =>
-																	array(
-																		0 =>
-																			array(
-																				'type'       => 'advanced_column',
-																				'attributes' =>
-																					array(
-																						'width'            => '50%',
-																						'padding'          => '0px 0px 0px 0px',
-																						'background-color' => '#FFFFFF',
-																						'vertical-align'   => 'middle',
-																					),
-																				'data'       =>
-																					array(
-																						'value' =>
-																							array(),
-																					),
-																				'children'   =>
-																					array(
-																						0 =>
-																							array(
-																								'type'       => 'advanced_image',
-																								'data'       =>
-																									array(
-																										'value' =>
-																											array(),
-																									),
-																								'attributes' =>
-																									array(
-																										'align'                      => 'center',
-																										'height'                     => 'auto',
-																										'padding'                    => '20px 20px 20px 20px',
-																										'src'                        => $image_path . '/eugen-girl-img.png',
-																										'container-background-color' => '#ffffff',
-																									),
-																								'children'   =>
-																									array(),
-																							),
-																					),
-																			),
-																		1 =>
-																			array(
-																				'type'       => 'advanced_column',
-																				'attributes' =>
-																					array(
-																						'width'            => '50%',
-																						'padding'          => '20px 0px 20px 0px',
-																						'vertical-align'   => 'middle',
-																						'background-color' => '#ffffff',
-																					),
-																				'data'       =>
-																					array(
-																						'value' =>
-																							array(),
-																					),
-																				'children'   =>
-																					array(
-																						0 =>
-																							array(
-																								'type'       => 'advanced_text',
-																								'data'       =>
-																									array(
-																										'value' =>
-																											array(
-																												'content' => 'Multi-coloured Shawl',
-																											),
-																									),
-																								'attributes' =>
-																									array(
-																										'padding'     => '10px 20px 12px 20px',
-																										'align'       => 'left',
-																										'font-family' => 'Arial',
-																										'font-size'   => '22px',
-																										'line-height' => '1.45',
-																										'font-weight' => '500',
-																									),
-																								'children'   =>
-																									array(),
-																							),
-																						1 =>
-																							array(
-																								'type'       => 'advanced_text',
-																								'data'       =>
-																									array(
-																										'value' =>
-																											array(
-																												'content' => '$99.00',
-																											),
-																									),
-																								'attributes' =>
-																									array(
-																										'padding'       => '0px 20px 22px 20px',
-																										'align'         => 'left',
-																										'font-family'   => 'Arial',
-																										'font-size'     => '34px',
-																										'line-height'   => '1',
-																										'font-weight'   => '700',
-																										'color'         => '#2C2A2A',
-																										'inner-padding' => '   ',
-																									),
-																								'children'   =>
-																									array(),
-																							),
-																						2 =>
-																							array(
-																								'type'       => 'advanced_button',
-																								'data'       =>
-																									array(
-																										'value' =>
-																											array(
-																												'content' => 'Shop Now',
-																											),
-																									),
-																								'attributes' =>
-																									array(
-																										'align'            => 'left',
-																										'background-color' => '#2C2A2A',
-																										'color'            => '#ffffff',
-																										'font-weight'      => '500',
-																										'border-radius'    => '0px',
-																										'padding'          => '0px 20px 10px 20px',
-																										'inner-padding'    => '13px 28px 13px 28px',
-																										'line-height'      => '1.07',
-																										'target'           => '_blank',
-																										'vertical-align'   => 'middle',
-																										'border'           => 'none',
-																										'text-align'       => 'center',
-																										'href'             => '#',
-																										'font-family'      => 'Arial',
-																										'font-size'        => '14px',
-																									),
-																								'children'   =>
-																									array(),
-																							),
-																					),
-																			),
-																	),
-															),
-														4 =>
-															array(
-																'type'       => 'advanced_social',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(
-																				'elements' =>
-																					array(
-																						0 =>
-																							array(
-																								'href'    => '#',
-																								'target'  => '_blank',
-																								'src'     => $image_path . $pinterest,
-																								'content' => '',
-																							),
-																						1 =>
-																							array(
-																								'href'    => '#',
-																								'target'  => '_blank',
-																								'src'     => $image_path . $facebook,
-																								'content' => '',
-																							),
-																						2 =>
-																							array(
-																								'href'    => '',
-																								'target'  => '_blank',
-																								'src'     => $image_path . $instagram,
-																								'content' => '',
-																							),
-																						3 =>
-																							array(
-																								'href'    => '',
-																								'target'  => '_blank',
-																								'src'     => $image_path . $twitter,
-																								'content' => '',
-																							),
-																					),
-																			),
-																	),
-																'attributes' =>
-																	array(
-																		'align'         => 'center',
-																		'color'         => '#333333',
-																		'mode'          => 'horizontal',
-																		'font-size'     => '13px',
-																		'font-weight'   => 'normal',
-																		'border-radius' => '3px',
-																		'padding'       => '36px 25px 36px 25px',
-																		'inner-padding' => '4px 5px 4px 5px',
-																		'line-height'   => '22px',
-																		'text-padding'  => '4px 4px 4px 0px',
-																		'icon-padding'  => '0px',
-																		'icon-size'     => '40px',
-																	),
-																'children'   =>
-																	array(),
-															),
-														5 =>
-															array(
-																'type'       => 'advanced_divider',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(),
-																	),
-																'attributes' =>
-																	array(
-																		'align'        => 'center',
-																		'border-width' => '1px',
-																		'border-style' => 'solid',
-																		'border-color' => '#E5E7F2',
-																		'padding'      => '0px 0px 0px 0px',
-																	),
-																'children'   =>
-																	array(),
-															),
-														6 =>
-															array(
-																'type'       => 'advanced_text',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(
-																				'content' => '120 Market St #45689, New York, CA10010 <br>
-																			<u><b>Visit Us</b></u> | <u><b>Contact Us</b></u> | <b><a href="{{link.preference}}" target="_blank" style="color: inherit; text-decoration: underline;">Email Preference</a></b>| <b><a href="{{link.unsubscribe}}" target="_blank" style="color: inherit; text-decoration: underline;">Unsubscribe</a></b>',
-																			),
-																	),
-																'attributes' =>
-																	array(
-																		'padding'     => '36px 25px 12px 25px',
-																		'align'       => 'center',
-																		'color'       => '#8189A9',
-																		'line-height' => '1.47',
-																		'font-size'   => '15px',
-																		'font-family' => 'Arial',
-																		'font-weight' => '400',
-																	),
-																'children'   =>
-																	array(),
-															),
-													),
-											),
-									),
-							),
-					),
+						'content' => [
+							'type' => 'page',
+							'data' => [
+								'value' => [
+									'breakpoint' => '480px',
+									'headAttributes' => '',
+									'font-size' => '14px',
+									'line-height' => '1.7',
+									'headStyles' => [
+									],
+									'fonts' => [
+									],
+									'responsive' => true,
+									'font-family' => 'lucida Grande,Verdana,Microsoft YaHei',
+									'text-color' => '#000000',
+								],
+							],
+							'attributes' => [
+								'background-color' => '#ececec',
+								'width' => '600px',
+								'css-class' => 'mjml-body',
+							],
+							'children' => [
+								0 => [
+									'type' => 'advanced_wrapper',
+									'data' => [
+										'value' => [
+										],
+									],
+									'attributes' => [
+										'background-color' => '#F4F5FB',
+										'padding' => '24px 24px 40px 24px',
+										'border' => 'none',
+										'direction' => 'ltr',
+										'text-align' => 'center',
+									],
+									'children' => [
+										0 => [
+											'type' => 'advanced_image',
+											'data' => [
+												'value' => [
+												],
+											],
+											'attributes' => [
+												'align' => 'center',
+												'height' => 'auto',
+												'padding' => '0px 0px 20px 0px',
+												'src' => $image_path . 'your-logo.png',
+												'width' => '100%',
+												'href' => '#',
+											],
+											'children' => [
+											],
+										],
+										1 => [
+											'type' => 'advanced_hero',
+											'data' => [
+												'value' => [
+												],
+											],
+											'attributes' => [
+												'background-color' => '#fff',
+												'background-position' => 'center center',
+												'mode' => 'fluid-height',
+												'padding' => '36px 70px 40px 70px',
+												'vertical-align' => 'top',
+												'background-url' => '',
+											],
+											'children' => [
+												0 => [
+													'type' => 'advanced_image',
+													'data' => [
+														'value' => [
+														],
+													],
+													'attributes' => [
+														'align' => 'center',
+														'height' => 'auto',
+														'padding' => '0px 0px 0px 0px',
+														'src' => $image_path . 'password.png',
+													],
+													'children' => [
+													],
+												],
+												1 => [
+													'type' => 'text',
+													'data' => [
+														'value' => [
+															'content' => 'Forgot Your Password?',
+														],
+													],
+													'attributes' => [
+														'padding' => '40px 0px 10px 0px',
+														'align' => 'center',
+														'color' => '#0E1D3F',
+														'font-size' => '34px',
+														'line-height' => '1',
+														'font-weight' => '700',
+														'font-family' => 'Lato',
+													],
+													'children' => [
+													],
+												],
+												2 => [
+													'type' => 'text',
+													'data' => [
+														'value' => [
+															'content' => 'Not to worry, Let’s you a new password',
+														],
+													],
+													'attributes' => [
+														'align' => 'center',
+														'background-color' => '#414141',
+														'color' => '#878792',
+														'font-weight' => '400',
+														'border-radius' => '3px',
+														'padding' => '0px 0px 0px 0px',
+														'inner-padding' => '10px 25px 10px 25px',
+														'line-height' => '1.75',
+														'target' => '_blank',
+														'vertical-align' => 'middle',
+														'border' => 'none',
+														'text-align' => 'center',
+														'href' => '#',
+														'font-size' => '16px',
+														'font-family' => 'Lato',
+													],
+													'children' => [
+													],
+												],
+												3 => [
+													'type' => 'advanced_button',
+													'data' => [
+														'value' => [
+															'content' => 'Reseat Password',
+														],
+													],
+													'attributes' => [
+														'align' => 'center',
+														'font-family' => 'Lato',
+														'background-color' => '#0E1D3F',
+														'color' => '#ffffff',
+														'font-weight' => '600',
+														'font-style' => 'normal',
+														'border-radius' => '100px',
+														'padding' => '38px 25px 0px 25px',
+														'inner-padding' => '17px 30px 17px 30px',
+														'font-size' => '15px',
+														'line-height' => '1.2',
+														'target' => '_blank',
+														'vertical-align' => 'middle',
+														'border' => 'none',
+														'text-align' => 'center',
+														'letter-spacing' => 'normal',
+														'href' => '#',
+													],
+													'children' => [
+													],
+												],
+											],
+										],
+										2 => [
+											'type' => 'advanced_section',
+											'data' => [
+												'value' => [
+													'noWrap' => false,
+												],
+											],
+											'attributes' => [
+												'background-color' => '#ffffff',
+												'padding' => '0px 0px 0px 0px',
+												'background-repeat' => 'repeat',
+												'background-size' => 'auto',
+												'background-position' => 'top center',
+												'border' => 'none',
+												'direction' => 'ltr',
+												'text-align' => 'center',
+											],
+											'children' => [
+												0 => [
+													'type' => 'advanced_column',
+													'attributes' => [
+														'width' => [
+															0 => '25%',
+															1 => '25%',
+															2 => '25%',
+															3 => '25%',
+														],
+													],
+													'data' => [
+														'value' => [
+														],
+													],
+													'children' => [
+														0 => [
+															'type' => 'advanced_divider',
+															'data' => [
+																'value' => [
+																],
+															],
+															'attributes' => [
+																'align' => 'center',
+																'border-width' => '1px',
+																'border-style' => 'solid',
+																'border-color' => '#E5E7F2',
+																'padding' => '1px 0px 1px 0px',
+															],
+															'children' => [
+															],
+														],
+														1 => [
+															'type' => 'advanced_text',
+															'data' => [
+																'value' => [
+																	'content' => 'If you ignore this message, your password won’t be changed',
+																],
+															],
+															'attributes' => [
+																'padding' => '20px 25px 20px 25px',
+																'align' => 'center',
+																'font-family' => 'Lato',
+																'font-size' => '15px',
+																'font-weight' => '400',
+																'line-height' => '1.2',
+																'letter-spacing' => 'normal',
+																'color' => '#878792',
+															],
+															'children' => [
+															],
+														],
+													],
+												],
+											],
+										],
+										3 => [
+											'type' => 'advanced_spacer',
+											'data' => [
+												'value' => [
+												],
+											],
+											'attributes' => [
+												'height' => '20px',
+												'padding' => '   ',
+											],
+											'children' => [
+											],
+										],
+										4 => [
+											'type' => 'advanced_section',
+											'data' => [
+												'value' => [
+													'noWrap' => false,
+												],
+											],
+											'attributes' => [
+												'background-color' => '#ffffff',
+												'padding' => '30px 40px 30px 40px',
+												'background-repeat' => 'repeat',
+												'background-size' => 'auto',
+												'background-position' => 'top center',
+												'border' => '',
+												'direction' => 'ltr',
+												'text-align' => 'center',
+											],
+											'children' => [
+												0 => [
+													'type' => 'advanced_column',
+													'attributes' => [
+														'width' => '20%',
+														'padding' => '0px 0px 0px 0px',
+													],
+													'data' => [
+														'value' => [
+														],
+													],
+													'children' => [
+														0 => [
+															'type' => 'advanced_image',
+															'data' => [
+																'value' => [
+																],
+															],
+															'attributes' => [
+																'align' => 'center',
+																'height' => 'auto',
+																'padding' => '0px 0px 0px 0px',
+																'src' => $image_path . 'call-one.png',
+																'width' => '100%',
+															],
+															'children' => [
+															],
+														],
+													],
+												],
+												1 => [
+													'type' => 'advanced_column',
+													'attributes' => [
+														'width' => '80%',
+														'padding' => '0px 0px 0px 0px',
+													],
+													'data' => [
+														'value' => [
+														],
+													],
+													'children' => [
+														0 => [
+															'type' => 'advanced_text',
+															'data' => [
+																'value' => [
+																	'content' => 'Call',
+																],
+															],
+															'attributes' => [
+																'padding' => '0px 25px 10px 25px',
+																'align' => 'left',
+																'font-family' => 'Lato',
+																'font-size' => '24px',
+																'font-weight' => '700',
+																'line-height' => '1',
+																'letter-spacing' => 'normal',
+																'color' => '#0E1D3F',
+															],
+															'children' => [
+															],
+														],
+														1 => [
+															'type' => 'advanced_text',
+															'data' => [
+																'value' => [
+																	'content' => '(875) 778-89545',
+																],
+															],
+															'attributes' => [
+																'padding' => '0px 25px 10px 25px',
+																'align' => 'left',
+																'font-family' => 'Arial',
+																'font-size' => '16px',
+																'font-weight' => '400',
+																'line-height' => '1.7',
+																'letter-spacing' => 'normal',
+																'color' => '#878792',
+															],
+															'children' => [
+															],
+														],
+													],
+												],
+											],
+										],
+										5 => [
+											'type' => 'advanced_spacer',
+											'data' => [
+												'value' => [
+												],
+											],
+											'attributes' => [
+												'height' => '16px',
+												'padding' => '   ',
+											],
+											'children' => [
+											],
+										],
+										6 => [
+											'type' => 'advanced_section',
+											'data' => [
+												'value' => [
+													'noWrap' => false,
+												],
+											],
+											'attributes' => [
+												'background-color' => '#ffffff',
+												'padding' => '30px 40px 30px 40px',
+												'background-repeat' => 'repeat',
+												'background-size' => 'auto',
+												'background-position' => 'top center',
+												'border' => '',
+												'direction' => 'ltr',
+												'text-align' => 'center',
+											],
+											'children' => [
+												0 => [
+													'type' => 'advanced_column',
+													'attributes' => [
+														'width' => '20%',
+														'padding' => '0px 0px 0px 0px',
+													],
+													'data' => [
+														'value' => [
+														],
+													],
+													'children' => [
+														0 => [
+															'type' => 'advanced_image',
+															'data' => [
+																'value' => [
+																],
+															],
+															'attributes' => [
+																'align' => 'center',
+																'height' => 'auto',
+																'padding' => '0px 0px 0px 0px',
+																'src' => $image_path . 'reply-one.png',
+																'width' => '100%',
+															],
+															'children' => [
+															],
+														],
+													],
+												],
+												1 => [
+													'type' => 'advanced_column',
+													'attributes' => [
+														'width' => '80%',
+														'padding' => '0px 0px 0px 0px',
+													],
+													'data' => [
+														'value' => [
+														],
+													],
+													'children' => [
+														0 => [
+															'type' => 'advanced_text',
+															'data' => [
+																'value' => [
+																	'content' => 'Reply',
+																],
+															],
+															'attributes' => [
+																'padding' => '0px 25px 10px 25px',
+																'align' => 'left',
+																'font-family' => 'Lato',
+																'font-size' => '24px',
+																'font-weight' => '700',
+																'line-height' => '1',
+																'letter-spacing' => 'normal',
+																'color' => '#0E1D3F',
+															],
+															'children' => [
+															],
+														],
+														1 => [
+															'type' => 'advanced_text',
+															'data' => [
+																'value' => [
+																	'content' => 'support@gmail.com',
+																],
+															],
+															'attributes' => [
+																'padding' => '0px 25px 10px 25px',
+																'align' => 'left',
+																'font-family' => 'Arial',
+																'font-size' => '16px',
+																'font-weight' => '400',
+																'line-height' => '1.7',
+																'letter-spacing' => 'normal',
+																'color' => '#878792',
+															],
+															'children' => [
+															],
+														],
+													],
+												],
+											],
+										],
+										7 => [
+											'type' => 'advanced_divider',
+											'data' => [
+												'value' => [
+												],
+											],
+											'attributes' => [
+												'align' => 'center',
+												'border-width' => '1px',
+												'border-style' => 'solid',
+												'border-color' => 'EBEBEB',
+												'padding' => '0px 40px 0px 40px',
+												'container-background-color' => '#fff',
+											],
+											'children' => [
+											],
+										],
+										8 => [
+											'type' => 'advanced_divider',
+											'data' => [
+												'value' => [
+												],
+											],
+											'attributes' => [
+												'align' => 'center',
+												'border-width' => '1px',
+												'border-style' => 'solid',
+												'border-color' => 'EBEBEB',
+												'padding' => '1px 40px 0px 40px',
+												'container-background-color' => '#fff',
+											],
+											'children' => [
+											],
+										],
+										9 => [
+											'type' => 'advanced_social',
+											'data' => [
+												'value' => [
+													'elements' => [
+														0 => [
+															'href' => '#',
+															'target' => '_blank',
+															'src' => $image_path . $pinterest,
+															'content' => '',
+														],
+														1 => [
+															'href' => '#',
+															'target' => '_blank',
+															'src' => $image_path . $facebook,
+															'content' => '',
+														],
+														2 => [
+															'href' => '',
+															'target' => '_blank',
+															'src' => $image_path . $instagram,
+															'content' => '',
+														],
+														3 => [
+															'href' => '',
+															'target' => '_blank',
+															'src' => $image_path . $twitter,
+															'content' => '',
+														],
+													],
+												],
+											],
+											'attributes' => [
+												'align' => 'center',
+												'color' => '#333333',
+												'mode' => 'horizontal',
+												'font-size' => '13px',
+												'font-weight' => 'normal',
+												'border-radius' => '3px',
+												'padding' => '36px 25px 36px 25px',
+												'inner-padding' => '4px 5px 4px 5px',
+												'line-height' => '22px',
+												'text-padding' => '4px 4px 4px 0px',
+												'icon-padding' => '0px',
+												'icon-size' => '40px',
+											],
+											'children' => [
+											],
+										],
+										10 => [
+											'type' => 'advanced_divider',
+											'data' => [
+												'value' => [
+												],
+											],
+											'attributes' => [
+												'align' => 'center',
+												'border-width' => '1px',
+												'border-style' => 'solid',
+												'border-color' => '#E2E3EC',
+												'padding' => '0px 0px 0px 0px',
+											],
+											'children' => [
+											],
+										],
+										11 => [
+											'type' => 'advanced_text',
+											'data' => [
+												'value' => [
+													'content' => 'No longer want to be Mail Mint friends?<br>&nbsp;<a href="{{link.preference}}" target="_blank" style="color: inherit; text-decoration: underline;" tabindex="-1">Email Preference</a>&nbsp; |&nbsp;&nbsp;<a href="{{link.unsubscribe}}" target="_blank" style="color: inherit; text-decoration: underline;" tabindex="-1">Unsubscribe</a><b><br></b>',
+												],
+											],
+											'attributes' => [
+												'padding' => '36px 25px 12px 25px',
+												'align' => 'center',
+												'color' => 'rgba(135, 135, 146, 1)',
+												'line-height' => '1.47',
+												'font-size' => '15px',
+												'font-family' => 'Lato',
+												'font-weight' => '400',
+											],
+											'children' => [
+											],
+										],
+										12 => [
+											'type' => 'advanced_text',
+											'data' => [
+												'value' => [
+													'content' => '© 2022 {{business.name}}, {{business.address}}',
+												],
+											],
+											'attributes' => [
+												'padding' => '10px 35px 10px 35px',
+												'align' => 'center',
+												'font-family' => 'Lato',
+												'font-size' => '14px',
+												'font-weight' => '400',
+												'line-height' => '1.7',
+												'letter-spacing' => 'normal',
+												'color' => 'rgba(135, 135, 146, 1)',
+											],
+											'children' => [
+											],
+										],
+									],
+								],
+							],
+						],
+					],
 					'html_content'    => '',
-					'thumbnail_image' => $image_path . '/thumbnails/see-something-you-like.jpg',
+					'thumbnail_image' => $image_path . '/thumbnails/password-reset.png',
 				),
 				array(
 					'id'              => 4,
-					'is_pro'          => false,
-					'title'           => 'Order Received',
-					'json_content'    => array(
-						'subject'  => 'Welcome to MINT CRM email',
-						'subTitle' => 'Nice to meet you!',
-						'content'  =>
-							array(
-								'type'       => 'page',
-								'data'       =>
-									array(
-										'value' =>
-											array(
-												'breakpoint'     => '480px',
-												'headAttributes' => '',
-												'font-size'      => '14px',
-												'line-height'    => '1.7',
-												'headStyles'     =>
-													array(),
-												'fonts'          =>
-													array(),
-												'responsive'     => true,
-												'font-family'    => 'lucida Grande,Verdana,Microsoft YaHei',
-												'text-color'     => '#000000',
-											),
-									),
-								'attributes' =>
-									array(
-										'background-color' => '#ececec',
-										'width'            => '600px',
-										'css-class'        => 'mjml-body',
-									),
-								'children'   =>
-									array(
-										0 =>
-											array(
-												'type'       => 'advanced_wrapper',
-												'data'       =>
-													array(
-														'value' =>
-															array(),
-													),
-												'attributes' =>
-													array(
-														'padding'          => '24px 24px 48px 24px',
-														'border'           => 'none',
-														'direction'        => 'ltr',
-														'text-align'       => 'center',
-														'background-color' => '#F4F5FB',
-													),
-												'children'   =>
-													array(
-														0 =>
-															array(
-																'type'       => 'advanced_hero',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(),
-																	),
-																'attributes' =>
-																	array(
-																		'background-color'    => '#eb4c50',
-																		'background-position' => 'center center',
-																		'mode'                => 'fluid-height',
-																		'padding'             => '73px 0px 73px 0px',
-																		'vertical-align'      => 'top',
-																		'background-url'      => '',
-																	),
-																'children'   =>
-																	array(
-																		0 =>
-																			array(
-																				'type'       => 'advanced_image',
-																				'data'       =>
-																					array(
-																						'value' =>
-																							array(),
-																					),
-																				'attributes' =>
-																					array(
-																						'align'   => 'center',
-																						'height'  => 'auto',
-																						'padding' => '0px 0px 0px 0px',
-																						'src'     => $image_path . '/speed-hero-logo.png',
-																						'width'   => '100%',
-																					),
-																				'children'   =>
-																					array(),
-																			),
-																		1 =>
-																			array(
-																				'type'       => 'text',
-																				'data'       =>
-																					array(
-																						'value' =>
-																							array(
-																								'content' => 'That was Speed!',
-																							),
-																					),
-																				'attributes' =>
-																					array(
-																						'padding'     => '30px 25px 18px 25px',
-																						'align'       => 'center',
-																						'color'       => '#ffffff',
-																						'font-size'   => '36px',
-																						'line-height' => '1',
-																						'font-family' => 'Arial',
-																						'font-weight' => '600',
-																						'font-style'  => 'normal',
-																					),
-																				'children'   =>
-																					array(),
-																			),
-																		2 =>
-																			array(
-																				'type'       => 'text',
-																				'data'       =>
-																					array(
-																						'value' =>
-																							array(
-																								'content' => 'Thanks for using Speed Checkout to place your order with <b>Coffee House</b> on July 14, 2022!<br>',
-																							),
-																					),
-																				'attributes' =>
-																					array(
-																						'align'            => 'center',
-																						'background-color' => '#414141',
-																						'color'            => '#ffffff',
-																						'font-weight'      => 'normal',
-																						'border-radius'    => '3px',
-																						'padding'          => '0px 40px 0px 40px',
-																						'inner-padding'    => '10px 25px 10px 25px',
-																						'line-height'      => '1.63',
-																						'target'           => '_blank',
-																						'vertical-align'   => 'middle',
-																						'border'           => 'none',
-																						'text-align'       => 'center',
-																						'href'             => '#',
-																						'font-size'        => '14px',
-																						'font-family'      => 'Arial',
-																					),
-																				'children'   =>
-																					array(),
-																			),
-																	),
-															),
-														1 =>
-															array(
-																'type'       => 'advanced_spacer',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(),
-																	),
-																'attributes' =>
-																	array(
-																		'height'  => '30px',
-																		'padding' => '   ',
-																	),
-																'children'   =>
-																	array(),
-															),
-														2 =>
-															array(
-																'type'       => 'advanced_section',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(
-																				'noWrap' => false,
-																			),
-																	),
-																'attributes' =>
-																	array(
-																		'padding'             => '40px 40px 16px 40px',
-																		'background-repeat'   => 'repeat',
-																		'background-size'     => 'auto',
-																		'background-position' => 'top center',
-																		'border'              => 'none',
-																		'direction'           => 'ltr',
-																		'text-align'          => 'center',
-																		'background-color'    => '#ffffff',
-																	),
-																'children'   =>
-																	array(
-																		0 =>
-																			array(
-																				'type'       => 'advanced_column',
-																				'attributes' =>
-																					array(
-																						'width'          => '45%',
-																						'padding'        => '0px 0px 0px 0px',
-																						'vertical-align' => 'middle',
-																					),
-																				'data'       =>
-																					array(
-																						'value' =>
-																							array(),
-																					),
-																				'children'   =>
-																					array(
-																						0 =>
-																							array(
-																								'type'       => 'advanced_text',
-																								'data'       =>
-																									array(
-																										'value' =>
-																											array(
-																												'content' => 'Hi Aaron Mathieu,',
-																											),
-																									),
-																								'attributes' =>
-																									array(
-																										'padding'     => '10px 0px 0px 0px',
-																										'align'       => 'left',
-																										'color'       => '#2C2A2A',
-																										'font-family' => 'Arial',
-																										'font-size'   => '24px',
-																										'line-height' => '1',
-																										'font-weight' => '500',
-																									),
-																								'children'   =>
-																									array(),
-																							),
-																					),
-																			),
-																		1 =>
-																			array(
-																				'type'       => 'advanced_column',
-																				'attributes' =>
-																					array(
-																						'width'          => '55%',
-																						'padding'        => '0px 0px 0px 0px',
-																						'background-url' => '',
-																						'vertical-align' => 'middle',
-																					),
-																				'data'       =>
-																					array(
-																						'value' =>
-																							array(),
-																					),
-																				'children'   =>
-																					array(
-																						0 =>
-																							array(
-																								'type'       => 'advanced_image',
-																								'data'       =>
-																									array(
-																										'value' =>
-																											array(),
-																									),
-																								'attributes' =>
-																									array(
-																										'align'   => 'left',
-																										'height'  => 'auto',
-																										'padding' => '0px 0px 0px 0px',
-																										'src'     => $image_path . '/hey-gesture.png',
-																										'width'   => '20px',
-																									),
-																								'children'   =>
-																									array(),
-																							),
-																					),
-																			),
-																	),
-															),
-														3 =>
-															array(
-																'type'       => 'advanced_section',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(
-																				'noWrap' => false,
-																			),
-																	),
-																'attributes' =>
-																	array(
-																		'padding'             => '0px 40px 0px 40px',
-																		'background-repeat'   => 'repeat',
-																		'background-size'     => 'auto',
-																		'background-position' => 'top center',
-																		'border'              => 'none',
-																		'direction'           => 'ltr',
-																		'text-align'          => 'center',
-																		'background-color'    => '#ffffff',
-																	),
-																'children'   =>
-																	array(
-																		0 =>
-																			array(
-																				'type'       => 'advanced_column',
-																				'attributes' =>
-																					array(
-																						'width'   => '70%',
-																						'padding' => '0px 0px 0px 0px',
-																					),
-																				'data'       =>
-																					array(
-																						'value' =>
-																							array(),
-																					),
-																				'children'   =>
-																					array(
-																						0 =>
-																							array(
-																								'type'       => 'advanced_text',
-																								'data'       =>
-																									array(
-																										'value' =>
-																											array(
-																												'content' => 'Thank you for using Speed. You\'ll get an order confirmation shortly with your receipt.',
-																											),
-																									),
-																								'attributes' =>
-																									array(
-																										'padding'     => '0px 0px 0px 0px',
-																										'align'       => 'left',
-																										'font-weight' => '400',
-																										'font-family' => 'Arial',
-																										'font-size'   => '16px',
-																										'line-height' => '1.63',
-																										'color'       => '#8189A9',
-																									),
-																								'children'   =>
-																									array(),
-																							),
-																					),
-																			),
-																		1 =>
-																			array(
-																				'type'       => 'advanced_column',
-																				'attributes' =>
-																					array(
-																						'width'   => '30%',
-																						'padding' => '0px 0px 0px 0px',
-																					),
-																				'data'       =>
-																					array(
-																						'value' =>
-																							array(
-																								'content' => ' ',
-																							),
-																					),
-																				'children'   =>
-																					array(),
-																			),
-																	),
-															),
-														4 =>
-															array(
-																'type'       => 'advanced_button',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(
-																				'content' => 'View Your Order',
-																			),
-																	),
-																'attributes' =>
-																	array(
-																		'align'                      => 'center',
-																		'background-color'           => ' linear-gradient(92.94deg, #EA4C4F 13.47%, #FFB864 110.32%);',
-																		'color'                      => '#ffffff',
-																		'font-weight'                => '600',
-																		'border-radius'              => '100px',
-																		'padding'                    => '30px 25px 40px 25px',
-																		'inner-padding'              => '17px 35px 17px 35px',
-																		'line-height'                => '1',
-																		'target'                     => '_blank',
-																		'vertical-align'             => 'middle',
-																		'border'                     => 'none',
-																		'text-align'                 => 'center',
-																		'href'                       => '#',
-																		'container-background-color' => '#ffffff',
-																		'font-family'                => 'Arial',
-																		'font-size'                  => '15px',
-																		'letter-spacing'             => '',
-																	),
-																'children'   =>
-																	array(),
-															),
-														5 =>
-															array(
-																'type'       => 'advanced_social',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(
-																				'elements' =>
-																					array(
-																						0 =>
-																							array(
-																								'href'    => '#',
-																								'target'  => '_blank',
-																								'src'     => $image_path . $pinterest,
-																								'content' => '',
-																							),
-																						1 =>
-																							array(
-																								'href'    => '#',
-																								'target'  => '_blank',
-																								'src'     => $image_path . $facebook,
-																								'content' => '',
-																							),
-																						2 =>
-																							array(
-																								'href'    => '',
-																								'target'  => '_blank',
-																								'src'     => $image_path . $instagram,
-																								'content' => '',
-																							),
-																						3 =>
-																							array(
-																								'href'    => '',
-																								'target'  => '_blank',
-																								'src'     => $image_path . $twitter,
-																								'content' => '',
-																							),
-																					),
-																			),
-																	),
-																'attributes' =>
-																	array(
-																		'align'         => 'center',
-																		'color'         => '#333333',
-																		'mode'          => 'horizontal',
-																		'font-size'     => '13px',
-																		'font-weight'   => 'normal',
-																		'border-radius' => '3px',
-																		'padding'       => '36px 25px 36px 25px',
-																		'inner-padding' => '4px 5px 4px 5px',
-																		'line-height'   => '22px',
-																		'text-padding'  => '4px 4px 4px 0px',
-																		'icon-padding'  => '0px',
-																		'icon-size'     => '40px',
-																	),
-																'children'   =>
-																	array(),
-															),
-														6 =>
-															array(
-																'type'       => 'advanced_divider',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(),
-																	),
-																'attributes' =>
-																	array(
-																		'align'        => 'center',
-																		'border-width' => '1px',
-																		'border-style' => 'solid',
-																		'border-color' => '#E5E7F2',
-																		'padding'      => '0px 0px 0px 0px',
-																	),
-																'children'   =>
-																	array(),
-															),
-														7 =>
-															array(
-																'type'       => 'advanced_text',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(
-																				'content' => 'Speed, 120 Market St #45689, New York, CA10010',
-																			),
-																	),
-																'attributes' =>
-																	array(
-																		'padding'     => '36px 25px 12px 25px',
-																		'align'       => 'center',
-																		'color'       => '#8189A9',
-																		'line-height' => '1.47',
-																		'font-size'   => '15px',
-																		'font-family' => 'Arial',
-																		'font-weight' => '400',
-																	),
-																'children'   =>
-																	array(),
-															),
-														8 =>
-															array(
-																'type'       => 'advanced_text',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(
-																				'content' => '<u><b>Contact Us</b></u> | <b><a href="{{link.preference}}" target="_blank" style="color: inherit; text-decoration: underline;">Email Preference</a></b> | <b><a href="{{link.unsubscribe}}" target="_blank" style="color: inherit; text-decoration: underline;">Unsubscribe</a></b>',
-																			),
-																	),
-																'attributes' =>
-																	array(
-																		'padding'     => '0px 25px 0px 25px',
-																		'align'       => 'center',
-																		'color'       => '#8189A9',
-																		'font-family' => 'Arial',
-																		'line-height' => '1.21',
-																		'font-size'   => '14px',
-																		'font-style'  => 'normal',
-																	),
-																'children'   =>
-																	array(),
-															),
-													),
-											),
-									),
-							),
-					),
+					'is_pro'          => true,
+					'title'           => 'Coming Soon!',
+					'json_content'    => [],
 					'html_content'    => '',
-					'thumbnail_image' => $image_path . '/thumbnails/that-was-speed.jpg',
+					'thumbnail_image' => $image_path . '/thumbnails/coming-soon.png',
 				),
 				array(
 					'id'              => 5,
 					'is_pro'          => false,
-					'title'           => 'Welcome Email',
-					'json_content'    => array(
-						'subject'  => 'Welcome to MINT CRM email',
+					'title'           => 'Product Suggestion',
+					'json_content'    => [
+						'subject' => 'Welcome to MINT CRM email',
 						'subTitle' => 'Nice to meet you!',
-						'content'  =>
-							array(
-								'type'       => 'page',
-								'data'       =>
-									array(
-										'value' =>
-											array(
-												'breakpoint'     => '480px',
-												'headAttributes' => '',
-												'font-size'      => '14px',
-												'line-height'    => '1.7',
-												'headStyles'     =>
-													array(),
-												'fonts'          =>
-													array(),
-												'responsive'     => true,
-												'font-family'    => 'lucida Grande,Verdana,Microsoft YaHei',
-												'text-color'     => '#000000',
-											),
-									),
-								'attributes' =>
-									array(
-										'background-color' => '#ececec',
-										'width'            => '600px',
-										'css-class'        => 'mjml-body',
-									),
-								'children'   =>
-									array(
-										0 =>
-											array(
-												'type'       => 'advanced_wrapper',
-												'data'       =>
-													array(
-														'value' =>
-															array(),
-													),
-												'attributes' =>
-													array(
-														'padding'          => '20px 24px 48px 24px',
-														'border'           => 'none',
-														'direction'        => 'ltr',
-														'text-align'       => 'center',
-														'background-color' => '#F4F5FB',
-														'background-url'   => '',
-													),
-												'children'   =>
-													array(
-														0  =>
-															array(
-																'type'       => 'advanced_image',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(),
-																	),
-																'attributes' =>
-																	array(
-																		'align'   => 'center',
-																		'height'  => 'auto',
-																		'padding' => '0px 0px 20px 0px',
-																		'src'     => $image_path . '/boom-logo.png',
-																		'width'   => '46px',
-																	),
-																'children'   =>
-																	array(),
-															),
-														1  =>
-															array(
-																'type'       => 'advanced_hero',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(),
-																	),
-																'attributes' =>
-																	array(
-																		'background-color'    => '#ffffff',
-																		'background-position' => 'center center',
-																		'mode'                => 'fluid-height',
-																		'padding'             => '40px 40px 45px 40px',
-																		'vertical-align'      => 'top',
-																		'background-url'      => '',
-																	),
-																'children'   =>
-																	array(
-																		0 =>
-																			array(
-																				'type'       => 'text',
-																				'data'       =>
-																					array(
-																						'value' =>
-																							array(
-																								'content' => 'Welcome to Boom',
-																							),
-																					),
-																				'attributes' =>
-																					array(
-																						'padding'     => '0px 5px 14px 5px',
-																						'align'       => 'center',
-																						'color'       => '#2C2A2A',
-																						'font-size'   => '30px',
-																						'line-height' => '1.2',
-																						'font-family' => 'Arial',
-																						'font-weight' => '600',
-																					),
-																				'children'   =>
-																					array(),
-																			),
-																		1 =>
-																			array(
-																				'type'       => 'text',
-																				'data'       =>
-																					array(
-																						'value' =>
-																							array(
-																								'content' => 'Here are the details to get started with your new Boom workspace, along with useful tips and instructions.<br>',
-																							),
-																					),
-																				'attributes' =>
-																					array(
-																						'align'            => 'center',
-																						'background-color' => '#414141',
-																						'color'            => '#8189A9',
-																						'font-weight'      => 'normal',
-																						'border-radius'    => '3px',
-																						'padding'          => '0px 0px 37px 0px',
-																						'inner-padding'    => '10px 25px 10px 25px',
-																						'line-height'      => '1.75',
-																						'target'           => '_blank',
-																						'vertical-align'   => 'middle',
-																						'border'           => 'none',
-																						'text-align'       => 'center',
-																						'href'             => '#',
-																						'font-size'        => '16px',
-																						'font-family'      => 'Arial',
-																					),
-																				'children'   =>
-																					array(),
-																			),
-																		2 =>
-																			array(
-																				'type'       => 'advanced_image',
-																				'data'       =>
-																					array(
-																						'value' =>
-																							array(),
-																					),
-																				'attributes' =>
-																					array(
-																						'align'   => 'center',
-																						'height'  => 'auto',
-																						'padding' => '0px 0px 0px 0px',
-																						'src'     => $image_path . '/boom-hero.png',
-																					),
-																				'children'   =>
-																					array(),
-																			),
-																	),
-															),
-														2  =>
-															array(
-																'type'       => 'advanced_spacer',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(),
-																	),
-																'attributes' =>
-																	array(
-																		'height'  => '24px',
-																		'padding' => '   ',
-																	),
-																'children'   =>
-																	array(),
-															),
-														3  =>
-															array(
-																'type'       => 'advanced_text',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(
-																				'content' => 'Tips To Get Started',
-																			),
-																	),
-																'attributes' =>
-																	array(
-																		'padding'                    => '40px 25px 32px 25px',
-																		'align'                      => 'center',
-																		'container-background-color' => '#ffffff',
-																		'font-family'                => 'Arial',
-																		'font-size'                  => '26px',
-																		'line-height'                => '1.38',
-																		'font-style'                 => 'normal',
-																		'color'                      => '#2C2A2A',
-																		'font-weight'                => '600',
-																	),
-																'children'   =>
-																	array(),
-															),
-														4  =>
-															array(
-																'type'       => 'advanced_section',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(
-																				'noWrap' => false,
-																			),
-																	),
-																'attributes' =>
-																	array(
-																		'padding'             => '0px 0px 0px 0px',
-																		'background-repeat'   => 'repeat',
-																		'background-size'     => 'auto',
-																		'background-position' => 'top center',
-																		'border'              => 'none',
-																		'direction'           => 'ltr',
-																		'text-align'          => 'center',
-																	),
-																'children'   =>
-																	array(
-																		0 =>
-																			array(
-																				'type'       => 'advanced_column',
-																				'attributes' =>
-																					array(
-																						'width'            =>
-																							array(
-																								0 => '25%',
-																								1 => '25%',
-																								2 => '25%',
-																								3 => '25%',
-																							),
-																						'padding'          => '0px 40px 0px 40px',
-																						'background-color' => '#ffffff',
-																					),
-																				'data'       =>
-																					array(
-																						'value' =>
-																							array(),
-																					),
-																				'children'   =>
-																					array(
-																						0 =>
-																							array(
-																								'type'       => 'advanced_image',
-																								'data'       =>
-																									array(
-																										'value' =>
-																											array(),
-																									),
-																								'attributes' =>
-																									array(
-																										'align'   => 'left',
-																										'height'  => 'auto',
-																										'padding' => '0px 0px 0px 0px',
-																										'src'     => $image_path . '/invite-icon.png',
-																										'width'   => '70px',
-																									),
-																								'children'   =>
-																									array(),
-																							),
-																						1 =>
-																							array(
-																								'type'       => 'advanced_text',
-																								'data'       =>
-																									array(
-																										'value' =>
-																											array(
-																												'content' => 'Invite Teammates',
-																											),
-																									),
-																								'attributes' =>
-																									array(
-																										'padding'     => '24px 0px 10px 0px',
-																										'align'       => 'left',
-																										'font-family' => 'Arial',
-																										'font-size'   => '18px',
-																										'line-height' => '1.11',
-																										'font-weight' => '600',
-																										'color'       => '#2C2A2A',
-																									),
-																								'children'   =>
-																									array(),
-																							),
-																						2 =>
-																							array(
-																								'type'       => 'advanced_text',
-																								'data'       =>
-																									array(
-																										'value' =>
-																											array(
-																												'content' => 'Invite everyone that\'s part of your team and organize your work in one place.',
-																											),
-																									),
-																								'attributes' =>
-																									array(
-																										'padding'     => '0px 40px 40px 0px',
-																										'align'       => 'left',
-																										'font-size'   => '16px',
-																										'line-height' => '1.63',
-																										'font-family' => 'Arial',
-																										'color'       => '#8189A9',
-																										'font-weight' => '400',
-																									),
-																								'children'   =>
-																									array(),
-																							),
-																						3 =>
-																							array(
-																								'type'       => 'advanced_divider',
-																								'data'       =>
-																									array(
-																										'value' =>
-																											array(),
-																									),
-																								'attributes' =>
-																									array(
-																										'align'        => 'center',
-																										'border-width' => '1px',
-																										'border-style' => 'solid',
-																										'border-color' => '#EBEBEB',
-																										'padding'      => '0px 0px 40px 0px',
-																									),
-																								'children'   =>
-																									array(),
-																							),
-																					),
-																			),
-																	),
-															),
-														5  =>
-															array(
-																'type'       => 'advanced_section',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(
-																				'noWrap' => false,
-																			),
-																	),
-																'attributes' =>
-																	array(
-																		'padding'             => '0px 0px 0px 0px',
-																		'background-repeat'   => 'repeat',
-																		'background-size'     => 'auto',
-																		'background-position' => 'top center',
-																		'border'              => 'none',
-																		'direction'           => 'ltr',
-																		'text-align'          => 'center',
-																	),
-																'children'   =>
-																	array(
-																		0 =>
-																			array(
-																				'type'       => 'advanced_column',
-																				'attributes' =>
-																					array(
-																						'width'            =>
-																							array(
-																								0 => '25%',
-																								1 => '25%',
-																								2 => '25%',
-																								3 => '25%',
-																							),
-																						'padding'          => '0px 40px 0px 40px',
-																						'background-color' => '#ffffff',
-																					),
-																				'data'       =>
-																					array(
-																						'value' =>
-																							array(),
-																					),
-																				'children'   =>
-																					array(
-																						0 =>
-																							array(
-																								'type'       => 'advanced_image',
-																								'data'       =>
-																									array(
-																										'value' =>
-																											array(),
-																									),
-																								'attributes' =>
-																									array(
-																										'align'   => 'left',
-																										'height'  => 'auto',
-																										'padding' => '0px 0px 0px 0px',
-																										'src'     => $image_path . '/create-channels-icon.png',
-																										'width'   => '70px',
-																									),
-																								'children'   =>
-																									array(),
-																							),
-																						1 =>
-																							array(
-																								'type'       => 'advanced_text',
-																								'data'       =>
-																									array(
-																										'value' =>
-																											array(
-																												'content' => 'Create Channels',
-																											),
-																									),
-																								'attributes' =>
-																									array(
-																										'padding'     => '24px 0px 10px 0px',
-																										'align'       => 'left',
-																										'font-family' => 'Arial',
-																										'font-size'   => '18px',
-																										'line-height' => '1.11',
-																										'font-weight' => '600',
-																										'color'       => '#2C2A2A',
-																									),
-																								'children'   =>
-																									array(),
-																							),
-																						2 =>
-																							array(
-																								'type'       => 'advanced_text',
-																								'data'       =>
-																									array(
-																										'value' =>
-																											array(
-																												'content' => 'Distribute people into multiple channels to carry out tasks, for example, for each department or each project.',
-																											),
-																									),
-																								'attributes' =>
-																									array(
-																										'padding'     => '0px 40px 40px 0px',
-																										'align'       => 'left',
-																										'font-size'   => '16px',
-																										'line-height' => '1.63',
-																										'font-family' => 'Arial',
-																										'color'       => '#8189A9',
-																										'font-weight' => '400',
-																									),
-																								'children'   =>
-																									array(),
-																							),
-																						3 =>
-																							array(
-																								'type'       => 'advanced_divider',
-																								'data'       =>
-																									array(
-																										'value' =>
-																											array(),
-																									),
-																								'attributes' =>
-																									array(
-																										'align'        => 'center',
-																										'border-width' => '1px',
-																										'border-style' => 'solid',
-																										'border-color' => '#EBEBEB',
-																										'padding'      => '0px 0px 40px 0px',
-																									),
-																								'children'   =>
-																									array(),
-																							),
-																					),
-																			),
-																	),
-															),
-														6  =>
-															array(
-																'type'       => 'advanced_section',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(
-																				'noWrap' => false,
-																			),
-																	),
-																'attributes' =>
-																	array(
-																		'padding'             => '0px 0px 0px 0px',
-																		'background-repeat'   => 'repeat',
-																		'background-size'     => 'auto',
-																		'background-position' => 'top center',
-																		'border'              => 'none',
-																		'direction'           => 'ltr',
-																		'text-align'          => 'center',
-																	),
-																'children'   =>
-																	array(
-																		0 =>
-																			array(
-																				'type'       => 'advanced_column',
-																				'attributes' =>
-																					array(
-																						'width'            =>
-																							array(
-																								0 => '25%',
-																								1 => '25%',
-																								2 => '25%',
-																								3 => '25%',
-																							),
-																						'padding'          => '0px 40px 0px 40px',
-																						'background-color' => '#ffffff',
-																					),
-																				'data'       =>
-																					array(
-																						'value' =>
-																							array(),
-																					),
-																				'children'   =>
-																					array(
-																						0 =>
-																							array(
-																								'type'       => 'advanced_image',
-																								'data'       =>
-																									array(
-																										'value' =>
-																											array(),
-																									),
-																								'attributes' =>
-																									array(
-																										'align'   => 'left',
-																										'height'  => 'auto',
-																										'padding' => '0px 0px 0px 0px',
-																										'src'     => $image_path . '/download-icon.png',
-																										'width'   => '70px',
-																									),
-																								'children'   =>
-																									array(),
-																							),
-																						1 =>
-																							array(
-																								'type'       => 'advanced_text',
-																								'data'       =>
-																									array(
-																										'value' =>
-																											array(
-																												'content' => 'Use The Boom App',
-																											),
-																									),
-																								'attributes' =>
-																									array(
-																										'padding'     => '24px 0px 10px 0px',
-																										'align'       => 'left',
-																										'font-family' => 'Arial',
-																										'font-size'   => '18px',
-																										'line-height' => '1.11',
-																										'font-weight' => '600',
-																										'color'       => '#2C2A2A',
-																									),
-																								'children'   =>
-																									array(),
-																							),
-																						2 =>
-																							array(
-																								'type'       => 'advanced_text',
-																								'data'       =>
-																									array(
-																										'value' =>
-																											array(
-																												'content' => 'Download the Boom App on your desktop or mac for a better experience.',
-																											),
-																									),
-																								'attributes' =>
-																									array(
-																										'padding'     => '0px 40px 50px 0px',
-																										'align'       => 'left',
-																										'font-size'   => '16px',
-																										'line-height' => '1.63',
-																										'font-family' => 'Arial',
-																										'color'       => '#8189A9',
-																										'font-weight' => '400',
-																									),
-																								'children'   =>
-																									array(),
-																							),
-																					),
-																			),
-																	),
-															),
-														7  =>
-															array(
-																'type'       => 'advanced_button',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(
-																				'content' => 'Boom Tutorials',
-																			),
-																	),
-																'attributes' =>
-																	array(
-																		'align'                      => 'center',
-																		'background-color'           => '#0064FF',
-																		'color'                      => '#ffffff',
-																		'font-weight'                => '600',
-																		'border-radius'              => '6px',
-																		'padding'                    => '0px 25px 30px 25px',
-																		'inner-padding'              => '15px 36px 15px 36px',
-																		'line-height'                => '1',
-																		'target'                     => '_blank',
-																		'vertical-align'             => 'middle',
-																		'border'                     => 'none',
-																		'text-align'                 => 'center',
-																		'href'                       => '#',
-																		'container-background-color' => '#ffffff',
-																		'font-family'                => 'Arial',
-																		'font-size'                  => '15px',
-																		'letter-spacing'             => '',
-																	),
-																'children'   =>
-																	array(),
-															),
-														8  =>
-															array(
-																'type'       => 'advanced_section',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(
-																				'noWrap' => false,
-																			),
-																	),
-																'attributes' =>
-																	array(
-																		'padding'             => '0px 0px 50px 0px',
-																		'background-repeat'   => 'repeat',
-																		'background-size'     => 'auto',
-																		'background-position' => 'top center',
-																		'border'              => 'none',
-																		'direction'           => 'ltr',
-																		'text-align'          => 'center',
-																		'background-color'    => '#ffffff',
-																	),
-																'children'   =>
-																	array(
-																		0 =>
-																			array(
-																				'type'       => 'advanced_column',
-																				'attributes' =>
-																					array(
-																						'width'   => '70%',
-																						'padding' => '0px 0px 0px 0px',
-																					),
-																				'data'       =>
-																					array(
-																						'value' =>
-																							array(),
-																					),
-																				'children'   =>
-																					array(
-																						0 =>
-																							array(
-																								'type'       => 'advanced_text',
-																								'data'       =>
-																									array(
-																										'value' =>
-																											array(
-																												'content' => 'Have questions or need help? Reach us at <u><font color="#4a90e2">boom@gmail.com</font></u>.',
-																											),
-																									),
-																								'attributes' =>
-																									array(
-																										'padding'                    => '0px 25px 1px 25px',
-																										'align'                      => 'center',
-																										'container-background-color' => '#ffffff',
-																										'color'                      => '#8189A9',
-																										'font-family'                => 'Arial',
-																										'font-size'                  => '16px',
-																										'line-height'                => '1.63',
-																										'font-weight'                => '400',
-																									),
-																								'children'   =>
-																									array(),
-																							),
-																					),
-																			),
-																	),
-															),
-														9  =>
-															array(
-																'type'       => 'advanced_social',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(
-																				'elements' =>
-																					array(
-																						0 =>
-																							array(
-																								'href'    => '#',
-																								'target'  => '_blank',
-																								'src'     => $image_path . $pinterest,
-																								'content' => '',
-																							),
-																						1 =>
-																							array(
-																								'href'    => '#',
-																								'target'  => '_blank',
-																								'src'     => $image_path . $facebook,
-																								'content' => '',
-																							),
-																						2 =>
-																							array(
-																								'href'    => '',
-																								'target'  => '_blank',
-																								'src'     => $image_path . $instagram,
-																								'content' => '',
-																							),
-																						3 =>
-																							array(
-																								'href'    => '',
-																								'target'  => '_blank',
-																								'src'     => $image_path . $twitter,
-																								'content' => '',
-																							),
-																					),
-																			),
-																	),
-																'attributes' =>
-																	array(
-																		'align'         => 'center',
-																		'color'         => '#333333',
-																		'mode'          => 'horizontal',
-																		'font-size'     => '13px',
-																		'font-weight'   => 'normal',
-																		'border-radius' => '3px',
-																		'padding'       => '36px 25px 36px 25px',
-																		'inner-padding' => '4px 5px 4px 5px',
-																		'line-height'   => '22px',
-																		'text-padding'  => '4px 4px 4px 0px',
-																		'icon-padding'  => '0px',
-																		'icon-size'     => '40px',
-																	),
-																'children'   =>
-																	array(),
-															),
-														10 =>
-															array(
-																'type'       => 'advanced_divider',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(),
-																	),
-																'attributes' =>
-																	array(
-																		'align'        => 'center',
-																		'border-width' => '1px',
-																		'border-style' => 'solid',
-																		'border-color' => '#E5E7F2',
-																		'padding'      => '0px 0px 0px 0px',
-																	),
-																'children'   =>
-																	array(),
-															),
-														11 =>
-															array(
-																'type'       => 'advanced_text',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(
-																				'content' => 'Boom Inc., 120 Market St #45689, New York, CA10010',
-																			),
-																	),
-																'attributes' =>
-																	array(
-																		'padding'     => '36px 25px 12px 25px',
-																		'align'       => 'center',
-																		'color'       => '#8189A9',
-																		'line-height' => '1.47',
-																		'font-size'   => '15px',
-																		'font-family' => 'Arial',
-																		'font-weight' => '400',
-																	),
-																'children'   =>
-																	array(),
-															),
-														12 =>
-															array(
-																'type'       => 'advanced_text',
-																'data'       =>
-																	array(
-																		'value' =>
-																			array(
-																				'content' => '<u><b>Contact Us</b></u> | <b><a href="{{link.preference}}" target="_blank" style="color: inherit; text-decoration: underline;">Email Preference</a></b> | <b><a href="{{link.unsubscribe}}" target="_blank" style="color: inherit; text-decoration: underline;">Unsubscribe</a></b>',
-																			),
-																	),
-																'attributes' =>
-																	array(
-																		'padding'     => '0px 25px 0px 25px',
-																		'align'       => 'center',
-																		'color'       => '#8189A9',
-																		'font-family' => 'Arial',
-																		'line-height' => '1.21',
-																		'font-size'   => '14px',
-																		'font-style'  => 'normal',
-																	),
-																'children'   =>
-																	array(),
-															),
-													),
-											),
-									),
-							),
-					),
+						'content' => [
+							'type' => 'page',
+							'data' => [
+								'value' => [
+									'breakpoint' => '480px',
+									'headAttributes' => '',
+									'font-size' => '14px',
+									'line-height' => '1.7',
+									'headStyles' => [
+									],
+									'fonts' => [
+									],
+									'responsive' => true,
+									'font-family' => 'lucida Grande,Verdana,Microsoft YaHei',
+									'text-color' => '#000000',
+								],
+							],
+							'attributes' => [
+								'background-color' => '#ececec',
+								'width' => '600px',
+								'css-class' => 'mjml-body',
+							],
+							'children' => [
+								0 => [
+									'type' => 'advanced_wrapper',
+									'data' => [
+										'value' => [
+										],
+									],
+									'attributes' => [
+										'background-color' => '#F4F5FB',
+										'padding' => '24px 24px 40px 24px',
+										'border' => 'none',
+										'direction' => 'ltr',
+										'text-align' => 'center',
+									],
+									'children' => [
+										0 => [
+											'type' => 'advanced_image',
+											'data' => [
+												'value' => [
+												],
+											],
+											'attributes' => [
+												'align' => 'center',
+												'height' => 'auto',
+												'padding' => '0px 0px 20px 0px',
+												'src' => $image_path . 'your-logo.png',
+												'width' => '100%',
+												'href' => '#',
+											],
+											'children' => [
+											],
+										],
+										1 => [
+											'type' => 'advanced_hero',
+											'data' => [
+												'value' => [
+												],
+											],
+											'attributes' => [
+												'background-color' => '#74CAE3',
+												'background-position' => 'center center',
+												'mode' => 'fluid-height',
+												'padding' => '48px 80px 48px 80px',
+												'vertical-align' => 'top',
+												'background-url' => '',
+											],
+											'children' => [
+												0 => [
+													'type' => 'text',
+													'data' => [
+														'value' => [
+															'content' => 'See Something you like?',
+														],
+													],
+													'attributes' => [
+														'padding' => '0px 0px 20px 0px',
+														'align' => 'center',
+														'color' => '#0E1D3F',
+														'font-size' => '36px',
+														'line-height' => '1',
+														'font-weight' => '700',
+														'font-family' => 'Lato',
+													],
+													'children' => [
+													],
+												],
+												1 => [
+													'type' => 'text',
+													'data' => [
+														'value' => [
+															'content' => 'Hi there, we noticed that you were browsing our site but that you haven’t checket out yet. Please feel to contact our Customer Service team if you have any questions',
+														],
+													],
+													'attributes' => [
+														'align' => 'center',
+														'background-color' => '#414141',
+														'color' => '#0E1D3F',
+														'font-weight' => '400',
+														'border-radius' => '3px',
+														'padding' => '0px 0px 0px 0px',
+														'inner-padding' => '10px 25px 10px 25px',
+														'line-height' => '1.75',
+														'target' => '_blank',
+														'vertical-align' => 'middle',
+														'border' => 'none',
+														'text-align' => 'center',
+														'href' => '#',
+														'font-size' => '16px',
+														'font-family' => 'Lato',
+													],
+													'children' => [
+													],
+												],
+												2 => [
+													'type' => 'button',
+													'data' => [
+														'value' => [
+															'content' => 'Shop Now',
+														],
+													],
+													'attributes' => [
+														'align' => 'center',
+														'background-color' => '#0E1D3F',
+														'color' => '#ffffff',
+														'font-size' => '15px',
+														'font-weight' => '700',
+														'border-radius' => '100px',
+														'padding' => '25px 0px 0px ',
+														'inner-padding' => '17px 35px 17px 35px',
+														'line-height' => '1',
+														'target' => '_blank',
+														'vertical-align' => 'middle',
+														'border' => 'none',
+														'text-align' => 'center',
+														'href' => '#',
+														'font-family' => 'Lato',
+													],
+													'children' => [
+													],
+												],
+											],
+										],
+										2 => [
+											'type' => 'advanced_spacer',
+											'data' => [
+												'value' => [
+												],
+											],
+											'attributes' => [
+												'height' => '20px',
+												'padding' => '   ',
+											],
+											'children' => [
+											],
+										],
+										3 => [
+											'type' => 'advanced_section',
+											'data' => [
+												'value' => [
+													'noWrap' => false,
+												],
+											],
+											'attributes' => [
+												'background-color' => '#ffffff',
+												'padding' => '20px 20px 20px 20px',
+												'background-repeat' => 'repeat',
+												'background-size' => 'auto',
+												'background-position' => 'top center',
+												'border' => 'none',
+												'direction' => 'ltr',
+												'text-align' => 'center',
+											],
+											'children' => [
+												0 => [
+													'type' => 'advanced_column',
+													'attributes' => [
+														'width' => '50%',
+													],
+													'data' => [
+														'value' => [
+														],
+													],
+													'children' => [
+														0 => [
+															'type' => 'advanced_image',
+															'data' => [
+																'value' => [
+																],
+															],
+															'attributes' => [
+																'align' => 'center',
+																'height' => 'auto',
+																'padding' => '0px 30px 0px 0px',
+																'src' => $image_path . 'eugen-left.png',
+															],
+															'children' => [
+															],
+														],
+													],
+												],
+												1 => [
+													'type' => 'advanced_column',
+													'attributes' => [
+														'width' => '50%',
+														'padding' => '40px 0px 40px 0px',
+														'vertical-align' => 'middle',
+													],
+													'data' => [
+														'value' => [
+														],
+													],
+													'children' => [
+														0 => [
+															'type' => 'advanced_text',
+															'data' => [
+																'value' => [
+																	'content' => 'Multicoloured Shawl',
+																],
+															],
+															'attributes' => [
+																'padding' => '0px 0 0px 0',
+																'align' => 'left',
+																'font-family' => 'Lato',
+																'font-size' => '22px',
+																'font-weight' => '700',
+																'line-height' => '1.45',
+																'letter-spacing' => 'normal',
+																'color' => '#0E1D3F',
+															],
+															'children' => [
+															],
+														],
+														1 => [
+															'type' => 'advanced_text',
+															'data' => [
+																'value' => [
+																	'content' => '$99.00',
+																],
+															],
+															'attributes' => [
+																'padding' => '6px 0 0 0',
+																'align' => 'left',
+																'font-family' => 'Lato',
+																'font-size' => '34px',
+																'font-weight' => '800',
+																'line-height' => '1',
+																'letter-spacing' => 'normal',
+																'color' => '#0E1D3F',
+															],
+															'children' => [
+															],
+														],
+														2 => [
+															'type' => 'advanced_button',
+															'data' => [
+																'value' => [
+																	'content' => 'Shop Now',
+																],
+															],
+															'attributes' => [
+																'align' => 'left',
+																'font-family' => 'Lato',
+																'background-color' => '#0E1D3F',
+																'color' => '#ffffff',
+																'font-weight' => '700',
+																'font-style' => 'normal',
+																'border-radius' => '100px',
+																'padding' => '18px 0px 0 0',
+																'inner-padding' => '12px 25px 12px 25px',
+																'font-size' => '14px',
+																'line-height' => '1.05',
+																'target' => '_blank',
+																'vertical-align' => 'middle',
+																'border' => 'none',
+																'text-align' => 'center',
+																'letter-spacing' => 'normal',
+																'href' => '#',
+															],
+															'children' => [
+															],
+														],
+													],
+												],
+											],
+										],
+										4 => [
+											'type' => 'advanced_social',
+											'data' => [
+												'value' => [
+													'elements' => [
+														0 => [
+															'href' => '#',
+															'target' => '_blank',
+															'src' => $image_path . $pinterest,
+															'content' => '',
+														],
+														1 => [
+															'href' => '#',
+															'target' => '_blank',
+															'src' => $image_path . $facebook,
+															'content' => '',
+														],
+														2 => [
+															'href' => '',
+															'target' => '_blank',
+															'src' => $image_path . $instagram,
+															'content' => '',
+														],
+														3 => [
+															'href' => '',
+															'target' => '_blank',
+															'src' => $image_path . $twitter,
+															'content' => '',
+														],
+													],
+												],
+											],
+											'attributes' => [
+												'align' => 'center',
+												'color' => '#333333',
+												'mode' => 'horizontal',
+												'font-size' => '13px',
+												'font-weight' => 'normal',
+												'border-radius' => '3px',
+												'padding' => '36px 25px 36px 25px',
+												'inner-padding' => '4px 5px 4px 5px',
+												'line-height' => '22px',
+												'text-padding' => '4px 4px 4px 0px',
+												'icon-padding' => '0px',
+												'icon-size' => '40px',
+											],
+											'children' => [
+											],
+										],
+										5 => [
+											'type' => 'advanced_divider',
+											'data' => [
+												'value' => [
+												],
+											],
+											'attributes' => [
+												'align' => 'center',
+												'border-width' => '1px',
+												'border-style' => 'solid',
+												'border-color' => '#E2E3EC',
+												'padding' => '0px 0px 0px 0px',
+											],
+											'children' => [
+											],
+										],
+										6 => [
+											'type' => 'advanced_text',
+											'data' => [
+												'value' => [
+													'content' => 'No longer want to be Mail Mint friends?<br>&nbsp;<a href="{{link.preference}}" target="_blank" style="color: inherit; text-decoration: underline;" tabindex="-1">Email Preference</a>&nbsp; |&nbsp;&nbsp;<a href="{{link.unsubscribe}}" target="_blank" style="color: inherit; text-decoration: underline;" tabindex="-1">Unsubscribe</a><b><br></b>',
+												],
+											],
+											'attributes' => [
+												'padding' => '36px 25px 12px 25px',
+												'align' => 'center',
+												'color' => 'rgba(135, 135, 146, 1)',
+												'line-height' => '1.47',
+												'font-size' => '15px',
+												'font-family' => 'Lato',
+												'font-weight' => '400',
+											],
+											'children' => [
+											],
+										],
+										7 => [
+											'type' => 'advanced_text',
+											'data' => [
+												'value' => [
+													'content' => '© 2022 {{business.name}}, {{business.address}}',
+												],
+											],
+											'attributes' => [
+												'padding' => '10px 35px 10px 35px',
+												'align' => 'center',
+												'font-family' => 'Lato',
+												'font-size' => '14px',
+												'font-weight' => '400',
+												'line-height' => '1.7',
+												'letter-spacing' => 'normal',
+												'color' => 'rgba(135, 135, 146, 1)',
+											],
+											'children' => [
+											],
+										],
+									],
+								],
+							],
+						],
+					],
 					'html_content'    => '',
-					'thumbnail_image' => $image_path . '/thumbnails/welcome-to-boom.jpg',
+					'thumbnail_image' => $image_path . '/thumbnails/product-suggestion.png',
+				),
+				array(
+					'id'              => 6,
+					'is_pro'          => true,
+					'title'           => 'Congratulate!',
+					'json_content'    => [],
+					'html_content'    => '',
+					'thumbnail_image' => $image_path . '/thumbnails/congratulate.png',
+				),
+				array(
+					'id'              => 7,
+					'is_pro'          => false,
+					'title'           => 'Order Received',
+					'json_content'    => [
+						'subject' => 'Welcome to MINT CRM email',
+						'subTitle' => 'Nice to meet you!',
+						'content' => [
+							'type' => 'page',
+							'data' => [
+								'value' => [
+									'breakpoint' => '480px',
+									'headAttributes' => '',
+									'font-size' => '14px',
+									'line-height' => '1.7',
+									'headStyles' => [
+									],
+									'fonts' => [
+									],
+									'responsive' => true,
+									'font-family' => 'lucida Grande,Verdana,Microsoft YaHei',
+									'text-color' => '#000000',
+								],
+							],
+							'attributes' => [
+								'background-color' => '#ececec',
+								'width' => '600px',
+								'css-class' => 'mjml-body',
+							],
+							'children' => [
+								0 => [
+									'type' => 'advanced_wrapper',
+									'data' => [
+										'value' => [
+										],
+									],
+									'attributes' => [
+										'background-color' => '#F4F5FB',
+										'padding' => '24px 24px 40px 24px',
+										'border' => 'none',
+										'direction' => 'ltr',
+										'text-align' => 'center',
+									],
+									'children' => [
+										0 => [
+											'type' => 'advanced_image',
+											'data' => [
+												'value' => [
+												],
+											],
+											'attributes' => [
+												'align' => 'center',
+												'height' => 'auto',
+												'padding' => '0px 0px 20px 0px',
+												'src' => $image_path . 'your-logo.png',
+												'width' => '100%',
+												'href' => '#',
+											],
+											'children' => [
+											],
+										],
+										1 => [
+											'type' => 'advanced_hero',
+											'data' => [
+												'value' => [
+												],
+											],
+											'attributes' => [
+												'background-color' => '#74CAE3',
+												'background-position' => 'center center',
+												'mode' => 'fluid-height',
+												'padding' => '80px 90px 80px 90px',
+												'vertical-align' => 'top',
+												'background-url' => $image_path . 'thank-you-bg.png',
+												'background-width' => '',
+											],
+											'children' => [
+												0 => [
+													'type' => 'text',
+													'data' => [
+														'value' => [
+															'content' => 'That was Mail Mint',
+														],
+													],
+													'attributes' => [
+														'padding' => '0px 0px 10px 0px',
+														'align' => 'center',
+														'color' => '#ffff',
+														'font-size' => '40px',
+														'line-height' => '1',
+														'font-weight' => '800',
+														'font-family' => 'Lato',
+													],
+													'children' => [
+													],
+												],
+												1 => [
+													'type' => 'text',
+													'data' => [
+														'value' => [
+															'content' => 'Thanks for using Speed Checkout to place your order with Coffee House on July 14, 2022!',
+														],
+													],
+													'attributes' => [
+														'align' => 'center',
+														'background-color' => '#414141',
+														'color' => '#FFFFFF',
+														'font-weight' => '400',
+														'border-radius' => '3px',
+														'padding' => '0px 0px 0px 0px',
+														'inner-padding' => '10px 25px 10px 25px',
+														'line-height' => '1.6',
+														'target' => '_blank',
+														'vertical-align' => 'middle',
+														'border' => 'none',
+														'text-align' => 'center',
+														'href' => '#',
+														'font-size' => '16px',
+														'font-family' => 'Lato',
+													],
+													'children' => [
+													],
+												],
+											],
+										],
+										2 => [
+											'type' => 'advanced_spacer',
+											'data' => [
+												'value' => [
+												],
+											],
+											'attributes' => [
+												'height' => '20px',
+												'padding' => '   ',
+											],
+											'children' => [
+											],
+										],
+										3 => [
+											'type' => 'advanced_section',
+											'data' => [
+												'value' => [
+													'noWrap' => false,
+												],
+											],
+											'attributes' => [
+												'background-color' => '#ffffff',
+												'padding' => '40px 40px 40px 40px',
+												'background-repeat' => 'repeat',
+												'background-size' => 'auto',
+												'background-position' => 'top center',
+												'border' => 'none',
+												'direction' => 'ltr',
+												'text-align' => 'center',
+											],
+											'children' => [
+												0 => [
+													'type' => 'advanced_column',
+													'attributes' => [
+														'width' => '100%',
+														'padding' => '0px 0px 0px 0px',
+														'vertical-align' => 'middle',
+													],
+													'data' => [
+														'value' => [
+														],
+													],
+													'children' => [
+														0 => [
+															'type' => 'advanced_text',
+															'data' => [
+																'value' => [
+																	'content' => 'Hi Aaron Mathieu,&nbsp;👋',
+																],
+															],
+															'attributes' => [
+																'padding' => '0px 0 0px 0',
+																'align' => 'left',
+																'font-family' => 'Lato',
+																'font-size' => '24px',
+																'font-weight' => '700',
+																'line-height' => '1.45',
+																'letter-spacing' => 'normal',
+																'color' => '#0E1D3F',
+															],
+															'children' => [
+															],
+														],
+														1 => [
+															'type' => 'advanced_text',
+															'data' => [
+																'value' => [
+																	'content' => 'Thanks for using Speed. You’ll get an order confirmation from Coffee House shortly with your full receipt.',
+																],
+															],
+															'attributes' => [
+																'padding' => '6px 150px 0 0',
+																'align' => 'left',
+																'font-family' => 'Lato',
+																'font-size' => '16px',
+																'font-weight' => '400',
+																'line-height' => '1.6',
+																'letter-spacing' => 'normal',
+																'color' => '#878792',
+															],
+															'children' => [
+															],
+														],
+														2 => [
+															'type' => 'advanced_button',
+															'data' => [
+																'value' => [
+																	'content' => 'View your oder on speed.co',
+																],
+															],
+															'attributes' => [
+																'align' => 'center',
+																'font-family' => 'Lato',
+																'background-color' => '#612EAB',
+																'color' => '#ffffff',
+																'font-weight' => '700',
+																'font-style' => 'normal',
+																'border-radius' => '100px',
+																'padding' => '15px 0px 0 0',
+																'inner-padding' => '17px 35px 17px 35px',
+																'font-size' => '14px',
+																'line-height' => '1.05',
+																'target' => '_blank',
+																'vertical-align' => 'middle',
+																'border' => 'none',
+																'text-align' => 'center',
+																'letter-spacing' => 'normal',
+																'href' => '#',
+																'container-background-color' => '',
+															],
+															'children' => [
+															],
+														],
+													],
+												],
+											],
+										],
+										4 => [
+											'type' => 'advanced_social',
+											'data' => [
+												'value' => [
+													'elements' => [
+														0 => [
+															'href' => '#',
+															'target' => '_blank',
+															'src' => $image_path . $pinterest,
+															'content' => '',
+														],
+														1 => [
+															'href' => '#',
+															'target' => '_blank',
+															'src' => $image_path . $facebook,
+															'content' => '',
+														],
+														2 => [
+															'href' => '',
+															'target' => '_blank',
+															'src' => $image_path . $instagram,
+															'content' => '',
+														],
+														3 => [
+															'href' => '',
+															'target' => '_blank',
+															'src' => $image_path . $twitter,
+															'content' => '',
+														],
+													],
+												],
+											],
+											'attributes' => [
+												'align' => 'center',
+												'color' => '#333333',
+												'mode' => 'horizontal',
+												'font-size' => '13px',
+												'font-weight' => 'normal',
+												'border-radius' => '3px',
+												'padding' => '36px 25px 36px 25px',
+												'inner-padding' => '4px 5px 4px 5px',
+												'line-height' => '22px',
+												'text-padding' => '4px 4px 4px 0px',
+												'icon-padding' => '0px',
+												'icon-size' => '40px',
+											],
+											'children' => [
+											],
+										],
+										5 => [
+											'type' => 'advanced_divider',
+											'data' => [
+												'value' => [
+												],
+											],
+											'attributes' => [
+												'align' => 'center',
+												'border-width' => '1px',
+												'border-style' => 'solid',
+												'border-color' => '#E2E3EC',
+												'padding' => '0px 0px 0px 0px',
+											],
+											'children' => [
+											],
+										],
+										6 => [
+											'type' => 'advanced_text',
+											'data' => [
+												'value' => [
+													'content' => 'No longer want to be Mail Mint friends?<br>&nbsp;<a href="{{link.preference}}" target="_blank" style="color: inherit; text-decoration: underline;" tabindex="-1">Email Preference</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a href="{{link.unsubscribe}}" target="_blank" style="color: inherit; text-decoration: underline;" tabindex="-1">Unsubscribe</a><b><br></b>',
+												],
+											],
+											'attributes' => [
+												'padding' => '36px 25px 12px 25px',
+												'align' => 'center',
+												'color' => 'rgba(135, 135, 146, 1)',
+												'line-height' => '1.47',
+												'font-size' => '15px',
+												'font-family' => 'Lato',
+												'font-weight' => '400',
+											],
+											'children' => [
+											],
+										],
+										7 => [
+											'type' => 'advanced_text',
+											'data' => [
+												'value' => [
+													'content' => '© 2022 {{business.name}}, {{business.address}}',
+												],
+											],
+											'attributes' => [
+												'padding' => '10px 35px 10px 35px',
+												'align' => 'center',
+												'font-family' => 'Lato',
+												'font-size' => '14px',
+												'font-weight' => '400',
+												'line-height' => '1.7',
+												'letter-spacing' => 'normal',
+												'color' => 'rgba(135, 135, 146, 1)',
+											],
+											'children' => [
+											],
+										],
+									],
+								],
+							],
+						],
+					],
+					'html_content'    => '',
+					'thumbnail_image' => $image_path . '/thumbnails/order-received.png',
+				),
+				array(
+					'id'              => 8,
+					'is_pro'          => false,
+					'title'           => 'Welcome Email',
+					'json_content'    => [
+						'subject' => 'Welcome to MINT CRM email',
+						'subTitle' => 'Nice to meet you!',
+						'content' => [
+							'type' => 'page',
+							'data' => [
+								'value' => [
+									'breakpoint' => '480px',
+									'headAttributes' => '',
+									'font-size' => '14px',
+									'line-height' => '1.7',
+									'headStyles' => [
+									],
+									'fonts' => [
+									],
+									'responsive' => true,
+									'font-family' => 'lucida Grande,Verdana,Microsoft YaHei',
+									'text-color' => '#000000',
+								],
+							],
+							'attributes' => [
+								'background-color' => '#ececec',
+								'width' => '600px',
+								'css-class' => 'mjml-body',
+							],
+							'children' => [
+								0 => [
+									'type' => 'advanced_wrapper',
+									'data' => [
+										'value' => [
+										],
+									],
+									'attributes' => [
+										'background-color' => '#F4F5FB',
+										'padding' => '24px 24px 40px 24px',
+										'border' => 'none',
+										'direction' => 'ltr',
+										'text-align' => 'center',
+									],
+									'children' => [
+										0 => [
+											'type' => 'advanced_image',
+											'data' => [
+												'value' => [
+												],
+											],
+											'attributes' => [
+												'align' => 'center',
+												'height' => 'auto',
+												'padding' => '0px 0px 20px 0px',
+												'src' => $image_path . 'your-logo.png',
+												'width' => '100%',
+												'href' => '#',
+											],
+											'children' => [
+											],
+										],
+										1 => [
+											'type' => 'advanced_hero',
+											'data' => [
+												'value' => [
+												],
+											],
+											'attributes' => [
+												'background-color' => '#fff',
+												'background-position' => 'center center',
+												'mode' => 'fluid-height',
+												'padding' => '40px 70px 45px 70px',
+												'vertical-align' => 'top',
+												'background-url' => '',
+											],
+											'children' => [
+												0 => [
+													'type' => 'text',
+													'data' => [
+														'value' => [
+															'content' => 'Welcome to Boom',
+														],
+													],
+													'attributes' => [
+														'padding' => '0px 0px 10px 0px',
+														'align' => 'center',
+														'color' => '#0E1D3F',
+														'font-size' => '30px',
+														'line-height' => '1.2',
+														'font-weight' => '700',
+														'font-family' => 'Lato',
+													],
+													'children' => [
+													],
+												],
+												1 => [
+													'type' => 'text',
+													'data' => [
+														'value' => [
+															'content' => 'Here are the details for your new Boom workspace, along with some tips to get started.',
+														],
+													],
+													'attributes' => [
+														'align' => 'center',
+														'background-color' => '#414141',
+														'color' => '#878792',
+														'font-weight' => '400',
+														'border-radius' => '3px',
+														'padding' => '0px 0px 0px 0px',
+														'inner-padding' => '10px 25px 10px 25px',
+														'line-height' => '1.75',
+														'target' => '_blank',
+														'vertical-align' => 'middle',
+														'border' => 'none',
+														'text-align' => 'center',
+														'href' => '#',
+														'font-size' => '16px',
+														'font-family' => 'Lato',
+													],
+													'children' => [
+													],
+												],
+												2 => [
+													'type' => 'advanced_image',
+													'data' => [
+														'value' => [
+														],
+													],
+													'attributes' => [
+														'align' => 'center',
+														'height' => 'auto',
+														'padding' => '32px 0px 0px 0px',
+														'src' => $image_path . 'welcome-boom.png',
+													],
+													'children' => [
+													],
+												],
+											],
+										],
+										2 => [
+											'type' => 'advanced_spacer',
+											'data' => [
+												'value' => [
+												],
+											],
+											'attributes' => [
+												'height' => '20px',
+												'padding' => '   ',
+											],
+											'children' => [
+											],
+										],
+										3 => [
+											'type' => 'advanced_section',
+											'data' => [
+												'value' => [
+													'noWrap' => false,
+												],
+											],
+											'attributes' => [
+												'background-color' => '#ffffff',
+												'padding' => '40px 40px 20px 40px',
+												'background-repeat' => 'repeat',
+												'background-size' => 'auto',
+												'background-position' => 'top center',
+												'border' => 'none',
+												'direction' => 'ltr',
+												'text-align' => 'center',
+											],
+											'children' => [
+												0 => [
+													'type' => 'advanced_column',
+													'data' => [
+														'value' => [
+														],
+													],
+													'attributes' => [
+														'background-color' => '#ffffff',
+														'padding' => '0px 0px 0px 0px',
+														'border' => 'none',
+														'vertical-align' => 'top',
+													],
+													'children' => [
+														0 => [
+															'type' => 'advanced_text',
+															'data' => [
+																'value' => [
+																	'content' => 'Tips for getting Started',
+																],
+															],
+															'attributes' => [
+																'padding' => '10px 25px 10px 25px',
+																'align' => 'center',
+																'font-family' => 'Arial',
+																'font-size' => '26px',
+																'font-weight' => '700',
+																'line-height' => '1',
+																'letter-spacing' => 'normal',
+																'color' => '#000000',
+															],
+															'children' => [
+															],
+														],
+													],
+												],
+											],
+										],
+										4 => [
+											'type' => 'advanced_section',
+											'data' => [
+												'value' => [
+													'noWrap' => false,
+												],
+											],
+											'attributes' => [
+												'background-color' => '#ffffff',
+												'padding' => '0px 40px 40px 40px',
+												'background-repeat' => 'repeat',
+												'background-size' => 'auto',
+												'background-position' => 'top center',
+												'border' => '',
+												'direction' => 'ltr',
+												'text-align' => 'center',
+											],
+											'children' => [
+												0 => [
+													'type' => 'advanced_column',
+													'attributes' => [
+														'width' => '20%',
+														'padding' => '0px 0px 0px 0px',
+													],
+													'data' => [
+														'value' => [
+														],
+													],
+													'children' => [
+														0 => [
+															'type' => 'advanced_image',
+															'data' => [
+																'value' => [
+																],
+															],
+															'attributes' => [
+																'align' => 'center',
+																'height' => 'auto',
+																'padding' => '0px 0px 0px 0px',
+																'src' => $image_path . 'invite.png',
+																'width' => '100%',
+															],
+															'children' => [
+															],
+														],
+													],
+												],
+												1 => [
+													'type' => 'advanced_column',
+													'attributes' => [
+														'width' => '80%',
+														'padding' => '0px 0px 0px 0px',
+													],
+													'data' => [
+														'value' => [
+														],
+													],
+													'children' => [
+														0 => [
+															'type' => 'advanced_text',
+															'data' => [
+																'value' => [
+																	'content' => 'Invite teammates',
+																],
+															],
+															'attributes' => [
+																'padding' => '0px 25px 5px 25px',
+																'align' => 'left',
+																'font-family' => 'Lato',
+																'font-size' => '18px',
+																'font-weight' => '700',
+																'line-height' => '1.2',
+																'letter-spacing' => 'normal',
+																'color' => '#000000',
+															],
+															'children' => [
+															],
+														],
+														1 => [
+															'type' => 'advanced_text',
+															'data' => [
+																'value' => [
+																	'content' => 'Boom is made for teams.<a href="#" target="_blank" style="text-decoration: underline;"><font color="#0064ff"> Invite people</font></a> for work and communicate with',
+																],
+															],
+															'attributes' => [
+																'padding' => '0px 25px 10px 25px',
+																'align' => 'left',
+																'font-family' => 'Arial',
+																'font-size' => '16px',
+																'font-weight' => '400',
+																'line-height' => '1.6',
+																'letter-spacing' => 'normal',
+																'color' => '#878792',
+															],
+															'children' => [
+															],
+														],
+													],
+												],
+											],
+										],
+										5 => [
+											'type' => 'advanced_divider',
+											'data' => [
+												'value' => [
+												],
+											],
+											'attributes' => [
+												'align' => 'center',
+												'border-width' => '1px',
+												'border-style' => 'solid',
+												'border-color' => '#C9CCCF',
+												'padding' => '1px 40px 1px 40px',
+												'container-background-color' => '#ffffff',
+											],
+											'children' => [
+											],
+										],
+										6 => [
+											'type' => 'advanced_divider',
+											'data' => [
+												'value' => [
+												],
+											],
+											'attributes' => [
+												'align' => 'center',
+												'border-width' => '1px',
+												'border-style' => 'solid',
+												'border-color' => 'EBEBEB',
+												'padding' => '0px 40px 0px 40px',
+												'container-background-color' => '#fff',
+											],
+											'children' => [
+											],
+										],
+										7 => [
+											'type' => 'advanced_section',
+											'data' => [
+												'value' => [
+													'noWrap' => false,
+												],
+											],
+											'attributes' => [
+												'background-color' => '#ffffff',
+												'padding' => '40px 40px 40px 40px',
+												'background-repeat' => 'repeat',
+												'background-size' => 'auto',
+												'background-position' => 'top center',
+												'border' => '',
+												'direction' => 'ltr',
+												'text-align' => 'center',
+											],
+											'children' => [
+												0 => [
+													'type' => 'advanced_column',
+													'attributes' => [
+														'width' => '20%',
+														'padding' => '0px 0px 0px 0px',
+													],
+													'data' => [
+														'value' => [
+														],
+													],
+													'children' => [
+														0 => [
+															'type' => 'advanced_image',
+															'data' => [
+																'value' => [
+																],
+															],
+															'attributes' => [
+																'align' => 'center',
+																'height' => 'auto',
+																'padding' => '0px 0px 0px 0px',
+																'src' => $image_path . 'corona.png',
+																'width' => '100%',
+															],
+															'children' => [
+															],
+														],
+													],
+												],
+												1 => [
+													'type' => 'advanced_column',
+													'attributes' => [
+														'width' => '80%',
+														'padding' => '0px 0px 0px 0px',
+													],
+													'data' => [
+														'value' => [
+														],
+													],
+													'children' => [
+														0 => [
+															'type' => 'advanced_text',
+															'data' => [
+																'value' => [
+																	'content' => 'Create Channels',
+																],
+															],
+															'attributes' => [
+																'padding' => '0px 25px 5px 25px',
+																'align' => 'left',
+																'font-family' => 'Lato',
+																'font-size' => '18px',
+																'font-weight' => '700',
+																'line-height' => '1.2',
+																'letter-spacing' => 'normal',
+																'color' => '#000000',
+															],
+															'children' => [
+															],
+														],
+														1 => [
+															'type' => 'advanced_text',
+															'data' => [
+																'value' => [
+																	'content' => '<a href="#" target="_blank" style="color: inherit; text-decoration: underline;"><font color="#0064ff">Keep work in channels</font>.</a> space for everything related to project or team.',
+																],
+															],
+															'attributes' => [
+																'padding' => '0px 25px 10px 25px',
+																'align' => 'left',
+																'font-family' => 'Arial',
+																'font-size' => '16px',
+																'font-weight' => '400',
+																'line-height' => '1.6',
+																'letter-spacing' => 'normal',
+																'color' => '#878792',
+															],
+															'children' => [
+															],
+														],
+													],
+												],
+											],
+										],
+										8 => [
+											'type' => 'advanced_divider',
+											'data' => [
+												'value' => [
+												],
+											],
+											'attributes' => [
+												'align' => 'center',
+												'border-width' => '1px',
+												'border-style' => 'solid',
+												'border-color' => '#EBEBEB',
+												'padding' => '1px 40px 1px 40px',
+												'container-background-color' => '#ffffff',
+											],
+											'children' => [
+											],
+										],
+										9 => [
+											'type' => 'advanced_divider',
+											'data' => [
+												'value' => [
+												],
+											],
+											'attributes' => [
+												'align' => 'center',
+												'border-width' => '1px',
+												'border-style' => 'solid',
+												'border-color' => 'EBEBEB',
+												'padding' => '1px 40px 0px 40px',
+												'container-background-color' => '#fff',
+											],
+											'children' => [
+											],
+										],
+										10 => [
+											'type' => 'advanced_section',
+											'data' => [
+												'value' => [
+													'noWrap' => false,
+												],
+											],
+											'attributes' => [
+												'background-color' => '#ffffff',
+												'padding' => '40px 60px 50px 40px',
+												'background-repeat' => 'repeat',
+												'background-size' => 'auto',
+												'background-position' => 'top center',
+												'border' => '',
+												'direction' => 'ltr',
+												'text-align' => 'center',
+											],
+											'children' => [
+												0 => [
+													'type' => 'advanced_column',
+													'attributes' => [
+														'width' => '20%',
+														'padding' => '0px 0px 0px 0px',
+													],
+													'data' => [
+														'value' => [
+														],
+													],
+													'children' => [
+														0 => [
+															'type' => 'advanced_image',
+															'data' => [
+																'value' => [
+																],
+															],
+															'attributes' => [
+																'align' => 'center',
+																'height' => 'auto',
+																'padding' => '0px 0px 0px 0px',
+																'src' => $image_path . 'download.png',
+																'width' => '100%',
+															],
+															'children' => [
+															],
+														],
+													],
+												],
+												1 => [
+													'type' => 'advanced_column',
+													'attributes' => [
+														'width' => '80%',
+														'padding' => '0px 0px 0px 0px',
+													],
+													'data' => [
+														'value' => [
+														],
+													],
+													'children' => [
+														0 => [
+															'type' => 'advanced_text',
+															'data' => [
+																'value' => [
+																	'content' => 'Download Boom',
+																],
+															],
+															'attributes' => [
+																'padding' => '0px 25px 5px 25px',
+																'align' => 'left',
+																'font-family' => 'Lato',
+																'font-size' => '18px',
+																'font-weight' => '700',
+																'line-height' => '1.2',
+																'letter-spacing' => 'normal',
+																'color' => '#000000',
+															],
+															'children' => [
+															],
+														],
+														1 => [
+															'type' => 'advanced_text',
+															'data' => [
+																'value' => [
+																	'content' => 'For the best experience with Boom, <a href="#" target="_blank" style="text-decoration: underline;"><font color="#0064ff">download our apps</font></a> for desktop.',
+																],
+															],
+															'attributes' => [
+																'padding' => '0px 25px 10px 25px',
+																'align' => 'left',
+																'font-family' => 'Arial',
+																'font-size' => '16px',
+																'font-weight' => '400',
+																'line-height' => '1.7',
+																'letter-spacing' => 'normal',
+																'color' => '#878792',
+															],
+															'children' => [
+															],
+														],
+													],
+												],
+											],
+										],
+										11 => [
+											'type' => 'advanced_section',
+											'data' => [
+												'value' => [
+													'noWrap' => false,
+												],
+											],
+											'attributes' => [
+												'background-color' => '#ffffff',
+												'padding' => '0px 0px 20px 0px',
+												'background-repeat' => 'repeat',
+												'background-size' => 'auto',
+												'background-position' => 'top center',
+												'border' => 'none',
+												'direction' => 'ltr',
+												'text-align' => 'center',
+											],
+											'children' => [
+												0 => [
+													'type' => 'advanced_column',
+													'attributes' => [
+														'width' => [
+															0 => '25%',
+															1 => '25%',
+															2 => '25%',
+															3 => '25%',
+														],
+														'padding' => '0px 0px 0px 0px',
+													],
+													'data' => [
+														'value' => [
+														],
+													],
+													'children' => [
+														0 => [
+															'type' => 'advanced_button',
+															'data' => [
+																'value' => [
+																	'content' => 'See More Tips',
+																],
+															],
+															'attributes' => [
+																'align' => 'center',
+																'font-family' => 'Lato',
+																'background-color' => '#0064FF',
+																'color' => '#ffffff',
+																'font-weight' => '600',
+																'font-style' => 'normal',
+																'border-radius' => '100px',
+																'padding' => '0px 25px 40px 25px',
+																'inner-padding' => '17px 30px 17px 30px',
+																'font-size' => '15px',
+																'line-height' => '1.2',
+																'target' => '_blank',
+																'vertical-align' => 'middle',
+																'border' => 'none',
+																'text-align' => 'center',
+																'letter-spacing' => 'normal',
+																'href' => '#',
+															],
+															'children' => [
+															],
+														],
+														1 => [
+															'type' => 'advanced_text',
+															'data' => [
+																'value' => [
+																	'content' => 'Have questions or need help? Drop us a note at <a href="#" target="_blank" style="text-decoration: underline;"><font color="#0064ff">boom@gmail.com.</font></a> We’re glad you’re here!',
+																],
+															],
+															'attributes' => [
+																'padding' => '0px 45px 10px 45px',
+																'align' => 'center',
+																'font-family' => 'Arial',
+																'font-size' => '16px',
+																'font-weight' => '400',
+																'line-height' => '1.7',
+																'letter-spacing' => 'normal',
+																'color' => '#878792',
+															],
+															'children' => [
+															],
+														],
+													],
+												],
+											],
+										],
+										12 => [
+											'type' => 'advanced_social',
+											'data' => [
+												'value' => [
+													'elements' => [
+														0 => [
+															'href' => '#',
+															'target' => '_blank',
+															'src' => $image_path . $pinterest,
+															'content' => '',
+														],
+														1 => [
+															'href' => '#',
+															'target' => '_blank',
+															'src' => $image_path . $facebook,
+															'content' => '',
+														],
+														2 => [
+															'href' => '',
+															'target' => '_blank',
+															'src' => $image_path . $instagram,
+															'content' => '',
+														],
+														3 => [
+															'href' => '',
+															'target' => '_blank',
+															'src' => $image_path . $twitter,
+															'content' => '',
+														],
+													],
+												],
+											],
+											'attributes' => [
+												'align' => 'center',
+												'color' => '#333333',
+												'mode' => 'horizontal',
+												'font-size' => '13px',
+												'font-weight' => 'normal',
+												'border-radius' => '3px',
+												'padding' => '36px 25px 36px 25px',
+												'inner-padding' => '4px 5px 4px 5px',
+												'line-height' => '22px',
+												'text-padding' => '4px 4px 4px 0px',
+												'icon-padding' => '0px',
+												'icon-size' => '40px',
+											],
+											'children' => [
+											],
+										],
+										13 => [
+											'type' => 'advanced_divider',
+											'data' => [
+												'value' => [
+												],
+											],
+											'attributes' => [
+												'align' => 'center',
+												'border-width' => '1px',
+												'border-style' => 'solid',
+												'border-color' => '#E2E3EC',
+												'padding' => '0px 0px 0px 0px',
+											],
+											'children' => [
+											],
+										],
+										14 => [
+											'type' => 'advanced_text',
+											'data' => [
+												'value' => [
+													'content' => 'No longer want to be Mail Mint friends?<br>&nbsp;<a href="{{link.preference}}" target="_blank" style="color: inherit; text-decoration: underline;" tabindex="-1">Email Preference</a>&nbsp; |&nbsp;&nbsp;<a href="{{link.unsubscribe}}" target="_blank" style="color: inherit; text-decoration: underline;" tabindex="-1">Unsubscribe</a><b><br></b>',
+												],
+											],
+											'attributes' => [
+												'padding' => '36px 25px 12px 25px',
+												'align' => 'center',
+												'color' => 'rgba(135, 135, 146, 1)',
+												'line-height' => '1.47',
+												'font-size' => '15px',
+												'font-family' => 'Lato',
+												'font-weight' => '400',
+											],
+											'children' => [
+											],
+										],
+										15 => [
+											'type' => 'advanced_text',
+											'data' => [
+												'value' => [
+													'content' => '© 2022 {{business.name}}, {{business.address}}',
+												],
+											],
+											'attributes' => [
+												'padding' => '10px 35px 10px 35px',
+												'align' => 'center',
+												'font-family' => 'Lato',
+												'font-size' => '14px',
+												'font-weight' => '400',
+												'line-height' => '1.7',
+												'letter-spacing' => 'normal',
+												'color' => 'rgba(135, 135, 146, 1)',
+											],
+											'children' => [
+											],
+										],
+									],
+								],
+							],
+						],
+					],
+					'html_content'    => '',
+					'thumbnail_image' => $image_path . '/thumbnails/welcome-email.png',
+				),
+				array(
+					'id'              => 9,
+					'is_pro'          => false,
+					'title'           => 'Giveaway!',
+					'json_content'    => [
+						'subject' => 'Welcome to MINT CRM email',
+						'subTitle' => 'Nice to meet you!',
+						'content' => [
+							'type' => 'page',
+							'data' => [
+								'value' => [
+									'breakpoint' => '480px',
+									'headAttributes' => '',
+									'font-size' => '14px',
+									'line-height' => '1.7',
+									'headStyles' => [
+									],
+									'fonts' => [
+									],
+									'responsive' => true,
+									'font-family' => 'lucida Grande,Verdana,Microsoft YaHei',
+									'text-color' => '#000000',
+								],
+							],
+							'attributes' => [
+								'background-color' => '#ececec',
+								'width' => '600px',
+								'css-class' => 'mjml-body',
+							],
+							'children' => [
+								0 => [
+									'type' => 'advanced_wrapper',
+									'data' => [
+										'value' => [
+										],
+									],
+									'attributes' => [
+										'background-color' => '#F4F5FB',
+										'padding' => '28px 24px 40px 24px',
+										'border' => 'none',
+										'direction' => 'ltr',
+										'text-align' => 'center',
+									],
+									'children' => [
+										0 => [
+											'type' => 'advanced_section',
+											'data' => [
+												'value' => [
+													'noWrap' => false,
+												],
+											],
+											'attributes' => [
+												'background-color' => '#F4F5FB',
+												'padding' => '0px 0px 20px 0px',
+												'background-repeat' => 'repeat',
+												'background-size' => 'auto',
+												'background-position' => 'top center',
+												'border' => 'none',
+												'direction' => 'ltr',
+												'text-align' => 'center',
+											],
+											'children' => [
+												0 => [
+													'type' => 'advanced_column',
+													'attributes' => [
+														'width' => '100%',
+														'padding' => '10px 0px 0px 0px',
+														'vertical-align' => 'middle',
+													],
+													'data' => [
+														'value' => [
+														],
+													],
+													'children' => [
+														0 => [
+															'type' => 'advanced_image',
+															'data' => [
+																'value' => [
+																],
+															],
+															'attributes' => [
+																'align' => 'center',
+																'height' => 'auto',
+																'padding' => '0px 0px 0px 0px',
+																'src' => $image_path . 'marketing-logo.png',
+																'width' => '100%',
+															],
+															'children' => [
+															],
+														],
+													],
+												],
+											],
+										],
+										1 => [
+											'type' => 'advanced_hero',
+											'data' => [
+												'value' => [
+												],
+											],
+											'attributes' => [
+												'background-color' => '#D6CE72',
+												'background-position' => 'center center',
+												'mode' => 'fluid-height',
+												'padding' => '50px 100px 60px 100px',
+												'vertical-align' => 'top',
+												'background-url' => '',
+											],
+											'children' => [
+												0 => [
+													'type' => 'text',
+													'data' => [
+														'value' => [
+															'content' => 'Giveaway!',
+														],
+													],
+													'attributes' => [
+														'padding' => '0px 0px 20px 0px',
+														'align' => 'center',
+														'color' => 'rgba(14, 29, 63, 1)',
+														'font-size' => '60px',
+														'line-height' => '1',
+														'font-weight' => '600',
+														'font-family' => 'Lato',
+													],
+													'children' => [
+													],
+												],
+												1 => [
+													'type' => 'advanced_text',
+													'data' => [
+														'value' => [
+															'content' => 'Something awesome in your future Which free prize could come with your first Mail Mint? There’s only one way to find out',
+														],
+													],
+													'attributes' => [
+														'padding' => '0px 0px 10px 0px',
+														'align' => 'center',
+														'font-family' => 'Lato',
+														'font-size' => '16px',
+														'font-weight' => '500',
+														'line-height' => '1.7',
+														'letter-spacing' => 'normal',
+														'color' => 'rgba(14, 29, 63, 1)',
+													],
+													'children' => [
+													],
+												],
+												2 => [
+													'type' => 'advanced_button',
+													'data' => [
+														'value' => [
+															'content' => 'Enter To Win',
+														],
+													],
+													'attributes' => [
+														'align' => 'center',
+														'font-family' => 'Lato',
+														'background-color' => '#0E1D3F',
+														'color' => '#ffffff',
+														'font-weight' => '600',
+														'font-style' => 'normal',
+														'border-radius' => '100px',
+														'padding' => '10px 0px 0px 0px',
+														'inner-padding' => '17px 30px 17px 30px',
+														'font-size' => '15px',
+														'line-height' => '1.2',
+														'target' => '_blank',
+														'vertical-align' => 'middle',
+														'border' => 'none',
+														'text-align' => 'center',
+														'letter-spacing' => 'normal',
+														'href' => '#',
+													],
+													'children' => [
+													],
+												],
+											],
+										],
+										2 => [
+											'type' => 'advanced_section',
+											'data' => [
+												'value' => [
+													'noWrap' => false,
+												],
+											],
+											'attributes' => [
+												'background-color' => '',
+												'padding' => '0px 0px 0px 0px',
+												'background-repeat' => 'repeat',
+												'background-size' => 'auto',
+												'background-position' => 'top center',
+												'border' => 'none',
+												'direction' => 'ltr',
+												'text-align' => 'center',
+											],
+											'children' => [
+												0 => [
+													'type' => 'advanced_column',
+													'attributes' => [
+														'width' => [
+															0 => '25%',
+															1 => '25%',
+															2 => '25%',
+															3 => '25%',
+														],
+														'padding' => '0px 0px 0px 0px',
+													],
+													'data' => [
+														'value' => [
+														],
+													],
+													'children' => [
+														0 => [
+															'type' => 'advanced_image',
+															'data' => [
+																'value' => [
+																],
+															],
+															'attributes' => [
+																'align' => 'center',
+																'height' => 'auto',
+																'padding' => '0px 0px 0px 0px',
+																'src' => $image_path . 'giveaway.png',
+															],
+															'children' => [
+															],
+														],
+													],
+												],
+											],
+										],
+										3 => [
+											'type' => 'advanced_social',
+											'data' => [
+												'value' => [
+													'elements' => [
+														0 => [
+															'href' => '#',
+															'target' => '_blank',
+															'src' => $image_path . $pinterest,
+															'content' => '',
+														],
+														1 => [
+															'href' => '#',
+															'target' => '_blank',
+															'src' => $image_path . $facebook,
+															'content' => '',
+														],
+														2 => [
+															'href' => '',
+															'target' => '_blank',
+															'src' => $image_path . $instagram,
+															'content' => '',
+														],
+														3 => [
+															'href' => '',
+															'target' => '_blank',
+															'src' => $image_path . $twitter,
+															'content' => '',
+														],
+													],
+												],
+											],
+											'attributes' => [
+												'align' => 'center',
+												'color' => '#333333',
+												'mode' => 'horizontal',
+												'font-size' => '13px',
+												'font-weight' => 'normal',
+												'border-radius' => '3px',
+												'padding' => '36px 25px 36px 25px',
+												'inner-padding' => '4px 5px 4px 5px',
+												'line-height' => '22px',
+												'text-padding' => '4px 4px 4px 0px',
+												'icon-padding' => '0px',
+												'icon-size' => '40px',
+											],
+											'children' => [
+											],
+										],
+										4 => [
+											'type' => 'advanced_divider',
+											'data' => [
+												'value' => [
+												],
+											],
+											'attributes' => [
+												'align' => 'center',
+												'border-width' => '1px',
+												'border-style' => 'solid',
+												'border-color' => '#E2E3EC',
+												'padding' => '0px 0px 0px 0px',
+											],
+											'children' => [
+											],
+										],
+										5 => [
+											'type' => 'advanced_text',
+											'data' => [
+												'value' => [
+													'content' => 'No longer want to be Mail Mint friends?<br>&nbsp;<a href="{{link.preference}}" target="_blank" style="color: inherit; text-decoration: underline;" tabindex="-1">Email Preference</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a href="{{link.unsubscribe}}" target="_blank" style="color: inherit; text-decoration: underline;" tabindex="-1">Unsubscribe</a><b><br></b>',
+												],
+											],
+											'attributes' => [
+												'padding' => '36px 25px 12px 25px',
+												'align' => 'center',
+												'color' => 'rgba(135, 135, 146, 1)',
+												'line-height' => '1.47',
+												'font-size' => '15px',
+												'font-family' => 'Lato',
+												'font-weight' => '500',
+											],
+											'children' => [
+											],
+										],
+										6 => [
+											'type' => 'advanced_text',
+											'data' => [
+												'value' => [
+													'content' => '© 2022 {{business.name}}, {{business.address}}',
+												],
+											],
+											'attributes' => [
+												'padding' => '10px 35px 10px 35px',
+												'align' => 'center',
+												'font-family' => 'Lato',
+												'font-size' => '14px',
+												'font-weight' => '400',
+												'line-height' => '1.7',
+												'letter-spacing' => 'normal',
+												'color' => 'rgba(135, 135, 146, 1)',
+											],
+											'children' => [
+											],
+										],
+									],
+								],
+							],
+						],
+					],
+					'html_content'    => '',
+					'thumbnail_image' => $image_path . '/thumbnails/giveaway.png',
 				),
 			)
 		);

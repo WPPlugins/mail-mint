@@ -22,6 +22,7 @@ use Mint\MRM\Constants;
 use MailchimpMarketing;
 use Mint\MRM\DataBase\Models\ContactGroupModel;
 use Mint\MRM\DataBase\Models\CustomFieldModel;
+use Mint\MRM\DataBase\Models\FormModel;
 use Mint\MRM\Internal\Constants as InternalConstants;
 use Mint\MRM\Utilites\Helper\Contact;
 use Mint\MRM\Utilites\Helper\Import;
@@ -180,7 +181,15 @@ class ContactController extends BaseController {
 			if ( ! empty( $user_meta->data->user_login ) ) {
 				$contact ['added_by_login'] = esc_html(  $user_meta->data->user_login ); //phpcs:ignore
 			} elseif ( !empty( $contact[ 'source' ] ) ) {
-				$contact ['added_by_login'] = esc_html( $contact[ 'source' ] );
+				$temp_src = $contact[ 'source'];
+				$parts = explode("-", $temp_src);
+				if ( "Form" === $parts[0] ){
+					$form_id = $parts[1];
+					$get_form = FormModel::get($form_id);
+					$contact ['added_by_login'] = isset( $get_form['title'] ) ? $get_form['title'] : $form_id;
+				} else {
+					$contact ['added_by_login'] = esc_html( $contact[ 'source' ] );
+				}
 			} elseif ( ContactModel::is_contact_meta_exist( $contact_id, '_wc_customer_id' ) ) {
 				$contact ['added_by_login'] = esc_html__( 'WooCommerce Checkout', 'mrm' );
 			} else {
@@ -192,8 +201,12 @@ class ContactController extends BaseController {
 			// Filters to get email open and click stats
 			$message_stat = apply_filters( 'mail_mint_contact_open_click_rate_reports', $contact_id );
 
-			$contact ['open_rate']  = isset( $message_stat['open_percentage'] ) ? $message_stat['open_percentage'] : '';
-			$contact ['click_rate'] = isset( $message_stat['click_percentage'] ) ? $message_stat['click_percentage'] : '';
+			$contact ['total_sent']    = isset( $message_stat['total_sent'] ) ? $message_stat['total_sent'] : '';
+			$contact ['total_opened']  = isset( $message_stat['total_opened'] ) ? $message_stat['total_opened'] : '';
+			$contact ['total_clicked'] = isset( $message_stat['total_clicked'] ) ? $message_stat['total_clicked'] : '';
+			$contact ['last_opened']   = isset( $message_stat['last_opened'] ) ? $message_stat['last_opened'] : '';
+			$contact ['open_rate']     = isset( $message_stat['open_percentage'] ) ? $message_stat['open_percentage'] : '';
+			$contact ['click_rate']    = isset( $message_stat['click_percentage'] ) ? $message_stat['click_percentage'] : '';
 
 			$is_wc_active = MrmCommon::is_wc_active();
 

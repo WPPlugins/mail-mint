@@ -55,6 +55,7 @@ class FrontendAssets {
 			'MRM_Frontend_Vars',
 			array(
 				'ajaxurl'                     => admin_url( 'admin-ajax.php' ),
+				'nonce'                       => wp_create_nonce( 'wp_rest' ),
 				'mrm_form_nonce'              => wp_create_nonce( 'wp_mrm_submit_form' ),
 				'mrm_preference_form_nonce'   => wp_create_nonce( 'wp_mrm_preference_form_nonce' ),
 				'mintmail_cookies_form_nonce' => wp_create_nonce( 'mintmail_cookies_form_nonce' ),

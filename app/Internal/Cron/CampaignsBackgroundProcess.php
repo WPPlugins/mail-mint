@@ -86,17 +86,27 @@ class CampaignsBackgroundProcess {
 			$reply_name    = ! empty( $campaign_email[ 'reply_name' ] ) ? $campaign_email[ 'reply_name' ] : $reply_name;
 			$reply_email   = ! empty( $campaign_email[ 'reply_email' ] ) ? $campaign_email[ 'reply_email' ] : $reply_email;
 			$headers       = $this->prepare_email_headers( $sender_name, $sender_email, $reply_name, $reply_email );
-			$email_body    = CampaignEmailBuilderModel::get_email_body( $campaign_email_id );
+			$email_builder = CampaignEmailBuilderModel::get_email_body( $campaign_email_id );
+			$email_body    = !empty( $email_builder[ 'email_body' ] ) ? $email_builder[ 'email_body' ] : '';
+			$editor_type   = !empty( $email_builder[ 'editor_type' ] ) ? $email_builder[ 'editor_type' ] : 'advanced-builder';
 
 			foreach ( $recipients_emails as $email ) {
+				$custom_headers = $headers;
 				if ( isset( $email[ 'id' ], $email[ 'email' ] ) && $email[ 'id' ] && $email[ 'email' ] ) {
-					$subject         = Email::update_dynamic_placeholders( $email_subject, $email[ 'id' ] );
-					$preview         = Email::update_dynamic_placeholders( $email_preview, $email[ 'id' ] );
-					$email_body_html = Email::update_dynamic_placeholders( $email_body, $email[ 'id' ] );
-					$email_hash      = MrmCommon::get_rand_email_hash( $email[ 'email' ], $campaign_id );
-					$email_body_html = Helper::replace_url( $email_body_html, $email_hash );
-					$is_exist        = CampaignModel::is_exist_schedule_email( $campaign_id, $campaign_email_id, $email[ 'email' ] );
-					$email_body_html = $email_body_html . CampaignEmailBuilderModel::get_email_track_url( $email_hash );
+                    $email_hash       = MrmCommon::get_rand_email_hash( $email[ 'email' ], $campaign_id );
+                    $subject          = Email::update_dynamic_placeholders( $email_subject, $email[ 'id' ], $email_hash );
+					$preview          = Email::update_dynamic_placeholders( $email_preview, $email[ 'id' ], $email_hash );
+					$custom_headers[] = 'X-PreHeader: ' . $preview;
+					$email_body_html  = Email::update_dynamic_placeholders( $email_body, $email[ 'id' ], $email_hash );
+					$email_body_html  = Helper::replace_url( $email_body_html, $email_hash );
+					$is_exist         = CampaignModel::is_exist_schedule_email( $campaign_id, $campaign_email_id, $email[ 'email' ] );
+					$email_body_html  = $email_body_html . CampaignEmailBuilderModel::get_email_track_url( $email_hash );
+
+					if ( 'advanced-builder' === $editor_type ) {
+						$email_body_html = str_replace( '</html>', CampaignEmailBuilderModel::get_email_footer_watermark() . '</html>', $email_body_html );
+					} else {
+						$email_body_html = $email_body_html . CampaignEmailBuilderModel::get_email_footer_watermark();
+					}
 
 					if ( ! $is_exist ) {
 						$wpdb->insert( //phpcs:ignore
@@ -111,7 +121,7 @@ class CampaignsBackgroundProcess {
 								'email_preview_text' => $preview,
 								'sender_email'       => $sender_email,
 								'sender_name'        => $sender_name,
-								'email_headers'      => wp_json_encode( $headers ),
+								'email_headers'      => wp_json_encode( $custom_headers ),
 								'status'             => 'scheduled',
 								'email_type'         => 'campaign',
 								'email_hash'         => $email_hash,
@@ -169,8 +179,6 @@ class CampaignsBackgroundProcess {
 				$email_body         = ! empty( $recipient[ 'email_body' ] ) ? $recipient[ 'email_body' ] : '';
 				$email_headers      = ! empty( $recipient[ 'email_headers' ] ) ? json_decode( $recipient[ 'email_headers' ] ) : '';
 				$email_subject      = ! empty( $recipient[ 'email_subject' ] ) ? $recipient[ 'email_subject' ] : '';
-
-				$email_body = str_replace( '</html>', CampaignEmailBuilderModel::get_email_footer_watermark() . '</html>', $email_body );
 
 				if ( 1000000 <= ( microtime( true ) - $start_time ) ) {
 					break;

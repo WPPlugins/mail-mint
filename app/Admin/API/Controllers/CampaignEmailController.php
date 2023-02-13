@@ -75,17 +75,19 @@ class CampaignEmailController extends BaseController {
 		if ( ! $email_builder_data ) {
 			CampaignEmailBuilderModel::insert(
 				array(
-					'email_id'   => $email_id,
-					'email_body' => $params[ 'email_body' ],
-					'json_data'  => maybe_serialize( $params[ 'json_data' ] ),
+					'email_id'    => $email_id,
+					'editor_type' => ! empty( $params[ 'editor_type' ] ) ? $params[ 'editor_type' ] : 'advanced-builder',
+					'email_body'  => $params[ 'email_body' ],
+					'json_data'   => maybe_serialize( $params[ 'json_data' ] ),
 				)
 			);
 		} else {
 			CampaignEmailBuilderModel::update(
 				$email_id,
 				array(
-					'email_body' => $params[ 'email_body' ],
-					'json_data'  => maybe_serialize( $params[ 'json_data' ] ),
+					'editor_type' => ! empty( $params[ 'editor_type' ] ) ? $params[ 'editor_type' ] : 'advanced-builder',
+					'email_body'  => $params[ 'email_body' ],
+					'json_data'   => maybe_serialize( $params[ 'json_data' ] ),
 				)
 			);
 		}
@@ -274,9 +276,13 @@ class CampaignEmailController extends BaseController {
 		$content    = ! empty( $params[ 'json_data' ][ 'content' ] ) ? html_entity_decode( $params[ 'json_data' ][ 'content' ] ) : '';
 		$headers    = Email::get_mail_header( $from, $from_name, $reply, $reply_name, array() );
 		$user_id    = ! empty( $params[ 'json_data' ][ 'current_user' ] ) ? $params[ 'json_data' ][ 'current_user' ] : null;
+		$preview    = ! empty( $params[ 'json_data' ][ 'email_preview_text' ] ) ? $params[ 'json_data' ][ 'email_preview_text' ] : '';
 
         $subject = CampaignModel::replace_test_mail_dynamic_placeholders( $subject,$user_id );
         $content = CampaignModel::replace_test_mail_dynamic_placeholders( $content,$user_id );
+		$preview = CampaignModel::replace_test_mail_dynamic_placeholders( $preview,$user_id );
+
+		$headers[] = 'X-PreHeader: '. $preview;
 
         $content = str_replace('</html>', CampaignEmailBuilderModel::get_email_footer_watermark() . '</html>', $content);
 		$response = array(

@@ -11,6 +11,10 @@ class ComposerStaticInit051ec416f78923bcaeeff8553f149333
         array (
             'Mint\\MRM\\' => 9,
         ),
+        'A' => 
+        array (
+            'Appsero\\' => 8,
+        ),
     );
 
     public static $prefixDirsPsr4 = array (
@@ -19,9 +23,17 @@ class ComposerStaticInit051ec416f78923bcaeeff8553f149333
             0 => __DIR__ . '/../..' . '/app',
             1 => __DIR__ . '/../..' . '/includes',
         ),
+        'Appsero\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/appsero/client/src',
+        ),
     );
 
     public static $classMap = array (
+        'Appsero\\Client' => __DIR__ . '/..' . '/appsero/client/src/Client.php',
+        'Appsero\\Insights' => __DIR__ . '/..' . '/appsero/client/src/Insights.php',
+        'Appsero\\License' => __DIR__ . '/..' . '/appsero/client/src/License.php',
+        'Appsero\\Updater' => __DIR__ . '/..' . '/appsero/client/src/Updater.php',
         'Composer\\InstalledVersions' => __DIR__ . '/..' . '/composer/InstalledVersions.php',
         'Flatted' => __DIR__ . '/../..' . '/app/Internal/FormBuilder/node_modules/flatted/php/flatted.php',
         'FlattedString' => __DIR__ . '/../..' . '/app/Internal/FormBuilder/node_modules/flatted/php/flatted.php',

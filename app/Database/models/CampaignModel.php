@@ -876,42 +876,39 @@ class CampaignModel {
 		return !empty( $result );
 	}
 
-
-
-    /**
-     * Replace custom placeholders from email subject
-     *
-     * @param string $data String value of email subject/preview/body text.
-     * @param int    $contact_id MRM contact id.
-     *
-     * @return array|string
-     * @since 1.0.0
-     */
-    public static function replace_test_mail_dynamic_placeholders( string $data, int $contact_id ) {
-        $contact     = ContactModel::get( $contact_id );
-        if( empty( $contact ) ){
-            $user_info = get_userdata($contact_id);
-            $first_name = $user_info->first_name;
-            $last_name = $user_info->last_name;
-        }else{
-            $first_name  = isset( $contact['first_name'] ) ? $contact['first_name'] : '';
-            $last_name   = isset( $contact['last_name'] ) ? $contact['last_name'] : '';
-        }
-        $email       = isset( $contact['email'] ) ? $contact['email'] : '';
-        $company     = isset( $contact['meta_fields']['company'] ) ? $contact['meta_fields']['company'] : '';
-        $designation = isset( $contact['meta_fields']['designation'] ) ? $contact['meta_fields']['designation'] : '';
-        $city        = isset( $contact['meta_fields']['city'] ) ? $contact['meta_fields']['city'] : '';
-        $state       = isset( $contact['meta_fields']['state'] ) ? $contact['meta_fields']['state'] : '';
-        $country     = isset( $contact['meta_fields']['country'] ) ? $contact['meta_fields']['country'] : '';
-        $address_1   = isset( $contact['meta_fields']['address_line_1'] ) ? $contact['meta_fields']['address_line_1'] : '';
-        $address_2   = isset( $contact['meta_fields']['address_line_2'] ) ? $contact['meta_fields']['address_line_2'] : '';
-        $hash        = isset( $contact['hash'] ) ? $contact['hash'] : '#';
-        $data        = Helper::replace_placeholder_email_subject_preview( $data, $first_name, $last_name, $email, $city, $state, $country, $company, $designation );
-        $data        = Helper::replace_placeholder_email_body( $data, $first_name, $last_name, $email, $address_1, $address_2, $company, $designation );
-        $data        = Helper::replace_placeholder_business_setting( $data, $hash );
-        return $data;
-    }
-
+	/**
+	 * Replace custom placeholders from email subject
+	 *
+	 * @param string $data String value of email subject/preview/body text.
+	 * @param int    $contact_id MRM contact id.
+	 *
+	 * @return array|string
+	 * @since 1.0.0
+	 */
+	public static function replace_test_mail_dynamic_placeholders( string $data, int $contact_id ) {
+		$contact = ContactModel::get( $contact_id );
+		if ( empty( $contact ) ) {
+			$user_info  = get_userdata( $contact_id );
+			$first_name = $user_info->first_name;
+			$last_name  = $user_info->last_name;
+		} else {
+			$first_name = isset( $contact['first_name'] ) ? $contact['first_name'] : '';
+			$last_name  = isset( $contact['last_name'] ) ? $contact['last_name'] : '';
+		}
+		$email       = isset( $contact['email'] ) ? $contact['email'] : '';
+		$company     = isset( $contact['meta_fields']['company'] ) ? $contact['meta_fields']['company'] : '';
+		$designation = isset( $contact['meta_fields']['designation'] ) ? $contact['meta_fields']['designation'] : '';
+		$city        = isset( $contact['meta_fields']['city'] ) ? $contact['meta_fields']['city'] : '';
+		$state       = isset( $contact['meta_fields']['state'] ) ? $contact['meta_fields']['state'] : '';
+		$country     = isset( $contact['meta_fields']['country'] ) ? $contact['meta_fields']['country'] : '';
+		$address_1   = isset( $contact['meta_fields']['address_line_1'] ) ? $contact['meta_fields']['address_line_1'] : '';
+		$address_2   = isset( $contact['meta_fields']['address_line_2'] ) ? $contact['meta_fields']['address_line_2'] : '';
+		$hash        = isset( $contact['hash'] ) ? $contact['hash'] : '#';
+		$data        = Helper::replace_placeholder_email_subject_preview( $data, $first_name, $last_name, $email, $city, $state, $country, $company, $designation );
+		$data        = Helper::replace_placeholder_email_body( $data, $first_name, $last_name, $email, $address_1, $address_2, $company, $designation );
+		$data        = Helper::replace_placeholder_business_setting( $data, $hash );
+		return $data;
+	}
 
 	/**
 	 * Replace image placeholder
@@ -1065,4 +1062,7 @@ class CampaignModel {
 		MrmCommon::delete_as_actions( $campaign_group );
 		MrmCommon::delete_as_actions( $campaign_send_email_group );
 	}
+
+
+
 }

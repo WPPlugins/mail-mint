@@ -118,8 +118,12 @@ class FrontendAction {
 	 * @since 1.0.0
 	 */
 	public function mrm_submit_form( WP_REST_Request $request ) {
-		$params   = MRMCommon::get_api_params_values( $request );
-		$params   = filter_var_array( $params );
+		$params = MRMCommon::get_api_params_values( $request );
+		$params = filter_var_array( $params );
+		$nonce  = $params['wp_nonce'];
+		if ( !wp_verify_nonce( $nonce, 'wp_rest' ) ) {
+			return new WP_Error( 'mailmint_unauthorized_submission', __( 'Seems like you are a bot! Try again later', 'mrm' ) );
+		}
 		$response = array(
 			'status'  => 'failed',
 			'message' => 'Form is not valid',
@@ -146,6 +150,7 @@ class FrontendAction {
 					}
 				}
 			}
+
 			$form_id    = isset( $form_data['form_id'] ) ? $form_data['form_id'] : 0;
 			$form_email = isset( $form_data['email'] ) ? $form_data['email'] : '';
 			if ( ! $form_email ) {
@@ -154,13 +159,13 @@ class FrontendAction {
 
 				return new WP_REST_Response( $response );
 			}
-			$parms = array(
+
+			$parms        = array(
 				'first_name' => isset( $form_data['first_name'] ) ? $form_data['first_name'] : '',
 				'last_name'  => isset( $form_data['last_name'] ) ? $form_data['last_name'] : '',
 				'source'     => 'Form-' . $form_id,
 				'status'     => MRMCommon::is_double_optin_enable() ? 'pending' : 'subscribed',
 			);
-
 			$get_group_id = FormModel::get( $form_id );
             $group_ids    = isset( $get_group_id['group_ids'] ) ? unserialize( $get_group_id['group_ids'] ) : array(); //phpcs:ignore
 			$group_tag    = isset( $group_ids['tags'] ) ? $group_ids['tags'] : array();
@@ -287,8 +292,12 @@ class FrontendAction {
 	 * @since 1.0.0
 	 */
 	public function mrm_preference_update_by_user( WP_REST_Request $request ) {
-		$params   = MRMCommon::get_api_params_values( $request );
-		$params   = filter_var_array( $params );
+		$params = MRMCommon::get_api_params_values( $request );
+		$params = filter_var_array( $params );
+		$nonce  = $params['wp_nonce'];
+		if ( !wp_verify_nonce( $nonce, 'wp_rest' ) ) {
+			return new WP_Error( 'mailmint_unauthorized_submission', __( 'Seems like you are a bot! Try again later', 'mrm' ) );
+		}
 		$response = array(
 			'status'  => 'failed',
 			'message' => 'Something went wrong. Please try again',
@@ -365,6 +374,10 @@ class FrontendAction {
 	public function set_mint_mail_cookie_for_form( WP_REST_Request $request ) {
 		$params = MRMCommon::get_api_params_values( $request );
 		$params = filter_var_array( $params );
+		$nonce  = $params['wp_nonce'];
+		if ( !wp_verify_nonce( $nonce, 'wp_rest' ) ) {
+			return new WP_Error( 'mailmint_unauthorized_submission', __( 'Seems like you are a bot! Try again later', 'mrm' ) );
+		}
         if ( isset( $params['action'], $params['form_id'] ) && 'set_mint_mail_cookie_for_form' === $params['action'] && !empty( $params['form_id'] ) ) { //phpcs:ignore
             $form_id     = wp_unslash( $params['form_id'] ); //phpcs:ignore
 			$cookie_name = 'mintmail_form_dismissed_' . intval( $form_id );

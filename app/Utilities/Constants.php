@@ -64,7 +64,7 @@ class Constants {
 		),
 		array(
 			'name' => 'Postal Code/ Zip',
-			'slug' => 'postal_code',
+			'slug' => 'postal',
 		),
 		array(
 			'name' => 'City',
@@ -97,7 +97,7 @@ class Constants {
 		'first_name',
 		'last_name',
 		'email',
-		'postal_code',
+		'postal',
 		'scores',
 		'source',
 		'status',

@@ -5,7 +5,7 @@ Tags: email marketing automation, email marketing, email campaigns, marketing fu
 Requires at least: 5.8
 Tested up to:  6.1.1
 Requires PHP: 7.4
-Stable tag:  1.0.1
+Stable tag:  1.0.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -347,6 +347,16 @@ Check out the amazing features you get with Mail Mint to boost your lead generat
 [JOIN OUR FACEBOOK USERS COMMUNITY](https://www.facebook.com/groups/wpfunnels/): Discuss and learn how others are using WPFunnels and Mail Mint. Find out how and how you can effectively create complete funnel journeys for your WordPress or WooCommerce shop. Plus, stay up-to-date with our exciting upcoming features.
 
 
+## Privacy Policy
+Mail Mint uses [Appsero](https://appsero.com) SDK to collect some telemetry data upon user's confirmation. This helps us to troubleshoot problems faster & make product improvements.
+
+Appsero SDK **does not gather any data by default.** The SDK only starts gathering basic telemetry data **when a user allows it via the admin notice**. We collect the data to ensure a great user experience for all our users.
+
+Integrating Appsero SDK **DOES NOT IMMEDIATELY** start gathering data, **without confirmation from users in any case.**
+
+Learn more about how [Appsero collects and uses this data](https://appsero.com/privacy-policy/).
+
+
 == Installation ==
 1. Upload the Mail Mint to the `/wp-content/plugins/` directory
 2. Activate the plugin through the 'Plugins' menu in WordPress
@@ -458,6 +468,14 @@ Right now, we have integration with Gravity forms, and we are planning to integr
 10. Visual Automation Workflow
 
 == Changelog ==
+
+= 1.0.2 (2023-02-13) =
+* New: Add classic editor on email builder
+* New: Integrate Appsero
+* New: 3 New Email Templates
+* Enhancement: Add nonce on form submission from frontend
+* Fix: Preference and Unsubscribe link issue from campaign
+
 
 = 1.0.1 (2023-02-10) =
 * New: Automation Action - "Add to List".

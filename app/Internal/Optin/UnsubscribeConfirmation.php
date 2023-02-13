@@ -62,8 +62,9 @@ class UnsubscribeConfirmation {
 		$get = isset( $get[ 'get' ] ) ? $get[ 'get' ] : array();
 		if ( isset( $get[ 'mrm' ] ) && isset( $get[ 'route' ] ) && 'unsubscribe' === $get[ 'route' ] ) {
 			$hash                 = isset( $get[ 'hash' ] ) ? $get[ 'hash' ] : '';
-			$contact              = ContactModel::get_by_hash( $hash );
-			$contact_id           = isset( $contact[ 'id' ] ) ? $contact[ 'id' ] : false;
+            $contact_hash         = EmailModel::get_contact_id_by_hash( $hash );
+            $contact_id           = isset( $contact_hash[ 'contact_id' ] ) ? $contact_hash[ 'contact_id' ] : false;
+            $contact              = ContactModel::get($contact_id);
 			$contact_status       = isset( $contact[ 'status' ] ) ? $contact[ 'status' ] : '';
 			$unsubscribe_settings = get_option( '_mrm_general_unsubscriber_settings' );
 			$default_page_id      = MrmCommon::get_page_id_by_slug( 'unsubscribe_confirmation' );

@@ -10,10 +10,8 @@
 
 namespace Mint\MRM\DataBase\Migration;
 
-use Mint\MRM\DataBase\Tables\CampaignSchema;
-use Mint\MRM\DataBase\Tables\EmailSchema;
+use Mint\MRM\DataBase\Tables\CampaignEmailBuilderSchema;
 use Mint\Mrm\Internal\Traits\Singleton;
-use Mint\MRM\DataBase\Tables\AutomationLogSchema;
 
 /**
  * DatabaseMigrator class
@@ -56,24 +54,16 @@ class DatabaseMigrator {
 	 */
 	public function init() {
 		$this->update_db_versions = array(
-			/* //phpcs:ignore
-			'1.0.1-beta.1' => array(              //phpcs:ignore
-				'upgrade_broadcast_emails_table', //phpcs:ignore
-			),*/ //phpcs:ignore
-			'1.0.2-beta.1' => array(
-				'change_campaigns_table_enum_type',
-			),
-			'1.0.3-beta.1' => array(
-				'add_reply_email_name_in_campaigns',
+			'1.0.2' => array(
+				'add_editor_type_column_in_builder_table',
 			),
 		);
 
 		$this->current_db_version = get_option( 'mail_mint_db_version', null );
 
-		/* //phpcs:ignore
-		if ( !is_null( $this->current_db_version ) ) { //phpcs:ignore
-			$this->upgrade_database_tables(); //phpcs:ignore
-		}*/ //phpcs:ignore
+		if ( !is_null( $this->current_db_version ) ) {
+			$this->upgrade_database_tables();
+		}
 	}
 
 	/**
@@ -130,35 +120,6 @@ class DatabaseMigrator {
 	}
 
 	/**
-	 * Upgrade broadcast_emails table
-	 *
-	 * @return void
-	 *
-	 * @since 1.0.0
-	 */
-	private function upgrade_broadcast_emails_table() {
-		global $wpdb;
-		$broadcast_table = $wpdb->prefix . EmailSchema::$table_name;
-
-		$query  = "ALTER TABLE {$broadcast_table} ";
-		$query .= 'ADD `sender_email` varchar(192) NULL AFTER `email_headers`, ';
-		$query .= 'ADD `sender_name` varchar(192) NULL AFTER `sender_email`';
-
-		$wpdb->query( $query ); //phpcs:ignore
-	}
-
-
-	/**
-	 * Update database version
-	 *
-	 * @return void
-	 */
-	private function update_db_version() {
-		$new_version = apply_filters( 'mail_mint_db_version', MRM_DB_UPDATE_VERSION );
-		update_option( 'mail_mint_db_version', $new_version, false );
-	}
-
-	/**
 	 * Get update database versions
 	 *
 	 * @return mixed|void
@@ -170,44 +131,34 @@ class DatabaseMigrator {
 	}
 
 	/**
-	 * Change campaigns table enum types to varchar
+	 * Update database version
 	 *
 	 * @return void
-	 *
-	 * @since 1.0.0
 	 */
-	private function change_campaigns_table_enum_type() {
-		global $wpdb;
-		$campaigns_table = $wpdb->prefix . CampaignSchema::$campaign_table;
-
-		$query  = "ALTER TABLE {$campaigns_table} ";
-		$query .= 'CHANGE `status` ';
-		$query .= '`status` varchar(50) ';
-		$query .= "NOT NULL DEFAULT 'draft'";
-		$query .= 'AFTER `title`, ';
-		$query .= 'CHANGE `type` ';
-		$query .= '`type` varchar(50) ';
-		$query .= 'NOT NULL ';
-		$query .= 'AFTER `status`';
-
-	    $wpdb->query( $query ); //phpcs:ignore
+	private function update_db_version() {
+		update_option(
+			'mail_mint_db_version',
+			apply_filters( 'mail_mint_db_version', MRM_DB_VERSION ),
+			false
+		);
 	}
 
 	/**
-	 * Add reply email and name columns in campaigns table
+	 * Upgrade broadcast_emails table
 	 *
 	 * @return void
 	 *
 	 * @since 1.0.0
 	 */
-	private function add_reply_email_name_in_campaigns() {
+	private function add_editor_type_column_in_builder_table() {
 		global $wpdb;
-		$campaign_emails_table = $wpdb->prefix . CampaignSchema::$campaign_emails_table;
+		$email_builder_table = $wpdb->prefix . CampaignEmailBuilderSchema::$table_name;
 
-		$query  = "ALTER TABLE {$campaign_emails_table} ";
-		$query .= 'ADD `reply_email` varchar(192) NULL AFTER `sender_name`, ';
-		$query .= 'ADD `reply_name` varchar(192) NULL AFTER `reply_email`';
+		$query  = "ALTER TABLE {$email_builder_table} ";
+		$query .= 'ADD `editor_type` VARCHAR(50) NOT NULL ';
+		$query .= "DEFAULT 'advanced-builder' COMMENT 'advanced-builder, classic-editor' ";
+		$query .= 'AFTER `email_id`';
 
-	    $wpdb->query( $query ); //phpcs:ignore
+		$wpdb->query( $query ); //phpcs:ignore
 	}
 }

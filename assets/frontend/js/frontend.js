@@ -10,10 +10,15 @@ jQuery(document).ready(function ($) {
         let that = this;
         var data = new FormData();
         data.append( "post_data", $(that).serialize() );
+        data.append( "wp_nonce", window.MRM_Frontend_Vars.nonce ); // This nonce is created in the following file: /app/Internal/Frontend/FrontendAssets.php
         data.append( "action", "mrm_submit_form");
         fetch("/wp-json/mint-mail/v1/mint-form-submit",
             {
                 method: "POST",
+                headers : {
+                    'Access-Control-Allow-Origin' : '*',
+                    'X-WP-Nonce' : window.MRM_Frontend_Vars.nonce // This nonce is created in the following file: /app/Internal/Frontend/FrontendAssets.php
+                },
                 body: data
             })
             .then(function(res){ return res.json(); })
@@ -69,10 +74,15 @@ jQuery(document).ready(function ($) {
         var data = new FormData();
         var postData = jQuery("#mrm-preference-form").serialize();
         data.append( "post_data", postData );
+        data.append( "wp_nonce", window.MRM_Frontend_Vars.nonce ); // This nonce is created in the following file: /app/Internal/Frontend/FrontendAssets.php
         data.append( "action", "mrm_preference_update_by_user");
         fetch("/wp-json/mint-mail/v1/mint-preference-submit",
             {
                 method: "POST",
+                headers : {
+                    'Access-Control-Allow-Origin' : '*',
+                    'X-WP-Nonce' : window.MRM_Frontend_Vars.nonce // This nonce is created in the following file: /app/Internal/Frontend/FrontendAssets.php
+                },
                 body: data
             })
             .then(function(res){ return res.json(); })
@@ -116,10 +126,15 @@ jQuery(document).ready(function ($) {
         var data = new FormData();
         data.append( "form_id", form_id );
         data.append( "action", "set_mint_mail_cookie_for_form");
+        data.append( "wp_nonce", window.MRM_Frontend_Vars.nonce ); // This nonce is created in the following file: /app/Internal/Frontend/FrontendAssets.php
 
         fetch("/wp-json/mint-mail/v1/mint-form-cookie-submit",
             {
                 method: "POST",
+                headers : {
+                    'Access-Control-Allow-Origin' : '*',
+                    'X-WP-Nonce' : window.MRM_Frontend_Vars.nonce // This nonce is created in the following file: /app/Internal/Frontend/FrontendAssets.php
+                },
                 body: data
             })
             .then(function(res){ return res.json(); })

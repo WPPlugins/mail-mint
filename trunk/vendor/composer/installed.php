@@ -1,0 +1,41 @@
+<?php return array(
+    'root' => array(
+        'pretty_version' => 'dev-develop',
+        'version' => 'dev-develop',
+        'type' => 'wordpress-plugin',
+        'install_path' => __DIR__ . '/../../',
+        'aliases' => array(),
+        'reference' => '23a705a38ac6c6e0cef1edd6c0339e9572b1ffca',
+        'name' => 'coderex/code-rex-crm',
+        'dev' => false,
+    ),
+    'versions' => array(
+        'appsero/client' => array(
+            'pretty_version' => 'v1.2.2',
+            'version' => '1.2.2.0',
+            'type' => 'library',
+            'install_path' => __DIR__ . '/../appsero/client',
+            'aliases' => array(),
+            'reference' => 'fba140030f7141ed71eeba192b5437b2f30d81a8',
+            'dev_requirement' => false,
+        ),
+        'coderex/code-rex-crm' => array(
+            'pretty_version' => 'dev-develop',
+            'version' => 'dev-develop',
+            'type' => 'wordpress-plugin',
+            'install_path' => __DIR__ . '/../../',
+            'aliases' => array(),
+            'reference' => '23a705a38ac6c6e0cef1edd6c0339e9572b1ffca',
+            'dev_requirement' => false,
+        ),
+        'woocommerce/action-scheduler' => array(
+            'pretty_version' => '3.5.4',
+            'version' => '3.5.4.0',
+            'type' => 'wordpress-plugin',
+            'install_path' => __DIR__ . '/../woocommerce/action-scheduler',
+            'aliases' => array(),
+            'reference' => '9533e71b0eba4a519721dde84a34dfb161f11eb8',
+            'dev_requirement' => false,
+        ),
+    ),
+);

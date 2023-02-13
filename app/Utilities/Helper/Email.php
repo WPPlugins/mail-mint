@@ -105,10 +105,11 @@ class Email {
 	 *
 	 * @param string $data String value of email subject/preview/body text.
 	 * @param int    $contact_id MRM contact id.
+	 * @param string $hash Contact email and cmapign Id .
 	 *
 	 * @return array|string
 	 */
-	public static function update_dynamic_placeholders( string $data, int $contact_id ) {
+	public static function update_dynamic_placeholders( string $data, int $contact_id, string $hash ) {
 		$contact     = ContactModel::get( $contact_id );
 		$email       = isset( $contact['email'] ) ? $contact['email'] : '';
 		$first_name  = isset( $contact['first_name'] ) ? $contact['first_name'] : '';
@@ -120,7 +121,6 @@ class Email {
 		$country     = isset( $contact['meta_fields']['country'] ) ? $contact['meta_fields']['country'] : '';
 		$address_1   = isset( $contact['meta_fields']['address_line_1'] ) ? $contact['meta_fields']['address_line_1'] : '';
 		$address_2   = isset( $contact['meta_fields']['address_line_2'] ) ? $contact['meta_fields']['address_line_2'] : '';
-		$hash        = isset( $contact['hash'] ) ? $contact['hash'] : '#';
 		$data        = Helper::replace_placeholder_email_subject_preview( $data, $first_name, $last_name, $email, $city, $state, $country, $company, $designation );
 		$data        = Helper::replace_placeholder_email_body( $data, $first_name, $last_name, $email, $address_1, $address_2, $company, $designation );
 		$data        = Helper::replace_placeholder_business_setting( $data, $hash );

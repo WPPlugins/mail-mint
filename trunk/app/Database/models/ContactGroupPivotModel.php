@@ -1,0 +1,200 @@
+<?php
+/**
+ * ContactGroupPivotModel class.
+ *
+ * @package Mint\MRM\DataBase\Models
+ * @namespace Mint\MRM\DataBase\Models
+ * @author [MRM Team]
+ * @email [support@rextheme.com]
+ * @create date 2022-08-09 11:03:17
+ * @modify date 2022-08-09 11:03:17
+ */
+
+namespace Mint\MRM\DataBase\Models;
+
+use Mint\MRM\DataBase\Tables\ContactGroupPivotSchema;
+use Mint\MRM\DataBase\Tables\ContactSchema;
+use Mint\Mrm\Internal\Traits\Singleton;
+
+/**
+ * ContactGroupPivotModel class
+ *
+ * Manage contact and group relationship related database operations.
+ *
+ * @package Mint\MRM\DataBase\Models
+ * @namespace Mint\MRM\DataBase\Models
+ *
+ * @version 1.0.0
+ */
+class ContactGroupPivotModel {
+
+	use Singleton;
+
+
+	/**
+	 * Run SQL query to insert contact and groups relation
+	 *
+	 * @param array $pivot_ids get all the ids.
+	 *
+	 * @return bool
+	 * @since 1.0.0
+	 */
+	public static function add_groups_to_contact( $pivot_ids ) {
+		global $wpdb;
+		$table_name = $wpdb->prefix . ContactGroupPivotSchema::$table_name;
+
+		try {
+			if ( is_array( $pivot_ids ) && count( $pivot_ids ) ) {
+				foreach ( $pivot_ids as $id ) {
+					$wpdb->insert(
+						$table_name,
+						array(
+							'contact_id' => $id['contact_id'],
+							'group_id'   => $id['group_id'],
+							'created_at' => current_time( 'mysql' ),
+						)
+					); // db call ok.
+				}
+				return true;
+			}
+			return false;
+		} catch ( \Exception $e ) {
+			return false;
+		}
+	}
+
+	/**
+	 * Returns list of contacts related to a group
+	 *
+	 * @param mixed $ids group ids.
+	 * @param int   $offset offset per batch.
+	 * @param int   $per_batch per batch count.
+	 * @param bool  $count_only count only.
+	 *
+	 * @return array
+	 * @since 1.0.0
+	 */
+	public static function get_contacts_to_group( $ids, $offset = 0, $per_batch = 0, $count_only = false ) {
+		if ( empty( $ids ) ) {
+			return array();
+		}
+		global $wpdb;
+		$contact_table = $wpdb->prefix . ContactSchema::$table_name;
+		$pivot_table   = $wpdb->prefix . ContactGroupPivotSchema::$table_name;
+
+		$ids = implode( ', ', $ids );
+
+		if ( $count_only ) {
+			$select_fields      = 'COUNT(DISTINCT cgp.contact_id)';
+			$get_query_function = 'get_var';
+		} else {
+			$select_fields      = 'DISTINCT cgp.contact_id';
+			$get_query_function = 'get_results';
+		}
+
+		try {
+			$select_query = $wpdb->prepare( "SELECT %1s FROM %1s AS cgp JOIN %1s AS c ON cgp.contact_id = c.id AND c.status = %s WHERE cgp.group_id IN( %1s )", $select_fields, $pivot_table, $contact_table, 'subscribed',$ids ); //phpcs:ignore
+			if ( $per_batch ) {
+				$select_query = $select_query . $wpdb->prepare( ' LIMIT %d, %d', (int) $offset, (int) $per_batch );
+			}
+			return $wpdb->$get_query_function( $select_query );
+		} catch ( \Exception $e ) {
+			return array();
+		}
+	}
+
+
+	/**
+	 * Run SQL query to delete contacts and groups relation from pivot table
+	 *
+	 * @param mixed $contact_id individual contact id.
+	 * @param mixed $groups all group ids to delete.
+	 *
+	 * @return bool
+	 * @since 1.0.0
+	 */
+	public static function delete_groups_to_contact( $contact_id, $groups ) {
+		global $wpdb;
+		$pivot_table = $wpdb->prefix . ContactGroupPivotSchema::$table_name;
+		$groups      = implode( ',', array_map( 'intval', $groups ) );
+		try {
+			return $wpdb->query( $wpdb->prepare( 'DELETE FROM %1s WHERE contact_id = %d AND group_id IN (%1s)', $pivot_table, (int) $contact_id, $groups ) ); //phpcs:ignore
+		} catch ( \Exception $e ) {
+			return false;
+		}
+		return true;
+	}
+
+
+	/**
+	 * Run SQL Query to get group ids related to a contact
+	 *
+	 * @param mixed $contact_id contact id to get groups.
+	 *
+	 * @return array
+	 * @since 1.0.0
+	 */
+	public static function get_groups_to_contact( $contact_id ) {
+		global $wpdb;
+		$pivot_table = $wpdb->prefix . ContactGroupPivotSchema::$table_name;
+
+		try {
+			return $wpdb->get_results( $wpdb->prepare( 'SELECT group_id FROM %1s WHERE contact_id = %d', $pivot_table, (int) $contact_id ) ); //phpcs:ignore
+		} catch ( \Exception $e ) {
+			return false;
+		}
+	}
+
+
+	/**
+	 * Returns list of contacts related to a group
+	 *
+	 * @param array $groups group ids.
+	 * @param int   $offset offset of the data.
+	 * @param int   $limit limit of the data.
+	 *
+	 * @return array|false
+	 * @since 1.0.0
+	 */
+	public static function get_contacts_to_campaign( $groups, $offset, $limit ) {
+		global $wpdb;
+		$pivot_table   = $wpdb->prefix . ContactGroupPivotSchema::$table_name;
+		$contact_table = $wpdb->prefix . ContactSchema::$table_name;
+
+		try {
+			$groups        = implode( ',', array_map( 'intval', $groups ) );
+			$select_query = $wpdb->prepare('SELECT * FROM %1s ', $contact_table); //phpcs:ignore
+			$select_query .= $wpdb->prepare('INNER JOIN %1s ON %1s.contact_id = %1s.id ', $pivot_table, $pivot_table, $contact_table); //phpcs:ignore
+			$select_query .= $wpdb->prepare('WHERE %1s.group_id in (%1s) LIMIT %d, %d', $pivot_table, $groups, (int)$offset, (int)$limit); //phpcs:ignore
+			return $wpdb->get_results( $select_query ); //phpcs:ignore
+		} catch ( \Exception $e ) {
+			return false;
+		}
+	}
+
+
+	/**
+	 * Returns list of contacts related to a group
+	 *
+	 * @param mixed $groups group ids.
+	 *
+	 * @return int
+	 * @since 1.0.0
+	 */
+	public static function get_contacts_count_to_campaign( $groups ) {
+		global $wpdb;
+		$pivot_table   = $wpdb->prefix . ContactGroupPivotSchema::$table_name;
+		$contact_table = $wpdb->prefix . ContactSchema::$table_name;
+
+		try {
+			$groups        = implode( ',', array_map( 'intval', $groups ) );
+			$select_query = $wpdb->prepare('SELECT COUNT(*) as total FROM %1s ', $contact_table); //phpcs:ignore
+			$select_query .= $wpdb->prepare('INNER JOIN %1s ON %1s.contact_id = %1s.id ', $pivot_table, $pivot_table, $contact_table); //phpcs:ignore
+			$select_query .= $wpdb->prepare('WHERE %1s.group_id in (%1s) ', $pivot_table, $groups); //phpcs:ignore
+
+			return $wpdb->get_var( $select_query ); //phpcs:ignore
+		} catch ( \Exception $e ) {
+			return false;
+		}
+	}
+}

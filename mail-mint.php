@@ -15,7 +15,7 @@
  * Plugin Name:       Email Marketing Automation - Mail Mint
  * Plugin URI:        https://getwpfunnels.com/email-marketing-automation-mail-mint/
  * Description:       Effortless 📧 email marketing automation tool to collect & manage leads, run email campaigns, and initiate basic email automation.
- * Version:           1.0.1
+ * Version:           1.0.2
  * Author:            WPFunnels Team
  * Author URI:        https://getwpfunnels.com/
  * License:           GPL-2.0+
@@ -34,9 +34,8 @@ if ( ! defined( 'WPINC' ) ) {
  * Start at version 1.0.0 and use SemVer - https://semver.org
  * Rename this for your plugin and update it as you release new versions.
  */
-define( 'MRM_VERSION', '1.0.1' );
-define( 'MRM_DB_VERSION', '1.0.1' );
-define( 'MRM_DB_UPDATE_VERSION', '1.0.1' );
+define( 'MRM_VERSION', '1.0.2' );
+define( 'MRM_DB_VERSION', '1.0.2' );
 define( 'MINT_DEV_MODE', false );
 define( 'MRM_PLUGIN_NAME', 'mrm' );
 define( 'MRM_FILE', __FILE__ );
@@ -104,6 +103,23 @@ function run_mrm() {
 }
 run_mrm();
 
+
+if ( ! function_exists( 'appsero_init_tracker_mail_mint' ) ) {
+	/**
+	 * Initialize the plugin tracker
+	 *
+	 * @since  1.0.0
+	 */
+	function appsero_init_tracker_mail_mint() {
+		if ( ! class_exists( 'Appsero\Client' ) ) {
+			require_once __DIR__ . '/vendor/appsero/src/Client.php';
+		}
+		$client = new Appsero\Client( '9d981a5e-81ce-4a15-a61e-7f9d912625c0', 'Mail Mint', __FILE__ );
+		// Active insights.
+		$client->insights()->init();
+	}
+}
+appsero_init_tracker_mail_mint();
 
 
 if ( ! function_exists( 'mmempty' ) ) {

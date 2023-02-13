@@ -627,6 +627,40 @@ class EmailModel {
 		return $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(status) as total_delivered FROM $table_name WHERE contact_id = %d AND status = %s", array( $contact_id, $status ) ) ); //phpcs:ignore
 	}
 
+	/**
+	 * Run sql query to find the last opened email time
+	 *
+	 * @param int    $contact_id mint contact id.
+	 * @param string $condition Email sending status.
+	 *
+	 * @return int
+	 * @since 1.0.0
+	 */
+	public static function last_opened_email_single_contact( $contact_id, $condition ) {
+		global $wpdb;
+		$email_table = $wpdb->prefix . EmailSchema::$table_name;
+		$meta_table  = $wpdb->prefix . EmailMetaSchema::$table_name;
+
+		$select_query = $wpdb->get_results( $wpdb->prepare( "SELECT mail_meta.created_at as last_opened FROM $email_table as mail INNER JOIN $meta_table as mail_meta ON mail.id=mail_meta.mint_email_id WHERE mail.contact_id = %d AND mail_meta.meta_key = %s ORDER BY mail_meta.id DESC LIMIT 1 ", array( $contact_id, $condition ) ), ARRAY_A ); //phpcs:ignore
+
+		$result = array();
+
+		if ( is_array( $select_query ) ) {
+			foreach ( $select_query as $key =>$data ) {
+				if ( isset( $data['last_opened'] ) ) {
+					$result = $data['last_opened'];
+				}
+			}
+		}
+
+		$time_diff = 'N/A';
+		if ( !is_array( $result ) ) {
+			$time_diff = human_time_diff( strtotime( $result ), current_time( 'timestamp' ) ); //phpcs:ignore
+		}
+
+		return $time_diff;
+	}
+
 
 	/**
 	 * Run SQL Query to get a single contact information by hash
@@ -639,7 +673,6 @@ class EmailModel {
 	public static function get_contact_id_by_hash( $hash ) {
 		global $wpdb;
 		$email_table = $wpdb->prefix . EmailSchema::$table_name;
-
 		return $wpdb->get_row( $wpdb->prepare( "SELECT contact_id FROM $email_table WHERE email_hash = %s", array( $hash ) ), ARRAY_A ); //phpcs:ignore
 		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		// phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
@@ -996,9 +1029,9 @@ class EmailModel {
 	public static function delete_scheduled_emails( $column_name, $value ) {
 		global $wpdb;
 		$broadcast_table = $wpdb->prefix . EmailSchema::$table_name;
-        self::delete_scheduled_emails_meta( $column_name, $value );
-        $wpdb->delete( $broadcast_table, array( $column_name => $value ) );
-        return true;
+		self::delete_scheduled_emails_meta( $column_name, $value );
+		$wpdb->delete( $broadcast_table, array( $column_name => $value ) ); //phpcs:ignore
+		return true;
 	}
 
 	/**
@@ -1015,10 +1048,10 @@ class EmailModel {
 		$broadcast_meta_table = $wpdb->prefix . EmailMetaSchema::$table_name;
         $sql           = $wpdb->prepare( 'SELECT `id` FROM %1s WHERE %1s = %d', $broadcast_table, $column_name, $value ); //phpcs:ignore
         $broadcast_ids = $wpdb->get_col( $sql ); //phpcs:ignore
-        if (empty($broadcast_ids)) {
-           return true;
-        }
-        $broadcast_ids = implode( ',', array_map( 'absint', $broadcast_ids ) );
+		if ( empty( $broadcast_ids ) ) {
+			return true;
+		}
+		$broadcast_ids = implode( ',', array_map( 'absint', $broadcast_ids ) );
         $id_sql        = $wpdb->prepare( 'DELETE FROM %1s WHERE `mint_email_id` IN(%1s)', $broadcast_meta_table, $broadcast_ids ); //phpcs:ignore
         return $wpdb->query( $id_sql ); //phpcs:ignore
 	}
