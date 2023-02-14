@@ -113,7 +113,7 @@ class Helper {
 	 * @param string $hash Automation and contact email hash.
 	 * @return array|string|string[]
 	 */
-	public static function replace_placeholder( $business_settings, $data, $email_data ,$hash) {
+	public static function replace_placeholder( $business_settings, $data, $email_data, $hash ) {
 		$exist_email     = ContactModel::is_contact_exist( $email_data );
 		$preference_url  = '#';
 		$unsubscribe_url = '#';

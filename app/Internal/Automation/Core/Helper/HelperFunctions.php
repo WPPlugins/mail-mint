@@ -1062,20 +1062,19 @@ class HelperFunctions { //phpcs:ignore
 		}
 	}
 
-    /**
-     * Get Contact Id for automation from brodcast table
-     *
-     * @param $email
-     * @return mixed|null
-     */
-    public static function get_contact_id_by_broadcast_table( $email )
-    {
-        $contact = ContactModel::get_contact_by_email( $email );
-        if ( isset( $contact['id'] )) {
-            return $contact['id'];
-        }
-        return null;
-    }
+	/**
+	 * Get Contact Id for automation from brodcast table
+	 *
+	 * @param string $email Email.
+	 * @return mixed|null
+	 */
+	public static function get_contact_id_by_broadcast_table( $email ) {
+		$contact = ContactModel::get_contact_by_email( $email );
+		if ( isset( $contact['id'] ) ) {
+			return $contact['id'];
+		}
+		return null;
+	}
 
 
 	/**

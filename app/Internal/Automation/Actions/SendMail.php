@@ -122,10 +122,10 @@ class SendMail extends AbstractAutomationAction {
 				$image_url          = "<img src= $track_url />";
 				$email_data['body'] = $email_data['body'] . $image_url;
 				$email_data['body'] = Helper::replace_url( $email_data['body'], $rand_hash );
-				$email_data['body'] = Helper::replace_placeholder( $business_settings, $email_data['body'], $email_data['receiver_email'] , $rand_hash);
+				$email_data['body'] = Helper::replace_placeholder( $business_settings, $email_data['body'], $email_data['receiver_email'], $rand_hash );
 				$is_sent            = $this->send_message( $email_data );
-                $contact_id         = HelperFunctions::get_contact_id_by_broadcast_table( $data['data']['user_email'] );
-				$payload = array(
+				$contact_id         = HelperFunctions::get_contact_id_by_broadcast_table( $data['data']['user_email'] );
+				$payload            = array(
 					'automation_id' => $data['automation_id'],
 					'step_id'       => $data['step_id'],
 					'email_id'      => $data['step_id'],

@@ -5,7 +5,7 @@
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
-        'reference' => '23a705a38ac6c6e0cef1edd6c0339e9572b1ffca',
+        'reference' => '8b21058cf73207d81114a8c292bcb82145a458bd',
         'name' => 'coderex/code-rex-crm',
         'dev' => false,
     ),
@@ -25,7 +25,7 @@
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
-            'reference' => '23a705a38ac6c6e0cef1edd6c0339e9572b1ffca',
+            'reference' => '8b21058cf73207d81114a8c292bcb82145a458bd',
             'dev_requirement' => false,
         ),
         'woocommerce/action-scheduler' => array(

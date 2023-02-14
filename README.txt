@@ -5,7 +5,7 @@ Tags: email marketing automation, email marketing, email campaigns, marketing fu
 Requires at least: 5.8
 Tested up to:  6.1.1
 Requires PHP: 7.4
-Stable tag:  1.0.2
+Stable tag:  1.0.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -468,6 +468,12 @@ Right now, we have integration with Gravity forms, and we are planning to integr
 10. Visual Automation Workflow
 
 == Changelog ==
+
+= 1.0.3 (2023-02-14) =
+* New: 3 New Form Templates
+* Fix: Campaign required fields validation
+* Fix: Bug on adding tag and list from contact details page
+
 
 = 1.0.2 (2023-02-13) =
 * New: Add classic editor on email builder

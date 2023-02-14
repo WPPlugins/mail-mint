@@ -93,8 +93,8 @@ class CampaignsBackgroundProcess {
 			foreach ( $recipients_emails as $email ) {
 				$custom_headers = $headers;
 				if ( isset( $email[ 'id' ], $email[ 'email' ] ) && $email[ 'id' ] && $email[ 'email' ] ) {
-                    $email_hash       = MrmCommon::get_rand_email_hash( $email[ 'email' ], $campaign_id );
-                    $subject          = Email::update_dynamic_placeholders( $email_subject, $email[ 'id' ], $email_hash );
+					$email_hash       = MrmCommon::get_rand_email_hash( $email[ 'email' ], $campaign_id );
+					$subject          = Email::update_dynamic_placeholders( $email_subject, $email[ 'id' ], $email_hash );
 					$preview          = Email::update_dynamic_placeholders( $email_preview, $email[ 'id' ], $email_hash );
 					$custom_headers[] = 'X-PreHeader: ' . $preview;
 					$email_body_html  = Email::update_dynamic_placeholders( $email_body, $email[ 'id' ], $email_hash );

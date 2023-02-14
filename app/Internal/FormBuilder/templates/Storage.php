@@ -220,8 +220,125 @@ class Storage {
 				'settings'       => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"flyins","form_animation":"slide-in-up","close_button_color":"#ffffff","close_background_color":"#888d93"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2022-12-22","time":"11:39:39"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""}}}',
 			),
 
-		);
 
+            //It's pro
+			// ------Black Friday Sale (popup)------
+			array(
+				'id'             => '6',
+				'title'          => 'Black Friday Sale',
+				'form_position'  => 'popup',
+				'type'           => 'is-pro',
+				'featured_image' => $image_path . '/black_friday.jpg',
+				),
+
+			// ------Dive In (popup)------
+			array(
+				'id'             => '7',
+				'title'          => 'Dive In!',
+				'form_position'  => 'popup',
+				'type'           => 'is-pro',
+				'featured_image' => $image_path . '/dive_in.jpg',
+				),
+
+			// ------Scared In (popup)------
+			array(
+				'id'             => '8',
+				'title'          => 'Boo! Don\'t Be Scared!',
+				'form_position'  => 'popup',
+				'type'           => 'is-pro',
+				'featured_image' => $image_path . '/Boo.jpeg',
+				),
+
+
+            // It's free
+            // ------Get Free Shipping Fast (popup)------
+            array(
+                'id'             => '9',
+                'title'          => 'Get Free Shipping Fast',
+                'form_position'  => 'popup',
+                'type'           => 'free',
+                'featured_image' => $image_path . '/shipping.png',
+                'content'        => '<!-- wp:columns {"backgroundColor":"white"} -->
+                <div class="wp-block-columns has-white-background-color has-background"><!-- wp:column {"verticalAlignment":"top","width":""} -->
+                <div class="wp-block-column is-vertically-aligned-top"><!-- wp:cover {"url":"'.$image_path.'/content_image/Shipping-Fast.png","id":55,"dimRatio":0,"focalPoint":{"x":0.34,"y":0.43},"isDark":false,"style":{"color":{}}} -->
+                <div class="wp-block-cover is-light"><span aria-hidden="true" class="wp-block-cover__background has-background-dim-0 has-background-dim"></span><img class="wp-block-cover__image-background wp-image-55" alt="" src="http://localhost:10018/wp-content/plugins/mail-mint/app/Internal/FormBuilder/templates/img/content_image/Shipping-Fast.png" style="object-position:34% 43%" data-object-fit="cover" data-object-position="34% 43%"/><div class="wp-block-cover__inner-container"><!-- wp:paragraph {"align":"center","fontSize":"large"} -->
+                <p class="has-text-align-center has-large-font-size"></p>
+                <!-- /wp:paragraph --></div></div>
+                <!-- /wp:cover -->
+                
+                <!-- wp:columns -->
+                <div class="wp-block-columns"><!-- wp:column -->
+                <div class="wp-block-column"><!-- wp:heading {"textAlign":"center","level":1,"style":{"typography":{"fontSize":56,"fontStyle":"normal","fontWeight":"700"},"color":{"text":"#323232"},"spacing":{"margin":{"top":"20px"}}}} -->
+                <h1 class="has-text-align-center has-text-color" style="color:#323232;margin-top:20px;font-size:56px;font-style:normal;font-weight:700">Get Free Shipping Fast</h1>
+                <!-- /wp:heading -->
+                
+                <!-- wp:paragraph {"align":"center","style":{"color":{"text":"#9398a5"},"spacing":{"margin":{"top":"10px","right":"0px","bottom":"30px","left":"0px"}},"typography":{"fontStyle":"normal","fontWeight":"400"}},"fontSize":"medium"} -->
+                <p class="has-text-align-center has-text-color has-medium-font-size" style="color:#9398a5;margin-top:10px;margin-right:0px;margin-bottom:30px;margin-left:0px;font-style:normal;font-weight:400">And there’s more to that—be the first to hear about<br> exclusive deals and new arrivals.</p>
+                <!-- /wp:paragraph -->
+                
+                <!-- wp:mrmformfield/email-field-block {"emailPlaceholder":"Enter your email","rowSpacing":20,"inputBorderRadius":8,"inputPaddingTop":15,"inputPaddingRight":20,"inputPaddingBottom":15,"inputPaddingLeft":20} -->
+                <div class="mrm-form-group email alignment-left" style="margin-bottom:20px ;width:% ;max-width:px "><label for="mrm-email" style="color:#363B4E;margin-bottom:7px"></label><div class="input-wrapper"><input type="email" name="email" id="mrm-email" placeholder="Enter your email" required style="background-color:#ffffff;color:#7A8B9A;font-size:14px;border-radius:8px;padding-top:15px;padding-right:20px;padding-bottom:15px;padding-left:20px;border-style:solid;border-width:1px;border-color:#DFE1E8" pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"/></div></div>
+                <!-- /wp:mrmformfield/email-field-block -->
+                
+                <!-- wp:mrmformfield/mrm-button-block {"buttonTextColor":"#323232","buttonBgColor":"#ffc82c","buttonBorderRadius":8,"buttonText":"Get Free Shipping","buttonWidth":100,"typography":{"openTypography":true,"weight":600},"buttonFontSize":20} -->
+                <div class="mrm-form-group submit" style="margin-bottom:12px;text-align:left"><button class="mrm-submit-button mintmrm-btn" type="submit" style="background-color:#ffc82c;color:#323232;border-radius:8px;padding:15px 20px;line-height:1;letter-spacing:0;border-style:none;font-weight:600;font-size:20px;border-width:0;border-color:;width:100%">Get Free Shipping</button><div class="response"></div></div>
+                <!-- /wp:mrmformfield/mrm-button-block --></div>
+                <!-- /wp:column --></div>
+                <!-- /wp:columns -->
+                
+                <!-- wp:paragraph {"align":"center","style":{"typography":{"fontSize":16},"color":{"text":"#333333d1"}}} -->
+                <p class="has-text-align-center has-text-color" style="color:#333333d1;font-size:16px">We don’t spam! Read more in our<a href="#" style="color:#323232cc;"> privacy policy</a></p>
+                <!-- /wp:paragraph --></div>
+                <!-- /wp:column --></div>
+                <!-- /wp:columns -->',
+                'settings'       => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"popup","form_animation":"fade-in","close_button_color":"#a7a8b3","close_background_color":"#ffffff"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2023-02-13","time":"11:08:35"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""},"extras":{"cookies_timer":7,"show_always":true}}}',
+            ),
+            // It's free
+            // ------Don’t Miss Out! (popup)------
+            array(
+                'id'             => '10',
+                'title'          => 'Don’t Miss Out!',
+                'form_position'  => 'popup',
+                'type'           => 'free',
+                'featured_image' => $image_path . '/miss_out.jpg',
+                'content'        => '<!-- wp:columns {"backgroundColor":"white"} -->
+                <div class="wp-block-columns has-white-background-color has-background"><!-- wp:column {"verticalAlignment":"top"} -->
+                <div class="wp-block-column is-vertically-aligned-top"><!-- wp:cover {"url":"'.$image_path.'/content_image/Dont-Miss-Out-3.png","id":23,"dimRatio":0,"focalPoint":{"x":0.59,"y":0.52},"style":{"color":{}}} -->
+                <div class="wp-block-cover"><span aria-hidden="true" class="wp-block-cover__background has-background-dim-0 has-background-dim"></span><img class="wp-block-cover__image-background wp-image-23" alt="" src="http://localhost:10018/wp-content/plugins/mail-mint/app/Internal/FormBuilder/templates/img/content_image/Dont-Miss-Out-3.png" style="object-position:59% 52%" data-object-fit="cover" data-object-position="59% 52%"/><div class="wp-block-cover__inner-container"><!-- wp:paragraph {"align":"center","fontSize":"large"} -->
+                <p class="has-text-align-center has-large-font-size"></p>
+                <!-- /wp:paragraph --></div></div>
+                <!-- /wp:cover -->
+                
+                <!-- wp:columns -->
+                <div class="wp-block-columns"><!-- wp:column -->
+                <div class="wp-block-column"><!-- wp:heading {"textAlign":"center","level":1,"style":{"typography":{"fontStyle":"normal","fontWeight":"700","fontSize":56},"color":{"text":"#232b69"},"spacing":{"margin":{"top":"30px","bottom":"0px"}}}} -->
+                <h1 class="has-text-align-center has-text-color" style="color:#232b69;margin-top:30px;margin-bottom:0px;font-size:56px;font-style:normal;font-weight:700">Don\'t Miss Out</h1>
+                <!-- /wp:heading -->
+                
+                <!-- wp:paragraph {"align":"center","style":{"color":{"text":"#9398a5"},"spacing":{"margin":{"bottom":"25px","top":"10px"}}},"fontSize":"medium"} -->
+                <p class="has-text-align-center has-text-color has-medium-font-size" style="color:#9398a5;margin-top:10px;margin-bottom:25px">Subscribe to our email newsletter today to receive updates on<br> the latest news, tutorials, and amazing offers!</p>
+                <!-- /wp:paragraph -->
+                
+                <!-- wp:mrmformfield/email-field-block {"inputBorderRadius":8,"inputPaddingTop":12,"inputPaddingBottom":12} -->
+                <div class="mrm-form-group email alignment-left" style="margin-bottom:12px ;width:% ;max-width:px "><label for="mrm-email" style="color:#363B4E;margin-bottom:7px"></label><div class="input-wrapper"><input type="email" name="email" id="mrm-email" placeholder="Email" required style="background-color:#ffffff;color:#7A8B9A;font-size:14px;border-radius:8px;padding-top:12px;padding-right:14px;padding-bottom:12px;padding-left:14px;border-style:solid;border-width:1px;border-color:#DFE1E8" pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"/></div></div>
+                <!-- /wp:mrmformfield/email-field-block -->
+                
+                <!-- wp:mrmformfield/mrm-button-block {"buttonBgColor":"#1f115e","buttonBorderRadius":8,"buttonText":"Join The Club","buttonWidth":100,"typography":{"openTypography":true,"weight":600},"buttonFontSize":18} -->
+                <div class="mrm-form-group submit" style="margin-bottom:12px;text-align:left"><button class="mrm-submit-button mintmrm-btn" type="submit" style="background-color:#1f115e;color:;border-radius:8px;padding:15px 20px;line-height:1;letter-spacing:0;border-style:none;font-weight:600;font-size:18px;border-width:0;border-color:;width:100%">Join The Club</button><div class="response"></div></div>
+                <!-- /wp:mrmformfield/mrm-button-block --></div>
+                <!-- /wp:column --></div>
+                <!-- /wp:columns -->
+                
+                <!-- wp:paragraph {"align":"center","style":{"typography":{"fontSize":16},"color":{"text":"#9398a5"}}} -->
+                <p class="has-text-align-center has-text-color" style="color:#9398a5;font-size:16px">We don’t spam! Read more in our<a href="#" style="color:#9398a5;"> privacy policy</a></p>
+                <!-- /wp:paragraph --></div>
+                <!-- /wp:column --></div>
+                <!-- /wp:columns -->',
+                'settings'       => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"popup","form_animation":"fade-in","close_button_color":"#a7a8b3","close_background_color":"#ffffff"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2023-02-13","time":"11:08:35"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""},"extras":{"cookies_timer":7,"show_always":true}}}',
+            ),
+
+
+		);
 		return apply_filters( 'mint_mail_form_template', $forms );
 	}
 

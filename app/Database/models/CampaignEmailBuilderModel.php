@@ -108,7 +108,7 @@ class CampaignEmailBuilderModel {
 		global $wpdb;
 		$email_builder_table = $wpdb->prefix . CampaignEmailBuilderSchema::$table_name;
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$select_query = $wpdb->prepare( "SELECT id, email_id, json_data FROM $email_builder_table WHERE email_id=%s", $id );
+		$select_query = $wpdb->prepare( "SELECT id, email_id, editor_type, json_data FROM $email_builder_table WHERE email_id=%s", $id );
 		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$email = $wpdb->get_row( $select_query, ARRAY_A ); // db call ok. ; no-cache ok.
 
