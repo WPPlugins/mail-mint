@@ -96,6 +96,10 @@ class DashboardRoute {
                         $this->controller,
                         'get_campaign_analytics_data',
                     ),
+                    'permission_callback' => array(
+	                    $this->controller,
+	                    'rest_permissions_check',
+                    ),
                 ),
             )
         );

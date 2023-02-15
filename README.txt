@@ -5,7 +5,7 @@ Tags: email marketing automation, email marketing, email campaigns, marketing fu
 Requires at least: 5.8
 Tested up to:  6.1.1
 Requires PHP: 7.4
-Stable tag:  1.0.3
+Stable tag:  1.0.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,9 +19,7 @@ Mail Mint helps you optimize your marketing campaigns using a simple tool that i
 
 It is specially built for marketers and funnel creators like you to use email marketing automation easily in a clutter-free UI and increase your conversions.
 
->Mail Mint Pro is releasing soon.
-
-><a href="https://getwpfunnels.com/mail-mint-early-access/?utm_source=wordpress&utm_medium=repo-desc&utm_campaign=MM+Early+Access" target="_blank">Join The Early Adopters List </a>For A Huge Discount!
+> [Get Mail Mint Pro]((https://getwpfunnels.com/email-marketing-automation-mail-mint/?utm_source=repo&utm_medium=repo&utm_campaign=mm_repo&utm_id=mm_pro"_blank)) at a huge launch discount.
 
 
 | <a href="https://getwpfunnels.com/docs/mail-mint/" target="_blank">Documentation</a> | <a href="https://www.facebook.com/groups/wpfunnels/" target="_blank">Join our Facebook Community</a> |
@@ -37,7 +35,7 @@ You collect leads with one tool, plan the funnel journey in another, create your
 
 With Mail Mint, you longer need to go back and forth with multiple tools.
 
-For starters, the plugin has its own lead form builder, which will allows you to collect leads from anywhere on your website. You can then segment your leads and organize them to run targeted email campaigns.
+For starters, the plugin has its own lead form builder, which will allow you to collect leads from anywhere on your website. You can then segment your leads and organize them to run targeted email campaigns.
 
 Moreover, it has direct integration with WordPress, WooCommerce (Pro), and Easy Digital Downloads (Pro) for contact management and automation workflows.
 
@@ -92,8 +90,7 @@ The email builder includes the following blocks
 
 And you will also get complete layout and style control for the whole email body.
 
->Don't want to use a drag-and-drop email builder? No problem, you may use the plain text email writer instead. (Coming soon)
-
+>Don't want to use a drag-and-drop email builder? No problem! Mail Mint has Text Editor that lets you design emails in the way you like.
 
 = 👉 Strategic Email Sequences (Pro) =
 Other than regular emails, you may also send or schedule email sequences with controlled delays between each email.
@@ -202,6 +199,7 @@ Check out the amazing features you get with Mail Mint to boost your lead generat
 
 = Advanced Email Builder =
 
+* Text Editor
 * Drag and drop email builder
 * Text block with typography control
 * Use Dynamic Personification Data
@@ -303,7 +301,7 @@ Check out the amazing features you get with Mail Mint to boost your lead generat
 * Trigger automation on users' first order in store
 * Trigger automation on any new order placed
 * Trigger automation on changing order to a target status
-* Trigger automation when order is failed
+* Trigger automation when an order is failed
 * Option to remove contact upon customer deletion
 
 = Gravity Forms Integration (Pro) =
@@ -313,7 +311,7 @@ Check out the amazing features you get with Mail Mint to boost your lead generat
 
 = Detail Analytics =
 
-* Contacts Analytics: Subscribers Growth Rate
+* Contacts Analytics: Subscriber Growth Rate
 * Contacts Analytics: Single Contact Email Open Rate
 * Contacts Analytics: Single Contact Email Click Rate
 * Contacts Analytics: Total Orders By A Single Contact
@@ -331,7 +329,7 @@ Check out the amazing features you get with Mail Mint to boost your lead generat
 * Automation Analytics: No. of entries with full journey completion.
 * Automation Analytics: Weekly Performance (Pro)
 
-><a href="https://getwpfunnels.com/mail-mint-early-access/?utm_source=wordpress&utm_medium=repo-desc-2&utm_campaign=bundle-pricing" target="_blank">Join as An Early Adopter For Mail Mint Pro</a>
+><a href="https://getwpfunnels.com/email-marketing-automation-mail-mint/?utm_source=repo&utm_medium=repo&utm_campaign=mm_repo&utm_id=mm_pro">Get Mail Mint Pro</a>
 
 == Upcoming Features ==
 
@@ -372,7 +370,7 @@ Each feature of Mail Mint is carefully designed so that you do not lose focus wh
 
 i. It’s super easy to add and manage your contacts list and manage them with proper segments.
 
-ii. You may create a custom form within Mail Mint to collect data from prospects without relying on other form builders. And the best part, it is not just a simple opt-in form. You may add custom fields, decide on the form type (basic, pop-up, fly in, etc), and control the design of your form.
+ii. You may create a custom form within Mail Mint to collect data from prospects without relying on other form builders. And the best part, it is not just a simple opt-in form. You may add custom fields, decide on the form type (basic, pop-up, fly-in, etc), and control the design of your form.
 
 iii. The plugin comes with an advanced email builder where you may design your email body using drag-and-drop blocks and full control over the design.
 
@@ -410,17 +408,17 @@ Even though it is quite a new plugin, Mail Mint has every feature you need to co
 
 When comparing it to other tools, we respect all the great tools out there. However, when using Mail Mint, you will notice that it eliminates the cluttered nature, which most email automation tools have, and doesn’t require much documentation to be able to use the tool right from the start.
 
-The main focus here is the ease of use. Of course, you will find similar features in most email marketing automation tools. But what Mail Mint does is, it makes the whole process more clear and concise.
+The main focus here is the ease of use. Of course, you will find similar features in most email marketing automation tools. But what Mail Mint does is, makes the whole process more clear and more concise.
 
-Its visual integration with WPFunnels is a feature that never existed till now. The ability to plan and launch a functional funnel journey, along with email automation flows, on the same visual canvas is something you won’t find in any other tool (whether in or out of the WordPress ecosystem). So besides making it super easy for funnel creators, Mail Mint is actually creating a new era for crafting funnels in general.
+Its visual integration with WPFunnels is a feature that never existed till now. The ability to plan and launch a functional funnel journey, along with email automation flows, on the same visual canvas is something you won’t find in any other tool (whether in or out of the WordPress ecosystem). So besides making it super easy for funnel creators, Mail Mint is creating a new era for crafting funnels in general.
 
 = 5. How many contacts can I store? =
 There is no limit. You may store as many contacts as you want.
 
 = 6. How can I import my existing contacts list? =
-You may import your contacts manually (one-by-one), or you may use a CSV file to bulk upload your contacts. You may also paste raw data in the right format to import contacts.
+You may import your contacts manually (one by one), or you may use a CSV file to bulk upload your contacts. You may also paste raw data in the right format to import contacts.
 
-In order to import WordPress users and WooCommerce customers, you will find a 3-click option to import the users and customers into the Mail Mint contacts list.
+To import WordPress users and WooCommerce customers, you will find a 3-click option to import the users and customers into the Mail Mint contacts list.
 
 = 7. How many email campaigns can I run? =
 You may run as many email campaigns as you want.
@@ -469,25 +467,30 @@ Right now, we have integration with Gravity forms, and we are planning to integr
 
 == Changelog ==
 
+= 1.0.4 (2023-02-15) =
+* New: Contact revenue summery in EDD order detail page.
+* New: Edd contact import.
+* Fix: Bug on Automation Update.
+
 = 1.0.3 (2023-02-14) =
-* New: 3 New Form Templates
-* Fix: Campaign required fields validation
-* Fix: Bug on adding tag and list from contact details page
+* New: 3 New Form Templates.
+* Fix: Missing required field validation for campaigns.
+* Fix: Bug on adding tag and list on the contact details page.
 
 
 = 1.0.2 (2023-02-13) =
-* New: Add classic editor on email builder
-* New: Integrate Appsero
-* New: 3 New Email Templates
-* Enhancement: Add nonce on form submission from frontend
-* Fix: Preference and Unsubscribe link issue from campaign
+* New: Classic Editor support for email builder.
+* New: Appsero integration.
+* New: 3 New Email Templates.
+* Enhancement: Add nonce on a form submission from frontend
+* Fix: Issue with Preference and Unsubscribe links on campaigns
 
 
 = 1.0.1 (2023-02-10) =
 * New: Automation Action - "Add to List".
 * New: Automation Action - "Assign Tag".
 * Tweak: PIPE support on dynamic tags for test emails.
-* Fix: Issue with deleting draft campaign
+* Fix: Issue with deleting the draft campaign.
 
 = 1.0.0 (2023-02-09) =
 * Initial Release

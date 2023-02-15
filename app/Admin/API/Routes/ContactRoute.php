@@ -381,6 +381,30 @@ class ContactRoute {
 		);
 
 		/**
+		 * Contact import endpoint for EDD customers
+		 *
+		 * @return void
+		 * @since 1.0.0
+		*/
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/import/native/edd',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::CREATABLE,
+					'callback'            => array(
+						$this->controller,
+						'import_contacts_native_edd',
+					),
+					'permission_callback' => array(
+						$this->controller,
+						'rest_permissions_check',
+					),
+				),
+			)
+		);
+
+		/**
 		 * Contact import endpoint
 		 * This endpoint saves the imported file to database with correct mappings
 		 *

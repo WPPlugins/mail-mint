@@ -10,6 +10,7 @@
 
 namespace Mint\MRM\DataBase\Migration;
 
+use Mint\MRM\DataBase\Tables\AutomationJobSchema;
 use Mint\MRM\DataBase\Tables\CampaignEmailBuilderSchema;
 use Mint\Mrm\Internal\Traits\Singleton;
 

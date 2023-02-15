@@ -240,6 +240,7 @@ class AdminAssets {
                     'site_url'                 => site_url(),
                     'currency_format'          => $wc_active ? html_entity_decode( get_woocommerce_currency_symbol() ) : '',
                     'is_mailmint_pro_active'   => MrmCommon::is_mailmint_pro_active(),
+                    'is_edd_active'            => HelperFunctions::is_edd_active(),
                 )
             );
         }

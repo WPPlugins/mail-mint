@@ -12,6 +12,8 @@
 
 namespace Mint\MRM\Utilites\Helper;
 
+use EDD\Database\Queries\Customer;
+use EDD_Customer;
 use Exception;
 use Mint\MRM\Constants;
 
@@ -277,6 +279,94 @@ class Import {
 		 */
 		$order_count = count( $all_order_ids );
 
+		return $customers;
+	}
+
+
+	/**
+	 * Query for customers.
+	 *
+	 * @see \EDD\Database\Queries\Customer::__construct()
+	 *
+	 * @since 3.0
+	 *
+	 * @param array $args Arguments. See `EDD\Database\Queries\Customer` for
+	 *                    accepted arguments.
+	 * @return \EDD_Customer[] Array of `EDD_Customer` objects.
+	 */
+	public static function edd_get_customers( $args = array() ) {
+		if ( !class_exists( '\Easy_Digital_Downloads' ) ) {
+			return false;
+		}
+		// Parse args.
+		$r = wp_parse_args(
+			$args,
+			array(
+				'number' => 30,
+			)
+		);
+		if ( -1 === $r['number'] ) {
+			_doing_it_wrong( __FUNCTION__, esc_html__( 'Do not use -1 to retrieve all results.', 'mrm' ), '3.0' );
+			$r['number'] = 9999999;
+		}
+
+		// Instantiate a query object.
+		$customer_query = new Customer();
+		$customer_query = $customer_query->query( $r );
+		$customer_count = 0;
+
+		if ( $customer_query ) {
+			foreach ( $customer_query as $customer_obj ) {
+				// Setup a new EDD_Customer object so additional details are defined (like additional emails).
+				$customer_obj = new EDD_Customer( $customer_obj->id );
+
+				$names      = explode( ' ', $customer_obj->name );
+				$first_name = ! empty( $names[0] ) ? $names[0] : '';
+				$last_name  = '';
+				if ( ! empty( $names[1] ) ) {
+					unset( $names[0] );
+					$last_name = implode( ' ', $names );
+				}
+
+				$customers[ $customer_count ]['customer_id']       = $customer_obj->id;
+				$customers[ $customer_count ]['user_id']           = 0;
+				$customers[ $customer_count ]['username']          = '';
+				$customers[ $customer_count ]['display_name']      = '';
+				$customers[ $customer_count ]['first_name']        = $first_name;
+				$customers[ $customer_count ]['last_name']         = $last_name;
+				$customers[ $customer_count ]['email']             = $customer_obj->email;
+				$customers[ $customer_count ]['additional_emails'] = null;
+				$customers[ $customer_count ]['date_created']      = $customer_obj->date_created;
+
+				if ( ! empty( $customer_obj->emails ) && count( $customer_obj->emails ) > 1 ) {
+					$additional_emails = $customer_obj->emails;
+
+					$primary_email_key = array_search( $customer_obj->email, $customer_obj->emails, true );
+					if ( false !== $primary_email_key ) {
+						unset( $additional_emails[ $primary_email_key ] );
+					}
+
+					$customers[ $customer_count ]['additional_emails'] = $additional_emails;
+				}
+
+				if ( ! empty( $customer_obj->user_id ) && $customer_obj->user_id > 0 ) {
+					$user_data = get_userdata( $customer_obj->user_id );
+
+					// Customer with registered account.
+
+					// id is going to get deprecated in the future, user user_id or customer_id instead.
+					$customers[ $customer_count ]['user_id']      = $customer_obj->user_id;
+					$customers[ $customer_count ]['username']     = $user_data->user_login;
+					$customers[ $customer_count ]['display_name'] = $user_data->display_name;
+				}
+
+				$customers[ $customer_count ]['total_purchases'] = $customer_obj->purchase_count;
+				$customers[ $customer_count ]['total_spent']     = edd_format_amount( $customer_obj->purchase_value, true, '', 'typed' );
+				$customers[ $customer_count ]['total_downloads'] = edd_count_file_downloads_of_customer( $customer_obj->id );
+
+				$customer_count++;
+			}
+		}
 		return $customers;
 	}
 

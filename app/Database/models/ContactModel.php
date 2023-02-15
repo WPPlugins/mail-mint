@@ -12,11 +12,14 @@
 
 namespace Mint\MRM\DataBase\Models;
 
+use Mint\MRM\Admin\API\Controllers\ListController;
+use Mint\MRM\Admin\API\Controllers\TagController;
 use Mint\MRM\DataBase\Tables\ContactGroupPivotSchema;
 use Mint\MRM\DataBase\Tables\ContactMetaSchema;
 use Mint\MRM\DataBase\Tables\ContactNoteSchema;
 use Mint\MRM\DataBase\Tables\ContactSchema;
 use Mint\MRM\DataStores\ContactData;
+use Mint\MRM\Utilites\Helper\Contact;
 use MRM\Common\MrmCommon;
 use Mint\Mrm\Internal\Traits\Singleton;
 
@@ -760,5 +763,38 @@ class ContactModel {
 		global $wpdb;
 		$contacts_table = $wpdb->prefix . ContactSchema::$table_name;
 		return $wpdb->get_row( $wpdb->prepare( "SELECT id, first_name, last_name, status, created_at, email ,hash FROM $contacts_table WHERE email = %s", array( $email ) ), ARRAY_A ); //phpcs:ignore
+	}
+
+	/**
+	 * Prepare contact information for WooCommerce order edit page
+	 *
+	 * @param string $email contact email address.
+	 * @param string $shop_name Shop name.
+	 *
+	 * @return array
+	 * @since 1.0.0
+	 */
+	public function contact_information_to_shop_order( $email, $shop_name ) {
+		$contact = self::get_contact_by_email( $email );
+
+		// Get and merge tags and lists.
+		if ( $contact ) {
+			$contact = TagController::get_tags_to_contact( $contact );
+			$contact = ListController::get_lists_to_contact( $contact );
+
+			if ( isset( $contact[ 'created_at' ] ) ) {
+				$contact[ 'created_at' ] = MrmCommon::date_time_format_with_core( $contact[ 'created_at' ] );
+			}
+
+			$contact [ 'avatar_url' ] = Contact::get_avatar_url( $contact[ 'email' ] );
+
+			if ( 'wc' === $shop_name ) {
+				$contact = MrmCommon::get_wc_customer_revenue_history( $email, $contact );
+			} elseif ( 'edd' === $shop_name ) {
+				$contact = MrmCommon::get_edd_customer_revenue_history( $email, $contact );
+			}
+		}
+
+		return $contact;
 	}
 }

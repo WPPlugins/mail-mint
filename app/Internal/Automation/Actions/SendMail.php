@@ -106,7 +106,7 @@ class SendMail extends AbstractAutomationAction {
 				$email_data         = array(
 					'receiver_email' => !empty( $data['data']['user_email'] ) ? $data['data']['user_email'] : '',
 					'subject'        => !empty( $step_data['settings']['message_data']['subject'] ) ? $step_data['settings']['message_data']['subject'] : 'Welcome to Mint email',
-					'body'           => !empty( $step_data['settings']['message_data']['body'] ) ? $step_data['settings']['message_data']['body'] : 'Hello',
+					'body'           => !empty( $step_data['settings']['message_data']['body'] ) ? $step_data['settings']['message_data']['body'] : '',
 					'header'         => $headers,
 				);
 				$domain_link        = MrmCommon::get_domain_link();

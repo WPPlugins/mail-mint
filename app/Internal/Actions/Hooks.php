@@ -14,7 +14,6 @@ namespace MailMint\App\Actions;
 
 use Mint\MRM\DataBase\Models\EmailModel;
 use MailMint\App\Helper;
-use Mint\MRM\Admin\API\Controllers\ContactController;
 use Mint\MRM\DataBase\Models\ContactModel;
 use MRM\Common\MrmCommon;
 
@@ -33,6 +32,7 @@ class Hooks {
 		add_action( 'woocommerce_new_order', array( $this, 'track_buying_product_through_link' ), 10, 2 );
 		add_action( 'woocommerce_order_status_changed', array( $this, 'track_revenue_on_order' ), 10, 3 );
 		add_action( 'add_meta_boxes', array( $this, 'add_custom_meta_box' ) );
+		add_action( 'edd_view_order_details_sidebar_before', array( $this, 'add_contact_details_for_edd' ) );
 	}
 
 	/**
@@ -134,7 +134,7 @@ class Hooks {
 			// Contact availability check on Mail Mint.
 			$is_exist = ContactModel::is_contact_exist( $email );
 			if ( $is_exist ) {
-				add_meta_box( 'contact_details_meta_box', esc_html__( 'Contact Profile', 'mrm' ), array( $this, 'add_mail_mint_contact_details' ), 'shop_order', 'side', 'core' );
+				add_meta_box( 'contact_details_meta_box', esc_html__( 'Contact Profile', 'mrm' ), array( $this, 'add_contact_details_for_wc' ), 'shop_order', 'side', 'core' );
 			}
 		}
 	}
@@ -164,23 +164,74 @@ class Hooks {
 	}
 
 	/**
-	 * Adding Meta field in the meta container admin shop_order pages
+	 * Extract contact information from order id and render contact details markups
 	 *
 	 * @return void
+	 *
 	 * @since 1.0.0
 	 */
-	public function add_mail_mint_contact_details() {
+	public function add_contact_details_for_wc() {
 		// Load the global $post.
 		global $post;
 
 		// Get the post ID and customer email.
-		$order_id = $post->ID;
-		$email    = MrmCommon::get_email_from_wc_order( $order_id );
+		$order_id = ! empty( $post->ID ) ? $post->ID : 0;
+		$email    = $order_id ? MrmCommon::get_email_from_wc_order( $order_id ) : null;
+		$contact  = $email ? ContactModel::get_instance()->contact_information_to_shop_order( $email, 'wc' ) : null;
 
-		$contact     = ContactController::get_instance()->contact_information_to_WC_shop_order( $email );
-		$contact_id  = isset( $contact['id'] ) ? $contact['id'] : '';
-		$tags        = isset( $contact['tags'] ) ? $contact['tags'] : '';
-		$lists       = isset( $contact['lists'] ) ? $contact['lists'] : '';
+		if ( $contact ) {
+			$this->render_mail_mint_contact_details( $contact );
+		}
+	}
+
+	/**
+	 * Add contact details in EDD order details page
+	 *
+	 * @param string|int $order_id EDD order id.
+	 *
+	 * @return void
+	 */
+	public function add_contact_details_for_edd( $order_id ) {
+		if ( !$order_id ) {
+			return;
+		}
+
+		$order = edd_get_order( $order_id );
+		$email = 'EDD\Orders\Order' === get_class( $order ) && !empty( $order->email ) ? $order->email : null;
+
+		if ( ContactModel::is_contact_exist( $email ) ) {
+			$contact = $email ? ContactModel::get_instance()->contact_information_to_shop_order( $email, 'edd' ) : null;
+
+			if ( $contact ) {
+				?>
+				<div class="postbox">
+					<h2 class="hndle">
+						<span><?php esc_html_e( 'Contact Profile', 'mrm' ); ?></span>
+					</h2>
+
+					<div class="inside">
+						<div class="edd-admin-box">
+							<?php $this->render_mail_mint_contact_details( $contact ); ?>
+						</div>
+					</div>
+				</div>
+				<?php
+			}
+		}
+	}
+
+	/**
+	 * Adding Meta field in the meta container admin shop_order pages
+	 *
+	 * @param array $contact Mail Mint contact details.
+	 *
+	 * @return void
+	 * @since 1.0.0
+	 */
+	public function render_mail_mint_contact_details( $contact ) {
+		$contact_id  = ! empty( $contact[ 'id' ] ) ? $contact[ 'id' ] : '';
+		$tags        = ! empty( $contact[ 'tags' ] ) ? $contact[ 'tags' ] : array();
+		$lists       = ! empty( $contact[ 'lists' ] ) ? $contact[ 'lists' ] : array();
 		$profile_url = admin_url( '/admin.php?page=mrm-admin#/contacts/update/' . $contact_id );
 		ob_start();
 		// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped

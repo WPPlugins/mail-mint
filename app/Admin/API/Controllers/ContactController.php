@@ -1259,6 +1259,129 @@ class ContactController extends BaseController {
     }
 
 
+	/**
+     * Import contacts from woocommerce customers
+     *
+     * @param WP_REST_Request $request Request object used to generate the response.
+     *
+     * @return WP_REST_Response
+     * @since 1.0.0
+     */
+    public function import_contacts_native_edd( WP_REST_Request $request ) {
+        $imported     = 0;
+        $skipped      = 0;
+        $exists_count = 0;
+        $total_count  = 0;
+
+        // Get values from API.
+        $params = MrmCommon::get_api_params_values( $request );
+
+        if ( isset( $params['automation_control'] ) &&  $params['automation_control'] ){
+            add_filter( 'mint_automation_trigger_control_on_import', '__return_true');
+        }
+
+        try {
+            if ( isset( $params['map'] ) && empty( $params['map'] ) ) {
+                throw new Exception( __( 'Please map at least one field to desired field.', 'mrm' ) );
+            }
+            $mappings = isset( $params['map'] ) ? $params['map'] : array();
+
+            $customers = Import::edd_get_customers();
+            foreach ( $customers as $customer ) {
+                if ( isset( $customer ) ) {
+                    $contact_email = $customer['email'];
+                }
+
+                if ( !is_email( $contact_email ) ){
+                    $skipped++;
+                    continue;
+                }
+
+                $status     = isset( $params['status'] ) ? $params['status'][0] : '';
+                $status     = !empty ( $status ) ? $status : 'pending';
+                $created_by = isset( $params['created_by'] ) ? $params['created_by'] : '';
+
+                $contact_args = array(
+                    'status'      => $status,
+                    'source'      => 'Easy Digital Downloads',
+                    'meta_fields' => array(),
+                    'created_by'  => $created_by,
+                );
+
+                foreach ( $mappings as $map ) {
+                    $target = isset( $map['target'] ) ? $map['target'] : '';
+                    $source = strtolower( isset( $map['source'] ) ? $map['source'] : '' );
+                    if ( in_array( $target, array( 'first_name', 'last_name', 'email' ), true ) ) {
+                        $contact_args[ $target ] = $customer[ $source ];
+                    } else {
+                        $contact_args['meta_fields'][ $target ] = $customer[ $source ];
+                    }
+                }
+                if ( ! array_key_exists( 'email', $contact_args ) ) {
+                    return $this->get_success_response( __( 'The email field is required.', 'mrm' ), 400 );
+                }
+                $contact_email = trim( $contact_args['email'] );
+
+                $exists = ContactModel::is_contact_exist( $contact_email );
+
+                if ( ! $exists ) {
+                    $contact      = new ContactData( $contact_email, $contact_args );
+                    $contact_id = ContactModel::insert( $contact );
+
+                    if ( 'pending' === $status ) {
+                        MessageController::get_instance()->send_double_opt_in( $contact_id );
+                    }
+
+                    if ( isset( $params['tags'] ) ) {
+                        TagController::set_tags_to_contact( $params['tags'], $contact_id );
+                    }
+
+                    if ( isset( $params['lists'] ) ) {
+                        ListController::set_lists_to_contact( $params['lists'], $contact_id );
+                    }
+                    $imported++;
+                } else {
+					if (isset( $params['skip_existing'] ) && $params['skip_existing']){
+						$skipped++;
+						$total_count++;
+						continue;
+					}
+                    $contact_id     = ContactModel::get_id_by_email( $contact_email );
+                    $contact_update = ContactModel::update( $contact_args, $contact_id );
+
+                    if ( 'pending' === $status && isset( $params['optin_confirmation'] ) && $params['optin_confirmation'] ) {
+                        MessageController::get_instance()->send_double_opt_in( $contact_id );
+                    }
+
+                    if ( isset( $params['tags'] ) ) {
+                        TagController::set_tags_to_contact( $params['tags'], $contact_id );
+                    }
+
+                    if ( isset( $params['lists'] ) ) {
+                        ListController::set_lists_to_contact( $params['lists'], $contact_id );
+                    }
+                    $exists_count ++;
+                }
+                $total_count ++;
+            }
+
+            /**
+             * Prepare data for success response.
+             */
+            $result = array(
+                'imported'          => $imported,
+                'total'             => $total_count,
+                'skipped'           => $skipped,
+                'existing_contacts' => $exists_count,
+            );
+
+            return $this->get_success_response( __( 'Import has been successful', 'mrm' ), 200, $result );
+        } catch ( Exception $e ) {
+            return $this->get_success_response( __( 'Import has not been successful', 'mrm' ), 400 );
+        }
+    }
+
+
     /**
      * Send double opt-in email for pending status
      *
@@ -1453,89 +1576,4 @@ class ContactController extends BaseController {
         }
         return $params;
     }
-
-
-	/**
-	 * Contact Woo-commerce purchase history.
-	 *
-	 * @param int $email contact email.
-	 * @return WP_REST_Response
-	 * @since 1.0.0
-	 */
-	public function contact_woocommerce_purchase_history( $email ) {
-		$is_wc_active = MrmCommon::is_wc_active();
-
-		if ( $is_wc_active ){
-			$customer_ids = MrmCommon::get_customer_id_by_email( $email );
-			
-			if( ! $customer_ids ) {
-				$get_register_user = get_user_by('email', $email);
-				$customer_ids = array(
-					array(
-						'customer_id' => isset( $get_register_user->ID ) ? $get_register_user->ID : 0
-					)
-				);
-			}
-
-			$customer_ids = !empty( $customer_ids ) ? $customer_ids : [];
-			$total_spent  = 0;
-			$total_orders = 0;
-
-			foreach ( $customer_ids as $customer_id ){
-				$order_details = MrmCommon::get_orders_by_customer_id( $customer_id['customer_id'] );
-				
-				foreach ( ( array )$order_details as $order ){
-					$total_spent += $order->net_total;
-					
-					if ( ! $order->parent_id  ){
-						$total_orders ++;
-					}
-				}
-			}
-
-			$wc_data = array (
-				'total_orders' => $total_orders,
-				'total_spent'  => $total_spent 
-			);
-			return $this->get_success_response( __( 'Query successfully', 'mrm' ), 200, $wc_data );
-		}
-		return $this->get_error_response( __( 'Woocommerce may not activated.', 'mrm' ), 400 );
-	}
-
-
-	/**
-	 * Prepare contact information for WooCommerce order edit page
-	 * @param mixed $email contact email address.
-	 * 
-	 * @return array
-	 * @since 1.0.0
-	 */
-	public function contact_information_to_WC_shop_order( $email ){
-		$contact = ContactModel::get_contact_by_email( $email );
-		
-		// Get and merge tags and lists.
-		if ( $contact ) {
-			$contact               = TagController::get_tags_to_contact( $contact );
-			$contact               = ListController::get_lists_to_contact( $contact );
-
-			if ( isset( $contact['created_at'] ) ) {
-				$contact['created_at'] = MrmCommon::date_time_format_with_core( $contact['created_at'] );
-			}
-
-			$contact ['avatar_url'] = Contact::get_avatar_url( $contact['email'] );
-
-			$is_wc_active = MrmCommon::is_wc_active();
-
-			if ( $is_wc_active ){
-				$wc_data = self::contact_woocommerce_purchase_history( $email );
-				$contact ['total_orders'] = $wc_data->data['data']['total_orders'];
-				$contact ['total_spent']  = $wc_data->data['data']['total_spent'];
-
-				$divide_by       = 0 === $contact ['total_orders'] ? 1 : $contact ['total_orders'];
-				$contact ['aov'] = number_format( (float) ( $contact ['total_spent'] / $divide_by), 2, '.', '' );
-			}
-		}
-
-		return $contact;
-	}
 }

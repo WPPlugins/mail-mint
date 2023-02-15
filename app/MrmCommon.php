@@ -13,7 +13,6 @@ namespace MRM\Common;
 
 use Mint\MRM\DataBase\Models\ContactGroupModel;
 use WC_Customer;
-use WC_Order_Query;
 use WP_REST_Request;
 
 /**
@@ -432,6 +431,24 @@ class MrmCommon {
 		return false;
 	}
 
+
+	/**
+	 * Check if wc is installed
+	 *
+	 * @return bool
+	 * @since  1.0.0
+	 */
+	public static function is_edd_active() {
+		if ( in_array( 'easy-digital-downloads/easy-digital-downloads.php', apply_filters( 'active_plugins', get_option( 'active_plugins' ) ) ) ) { //phpcs:ignore
+			return true;
+		} elseif ( function_exists( 'is_plugin_active' ) ) {
+			if ( is_plugin_active( 'easy-digital-downloads/easy-digital-downloads.php' ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/**
 	 * Get woocommerce customer id by Email.
 	 *
@@ -834,5 +851,143 @@ class MrmCommon {
 		}
 
 		return $recipients;
+	}
+
+	/**
+	 * Get WooCommerce customer revenue history
+	 *
+	 * @param string $email Customer email.
+	 * @param array  $contact Mail Mint contact object.
+	 *
+	 * @return array
+	 */
+	public static function get_wc_customer_revenue_history( $email, $contact ) {
+		if ( empty( $email ) || empty( $contact ) ) {
+			return;
+		}
+
+		if ( self::is_wc_active() ) {
+			$wc_data                    = self::contact_woocommerce_purchase_history( $email );
+			$contact [ 'total_orders' ] = ! empty( $wc_data[ 'total_orders' ] ) ? $wc_data[ 'total_orders' ] : 0;
+			$contact [ 'total_spent' ]  = ! empty( $wc_data[ 'total_spent' ] ) ? $wc_data[ 'total_spent' ] : 0;
+
+			$divide_by         = 0 === $contact [ 'total_orders' ] ? 1 : $contact [ 'total_orders' ];
+			$contact [ 'aov' ] = number_format( (float) ( $contact [ 'total_spent' ] / $divide_by ), 2, '.', '' );
+		}
+
+		return $contact;
+	}
+
+	/**
+	 * Get WooCommerce customer revenue history
+	 *
+	 * @param string $email Customer email.
+	 * @param array  $contact Mail Mint contact object.
+	 *
+	 * @return array|void
+	 */
+	public static function get_edd_customer_revenue_history( $email, $contact ) {
+		if ( empty( $email ) || empty( $contact ) ) {
+			return;
+		}
+
+		if ( self::is_edd_active() ) {
+			$edd_data                   = self::contact_edd_purchase_history( $email );
+			$contact [ 'total_orders' ] = ! empty( $edd_data[ 'total_orders' ] ) ? $edd_data[ 'total_orders' ] : 0;
+			$contact [ 'total_spent' ]  = ! empty( $edd_data[ 'total_spent' ] ) ? $edd_data[ 'total_spent' ] : 0;
+
+			$divide_by         = 0 === $contact [ 'total_orders' ] ? 1 : $contact [ 'total_orders' ];
+			$contact [ 'aov' ] = number_format( (float) ( $contact [ 'total_spent' ] / $divide_by ), 2, '.', '' );
+		}
+
+		return $contact;
+	}
+
+	/**
+	 * Contact WooCommerce purchase history.
+	 *
+	 * @param string $email Customer email.
+	 *
+	 * @return array
+	 * @since 1.0.0
+	 */
+	public static function contact_woocommerce_purchase_history( $email ) {
+		$is_wc_active = self::is_wc_active();
+
+		if ( $is_wc_active ) {
+			$customer_ids = self::get_customer_id_by_email( $email );
+
+			if ( ! $customer_ids ) {
+				$get_register_user = get_user_by( 'email', $email );
+				$customer_ids      = array(
+					array(
+						'customer_id' => isset( $get_register_user->ID ) ? $get_register_user->ID : 0,
+					),
+				);
+			}
+
+			$customer_ids = !empty( $customer_ids ) ? $customer_ids : array();
+			$total_spent  = 0;
+			$total_orders = 0;
+
+			foreach ( $customer_ids as $customer_id ) {
+				$order_details = !empty( $customer_id['customer_id'] ) ? self::get_orders_by_customer_id( $customer_id['customer_id'] ) : array();
+
+				if ( !empty( $order_details ) ) {
+					foreach ( (array) $order_details as $order ) {
+						$total_spent += $order->net_total;
+
+						if ( ! $order->parent_id ) {
+							$total_orders ++;
+						}
+					}
+				}
+			}
+
+			return array(
+				'total_orders' => $total_orders,
+				'total_spent'  => $total_spent,
+			);
+		}
+
+		return array(
+			'total_orders' => 0,
+			'total_spent'  => 0,
+		);
+	}
+
+	/**
+	 * EDD Customer purchase history
+	 *
+	 * @param string $email Customer email.
+	 *
+	 * @return array|int[]
+	 */
+	public static function contact_edd_purchase_history( $email ) {
+		if ( !$email ) {
+			return array(
+				'total_orders' => 0,
+				'total_spent'  => 0,
+			);
+		}
+
+		if ( self::is_edd_active() ) {
+			$customer = new \EDD_Customer( $email );
+			// Get Currency.
+			$edd_currency        = edd_get_currency();
+			$edd_currency_symbol = edd_currency_symbol( $edd_currency );
+
+			return array(
+				'total_orders' => ! empty( $customer->purchase_count ) ? $customer->purchase_count : 0, // Get the customer's order count.
+				'total_spent'  => ! empty( $customer->purchase_value ) ? $customer->purchase_value : 0, // Get the customer's total spent.
+				'edd_currency' => html_entity_decode( $edd_currency_symbol ), //phpcs:ignore PHPCompatibility.ParameterValues.NewHTMLEntitiesFlagsDefault.NotSet
+			);
+		}
+
+		return array(
+			'total_orders' => 0,
+			'total_spent'  => 0,
+			'edd_currency' => '',
+		);
 	}
 }

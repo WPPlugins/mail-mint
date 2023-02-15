@@ -220,47 +220,47 @@ class Storage {
 				'settings'       => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"flyins","form_animation":"slide-in-up","close_button_color":"#ffffff","close_background_color":"#888d93"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2022-12-22","time":"11:39:39"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""}}}',
 			),
 
+			// It's pro
+			// ------Black Friday Sale (popup)------!
 
-            //It's pro
-			// ------Black Friday Sale (popup)------
 			array(
 				'id'             => '6',
 				'title'          => 'Black Friday Sale',
 				'form_position'  => 'popup',
 				'type'           => 'is-pro',
 				'featured_image' => $image_path . '/black_friday.jpg',
-				),
+			),
 
-			// ------Dive In (popup)------
+			// ------Dive In (popup)------!
 			array(
 				'id'             => '7',
 				'title'          => 'Dive In!',
 				'form_position'  => 'popup',
 				'type'           => 'is-pro',
 				'featured_image' => $image_path . '/dive_in.jpg',
-				),
+			),
 
-			// ------Scared In (popup)------
+			// ------Scared In (popup)------!
 			array(
 				'id'             => '8',
 				'title'          => 'Boo! Don\'t Be Scared!',
 				'form_position'  => 'popup',
 				'type'           => 'is-pro',
 				'featured_image' => $image_path . '/Boo.jpeg',
-				),
+			),
 
+			// It's free.
+			// ------Get Free Shipping Fast (popup)------!
 
-            // It's free
-            // ------Get Free Shipping Fast (popup)------
-            array(
-                'id'             => '9',
-                'title'          => 'Get Free Shipping Fast',
-                'form_position'  => 'popup',
-                'type'           => 'free',
-                'featured_image' => $image_path . '/shipping.png',
-                'content'        => '<!-- wp:columns {"backgroundColor":"white"} -->
+			array(
+				'id'             => '9',
+				'title'          => 'Get Free Shipping Fast',
+				'form_position'  => 'popup',
+				'type'           => 'free',
+				'featured_image' => $image_path . '/shipping.png',
+				'content'        => '<!-- wp:columns {"backgroundColor":"white"} -->
                 <div class="wp-block-columns has-white-background-color has-background"><!-- wp:column {"verticalAlignment":"top","width":""} -->
-                <div class="wp-block-column is-vertically-aligned-top"><!-- wp:cover {"url":"'.$image_path.'/content_image/Shipping-Fast.png","id":55,"dimRatio":0,"focalPoint":{"x":0.34,"y":0.43},"isDark":false,"style":{"color":{}}} -->
+                <div class="wp-block-column is-vertically-aligned-top"><!-- wp:cover {"url":"' . $image_path . '/content_image/Shipping-Fast.png","id":55,"dimRatio":0,"focalPoint":{"x":0.34,"y":0.43},"isDark":false,"style":{"color":{}}} -->
                 <div class="wp-block-cover is-light"><span aria-hidden="true" class="wp-block-cover__background has-background-dim-0 has-background-dim"></span><img class="wp-block-cover__image-background wp-image-55" alt="" src="http://localhost:10018/wp-content/plugins/mail-mint/app/Internal/FormBuilder/templates/img/content_image/Shipping-Fast.png" style="object-position:34% 43%" data-object-fit="cover" data-object-position="34% 43%"/><div class="wp-block-cover__inner-container"><!-- wp:paragraph {"align":"center","fontSize":"large"} -->
                 <p class="has-text-align-center has-large-font-size"></p>
                 <!-- /wp:paragraph --></div></div>
@@ -291,19 +291,20 @@ class Storage {
                 <!-- /wp:paragraph --></div>
                 <!-- /wp:column --></div>
                 <!-- /wp:columns -->',
-                'settings'       => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"popup","form_animation":"fade-in","close_button_color":"#a7a8b3","close_background_color":"#ffffff"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2023-02-13","time":"11:08:35"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""},"extras":{"cookies_timer":7,"show_always":true}}}',
-            ),
-            // It's free
-            // ------Don’t Miss Out! (popup)------
-            array(
-                'id'             => '10',
-                'title'          => 'Don’t Miss Out!',
-                'form_position'  => 'popup',
-                'type'           => 'free',
-                'featured_image' => $image_path . '/miss_out.jpg',
-                'content'        => '<!-- wp:columns {"backgroundColor":"white"} -->
+				'settings'       => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"popup","form_animation":"fade-in","close_button_color":"#a7a8b3","close_background_color":"#ffffff"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2023-02-13","time":"11:08:35"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""},"extras":{"cookies_timer":7,"show_always":true}}}',
+			),
+			// It's free.
+			// ------Don’t Miss Out! (popup)------!
+
+			array(
+				'id'             => '10',
+				'title'          => 'Don’t Miss Out!',
+				'form_position'  => 'popup',
+				'type'           => 'free',
+				'featured_image' => $image_path . '/miss_out.jpg',
+				'content'        => '<!-- wp:columns {"backgroundColor":"white"} -->
                 <div class="wp-block-columns has-white-background-color has-background"><!-- wp:column {"verticalAlignment":"top"} -->
-                <div class="wp-block-column is-vertically-aligned-top"><!-- wp:cover {"url":"'.$image_path.'/content_image/Dont-Miss-Out-3.png","id":23,"dimRatio":0,"focalPoint":{"x":0.59,"y":0.52},"style":{"color":{}}} -->
+                <div class="wp-block-column is-vertically-aligned-top"><!-- wp:cover {"url":"' . $image_path . '/content_image/Dont-Miss-Out-3.png","id":23,"dimRatio":0,"focalPoint":{"x":0.59,"y":0.52},"style":{"color":{}}} -->
                 <div class="wp-block-cover"><span aria-hidden="true" class="wp-block-cover__background has-background-dim-0 has-background-dim"></span><img class="wp-block-cover__image-background wp-image-23" alt="" src="http://localhost:10018/wp-content/plugins/mail-mint/app/Internal/FormBuilder/templates/img/content_image/Dont-Miss-Out-3.png" style="object-position:59% 52%" data-object-fit="cover" data-object-position="59% 52%"/><div class="wp-block-cover__inner-container"><!-- wp:paragraph {"align":"center","fontSize":"large"} -->
                 <p class="has-text-align-center has-large-font-size"></p>
                 <!-- /wp:paragraph --></div></div>
@@ -334,9 +335,8 @@ class Storage {
                 <!-- /wp:paragraph --></div>
                 <!-- /wp:column --></div>
                 <!-- /wp:columns -->',
-                'settings'       => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"popup","form_animation":"fade-in","close_button_color":"#a7a8b3","close_background_color":"#ffffff"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2023-02-13","time":"11:08:35"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""},"extras":{"cookies_timer":7,"show_always":true}}}',
-            ),
-
+				'settings'       => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"popup","form_animation":"fade-in","close_button_color":"#a7a8b3","close_background_color":"#ffffff"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2023-02-13","time":"11:08:35"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""},"extras":{"cookies_timer":7,"show_always":true}}}',
+			),
 
 		);
 		return apply_filters( 'mint_mail_form_template', $forms );
