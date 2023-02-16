@@ -80,7 +80,7 @@ class DeletePluginData {
 	public static function delete_all_option_values() {
 		global $wpdb;
 
-		$option_ids_sql      = "SELECT `option_id` FROM {$wpdb->options} WHERE `option_name` LIKE '%mrm%' OR `option_name` LIKE '%mailmint%' OR `option_name` LIKE '%mintmail%'";
+		$option_ids_sql      = "SELECT `option_id` FROM {$wpdb->options} WHERE `option_name` LIKE '%mrm%' OR `option_name` LIKE '%mailmint%' OR `option_name` LIKE '%mintmail%' OR `option_name` LIKE '%mail_mint%' OR `option_name` LIKE '%_mint_compliance%'";
 		$mailmint_option_ids = $wpdb->get_results( $option_ids_sql, ARRAY_A ); //phpcs:ignore
 
 		$mailmint_option_ids = array_column( $mailmint_option_ids, 'option_id' );

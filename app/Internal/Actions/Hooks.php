@@ -33,6 +33,7 @@ class Hooks {
 		add_action( 'woocommerce_order_status_changed', array( $this, 'track_revenue_on_order' ), 10, 3 );
 		add_action( 'add_meta_boxes', array( $this, 'add_custom_meta_box' ) );
 		add_action( 'edd_view_order_details_sidebar_before', array( $this, 'add_contact_details_for_edd' ) );
+		add_filter( 'mail_mint_free_active', array( $this, 'mail_mint_free_active' ) );
 	}
 
 	/**
@@ -182,6 +183,15 @@ class Hooks {
 		if ( $contact ) {
 			$this->render_mail_mint_contact_details( $contact );
 		}
+	}
+
+	/**
+	 * Free Plugin active.
+	 *
+	 * @return true
+	 */
+	public function mail_mint_free_active() {
+		return true;
 	}
 
 	/**

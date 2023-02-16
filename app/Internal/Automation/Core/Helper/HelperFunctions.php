@@ -1065,7 +1065,7 @@ class HelperFunctions { //phpcs:ignore
 	/**
 	 * Get Contact Id for automation from brodcast table
 	 *
-	 * @param string $email Email.
+	 * @param string $email contact email address.
 	 * @return mixed|null
 	 */
 	public static function get_contact_id_by_broadcast_table( $email ) {

@@ -108,7 +108,7 @@ class Helper {
 	 * Replace Placeholder
 	 *
 	 * @param array  $business_settings Business setting for set email footer.
-	 * @param array  $data email data.
+	 * @param string $data email data.
 	 * @param string $email_data email data.
 	 * @param string $hash Automation and contact email hash.
 	 * @return array|string|string[]
@@ -185,7 +185,7 @@ class Helper {
 	private static function replace_image_tag_with_placeholder( $data ) {
 		$image = '';
 		if ( isset( $data[ 'logo_url' ] ) && !empty( $data[ 'logo_url' ] ) ) {
-			$image = '<img style="width:120px; height:120px" src="' . $data[ 'logo_url' ] . '">';
+			$image = '<img style="width:120px; height:120px; margin:auto" src="' . $data[ 'logo_url' ] . '">';
 		}
 		return $image;
 	}
@@ -243,12 +243,27 @@ class Helper {
 		preg_match( '/{{' . $placeholder . '\|(.*?)}}/', $data, $_matches );
 		$pipe_match = isset( $_matches[1] ) ? $_matches[1] : '';
 		$value      = '{{' . $placeholder . '|' . $pipe_match . '}}';
+
 		if ( '' === $name ) {
 			$data = str_replace( $value, 'fallback' === $pipe_match ? '' : $pipe_match, $data );
 		} else {
 			$data = str_replace( $value, $name, $data );
 		}
 		return $data;
+	}
+
+	/**
+	 * Return placeholder pipe text
+	 *
+	 * @param string $placeholder Get Placeholder.
+	 * @param string $data Get All email body.
+	 * @param string $name Get Name value eatch Data.
+	 * @return array|string|string[]
+	 */
+	public static function get_pipe_text( $placeholder, $data, $name ) {
+		preg_match( '/{{' . $placeholder . '\|(.*?)}}/', $data, $_matches );
+		$pipe_match = isset( $_matches[1] ) ? $_matches[1] : '';
+		return $pipe_match;
 	}
 
 	/**
@@ -291,7 +306,7 @@ class Helper {
 	/**
 	 * Replace placeholder for Business Setting.
 	 *
-	 * @param array  $data Get all Email Data.
+	 * @param string $data Get all Email Data.
 	 * @param string $hash Customer email Hash.
 	 * @return mixed
 	 */
@@ -312,7 +327,7 @@ class Helper {
 	/**
 	 * Helper for replace business Setting Data.
 	 *
-	 * @param array  $data Get all Email Data.
+	 * @param string $data Get all Email Data.
 	 * @param array  $business_settings Get all Setting Data.
 	 * @param string $unsubscribe_url Get all Setting Data.
 	 * @param string $preference_url Get all Setting Data.
@@ -321,13 +336,25 @@ class Helper {
 	public static function helper_for_replace_business_setting_data( $data, $business_settings, $unsubscribe_url, $preference_url ) {
 
 		// Replace for classic editor.
-		$classice_preferance_url = '<a href ="' . $preference_url . '">Prefernace</a>';
+		$classice_preferance_url = '<a href ="' . $preference_url . '">Manage your preference</a>';
 		$classic_unsubscribe_url = '<a href ="' . $unsubscribe_url . '">Unsubscribe</a>';
-		$data                    = str_replace( '{{{link.unsubscribe}}}', $classic_unsubscribe_url, $data );
-		$data                    = str_replace( '{{{link.preference}}}', $classice_preferance_url, $data );
 
 		$image   = self::replace_image_tag_with_placeholder( $business_settings );
 		$address = MrmCommon::business_address_formate_for_email( $business_settings );
+
+		$unsubscribe_text     = self::get_pipe_text( 'link.unsubscribe_html', $data, $unsubscribe_url );
+		$unsubscribe_url_html = '<a href ="' . $unsubscribe_url . '">' . $unsubscribe_text . '</a>';
+
+		$data = self::replace_pipe_data( 'link.unsubscribe_html', $data, $unsubscribe_url_html );
+		$data = str_replace( '{{link.unsubscribe_html|' . $unsubscribe_text . '}}', $unsubscribe_url_html, $data );
+		$data = str_replace( '{{link.unsubscribe_html}}', $classic_unsubscribe_url, $data );
+
+		$preference_text     = self::get_pipe_text( 'link.preference_html', $data, $preference_url );
+		$preference_url_html = '<a href ="' . $preference_url . '">' . $preference_text . '</a>';
+
+		$data = self::replace_pipe_data( 'link.preference_html', $data, $preference_url_html );
+		$data = str_replace( '{{link.preference_html|' . $preference_text . '}}', $preference_url_html, $data );
+		$data = str_replace( '{{link.preference_html}}', $classice_preferance_url, $data );
 
 		$data = self::replace_pipe_data( 'link.unsubscribe', $data, $unsubscribe_url );
 		$data = str_replace( '{{link.unsubscribe}}', $unsubscribe_url, $data );

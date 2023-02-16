@@ -3,7 +3,7 @@
         'name' => 'coderex/code-rex-crm',
         'pretty_version' => 'dev-develop',
         'version' => 'dev-develop',
-        'reference' => 'cb3b4232e21f9e953b43a8d4e7b8e9fe6cb4cf17',
+        'reference' => '9721c0852219243959f60568c26a7a255ed7355a',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -22,7 +22,7 @@
         'coderex/code-rex-crm' => array(
             'pretty_version' => 'dev-develop',
             'version' => 'dev-develop',
-            'reference' => 'cb3b4232e21f9e953b43a8d4e7b8e9fe6cb4cf17',
+            'reference' => '9721c0852219243959f60568c26a7a255ed7355a',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

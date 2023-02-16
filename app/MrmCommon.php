@@ -587,7 +587,6 @@ class MrmCommon {
 		return $address_line_1 . $address_line_2 . $city . $state . $postal . $country;
 	}
 
-
 	/**
 	 * Check if Mail Mint Pro is active
 	 *
@@ -597,6 +596,17 @@ class MrmCommon {
 	 */
 	public static function is_mailmint_pro_active() {
 		return apply_filters( 'is_mail_mint_pro_active', false );
+	}
+
+	/**
+	 * Check if Mail Mint Pro license is active
+	 *
+	 * @return bool
+	 *
+	 * @since 1.0.0
+	 */
+	public static function is_mailmint_pro_license_active() {
+		return apply_filters( 'is_mail_mint_pro_license_active', false );
 	}
 
 	/**

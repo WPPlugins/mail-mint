@@ -5,7 +5,7 @@ Tags: email marketing automation, email marketing, email campaigns, marketing fu
 Requires at least: 5.8
 Tested up to:  6.1.1
 Requires PHP: 7.4
-Stable tag:  1.0.4
+Stable tag:  1.0.5
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -287,7 +287,7 @@ Check out the amazing features you get with Mail Mint to boost your lead generat
 = WordPress Integration =
 
 * Import WordPress users as contacts
-* Add Commentors as subscribers
+* Add Commenters as subscribers
 * Add newly registered users as contacts
 * Trigger automation upon user login
 * Trigger automation on new registration
@@ -296,8 +296,6 @@ Check out the amazing features you get with Mail Mint to boost your lead generat
 = WooCommerce Integration (Pro) =
 
 * Import WooCommerce customers as contacts
-* Add Commentors as subscribers
-* Add newly registered users as contacts
 * Trigger automation on users' first order in store
 * Trigger automation on any new order placed
 * Trigger automation on changing order to a target status
@@ -467,6 +465,13 @@ Right now, we have integration with Gravity forms, and we are planning to integr
 
 == Changelog ==
 
+= 1.0.5 (2023-02-16) =
+
+* New: Placeholder for Email Builder.
+* New: Option to Delete Plugin Database.
+* Fix: Issue with Hero section in Preview image.
+* Tweak: Placeholder removed for Classic Editor.
+
 = 1.0.4 (2023-02-15) =
 * New: Contact revenue summery in EDD order detail page.
 * New: Edd contact import.
@@ -476,7 +481,6 @@ Right now, we have integration with Gravity forms, and we are planning to integr
 * New: 3 New Form Templates.
 * Fix: Missing required field validation for campaigns.
 * Fix: Bug on adding tag and list on the contact details page.
-
 
 = 1.0.2 (2023-02-13) =
 * New: Classic Editor support for email builder.

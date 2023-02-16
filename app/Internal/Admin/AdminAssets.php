@@ -206,43 +206,41 @@ class AdminAssets {
             wp_enqueue_style( 'mint-mail-css' );
             wp_enqueue_style( 'mint-mail-email-editor' );
 
-//            wp_enqueue_script( 'mail-mint-vendor' );
-//            wp_enqueue_script( 'mail-mint-mjml' );
             wp_enqueue_script( 'mail-mint-js' );
 
-            $active_plugings = get_option( 'active_plugins', array() );
-            $wc_active       = in_array( 'woocommerce/woocommerce.php', $active_plugings, true ) || is_plugin_active_for_network( 'woocommerce/woocommerce.php' );
-            wp_localize_script(
-                'mail-mint-js',
-                'MRM_Vars',
-                array(
-                    'ajaxurl'                  => admin_url( 'admin-ajax.php' ),
-                    'api_base_url'             => get_rest_url(),
-                    'nonce'                    => wp_create_nonce( 'wp_rest' ),
-                    'current_userID'           => get_current_user_id(),
-                    'editor_data_source'       => $this->get_editor_source(),
-                    'timezone_list'            => Constants::get_timezone_list(),
-                    'admin_url'                => get_admin_url(),
-                    'countries'                => Constants::get_country_name(),
-                    'states'                   => Constants::get_country_state(),
-                    'lists'                    => ContactGroupModel::get_all_to_custom_select( 'lists' ),
-                    'tags'                     => ContactGroupModel::get_all_to_custom_select( 'tags' ),
-                    'email_settings'           => get_option( '_mrm_email_settings', Email::default_email_settings() ),
-                    'is_wc_active'             => $wc_active,
-                    'start_of_week'            => get_option( 'start_of_week', 1 ),
-                    'unsubscribe_url'          => home_url(),
-                    'preference_url'           => home_url(),
-                    'business_basic_settings'  => get_option( '_mrm_business_basic_info_setting', $default ),
-                    'business_social_settings' => get_option( '_mrm_business_social_info_setting', array( 'socialMedia'   => array() ) ),
-                    'date_format'              => get_option( 'date_format', 'F j, Y' ),
-                    'local_time'               => date_i18n( 'Y-m-d H:i:s' ),
-                    'mint_mail_home_url'       => home_url(),
-                    'site_url'                 => site_url(),
-                    'currency_format'          => $wc_active ? html_entity_decode( get_woocommerce_currency_symbol() ) : '',
-                    'is_mailmint_pro_active'   => MrmCommon::is_mailmint_pro_active(),
-                    'is_edd_active'            => HelperFunctions::is_edd_active(),
-                )
-            );
+            $wc_active       = MrmCommon::is_wc_active();
+	        wp_localize_script(
+		        'mail-mint-js',
+		        'MRM_Vars',
+		        array(
+			        'ajaxurl'                        => admin_url( 'admin-ajax.php' ),
+			        'api_base_url'                   => get_rest_url(),
+			        'nonce'                          => wp_create_nonce( 'wp_rest' ),
+			        'current_userID'                 => get_current_user_id(),
+			        'editor_data_source'             => $this->get_editor_source(),
+			        'timezone_list'                  => Constants::get_timezone_list(),
+			        'admin_url'                      => get_admin_url(),
+			        'countries'                      => Constants::get_country_name(),
+			        'states'                         => Constants::get_country_state(),
+			        'lists'                          => ContactGroupModel::get_all_to_custom_select( 'lists' ),
+			        'tags'                           => ContactGroupModel::get_all_to_custom_select( 'tags' ),
+			        'email_settings'                 => get_option( '_mrm_email_settings', Email::default_email_settings() ),
+			        'is_wc_active'                   => $wc_active,
+			        'start_of_week'                  => get_option( 'start_of_week', 1 ),
+			        'unsubscribe_url'                => home_url(),
+			        'preference_url'                 => home_url(),
+			        'business_basic_settings'        => get_option( '_mrm_business_basic_info_setting', $default ),
+			        'business_social_settings'       => get_option( '_mrm_business_social_info_setting', array( 'socialMedia' => array() ) ),
+			        'date_format'                    => get_option( 'date_format', 'F j, Y' ),
+			        'local_time'                     => date_i18n( 'Y-m-d H:i:s' ),
+			        'mint_mail_home_url'             => home_url(),
+			        'site_url'                       => site_url(),
+			        'currency_format'                => $wc_active ? html_entity_decode( get_woocommerce_currency_symbol() ) : '',
+			        'is_mailmint_pro_active'         => MrmCommon::is_mailmint_pro_active(),
+			        'is_mailmint_pro_license_active' => MrmCommon::is_mailmint_pro_license_active(),
+			        'is_edd_active'                  => HelperFunctions::is_edd_active(),
+		        )
+	        );
         }
 
         if ( 'mail-mint_page_mint-mail-automation-editor' === $hook ) {
@@ -259,33 +257,31 @@ class AdminAssets {
 		        'mail-mint-automation-editor',
 		        'MRM_Vars',
 		        array(
-			        'ajaxurl'                  => admin_url( 'admin-ajax.php' ),
-			        'api_base_url'             => get_rest_url(),
-			        'nonce'                    => wp_create_nonce( 'wp_rest' ),
-			        'current_userID'           => get_current_user_id(),
-			        'editor_data_source'       => $this->get_editor_source(),
-			        'timezone_list'            => Constants::get_timezone_list(),
-			        'admin_url'                => get_admin_url(),
-			        'countries'                => Constants::get_country_name(),
-			        'states'                   => Constants::get_country_state(),
-			        'lists'                    => ContactGroupModel::get_all_to_custom_select( 'lists' ),
-			        'tags'                     => ContactGroupModel::get_all_to_custom_select( 'tags' ),
-			         'email_settings'           => get_option( '_mrm_email_settings', Email::default_email_settings() ),
-			         'is_wc_active'             => HelperFunctions::is_wc_active(),
-			        // 'start_of_week'            => get_option( 'start_of_week', 1 ),
-			        // 'unsubscribe_url'          => home_url(),
-			        // 'preference_url'           => home_url(),
-			        'business_basic_settings'  => get_option( '_mrm_business_basic_info_setting', $default ),
-			        'business_social_settings' => get_option( '_mrm_business_social_info_setting', array( 'socialMedia' => array() ) ),
-			        'date_format'              => get_option( 'date_format', 'F j, Y' ),
-			        'admin_email'              => get_bloginfo( 'admin_email' ),
-			        'sequences'                => HelperFunctions::get_sequences(),
-			        'is_mailmint_pro_active'   => MrmCommon::is_mailmint_pro_active(),
-			        'is_edd_active'            => HelperFunctions::is_edd_active(),
-			        'is_tutor_active'          => HelperFunctions::is_tutor_active(),
-			        'is_gform_active'          => HelperFunctions::is_gform_active(),
-			        'get_gforms'               => HelperFunctions::get_gform_forms(),
-			        'get_mailmint_forms'       => HelperFunctions::get_mailmint_forms(),
+			        'ajaxurl'                        => admin_url( 'admin-ajax.php' ),
+			        'api_base_url'                   => get_rest_url(),
+			        'nonce'                          => wp_create_nonce( 'wp_rest' ),
+			        'current_userID'                 => get_current_user_id(),
+			        'editor_data_source'             => $this->get_editor_source(),
+			        'timezone_list'                  => Constants::get_timezone_list(),
+			        'admin_url'                      => get_admin_url(),
+			        'countries'                      => Constants::get_country_name(),
+			        'states'                         => Constants::get_country_state(),
+			        'lists'                          => ContactGroupModel::get_all_to_custom_select( 'lists' ),
+			        'tags'                           => ContactGroupModel::get_all_to_custom_select( 'tags' ),
+			        'email_settings'                 => get_option( '_mrm_email_settings', Email::default_email_settings() ),
+			        'is_wc_active'                   => HelperFunctions::is_wc_active(),
+			        'business_basic_settings'        => get_option( '_mrm_business_basic_info_setting', $default ),
+			        'business_social_settings'       => get_option( '_mrm_business_social_info_setting', array( 'socialMedia' => array() ) ),
+			        'date_format'                    => get_option( 'date_format', 'F j, Y' ),
+			        'admin_email'                    => get_bloginfo( 'admin_email' ),
+			        'sequences'                      => HelperFunctions::get_sequences(),
+			        'is_mailmint_pro_active'         => MrmCommon::is_mailmint_pro_active(),
+			        'is_mailmint_pro_license_active' => MrmCommon::is_mailmint_pro_license_active(),
+			        'is_edd_active'                  => HelperFunctions::is_edd_active(),
+			        'is_tutor_active'                => HelperFunctions::is_tutor_active(),
+			        'is_gform_active'                => HelperFunctions::is_gform_active(),
+			        'get_gforms'                     => HelperFunctions::get_gform_forms(),
+			        'get_mailmint_forms'             => HelperFunctions::get_mailmint_forms(),
 		        )
 	        );
         }
