@@ -17,7 +17,9 @@ use Mint\MRM\Admin\API\Controllers\TagController;
 use Mint\MRM\DataBase\Models\ContactGroupPivotModel;
 use Mint\MRM\DataBase\Models\ContactModel;
 use Mint\MRM\DataBase\Models\CustomFieldModel;
+use Mint\MRM\DataBase\Models\EmailModel;
 use Mint\MRM\DataBase\Models\FormModel;
+use Mint\MRM\DataBase\Tables\EmailSchema;
 use Mint\MRM\DataStores\ContactData;
 use Mint\MRM\DataStores\CustomFieldData;
 use Mint\Mrm\Internal\Traits\Singleton;
@@ -207,8 +209,12 @@ class FrontendAction {
 				$response['message']               = $same_page->message_to_show;
 			}if ( ! empty( $confirmation_type->to_a_page ) ) {
 				$to_a_page                     = $confirmation_type->to_a_page;
-				$response['confirmation_type'] = 'to_a_page';
-				$response['redirect_page']     = get_permalink( $to_a_page->page );
+                $page_id                       = false;
+				if( property_exists($to_a_page->page, 'value') ) {
+                    $page_id    = $to_a_page->page->value;
+                }
+                $response['confirmation_type'] = 'to_a_page';
+				$response['redirect_page']     = get_permalink( $page_id );
 				$response['message']           = $to_a_page->redirection_message;
 			}
 			if ( ! empty( $confirmation_type->to_a_custom_url ) ) {
@@ -288,7 +294,7 @@ class FrontendAction {
 	 * Preference Form Submit by Ajax
 	 *
 	 * @param WP_REST_Request $request Request object used to generate the response.
-	 * @return WP_REST_Response
+	 * @return WP_REST_Response|\WP_Error
 	 * @since 1.0.0
 	 */
 	public function mrm_preference_update_by_user( WP_REST_Request $request ) {
@@ -296,7 +302,7 @@ class FrontendAction {
 		$params = filter_var_array( $params );
 		$nonce  = $params['wp_nonce'];
 		if ( !wp_verify_nonce( $nonce, 'wp_rest' ) ) {
-			return new WP_Error( 'mailmint_unauthorized_submission', __( 'Seems like you are a bot! Try again later', 'mrm' ) );
+			return new \WP_Error( 'mailmint_unauthorized_submission', __( 'Seems like you are a bot! Try again later', 'mrm' ) );
 		}
 		$response = array(
 			'status'  => 'failed',
@@ -323,11 +329,19 @@ class FrontendAction {
 				$list_ids = $post_data['mrm_list'];
 			}
 			$contact_id = 0;
-			if ( !empty( $post_data['contact_hash'] ) ) {
-				$contact    = ContactModel::get_by_hash( $post_data['contact_hash'] );
-				$contact_id = $contact['id'];
+			if ( ! empty( $post_data[ 'contact_hash' ] ) ) {
+				$contact_id = EmailModel::get_contact_id_by_hash( $post_data[ 'contact_hash' ] );
+				if ( ! empty( $contact_id[ 'contact_id' ] ) ) {
+					$contact_id = $contact_id[ 'contact_id' ];
+				}
+				else {
+					$contact_id = ContactModel::get_by_hash( $post_data[ 'contact_hash' ] );
+					if ( ! empty( $contact_id[ 'id' ] ) ) {
+						$contact_id = $contact_id[ 'id' ];
+					}
+				}
 			}
-			$contact     = ContactModel::get( $contact_id );
+			$contact     = $contact_id ? ContactModel::get( $contact_id ) : [];
 			$assign_list = ListController::get_lists_to_contact( $contact );
 			$assign_id   = array();
 			if ( !empty( $assign_list['lists'] ) ) {

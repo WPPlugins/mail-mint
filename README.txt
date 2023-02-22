@@ -5,7 +5,7 @@ Tags: email marketing automation, email marketing, email campaigns, marketing fu
 Requires at least: 5.8
 Tested up to:  6.1.1
 Requires PHP: 7.4
-Stable tag:  1.0.5
+Stable tag:  1.0.6
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -15,18 +15,25 @@ Power up your funnels on WordPress with email marketing automation to get more l
 == Description ==
 Power up your funnels on WordPress with email marketing automation to get more leads & sales.
 
-Mail Mint helps you optimize your marketing campaigns using a simple tool that is less cluttered and easy to use for managing leads, running targeted email campaigns, and simplified automation flows.
+Mail Mint helps you optimize your marketing campaigns using a simple tool that is less cluttered and easy to use for managing leads, running targeted email campaigns, and simplifying automation flows.
 
 It is specially built for marketers and funnel creators like you to use email marketing automation easily in a clutter-free UI and increase your conversions.
 
-> [Get Mail Mint Pro]((https://getwpfunnels.com/email-marketing-automation-mail-mint/?utm_source=repo&utm_medium=repo&utm_campaign=mm_repo&utm_id=mm_pro"_blank)) at a huge launch discount.
+> [Get Mail Mint Pro]((https://getwpfunnels.com/email-marketing-automation-mail-mint/?utm_source=repo&utm_medium=repo&utm_campaign=mm_repo&utm_id=mm_pro"_blank)) at a huge 60% launch discount.
 
 
 | <a href="https://getwpfunnels.com/docs/mail-mint/" target="_blank">Documentation</a> | <a href="https://www.facebook.com/groups/wpfunnels/" target="_blank">Join our Facebook Community</a> |
 
 
-[youtube https://youtu.be/05kkYj4EwLM]
+[youtube https://youtu.be/Tja09ULY19g]
 
+== ⭐ Just Out: Special Integration With The WPFunnels Visual Canvas ⭐ ==
+
+We've just launched an integration for Mail Mint with WPFunnels to let you plan and create email marketing automation for your funnels on the same visual canvas.
+
+This means you can plan & design your sales funnel journey and set up email automation flows on a single visual platform!
+
+<a href="https://getwpfunnels.com/single-visual-canvas-for-funnels-and-email-automation/?utm_source=wordpress&utm_medium=mmdesc&utm_campaign=mmandwpflaunch" target="_blank">Learn all about it here.</a>
 
 == Why Use Mail Mint? ==
 Email marketing is still the best way to get more leads and drive more sales. However, when creating marketing funnels, you have to go back and forth between multiple tools to run successful campaigns.
@@ -41,9 +48,13 @@ Moreover, it has direct integration with WordPress, WooCommerce (Pro), and Easy 
 
 You can easily plan and run automation flows in the same tool while also running email campaigns and sequences based on your marketing needs.
 
-But that’s not all. Mail Mint will have a special integration with WPFunnels to help you build funnels as you have never done before. You will be able to plan and craft complete funnel journeys, including funnel pages and email automation flows, on a single visual canvas.
+But that’s not all. Mail Mint has a special integration with WPFunnels to help you build funnels as you've never done before.
 
-This means if you have both Mail Mint and WPFunnels Pro, you will be able to create your funnels in one place without losing track of your funnel journey. And eventually, you will be able to launch successful funnel campaigns faster and get more results.
+You can plan and craft complete funnel journeys, including funnel pages and email automation flows, on a single visual canvas.
+
+This means if you have both Mail Mint Pro and WPFunnels Pro, you can create your funnels in one place without losing track of your funnel journey. 
+
+And eventually, launch successful funnel campaigns with strategic email campaigns faster and get more results.
 
 == Everything You Need To Make Email Marketing Automation Effortless ==
 You will get everything you need to collect leads and convert your prospects without losing focus.
@@ -165,15 +176,19 @@ It also has integration with **Gravity Forms** so that after one submits data, t
 
 This will make it easy for you to start using Mail Mint without any barriers.
 
-== ⭐ Crafts Funnels & Email Automation Flows In A Single Visual Canvas (Coming Soon) ⭐ ==
-[youtube https://youtu.be/oet0f2DkBoY]
-One of the most unique features of Mail Mint that you will love is its unique integration with WPFunnels.
+== ⭐ Crafts Funnels & Email Automation Flows On The Same Visual Canvas (Pro) ⭐ ==
+
+[youtube https://youtu.be/05kkYj4EwLM]
+
+One of the most unique features of Mail Mint is its unique integration with WPFunnels.
 
 WPFunnels is an easy-to-use canvas-based funnel builder which you can use to plan your funnel journey and craft the pages on a visual canvas.
 
-And if you use Mail Mint along with **WPFunnels**, you will also be able to set up the email automation flows for your funnels on the save visual canvas.
+And if you use Mail Mint along with **WPFunnels**, you can set up the email automation flows for your funnels on the same visual canvas.
 
-This is a feature that has never existed until today. And it will make your as a funnel creator so much easier as you no longer have to go back and forth in multiple tools to plan & design funnel pages and run email automation flows. You can now do it all in a single platform.
+This is a feature that has never existed until today. And it will make your job as a funnel creator so much easier as you no longer have to go back and forth in multiple tools to plan & design funnel pages and run email automation flows. 
+
+You can now do it all in a single platform!
 
 Use Mail Mint to create email mail marketing automation for your lead generation funnels, launch funnels, sales funnels, affiliate funnels, lead nurturing campaigns, conversion flows, and any other funnel.
 
@@ -279,7 +294,7 @@ Check out the amazing features you get with Mail Mint to boost your lead generat
 * Email Preference Link
 * Unsubscribe Link
 
-= WPFunnels Integration (Coming Soon) =
+= WPFunnels Integration (Pro) =
 
 * Create Automation Workflows on WPFunnels visual canvas
 * Set automation actions based on user actions in funnels
@@ -390,7 +405,7 @@ Mail Mint comes with everything you need to optimize your next marketing funnel 
 - Easy Digital Downloads Integration (Pro)
 - Custom Lead Form
 - Gravity Forms Integration (Pro)
-- WPFunnels Integration (Coming Soon)
+- WPFunnels Integration (Pro)
 - TutorLMS Integration (Coming Soon)
 - Webhook
 
@@ -465,15 +480,18 @@ Right now, we have integration with Gravity forms, and we are planning to integr
 
 == Changelog ==
 
-= 1.0.5 (2023-02-16) =
+= 1.0.6 (2023-02-20) =
+* Fix: Issue while redirecting to any specific page after submitting forms.
+* Fix: Warning while updating contact info.
 
+= 1.0.5 (2023-02-16) =
 * New: Placeholder for Email Builder.
 * New: Option to Delete Plugin Database.
 * Fix: Issue with Hero section in Preview image.
 * Tweak: Placeholder removed for Classic Editor.
 
 = 1.0.4 (2023-02-15) =
-* New: Contact revenue summery in EDD order detail page.
+* New: Contact revenue summary in EDD order detail page.
 * New: Edd contact import.
 * Fix: Bug on Automation Update.
 

@@ -70,7 +70,7 @@ class ContactController extends BaseController {
 	 * Create a new contact or update a existing contact
 	 *
 	 * @param WP_REST_Request $request Request object used to generate the response.
-	 * @return WP_REST_Response
+	 * @return \WP_REST_Response
 	 * @since 1.0.0
 	 */
 	public function create_or_update( WP_REST_Request $request ) {
@@ -137,7 +137,7 @@ class ContactController extends BaseController {
 	 * Return a contact details
 	 *
 	 * @param WP_REST_Request $request Request object used to generate the response.
-	 * @return WP_REST_Response
+	 * @return \WP_REST_Response
 	 * @since 1.0.0
 	 */
 	public function get_single( WP_REST_Request $request ) {
@@ -201,12 +201,12 @@ class ContactController extends BaseController {
 			// Filters to get email open and click stats
 			$message_stat = apply_filters( 'mail_mint_contact_open_click_rate_reports', $contact_id );
 
-			$contact ['total_sent']    = isset( $message_stat['total_sent'] ) ? $message_stat['total_sent'] : '';
-			$contact ['total_opened']  = isset( $message_stat['total_opened'] ) ? $message_stat['total_opened'] : '';
-			$contact ['total_clicked'] = isset( $message_stat['total_clicked'] ) ? $message_stat['total_clicked'] : '';
-			$contact ['last_opened']   = isset( $message_stat['last_opened'] ) ? $message_stat['last_opened'] : '';
-			$contact ['open_rate']     = isset( $message_stat['open_percentage'] ) ? $message_stat['open_percentage'] : '';
-			$contact ['click_rate']    = isset( $message_stat['click_percentage'] ) ? $message_stat['click_percentage'] : '';
+			$contact [ 'total_sent' ]    = ! empty( $message_stat[ 'total_sent' ] ) ? $message_stat[ 'total_sent' ] : '';
+			$contact [ 'total_opened' ]  = ! empty( $message_stat[ 'total_opened' ] ) ? $message_stat[ 'total_opened' ] : '';
+			$contact [ 'total_clicked' ] = ! empty( $message_stat[ 'total_clicked' ] ) ? $message_stat[ 'total_clicked' ] : '';
+			$contact [ 'last_opened' ]   = ! empty( $message_stat[ 'last_opened' ] ) ? $message_stat[ 'last_opened' ] : '';
+			$contact [ 'open_rate' ]     = ! empty( $message_stat[ 'open_percentage' ] ) ? $message_stat[ 'open_percentage' ] : '';
+			$contact [ 'click_rate' ]    = ! empty( $message_stat[ 'click_percentage' ] ) ? $message_stat[ 'click_percentage' ] : '';
 
 			$is_wc_active = MrmCommon::is_wc_active();
 

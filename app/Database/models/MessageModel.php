@@ -673,7 +673,7 @@ class EmailModel {
 	public static function get_contact_id_by_hash( $hash ) {
 		global $wpdb;
 		$email_table = $wpdb->prefix . EmailSchema::$table_name;
-		return $wpdb->get_row( $wpdb->prepare( "SELECT contact_id FROM $email_table WHERE email_hash = %s", array( $hash ) ), ARRAY_A ); //phpcs:ignore
+		return $wpdb->get_row( $wpdb->prepare( "SELECT `contact_id` FROM {$email_table} WHERE email_hash = %s", array( $hash ) ), ARRAY_A ); //phpcs:ignore
 		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		// phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
 	}

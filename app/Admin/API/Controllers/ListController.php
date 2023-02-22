@@ -285,9 +285,14 @@ class ListController extends BaseController {
 	 * @since 1.0.0
 	 */
 	public static function get_lists_to_contact( $contact ) {
-		$contact_id       = isset( $contact['contact_id'] ) ? $contact['contact_id'] : $contact['id'];
+		$contact_id = 0;
+		if ( ! empty( $contact[ 'contact_id' ] ) ) {
+			$contact_id = $contact[ 'contact_id' ];
+		} elseif ( ! empty( $contact[ 'id' ] ) ) {
+			$contact_id = $contact[ 'id' ];
+		}
 		$contact['lists'] = array();
-		$results          = ContactPivotController::get_instance()->get_groups_to_contact( $contact_id );
+		$results          = $contact_id ? ContactPivotController::get_instance()->get_groups_to_contact( $contact_id ) : [];
 
 		if ( ! empty( $results ) ) {
 			$list_ids = array_map(
@@ -297,7 +302,7 @@ class ListController extends BaseController {
 				$results
 			);
 
-			$contact['lists'] = ContactGroupModel::get_groups_to_contact( $list_ids, 'lists' );
+			$contact['lists'] = !empty( $list_ids ) ? ContactGroupModel::get_groups_to_contact( $list_ids, 'lists' ) : [];
 		}
 
 		return $contact;

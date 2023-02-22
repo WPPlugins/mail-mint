@@ -111,22 +111,27 @@ class ContactModel {
 		}
 
 		$args['updated_at'] = current_time( 'mysql' );
-		unset( $args['meta_fields'] );
-		unset( $args['contact_id'] );
-		unset( $args['tags'] );
-		unset( $args['lists'] );
-		unset( $args['avatar_url'] );
-		unset( $args['created_at'] );
-		unset( $args['added_by_login'] );
-		unset( $args['avatar_url'] );
-		unset( $args['notes'] );
-		unset( $args['messages'] );
-		unset( $args['activities'] );
-		unset( $args['open_rate'] );
-		unset( $args['click_rate'] );
-		unset( $args['total_orders'] );
-		unset( $args['total_spent'] );
-		unset( $args['_locale'] );
+		unset(
+			$args[ 'meta_fields' ],
+			$args[ 'contact_id' ],
+			$args[ 'total_spent' ],
+			$args[ 'total_orders' ],
+			$args[ 'click_rate' ],
+			$args[ 'open_rate' ],
+			$args[ 'activities' ],
+			$args[ 'messages' ],
+			$args[ 'notes' ],
+			$args[ 'avatar_url' ],
+			$args[ 'added_by_login' ],
+			$args[ 'created_at' ],
+			$args[ 'tags' ],
+			$args[ 'lists' ],
+			$args[ 'total_clicked' ],
+			$args[ 'last_opened' ],
+			$args[ 'total_sent' ],
+			$args[ 'total_opened' ],
+			$args[ '_locale' ]
+		);
 
 		try {
 			$wpdb->update(
@@ -150,6 +155,9 @@ class ContactModel {
 	 * @since 1.0.0
 	 */
 	public static function update_meta_fields( $contact_id, $args ) {
+		if ( !$contact_id || empty( $args ) ) {
+			return false;
+		}
 		global $wpdb;
 		$contacts_meta_table = $wpdb->prefix . ContactMetaSchema::$table_name;
 		foreach ( $args['meta_fields'] as $key => $value ) {
@@ -671,7 +679,7 @@ class ContactModel {
 	 *
 	 * @param mixed $contact_id Contact ID.
 	 *
-	 * @return array
+	 * @return string
 	 * @since 1.0.0
 	 */
 	public static function get_email_by_id( $contact_id ) {

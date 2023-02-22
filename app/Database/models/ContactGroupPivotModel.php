@@ -113,17 +113,19 @@ class ContactGroupPivotModel {
 	 * @return bool
 	 * @since 1.0.0
 	 */
-	public static function delete_groups_to_contact( $contact_id, $groups ) {
-		global $wpdb;
-		$pivot_table = $wpdb->prefix . ContactGroupPivotSchema::$table_name;
-		$groups      = implode( ',', array_map( 'intval', $groups ) );
-		try {
-			return $wpdb->query( $wpdb->prepare( 'DELETE FROM %1s WHERE contact_id = %d AND group_id IN (%1s)', $pivot_table, (int) $contact_id, $groups ) ); //phpcs:ignore
-		} catch ( \Exception $e ) {
-			return false;
-		}
-		return true;
-	}
+    public static function delete_groups_to_contact( $contact_id, $groups ) {
+        if ( !$contact_id || empty( $groups ) ) {
+            return false;
+        }
+        global $wpdb;
+        $pivot_table = $wpdb->prefix . ContactGroupPivotSchema::$table_name;
+        $groups      = implode( ',', array_map( 'intval', $groups ) );
+        try {
+            return $wpdb->query( $wpdb->prepare( 'DELETE FROM %1s WHERE `contact_id` = %d AND `group_id` IN (%1s)', $pivot_table, (int) $contact_id, $groups ) ); //phpcs:ignore
+        } catch ( \Exception $e ) {
+            return false;
+        }
+    }
 
 
 	/**

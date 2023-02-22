@@ -14,7 +14,7 @@ namespace Mint\MRM\Admin\API\Controllers;
 
 use Mint\MRM\DataBase\Models\ContactGroupPivotModel;
 use Mint\MRM\DataBase\Models\EmailModel;
-use Mint\MRM\Internal\Admin\Segmentation\FilterSegmentContacts;
+use MailMintPro\Mint\Internal\Admin\Segmentation\FilterSegmentContacts;
 use Mint\Mrm\Internal\Traits\Singleton;
 use WP_REST_Request;
 use Exception;
@@ -510,11 +510,13 @@ class CampaignController extends BaseController {
 
 		if ( !empty( $all_receipents[ 'recipients' ][ 'segments' ] ) ) {
 			$segment_ids = array_column( $all_receipents[ 'recipients' ][ 'segments' ], 'id' );
-			$contacts = array();
+			$contacts = [];
 
-			foreach ( $segment_ids as $segment_id ) {
-				$segment_data  = FilterSegmentContacts::get_segment( $segment_id, 'id, email', $offset, $per_batch );
-				$contacts[] = $segment_data[ 'contacts' ][ 'data' ];
+			if ( class_exists( 'MailMintPro\Mint\Internal\Admin\Segmentation\FilterSegmentContacts' ) ) {
+				foreach ( $segment_ids as $segment_id ) {
+					$segment_data = FilterSegmentContacts::get_segment( $segment_id, 'id, email', $offset, $per_batch );
+					$contacts[]   = !empty( $segment_data[ 'contacts' ][ 'data' ] ) ? $segment_data[ 'contacts' ][ 'data' ] : [];
+				}
 			}
 			$contacts = array_merge( ...array_values( $contacts ) );
 			return MrmCommon::array_multidim_unique( $contacts, 'id' );
@@ -592,10 +594,13 @@ class CampaignController extends BaseController {
 		}
 
 		if ( ! empty( $segment_ids ) ) {
-			$contact_ids = array();
-			foreach ( $segment_ids as $segment_id ) {
-				$segment_data  = FilterSegmentContacts::get_segment( $segment_id );
-				$contact_ids[] = array_column( $segment_data[ 'contacts' ][ 'data' ], 'id' );
+			$contact_ids = [];
+
+			if ( class_exists( 'MailMintPro\Mint\Internal\Admin\Segmentation\FilterSegmentContacts' ) ) {
+				foreach ( $segment_ids as $segment_id ) {
+					$segment_data  = FilterSegmentContacts::get_segment( $segment_id );
+					$contact_ids[] = !empty( $segment_data[ 'contacts' ][ 'data' ] ) ? array_column( $segment_data[ 'contacts' ][ 'data' ], 'id' ) : [];
+				}
 			}
 			$subscribers = sizeof( array_unique( array_merge( ...array_values( $contact_ids ) ) ) );
 		} elseif ( ! empty( $list_ids ) || ! empty( $tag_ids ) ) {

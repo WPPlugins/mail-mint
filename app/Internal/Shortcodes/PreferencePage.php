@@ -243,15 +243,15 @@ class PreferencePage {
 	 */
 	public function form_group_primary_filed( $fields, $hash, $html ) {
 		$contact    = EmailModel::get_contact_id_by_hash( $hash );
-		$contact_id = isset( $contact[ 'contact_id' ] ) ? $contact[ 'contact_id' ] : false;
+		$contact_id = ! empty( $contact[ 'contact_id' ] ) ? $contact[ 'contact_id' ] : false;
 		if ( empty( $contact ) ) {
 			$contact    = ContactModel::get_by_hash( $hash );
-			$contact_id = isset( $contact[ 'id' ] ) ? $contact[ 'id' ] : false;
+			$contact_id = ! empty( $contact[ 'id' ] ) ? $contact[ 'id' ] : false;
 		}
 		$get_user_info = ContactModel::get( $contact_id );
-		$first_name    = isset( $get_user_info['first_name'] ) ? $get_user_info['first_name'] : '';
-		$last_name     = isset( $get_user_info['last_name'] ) ? $get_user_info['last_name'] : '';
-		$status        = isset( $get_user_info['status'] ) ? $get_user_info['status'] : '';
+		$first_name    = ! empty( $get_user_info[ 'first_name' ] ) ? $get_user_info[ 'first_name' ] : '';
+		$last_name     = ! empty( $get_user_info[ 'last_name' ] ) ? $get_user_info[ 'last_name' ] : '';
+		$status        = ! empty( $get_user_info[ 'status' ] ) ? $get_user_info[ 'status' ] : '';
 		$status_array  = $this->contact_status();
 
 		foreach ( $fields as $key => $field ) {
@@ -273,8 +273,8 @@ class PreferencePage {
                                     <label for="">Status</label>
                                     <select name="status" id="">';
 					foreach ( $status_array as $value ) {
-						$checked = ( $status === $value['value'] ) ? 'selected' : '';
-						$html   .= '<option value = ' . $value['value'] . ' ' . $checked . ' >' . $value['name'] . '</option>';
+						$selected = $status === $value['value'] ? 'selected' : '';
+						$html    .= "<option value='{$value['value']}' {$selected}>{$value['name']}</option>";
 					}
 					$html .= '</select></div>';
 				}
@@ -295,11 +295,11 @@ class PreferencePage {
 				'name'  => 'Pending',
 			),
 			array(
-				'value' => 'subscribe',
+				'value' => 'subscribed',
 				'name'  => 'Subscribe',
 			),
 			array(
-				'value' => 'unsubscribe',
+				'value' => 'unsubscribed',
 				'name'  => 'Unsubscribe',
 			),
 		);
@@ -405,7 +405,7 @@ class PreferencePage {
 	 * @return \array[][]
 	 */
 	public function allowed_wp_kses() {
-		$allowed_html = array(
+		return array(
 			'input'  => array(
 				'type'    => array(),
 				'name'    => array(),
@@ -434,13 +434,12 @@ class PreferencePage {
 				'id'   => array(),
 			),
 			'option' => array(
-				'value' => array(),
+				'value'    => array(),
+				'selected' => true,
 			),
 			'span'   => array(
 				'class' => array(),
 			),
 		);
-
-		return $allowed_html;
 	}
 }
