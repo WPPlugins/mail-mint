@@ -5,7 +5,7 @@ Tags: email marketing automation, email marketing, email campaigns, marketing fu
 Requires at least: 5.8
 Tested up to:  6.1.1
 Requires PHP: 7.4
-Stable tag:  1.0.6
+Stable tag:  1.0.7
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -479,6 +479,10 @@ Right now, we have integration with Gravity forms, and we are planning to integr
 10. Visual Automation Workflow
 
 == Changelog ==
+
+= 1.0.7 (2023-02-23) =
+* Fix: Issue with Email builder dynamic tag overflow in text block.
+
 
 = 1.0.6 (2023-02-20) =
 * Fix: Issue while redirecting to any specific page after submitting forms.
