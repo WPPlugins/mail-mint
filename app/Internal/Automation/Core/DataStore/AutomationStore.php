@@ -107,7 +107,7 @@ class AutomationModel {
 	 * @param array $payload payload.
 	 * @return int Automation id.
 	 */
-	private function create( $payload ) {
+	public function create( $payload ) {
 		try {
 			global $wpdb;
 			$automations_table = $wpdb->prefix . AutomationSchema::$table_name;

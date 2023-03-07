@@ -27,7 +27,7 @@ use MRM\Common\MrmCommon;
  *
  * @package Mint\MRM\Admin\API\Controllers
  */
-class AutomationStepController extends BaseController {
+class AutomationStepController extends AdminBaseController {
 
 	use Singleton;
 

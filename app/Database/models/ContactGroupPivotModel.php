@@ -43,6 +43,28 @@ class ContactGroupPivotModel {
 		global $wpdb;
 		$table_name = $wpdb->prefix . ContactGroupPivotSchema::$table_name;
 
+		if ( empty( $pivot_ids ) ) {
+			return false;
+		}
+
+		$contact_ids = array();
+		$group_id    = 0;
+
+		if ( is_array( $pivot_ids ) && count( $pivot_ids ) ) {
+			foreach ( $pivot_ids as $id ) {
+				if ( !in_array( $id['contact_id'], $contact_ids, true ) ) {
+					$contact_ids[] = $id['contact_id'];
+					$group_id      = $id['group_id'];
+				}
+			}
+		}
+		$group_exists    = ContactGroupModel::is_group_exist_by_id( $group_id );
+		$contacts_exists = ContactModel::is_contact_ids_exists( $contact_ids );
+
+		if ( !$group_exists || !$contacts_exists ) {
+			return false;
+		}
+
 		try {
 			if ( is_array( $pivot_ids ) && count( $pivot_ids ) ) {
 				foreach ( $pivot_ids as $id ) {
@@ -113,19 +135,19 @@ class ContactGroupPivotModel {
 	 * @return bool
 	 * @since 1.0.0
 	 */
-    public static function delete_groups_to_contact( $contact_id, $groups ) {
-        if ( !$contact_id || empty( $groups ) ) {
-            return false;
-        }
-        global $wpdb;
-        $pivot_table = $wpdb->prefix . ContactGroupPivotSchema::$table_name;
-        $groups      = implode( ',', array_map( 'intval', $groups ) );
-        try {
+	public static function delete_groups_to_contact( $contact_id, $groups ) {
+		if ( !$contact_id || empty( $groups ) ) {
+			return false;
+		}
+		global $wpdb;
+		$pivot_table = $wpdb->prefix . ContactGroupPivotSchema::$table_name;
+		$groups      = implode( ',', array_map( 'intval', $groups ) );
+		try {
             return $wpdb->query( $wpdb->prepare( 'DELETE FROM %1s WHERE `contact_id` = %d AND `group_id` IN (%1s)', $pivot_table, (int) $contact_id, $groups ) ); //phpcs:ignore
-        } catch ( \Exception $e ) {
-            return false;
-        }
-    }
+		} catch ( \Exception $e ) {
+			return false;
+		}
+	}
 
 
 	/**

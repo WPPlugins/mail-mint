@@ -5,7 +5,7 @@ Tags: email marketing automation, email marketing, email campaigns, marketing fu
 Requires at least: 5.8
 Tested up to:  6.1.1
 Requires PHP: 7.4
-Stable tag:  1.0.7
+Stable tag:  1.0.8
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -107,6 +107,15 @@ And you will also get complete layout and style control for the whole email body
 Other than regular emails, you may also send or schedule email sequences with controlled delays between each email.
 
 This is especially effective when you want to run lead nurturing campaigns or well-planned promotional campaigns such as lunch campaigns, webinar funnels, lead conversion emails, upsell campaigns, etc.
+
+
+= 👉Ready Automation Recipes =
+
+You can easily use Automation Recipes - ready automation workflows to speed up your marketing effort. 
+
+You won’t need to spend extra time planning an entire automation workflow. You can Simply choose a suitable automation recipe and import it with one click.
+
+It will not only save you time but also will help you set up your whole marketing automation flows within just a few minutes.
 
 
 = 👉 Simplified Automation Flows =
@@ -263,6 +272,18 @@ Check out the amazing features you get with Mail Mint to boost your lead generat
 * Custom URL redirection after form submission
 * Redirect to an internal page after submission
 * Entries count on form submission
+
+= Automation Recipes =
+
+* Mail Mint Workflow: Opt-In Welcome Email
+* WordPress Workflow: New User Welcome Email
+* WordPress Workflow: User Login Notification
+* WooCommerce Workflow: First Order Engagement (Pro)
+* WooCommerce Workflow: New Order Follow-Up Emails (Pro)
+* WooCommerce Workflow: Complete Order Follow-Up (Pro)
+* WooCommerce Workflow: Recover Failed Orders (Pro)
+* EDD Workflow: Completed Order Follow-Up (Pro)
+* EDD Workflow: New Customer Onboarding Emails (Pro)
 
 = Automation WorkFlow Builder =
 
@@ -479,6 +500,14 @@ Right now, we have integration with Gravity forms, and we are planning to integr
 10. Visual Automation Workflow
 
 == Changelog ==
+
+
+= 1.0.8 (2023-03-01) =
+
+* New: Automation Recipe for WordPress, WooCommerce (Pro) & EDD (Pro)
+* Fix: Form Field showing Form ID on frontend
+* Fix: Hidden checkbox in checkout
+* Enhancement: Step Validation Message For Automation Triggers
 
 = 1.0.7 (2023-02-23) =
 * Fix: Issue with Email builder dynamic tag overflow in text block.

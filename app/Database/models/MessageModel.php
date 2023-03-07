@@ -1046,14 +1046,14 @@ class EmailModel {
 		global $wpdb;
 		$broadcast_table      = $wpdb->prefix . EmailSchema::$table_name;
 		$broadcast_meta_table = $wpdb->prefix . EmailMetaSchema::$table_name;
-        $sql           = $wpdb->prepare( 'SELECT `id` FROM %1s WHERE %1s = %d', $broadcast_table, $column_name, $value ); //phpcs:ignore
-        $broadcast_ids = $wpdb->get_col( $sql ); //phpcs:ignore
+		$sql           = $wpdb->prepare( 'SELECT `id` FROM %1s WHERE %1s = %d', $broadcast_table, $column_name, $value ); //phpcs:ignore
+		$broadcast_ids = $wpdb->get_col( $sql ); //phpcs:ignore
 		if ( empty( $broadcast_ids ) ) {
 			return true;
 		}
 		$broadcast_ids = implode( ',', array_map( 'absint', $broadcast_ids ) );
-        $id_sql        = $wpdb->prepare( 'DELETE FROM %1s WHERE `mint_email_id` IN(%1s)', $broadcast_meta_table, $broadcast_ids ); //phpcs:ignore
-        return $wpdb->query( $id_sql ); //phpcs:ignore
+		$id_sql        = $wpdb->prepare( 'DELETE FROM %1s WHERE `mint_email_id` IN(%1s)', $broadcast_meta_table, $broadcast_ids ); //phpcs:ignore
+		return $wpdb->query( $id_sql ); //phpcs:ignore
 	}
 	// phpcs:enable WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 	// phpcs:enable WordPress.DB.SlowDBQuery.slow_db_query_meta_key

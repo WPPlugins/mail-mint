@@ -14,6 +14,7 @@ namespace Mint\MRM\Internal\FormBuilder;
 use MailMint\App\Internal\FormBuilder\Storage;
 use Mint\App\Internal\FormBuilder\MintFormBlock;
 use Mint\MRM\DataBase\Models\FormModel;
+use Mint\MRM\Internal\ShortCode\ContactForm;
 use MRM\Common\MrmCommon;
 
 
@@ -340,7 +341,8 @@ class FormBuilderHelper {
 		if ( !empty( $form_placement['all'] ) && $form_placement['all'] ) {
 			$is_page = $this->_is_page( $post );
 			if ( $is_page ) {
-				return do_shortcode( '[mintmrm id="' . $data['id'] . '"]' );
+				$contact_form = new ContactForm();
+				return $contact_form->render_content( $data['id'] );
 			}
 		} else {
 			$selected = (array) $form_placement['selected'];
@@ -360,7 +362,8 @@ class FormBuilderHelper {
 		if ( !empty( $form_placement['all'] ) && $form_placement['all'] ) {
 			$is_post = $this->_is_post( $post );
 			if ( $is_post ) {
-				return do_shortcode( '[mintmrm id="' . $data['id'] . '"]' );
+				$contact_form = new ContactForm();
+				return $contact_form->render_content( $data['id'] );
 			}
 		} else {
 			$selected = (array) $form_placement['selected'];
@@ -380,7 +383,8 @@ class FormBuilderHelper {
 		if ( !empty( $form_placement['all'] ) && $form_placement['all'] ) {
 			$is_product = $this->_is_product( $post );
 			if ( $is_product ) {
-				return do_shortcode( '[mintmrm id="' . $data['id'] . '"]' );
+				$contact_form = new ContactForm();
+				return $contact_form->render_content( $data['id'] );
 			}
 		} else {
 			$selected = (array) $form_placement['selected'];

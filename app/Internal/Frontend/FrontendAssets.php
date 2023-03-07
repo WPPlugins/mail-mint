@@ -54,12 +54,11 @@ class FrontendAssets {
 			MRM_PLUGIN_NAME,
 			'MRM_Frontend_Vars',
 			array(
-				'ajaxurl'                     => admin_url( 'admin-ajax.php' ),
-				'nonce'                       => wp_create_nonce( 'wp_rest' ),
-				'mrm_form_nonce'              => wp_create_nonce( 'wp_mrm_submit_form' ),
-				'mrm_preference_form_nonce'   => wp_create_nonce( 'wp_mrm_preference_form_nonce' ),
-				'mintmail_cookies_form_nonce' => wp_create_nonce( 'mintmail_cookies_form_nonce' ),
-				'form_cookies_time'           => apply_filters( 'mrm_set_form_cookies_time', $this->set_mrm_dissmiss_time() ),
+				'ajaxurl'           => admin_url( 'admin-ajax.php' ),
+				// This is a nonce created for front-end form submissions.
+				// This is used in the following file: /assets/frontend/js/frontend.js.
+				'nonce'             => wp_create_nonce( 'wp_rest' ),
+				'form_cookies_time' => apply_filters( 'mailmint_set_form_cookies_time', $this->set_dissmiss_time() ),
 			)
 		);
 	}
@@ -70,8 +69,8 @@ class FrontendAssets {
 	 * @return false|mixed|void
 	 * @since 1.0.0
 	 */
-	public function set_mrm_dissmiss_time() {
-		return get_option( '_mrm_form_dismissed', 7 );
+	public function set_dissmiss_time() {
+		return get_option( '_mailmint_form_dismissed', 7 );
 	}
 
 

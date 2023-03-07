@@ -415,6 +415,4 @@ class Helper {
 			site_url()
 		);
 	}
-
-
 }

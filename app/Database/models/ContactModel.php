@@ -198,19 +198,43 @@ class ContactModel {
 	 *
 	 * @param string $email email.
 	 *
-	 * @return bool
+	 * @return string|null
 	 * @since 1.0.0
 	 */
 	public static function is_contact_exist( $email ) {
 		global $wpdb;
 		$contacts_table = $wpdb->prefix . ContactSchema::$table_name;
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$select_query = $wpdb->prepare( "SELECT * FROM $contacts_table WHERE email = %s", array( $email ) );
+		$select_query = $wpdb->prepare( "SELECT `id` FROM $contacts_table WHERE email = %s", array( $email ) );
 
 		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared
-		$results = $wpdb->get_results( $select_query ); // db call ok. ; no-cache ok.
+		return $wpdb->get_var( $select_query ); // db call ok. ; no-cache ok.
+	}
 
-		if ( $results ) {
+	/**
+	 * Check existing contact through an email address
+	 *
+	 * @param array $ids contact id array.
+	 *
+	 * @return bool
+	 * @since 1.0.4
+	 */
+	public static function is_contact_ids_exists( $ids ) {
+		if ( empty( $ids ) ) {
+			return false;
+		}
+		global $wpdb;
+		$contacts_table = $wpdb->prefix . ContactSchema::$table_name;
+
+		$placeholders = array_fill( 0, count( $ids ), '%d' ); // Create placeholders for the prepare statement.
+
+		// Generate the query string.
+		$query = $wpdb->prepare( "SELECT COUNT(`id`) FROM {$contacts_table} WHERE `id` IN (" . implode( ', ', $placeholders ) . ")", $ids ); //phpcs:ignore
+
+		$total = $wpdb->get_var( $query ); //phpcs:ignore
+
+		if ( count( $ids ) === intval( $total ) ) {
+			// All IDs exist in the database.
 			return true;
 		}
 		return false;

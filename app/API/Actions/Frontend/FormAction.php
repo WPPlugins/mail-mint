@@ -1,0 +1,202 @@
+<?php
+/**
+ * Form Controller's actions
+ *
+ * Handles requests to the Frontend endpoint.
+ *
+ * @author   MRM Team
+ * @category API
+ * @package  MRM
+ * @since    1.0.0
+ */
+
+namespace Mint\MRM\API\Actions;
+
+use MRM\Common\MrmCommon;
+use Mint\MRM\DataStores\ContactData;
+use Mint\MRM\DataBase\Models\FormModel;
+use Mint\MRM\DataBase\Models\ContactModel;
+use Mint\MRM\Admin\API\Controllers\TagController;
+use Mint\MRM\Admin\API\Controllers\ListController;
+use Mint\MRM\DataBase\Models\ContactGroupPivotModel;
+use Mint\MRM\Admin\API\Controllers\MessageController;
+
+/**
+ * This is the class that controls the Form action. Responsibilities are:
+ * Handle form submission
+ */
+class FormAction implements Action {
+
+	/**
+	 * Handle form submission
+	 *
+	 * @param array $params Parameter.
+	 *
+	 * @return array
+	 * @since 1.0.0
+	 */
+	public function handle_form_submission( $params ) {
+		$response      = array(
+			'status'  => 'failed',
+			'message' => 'Form is not valid',
+		);
+		$get_post_data = isset( $params['post_data'] ) ? wp_unslash( $params['post_data'] ) : '';
+		parse_str( $get_post_data, $post_data );
+
+		$form_data                = array();
+		$form_data['meta_fields'] = array();
+
+		if ( $post_data ) {
+			foreach ( $post_data as $key => $value ) {
+				if ( 'email' === $key ) {
+					$form_data['email'] = sanitize_email( $value );
+				} elseif ( 'last_name' === $key ) {
+					$form_data['last_name'] = sanitize_text_field( $value );
+				} elseif ( 'first_name' === $key ) {
+					$form_data['first_name'] = sanitize_text_field( $value );
+				} elseif ( 'form_id' === $key ) {
+					$form_data['form_id'] = intval( $value );
+				} else {
+					$form_data['meta_fields'][ $key ] = $value;
+				}
+			}
+		}
+		$form_id = isset( $form_data['form_id'] ) ? $form_data['form_id'] : 0;
+
+		if ( !$form_id ) {
+			return $response;
+		}
+
+		$form_email = isset( $form_data['email'] ) ? $form_data['email'] : '';
+		if ( ! $form_email ) {
+			$response['status']  = 'failed';
+			$response['message'] = __( "<p style='color: #F9B333'> Email Field Not found.</p>", 'mrm' );
+			return $response;
+		}
+		$parms = array(
+			'first_name' => isset( $form_data['first_name'] ) ? $form_data['first_name'] : '',
+			'last_name'  => isset( $form_data['last_name'] ) ? $form_data['last_name'] : '',
+			'source'     => 'Form-' . $form_id,
+			'status'     => MRMCommon::is_double_optin_enable() ? 'pending' : 'subscribed',
+		);
+
+		$get_group_id = FormModel::get( $form_id );
+		$group_ids    = isset( $get_group_id['group_ids'] ) ? unserialize( $get_group_id['group_ids'] ) : array(); //phpcs:ignore
+		$group_tag    = isset( $group_ids['tags'] ) ? $group_ids['tags'] : array();
+		$group_list   = isset( $group_ids['lists'] ) ? $group_ids['lists'] : array();
+		$group_data   = array_merge( $group_tag, $group_list );
+		$ids          = array();
+		foreach ( $group_data as $id ) {
+			$ids[] = $id['id'];
+		}
+
+		/**
+		 * After form submit
+		 * get status and check this will done after submit form
+		 */
+		$get_setting  = FormModel::get_meta( $form_id );
+		$form_setting = isset( $get_setting['meta_fields']['settings'] ) ? $get_setting['meta_fields']['settings'] : array();
+		$form_setting = $form_setting && is_string( $form_setting ) ? json_decode( $form_setting ) : array();
+		$show_always  = isset( $form_setting->settings->extras->show_always ) ? $form_setting->settings->extras->show_always : true;
+		if ( !$show_always ) {
+			$cookie_time  = !empty( $form_setting->settings->extras->cookies_timer ) ? $form_setting->settings->extras->cookies_timer : 7;
+			$time         = time() +60 *60 *24 *$cookie_time;
+			$cookie_name  = 'mintmail_form_dismissed_' . $form_id;
+			$cookie_value = (object) array(
+				'show'   => 1,
+				'expire' => $time,
+			);
+			if ( ! isset( $_COOKIE[ $cookie_name ] ) ) {
+				setcookie( $cookie_name, wp_json_encode( $cookie_value ), $time, '/' );
+			}
+		}
+
+		$confirmation_type = isset( $form_setting->settings->confirmation_type ) ? $form_setting->settings->confirmation_type : array();
+		if ( ! empty( $confirmation_type->same_page ) ) {
+			$same_page                         = $confirmation_type->same_page;
+			$response['confirmation_type']     = 'same_page';
+			$response['after_form_submission'] = $same_page->after_form_submission;
+			$response['message']               = $same_page->message_to_show;
+		}
+		if ( ! empty( $confirmation_type->to_a_page ) ) {
+			$to_a_page = $confirmation_type->to_a_page;
+			$page_id   = false;
+			if ( property_exists( $to_a_page->page, 'value' ) ) {
+				$page_id = $to_a_page->page->value;
+			}
+			$response['confirmation_type'] = 'to_a_page';
+			$response['redirect_page']     = get_permalink( $page_id );
+			$response['message']           = $to_a_page->redirection_message;
+		}
+		if ( ! empty( $confirmation_type->to_a_custom_url ) ) {
+			$to_a_custom_url               = $confirmation_type->to_a_custom_url;
+			$response['confirmation_type'] = 'to_a_custom_url';
+			$response['custom_url']        = $to_a_custom_url->custom_url;
+			$response['message']           = $to_a_custom_url->custom_redirection_message;
+		}
+		$contact     = new ContactData( $form_email, $parms );
+		$exist_email = ContactModel::is_contact_exist( $form_email );
+		if ( $exist_email ) {
+			$contact_id = ContactModel::get_id_by_email( $form_email );
+			do_action( 'mrm_after_form_submit', $form_id, $contact_id, $contact );
+			$contact = ContactModel::get( $contact_id );
+
+			if ( $contact ) {
+				$groups_list = ContactGroupPivotModel::get_groups_to_contact( $contact_id );
+				$gids        = array();
+				foreach ( $groups_list as $list ) {
+					$gids[] = (array) $list;
+				}
+				$gids   = array_column( $gids, 'group_id' );
+				$result = array_diff( $ids, $gids );
+				if ( !empty( $result ) ) {
+					TagController::set_tags_to_contact( $ids, $contact_id );
+					ListController::set_lists_to_contact( $ids, $contact_id );
+					$response['status'] = 'success';
+					echo wp_json_encode( $response, true );
+					die();
+				} else {
+					$response['status']  = 'success';
+					$response['message'] = 'You are already in the desired list.';
+					return $response;
+				}
+			}
+		}
+		do_action( 'mrm_before_form_submit', $form_id, $contact );
+		$contact_id = ContactModel::insert( $contact );
+		if ( $contact_id ) {
+			do_action( 'mrm_after_form_submit', $form_id, $contact_id, $contact );
+			/**
+			 * Send Double Optin Email
+			 */
+			MessageController::get_instance()->send_double_opt_in( $contact_id );
+
+			$entries       = FormModel::get_form_meta_value_with_key( $form_id, 'entries' );
+			$entries_count = isset( $entries['meta_fields']['entries'] ) ? $entries['meta_fields']['entries'] : 0;
+
+			$args['meta_fields'] = array(
+				'entries' => $entries_count + 1,
+			);
+			FormModel::update_meta_fields( $form_id, $args );
+
+			/**
+			 * Assign Tag and List for contact
+			 */
+
+			TagController::set_tags_to_contact( $ids, $contact_id );
+			ListController::set_lists_to_contact( $ids, $contact_id );
+			$meta_fields['meta_fields'] = isset( $form_data['meta_fields'] ) ? $form_data['meta_fields'] : array();
+			$is_ip_store                = get_option( '_mint_compliance' );
+			$is_ip_store                = isset( $is_ip_store['anonymize_ip'] ) ? $is_ip_store['anonymize_ip'] : 'no';
+			if ( 'no' === $is_ip_store ) {
+				$meta_fields['meta_fields']['_ip_address'] = MRMCommon::get_user_ip(); //phpcs:ignore
+			}
+			$meta_fields['meta_fields']['_form_id'] = $form_id;
+			ContactModel::update_meta_fields( $contact_id, $meta_fields );
+
+			$response['status'] = 'success';
+			return $response;
+		}
+		return $response;
+	}
+}

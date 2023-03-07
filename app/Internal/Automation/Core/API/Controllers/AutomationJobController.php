@@ -27,7 +27,7 @@ use MRM\Common\MrmCommon;
  *
  * @package Mint\MRM\Admin\API\Controllers
  */
-class AutomationJobController extends BaseController {
+class AutomationJobController extends AdminBaseController {
 
 	use Singleton;
 

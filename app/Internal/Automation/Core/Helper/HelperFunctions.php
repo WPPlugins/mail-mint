@@ -389,15 +389,15 @@ class HelperFunctions { //phpcs:ignore
 	 * @since 1.0.0
 	 */
 	public static function update_log( $payload ) {
-		if ( isset( $payload['automation_id'], $payload['step_id'], $payload['email'], $payload['status'] ) ) {
+		if ( isset( $payload['automation_id'], $payload['step_id'], $payload['email'], $payload['status'], $payload['identifier'] ) ) {
 			global $wpdb;
 			$table_name = $wpdb->prefix . AutomationLogSchema::$table_name;
-			$results    = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $table_name as log WHERE log.email = %s AND log.step_id = %s AND log.identifier = %s", $payload['email'], $payload['step_id'],$payload['identifier'] ), ARRAY_A ); // phpcs:ignore.
+			$results    = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table_name} as log WHERE log.email = %s AND log.step_id = %s AND log.identifier = %s", $payload['email'], $payload['step_id'],$payload['identifier'] ), ARRAY_A ); // phpcs:ignore.
 			if ( count( $results ) ) {
 				if ( isset( $payload['created_at'] ) ) {
 					unset( $payload['created_at'] );
 				}
-				$payload['id']         = isset( $results[0]['id'] ) ? $results[0]['id'] : '';
+				$payload['id']         = !empty( $results[0]['id'] ) ? $results[0]['id'] : '';
 				$payload['count']      = 1;
 				$payload['updated_at'] = current_time( 'mysql' );
 

@@ -87,11 +87,8 @@ class DashboardModel {
 		$conditions1 = ! empty( $conditions[ 'conditions_1' ] ) ? $conditions[ 'conditions_1' ] : '1<>1';
 		$conditions2 = ! empty( $conditions[ 'conditions_2' ] ) ? $conditions[ 'conditions_2' ] : '1<>1';
 
-		$query1 = $wpdb->prepare( "SELECT COUNT(`id`) FROM %1s WHERE {$conditions1}", $table_name ); //phpcs:ignore
-		$query2 = $wpdb->prepare( "SELECT COUNT(`id`) FROM %1s WHERE {$conditions2}", $table_name ); //phpcs:ignore
-
-		$current_data  = (float) $wpdb->get_var( $query1 ); //phpcs:ignore
-		$previous_data = (float) $wpdb->get_var( $query2 ); //phpcs:ignore
+		$current_data  = (float) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(`id`) FROM %1s WHERE %1s", array( $table_name, $conditions1 ) ) ); //phpcs:ignore
+		$previous_data = (float) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(`id`) FROM %1s WHERE %1s", array( $table_name, $conditions2 ) ) ); //phpcs:ignore
 
 		$diff_rate = ( $current_data - $previous_data ) * 100.00;
 		$diff_rate = $previous_data > 0 ? $diff_rate / $previous_data : $diff_rate;
@@ -122,8 +119,8 @@ class DashboardModel {
 		$conditions1 = ! empty( $conditions[ 'conditions_1' ] ) ? $conditions[ 'conditions_1' ] : '1<>1';
 		$conditions2 = ! empty( $conditions[ 'conditions_2' ] ) ? $conditions[ 'conditions_2' ] : '1<>1';
 
-		$query1 = $wpdb->prepare( "SELECT COUNT(`id`) FROM %1s WHERE {$conditions1} AND meta_key = 'source' AND meta_value = 'mint'", $table_name ); //phpcs:ignore
-		$query2 = $wpdb->prepare( "SELECT COUNT(`id`) FROM %1s WHERE {$conditions2} AND meta_key = 'source' AND meta_value = 'mint'", $table_name ); //phpcs:ignore
+		$query1 = $wpdb->prepare( "SELECT COUNT(`id`) FROM %1s WHERE %1s AND meta_key = %s AND meta_value = %s", array( $table_name, $conditions1, 'source', 'mint' ) ); //phpcs:ignore
+		$query2 = $wpdb->prepare( "SELECT COUNT(`id`) FROM %1s WHERE %1s AND meta_key = %s AND meta_value = %s", array( $table_name, $conditions2, 'source', 'mint' ) ); //phpcs:ignore
 
 		$current_data  = (float) $wpdb->get_var( $query1 ); //phpcs:ignore
 		$previous_data = (float) $wpdb->get_var( $query2 ); //phpcs:ignore
@@ -242,14 +239,13 @@ class DashboardModel {
 		}
 
 		if ( ! empty( $date_condition ) ) {
-			$curr_draft_campaigns = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM $campaign_table WHERE status='archived' AND $date_condition" ) ); //phpcs:ignore
-			$curr_sent_campaigns  = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM $campaign_table WHERE status='active' AND $date_condition" ) ); //phpcs:ignore
+			$curr_draft_campaigns = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM %1s WHERE status=%s AND %1s", array( $campaign_table, 'archived', $date_condition ) ) ); //phpcs:ignore
+			$curr_sent_campaigns  = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM %1s WHERE status=%s AND %1s", array( $campaign_table, 'active', $date_condition ) ) ); //phpcs:ignore
 
-			$email_campaign_data = array(
+			return array(
 				'completed' => $curr_draft_campaigns,
 				'running'   => $curr_sent_campaigns,
 			);
-			return $email_campaign_data;
 		}
 
 		return array();
@@ -270,9 +266,9 @@ class DashboardModel {
 		$contact_table = $wpdb->prefix . ContactSchema::$table_name;
 
 		if ( 'monthly' === $filter ) {
-			$curr_month_pending_contacts      = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM `$contact_table` WHERE status=%s AND EXTRACT(YEAR_MONTH FROM created_at) = EXTRACT(YEAR_MONTH FROM now())", 'pending' ) ); //phpcs:ignore
-			$curr_month_subscribed_contacts   = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM `$contact_table` WHERE status=%s AND EXTRACT(YEAR_MONTH FROM created_at) = EXTRACT(YEAR_MONTH FROM now())", 'subscribed' ) ); //phpcs:ignore
-			$curr_month_unsubscribed_contacts = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM `$contact_table` WHERE status=%s AND EXTRACT(YEAR_MONTH FROM created_at) = EXTRACT(YEAR_MONTH FROM now())", 'unsubscribed' ) ); //phpcs:ignore
+			$curr_month_pending_contacts      = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM %1s WHERE status=%s AND EXTRACT(YEAR_MONTH FROM created_at) = EXTRACT(YEAR_MONTH FROM now())", array( $contact_table, 'pending' ) ) ); //phpcs:ignore
+			$curr_month_subscribed_contacts   = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM %1s WHERE status=%s AND EXTRACT(YEAR_MONTH FROM created_at) = EXTRACT(YEAR_MONTH FROM now())", array( $contact_table, 'subscribed' ) ) ); //phpcs:ignore
+			$curr_month_unsubscribed_contacts = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM %1s WHERE status=%s AND EXTRACT(YEAR_MONTH FROM created_at) = EXTRACT(YEAR_MONTH FROM now())", array( $contact_table, 'unsubscribed' ) ) ); //phpcs:ignore
 
 			$contact_chart_data = array(
 				'total_subscriber'   => $curr_month_subscribed_contacts,
@@ -283,9 +279,9 @@ class DashboardModel {
 			$contact_chart_data['total_contacts'] = $curr_month_subscribed_contacts + $curr_month_unsubscribed_contacts + $curr_month_pending_contacts;
 			return $contact_chart_data;
 		} elseif ( 'weekly' === $filter ) {
-			$curr_week_pending_contacts      = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM `$contact_table` WHERE status=%s AND YEARWEEK(created_at)=YEARWEEK(NOW())", 'pending' ) ); //phpcs:ignore
-			$curr_week_subscribed_contacts   = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM `$contact_table` WHERE status=%s AND YEARWEEK(created_at)=YEARWEEK(NOW())", 'subscribed' ) ); //phpcs:ignore
-			$curr_week_unsubscribed_contacts = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM `$contact_table` WHERE status=%s AND YEARWEEK(created_at)=YEARWEEK(NOW())", 'unsubscribed' ) ); //phpcs:ignore
+			$curr_week_pending_contacts      = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM %1s WHERE status=%s AND YEARWEEK(created_at)=YEARWEEK(NOW())", array( $contact_table, 'pending' ) ) ); //phpcs:ignore
+			$curr_week_subscribed_contacts   = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM %1s WHERE status=%s AND YEARWEEK(created_at)=YEARWEEK(NOW())", array( $contact_table, 'subscribed' ) ) ); //phpcs:ignore
+			$curr_week_unsubscribed_contacts = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM %1s WHERE status=%s AND YEARWEEK(created_at)=YEARWEEK(NOW())", array( $contact_table, 'unsubscribed' ) ) ); //phpcs:ignore
 
 			$contact_chart_data = array(
 				'total_subscriber'   => $curr_week_subscribed_contacts,
@@ -296,9 +292,9 @@ class DashboardModel {
 			$contact_chart_data['total_contacts'] = $curr_week_subscribed_contacts + $curr_week_unsubscribed_contacts + $curr_week_pending_contacts;
 			return $contact_chart_data;
 		} elseif ( 'yearly' === $filter ) {
-			$curr_year_pending_contacts      = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM `$contact_table` WHERE status=%s AND YEAR(created_at)=YEAR(NOW())", 'pending' ) ); //phpcs:ignore
-			$curr_year_subscribed_contacts   = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM `$contact_table` WHERE status=%s AND YEAR(created_at)=YEAR(NOW())", 'subscribed' ) ); //phpcs:ignore
-			$curr_year_unsubscribed_contacts = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM `$contact_table` WHERE status=%s AND YEAR(created_at)=YEAR(NOW())", 'unsubscribed' ) ); //phpcs:ignore
+			$curr_year_pending_contacts      = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM %1s WHERE status=%s AND YEAR(created_at)=YEAR(NOW())", array( $contact_table, 'pending' ) ) ); //phpcs:ignore
+			$curr_year_subscribed_contacts   = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM %1s WHERE status=%s AND YEAR(created_at)=YEAR(NOW())", array( $contact_table, 'subscribed' ) ) ); //phpcs:ignore
+			$curr_year_unsubscribed_contacts = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM %1s WHERE status=%s AND YEAR(created_at)=YEAR(NOW())", array( $contact_table, 'unsubscribed' ) ) ); //phpcs:ignore
 
 			$contact_chart_data = array(
 				'total_subscriber'   => $curr_year_subscribed_contacts,
@@ -371,20 +367,20 @@ class DashboardModel {
 	 *
 	 * @since 1.0.0
 	 */
-	private static function get_subscribers_for_yearly() {
+	public static function get_subscribers_for_yearly() {
 		global $wpdb;
 		$contact_meta_table = $wpdb->prefix . ContactMetaSchema::$table_name;
 
 		$query  = "SELECT DATE_FORMAT(created_at, '%b') AS label";
 		$query .= ', COUNT(contact_id) as subscribers ';
-		$query .= "FROM {$contact_meta_table} ";
-		$query .= "WHERE meta_key = 'status_changed' ";
-		$query .= "AND meta_value = 'subscribed' ";
+		$query .= 'FROM %1s ';
+		$query .= 'WHERE meta_key = %s ';
+		$query .= 'AND meta_value = %s ';
 		$query .= 'AND YEAR(created_at) = YEAR(now()) ';
 		$query .= "GROUP BY DATE_FORMAT(created_at, '%b') ";
 		$query .= "ORDER BY DATE_FORMAT(created_at, '%b') ASC";
 
-		$result = $wpdb->get_results( $query, ARRAY_A ); //phpcs:ignore
+		$result = $wpdb->get_results( $wpdb->prepare( $query, array( $contact_meta_table, 'status_changed', 'subscribed' ) ), ARRAY_A ); //phpcs:ignore
 		$result = array_column( $result, 'subscribers', 'label' );
 
 		$months = array(
@@ -415,20 +411,20 @@ class DashboardModel {
 	 *
 	 * @since 1.0.0
 	 */
-	private static function get_subscribers_for_monthly() {
+	public static function get_subscribers_for_monthly() {
 		global $wpdb;
 		$contact_meta_table = $wpdb->prefix . ContactMetaSchema::$table_name;
 
 		$query  = "SELECT DATE_FORMAT(created_at, '%b %e') AS label";
 		$query .= ', COUNT(contact_id) as subscribers ';
-		$query .= "FROM {$contact_meta_table} ";
-		$query .= "WHERE meta_key = 'status_changed' ";
-		$query .= "AND meta_value = 'subscribed' ";
+		$query .= 'FROM %1s ';
+		$query .= 'WHERE meta_key = %s ';
+		$query .= 'AND meta_value = %s ';
 		$query .= 'AND (EXTRACT(YEAR_MONTH FROM created_at) = EXTRACT(YEAR_MONTH FROM now())) ';
 		$query .= "GROUP BY DATE_FORMAT(created_at, '%b %e') ";
 		$query .= "ORDER BY DATE_FORMAT(created_at, '%b %e') ASC";
 
-		$result = $wpdb->get_results( $query, ARRAY_A ); //phpcs:ignore
+		$result = $wpdb->get_results( $wpdb->prepare( $query, array( $contact_meta_table, 'status_changed', 'subscribed' ) ), ARRAY_A ); //phpcs:ignore
 		$result = array_column( $result, 'subscribers', 'label' );
 
 		$current_datetime    = current_datetime();
@@ -462,7 +458,7 @@ class DashboardModel {
 	 *
 	 * @since 1.0.0
 	 */
-	private static function get_subscribers_for_weekly() {
+	public static function get_subscribers_for_weekly() {
 		global $wpdb;
 		$contact_meta_table = $wpdb->prefix . ContactMetaSchema::$table_name;
 
@@ -474,11 +470,13 @@ class DashboardModel {
 
 			$query  = "SELECT DATE_FORMAT(created_at, '%b %e') AS label";
 			$query .= ', COUNT(contact_id) as subscribers ';
-			$query .= "FROM {$contact_meta_table} ";
-			$query .= "WHERE meta_key = 'status_changed' ";
-			$query .= "AND meta_value = 'subscribed' ";
-			$query .= "AND DATE_FORMAT(created_at, '%Y-%m-%d') >= '{$start_of_week}' ";
-			$query .= "AND DATE_FORMAT(created_at, '%Y-%m-%d') <= '{$end_of_week}' ";
+			$query .= $wpdb->prepare( "FROM %1s ", array( $contact_meta_table ) ); //phpcs:ignore
+			$query .= $wpdb->prepare( "WHERE meta_key = %s ", array( 'status_changed' ) ); //phpcs:ignore
+			$query .= $wpdb->prepare( "AND meta_value = %s ", array( 'subscribed' ) ); //phpcs:ignore
+			$query .= "AND DATE_FORMAT(created_at, '%Y-%m-%d') >= ";
+			$query .= $wpdb->prepare( '%s ', array( $start_of_week ) ); //phpcs:ignore
+			$query .= "AND DATE_FORMAT(created_at, '%Y-%m-%d') <= ";
+			$query .= $wpdb->prepare( '%s ', array( $end_of_week ) ); //phpcs:ignore
 			$query .= "GROUP BY DATE_FORMAT(created_at, '%b %e') ";
 			$query .= "ORDER BY DATE_FORMAT(created_at, '%c %e') ASC";
 
@@ -513,16 +511,16 @@ class DashboardModel {
 	 *
 	 * @since 1.0.0
 	 */
-	private static function get_total_subscribers() {
+	public static function get_total_subscribers() {
 		global $wpdb;
 		$contact_meta_table = $wpdb->prefix . ContactMetaSchema::$table_name;
 
 		$query  = 'SELECT COUNT(contact_id) total_subscribers ';
-		$query .= "FROM {$contact_meta_table} ";
-		$query .= "WHERE meta_key = 'status_changed' ";
-		$query .= "AND meta_value = 'subscribed'";
+		$query .= 'FROM %1s ';
+		$query .= 'WHERE meta_key = %s ';
+		$query .= 'AND meta_value = %s';
 
-		return $wpdb->get_var( $query ); //phpcs:ignore
+		return $wpdb->get_var( $wpdb->prepare( $query, array( $contact_meta_table, 'status_changed', 'subscribed' ) ) ); //phpcs:ignore
 	}
 
 	/**

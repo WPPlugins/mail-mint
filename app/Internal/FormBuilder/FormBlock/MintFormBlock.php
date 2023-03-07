@@ -124,6 +124,7 @@ class MintFormBlock {
 			}
 
 			ob_start();
+
 			$output  = $form_data['form_body'];
 			$output .= ob_get_clean();
 			echo wp_kses( $output, MrmCommon::wp_kseser_for_contact() );
@@ -235,7 +236,7 @@ class MintFormBlock {
 				$html .= '
                     <div class="mrm-form-overflow">
                         <form method="post" id="mrm-form">';
-				$html .= '<input hidden name="form_id" value="' . $attributes['form_id'] . '" />';
+				$html .= '<input type="hidden" name="form_id" value="' . $attributes['form_id'] . '" />';
 				$html .= $block_html;
 				$html .= '</form>
                         </div>

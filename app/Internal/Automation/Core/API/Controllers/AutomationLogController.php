@@ -26,7 +26,7 @@ use MRM\Common\MrmCommon;
  *
  * @package Mint\MRM\Admin\API\Controllers
  */
-class AutomationLogController extends BaseController {
+class AutomationLogController extends AdminBaseController {
 
 	use Singleton;
 

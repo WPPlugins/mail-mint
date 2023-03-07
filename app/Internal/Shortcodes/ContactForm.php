@@ -97,6 +97,21 @@ class ContactForm {
 		if ( 0 === (int) $form_id ) {
 			return __( '<div>No form added</div>', 'mrm' ); //phpcs:ignore
 		}
+
+		// Render form shortcode output.
+		return $this->render_content( $form_id );
+	}
+
+
+	/**
+	 * Render form shortcode output
+	 *
+	 * @param int $form_id Form id.
+	 *
+	 * @return string|void
+	 * @since 1.0.0
+	 */
+	public function render_content( $form_id ) {
 		$form_data   = FormModel::get( $form_id );
 		$form_status = isset( $form_data[ 'status' ] ) ? $form_data[ 'status' ] : 0;
 		if ( empty( $form_data ) ) {
@@ -190,10 +205,8 @@ class ContactForm {
 
 						<div class="mrm-form-overflow">
 							<form class="mrm-form" method="post" id="mrm-form">
-								<input hidden name="form_id" value="<?php echo isset( $form_data[ 'id' ] ) ? esc_attr( $form_data[ 'id' ] ) : 0; ?>"/>
-								<?php
-								echo wp_kses( $block_html, MrmCommon::wp_kseser_for_contact() );
-								?>
+								<input type="hidden" name="form_id" value="<?php echo isset( $form_data[ 'id' ] ) ? esc_attr( $form_data[ 'id' ] ) : 0; ?>"/>
+								<?php echo wp_kses( $block_html, MrmCommon::wp_kseser_for_contact() ); ?>
 							</form>
 
 						</div>

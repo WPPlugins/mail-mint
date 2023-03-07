@@ -191,6 +191,11 @@ class MailMint {
 		 * of the plugin.
 		 */
 		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/Mrmi18n.php';
+
+		// Require MailMint Contacts file.
+		if ( file_exists( plugin_dir_path( dirname( __FILE__ ) ) . 'includes/Contacts/MailMintContacts.php' ) ) {
+			require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/Contacts/MailMintContacts.php';
+		}
 	}
 
 	/**

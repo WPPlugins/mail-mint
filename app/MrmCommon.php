@@ -225,8 +225,8 @@ class MrmCommon {
 	 * @return int
 	 */
 	public static function get_mint_page_id( $slug ) {
-		if ( get_page_by_path( $slug, OBJECT, 'page' ) ) {
-			$page = get_page_by_path( $slug, OBJECT, 'page' );
+		if ( get_page_by_path( $slug, OBJECT ) ) {
+			$page = get_page_by_path( $slug, OBJECT );
 			return $page->ID;
 		}
 		return false;
@@ -239,15 +239,13 @@ class MrmCommon {
 	 */
 	public static function get_default_preference_page_id_title() {
 		$settings              = get_option( '_mrm_general_preference' ); //phpcs:ignore
-		$get_preference_url = '';
 		if ( isset( $settings['preference_page_id'] ) ) {
-			$page_id            = isset( $settings['preference_page_id'] ) ? $settings['preference_page_id'] : '';
-			$get_preference_url = get_permalink( $page_id );
+			$page_id = isset( $settings['preference_page_id'] ) ? $settings['preference_page_id'] : '';
+			return get_permalink( $page_id );
 		} else {
-			$page_id            = self::get_mint_page_id( 'preference_page' );
-			$get_preference_url = get_permalink( $page_id );
+			$page_id = self::get_mint_page_id( 'preference_page' );
+			return get_permalink( $page_id );
 		}
-		return $get_preference_url;
 	}
 
 	/**
@@ -1000,4 +998,49 @@ class MrmCommon {
 			'edd_currency' => '',
 		);
 	}
+
+
+	/**
+	 * Get formated product name
+	 *
+	 * @param Object $product WooCommerce product object.
+	 * @param mixed  $formatted_attr product data formated array.
+	 *
+	 * @return String
+	 */
+	public static function get_formated_product_name( $product, $formatted_attr = array() ) {
+		$_product        = wc_get_product( $product );
+		$each_child_attr = array();
+		$_title          = '';
+		if ( $_product ) {
+			if ( !$formatted_attr ) {
+				if ( 'variable' === $_product->get_type() || 'variation' === $_product->get_type() || 'subscription_variation' === $_product->get_type() || 'variable-subscription' === $_product->get_type() ) {
+					$attr_summary = $_product->get_attribute_summary();
+					$attr_array   = explode( ',', $attr_summary );
+
+					foreach ( $attr_array as $ata ) {
+						$attr              = strpbrk( $ata, ':' );
+						$each_child_attr[] = $attr;
+					}
+				}
+			} else {
+				foreach ( $formatted_attr as $attr ) {
+					$each_child_attr[] = ucfirst( $attr );
+				}
+			}
+			if ( $each_child_attr ) {
+				$each_child_attr_two = array();
+				foreach ( $each_child_attr as $eca ) {
+					$each_child_attr_two[] = str_replace( ': ', ' ', $eca );
+				}
+				$_title = $_product->get_title() . ' - ';
+				$_title = $_title . implode( ', ', $each_child_attr_two );
+			} else {
+				$_title = $_product->get_title();
+			}
+		}
+
+		return $_title;
+	}
+
 }

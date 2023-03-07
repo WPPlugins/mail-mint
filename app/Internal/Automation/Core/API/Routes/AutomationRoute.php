@@ -151,7 +151,6 @@ class AutomationRoute {
 						'rest_permissions_check',
 					),
 				),
-
 			)
 		);
 
@@ -170,6 +169,102 @@ class AutomationRoute {
 					'callback'            => array(
 						$this->controller,
 						'status_update',
+					),
+					'permission_callback' => array(
+						$this->controller,
+						'rest_permissions_check',
+					),
+				),
+
+			)
+		);
+		/**
+		 * Export automation status
+		 *
+		 * @since 1.0.0
+		*/
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/(?P<id>[\d]+)/export-automation',
+			array(
+
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array(
+						$this->controller,
+						'export_automation',
+					),
+					'permission_callback' => array(
+						$this->controller,
+						'rest_permissions_check',
+					),
+				),
+
+			)
+		);
+		/**
+		 * Export automation status
+		 *
+		 * @since 1.0.0
+		*/
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/(?P<id>[\d]+)/duplicate-automation',
+			array(
+
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array(
+						$this->controller,
+						'duplicate_automation',
+					),
+					'permission_callback' => array(
+						$this->controller,
+						'rest_permissions_check',
+					),
+				),
+
+			)
+		);
+		/**
+		 * Get ALL automation.
+		 *
+		 * @since 1.0.0
+		*/
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/all-automation-recipe',
+			array(
+
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array(
+						$this->controller,
+						'get_all_recipe',
+					),
+					'permission_callback' => array(
+						$this->controller,
+						'rest_permissions_check',
+					),
+				),
+
+			)
+		);
+		/**
+		 * Get single automation recipe
+		 *
+		 * @since 1.0.0
+		*/
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/get-single-automation-recipe/(?P<id>[\d]+)/',
+			array(
+
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array(
+						$this->controller,
+						'get_single_recipe',
 					),
 					'permission_callback' => array(
 						$this->controller,

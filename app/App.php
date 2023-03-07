@@ -30,6 +30,7 @@ use Mint\MRM\Internal\Cron\CampaignsBackgroundProcess;
 use Mint\MRM\Internal\Optin\UnsubscribeConfirmation;
 use Mint\MRM\Internal\Admin\WooCommerceOrderDetails;
 use Mint\MRM\Internal\Templates\TemplateHandler;
+use MintMail\App\Internal\Automation;
 
 /**
  * MRM App class.
@@ -61,9 +62,6 @@ class App {
 		// init plugin shortcodes.
 		ShortCode::get_instance()->init();
 
-		// init ajax.
-		new FrontendAction();
-
 		if ( $this->is_request( 'frontend' ) ) {
 			// Load assets.
 			FrontendAssets::get_instance();
@@ -88,20 +86,19 @@ class App {
 
 		WPUserDelete::get_instance()->init();
 
-		add_action(
-			'init',
-			function() {
-				$class_name = 'MintMail\\App\\Internal\\Automation';
-				if ( class_exists( $class_name ) ) {
-					// Automation instace.
-					$class_name::get_instance();
-				}
-			}
-		);
-
 		// Initialize server class.
 		$server = new Server();
 		$server->init();
+
+		add_action(
+			'init',
+			function() {
+				$automation_manager   = Automation\AutomationManager::get_instance();
+				$automation_connector = Automation\Connector::get_instance();
+				$automation_action    = Automation\Action\AutomationAction::get_instance();
+				new Automation( $automation_manager, $automation_connector, $automation_action );
+			}
+		);
 
 		if ( $this->is_request( 'admin' ) ) {
 			// Initialize Page.

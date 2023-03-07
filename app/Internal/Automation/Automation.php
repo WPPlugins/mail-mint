@@ -11,7 +11,6 @@
 
 namespace MintMail\App\Internal;
 
-use Mint\Mrm\Internal\Traits\Singleton;
 use MintMail\App\Internal\Automation\AutomationManager;
 use MintMail\App\Internal\Automation\Connector;
 use MintMail\App\Internal\Automation\Action\AutomationAction;
@@ -26,9 +25,6 @@ use MintMail\App\Internal\Automation\Action\AutomationAction;
  * @since 1.0.0
  */
 class Automation {
-
-	use Singleton;
-
 
 	/**
 	 * Automation hook instance
@@ -78,19 +74,16 @@ class Automation {
 
 
 	/**
-	 * Initialization
+	 * Class Initialization
+	 *
+	 * @param AutomationManager $automation_manager Instance of AutomationManager class.
+	 * @param Connector         $connector Instance of Connector class.
+	 * @param AutomationAction  $automation_action Instance of AutomationAction class.
 	 */
-	public function __construct() {
-		define( 'MINT_TRIGGER_AUTOMATION', 'mint_trigger_automation' );
-		define( 'MINT_PROCESS_AUTOMATION', 'mint_process_automation_data' );
-		define( 'MINT_PROCESS_SEQUENCE', 'mint_process_sequence' );
-		define( 'MINT_AUTOMATION_GROUP', 'mint-automation' );
-		define( 'MINT_AUTOMATION_AFTER_DOUBLE_OPTIN', 'mint_automation_after_double_optin' );
-
-		$this->manager            = AutomationManager::get_instance();
-		$this->connector_instance = Connector::get_instance();
-		$this->triggers           = Connector::get_instance()->get_triggers();
-		$this->actions            = AutomationAction::get_instance()->get_actions();
+	public function __construct( AutomationManager $automation_manager, Connector $connector, AutomationAction $automation_action ) {
+		$this->manager            = $automation_manager;
+		$this->connector_instance = $connector;
+		$this->triggers           = $connector->get_triggers();
+		$this->actions            = $automation_action->get_actions();
 	}
-
 }

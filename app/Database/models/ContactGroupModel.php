@@ -15,6 +15,7 @@ namespace Mint\MRM\DataBase\Models;
 use Mint\MRM\DataBase\Tables\ContactGroupPivotSchema;
 use Mint\MRM\DataBase\Tables\ContactGroupSchema;
 use Mint\Mrm\Internal\Traits\Singleton;
+use PHPUnit\Exception;
 
 /**
  * ContactGroupModel class
@@ -293,18 +294,16 @@ class ContactGroupModel {
 	/**
 	 * Check existing tag, list or segment on database by id
 	 *
-	 * @param mixed $slug group slug.
-	 * @param mixed $type group type.
-	 * @param int   $id   group id.
+	 * @param int $id   group id.
 	 *
 	 * @return bool
-	 * @since 1.0.0
+	 * @since 1.0.4
 	 */
-	public static function is_group_exist_by_id( $slug, $type, $id ) {
+	public static function is_group_exist_by_id( $id ) {
 		global $wpdb;
 		$group_table = $wpdb->prefix . ContactGroupSchema::$table_name;
 
-		$result = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $group_table WHERE slug = %s AND type = %s AND id= %d", array( $slug, $type, $id ) ) ); // db call ok. ; no-cache ok.
+		$result = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $group_table WHERE id= %d", array( $id ) ) ); // db call ok. ; no-cache ok.
 		if ( $result ) {
 			return true;
 		}
@@ -382,5 +381,25 @@ class ContactGroupModel {
 			}
 		}
 		return true;
+	}
+
+	/**
+	 * Check if a group already exists [by slug]
+	 *
+	 * @param mixed $slug group slug.
+	 * @param mixed $type group type.
+	 *
+	 * @return bool
+	 * @since 1.0.0
+	 */
+	public static function is_group_exists( $slug, $type ) {
+		global $wpdb;
+		$group_table = $wpdb->prefix . ContactGroupSchema::$table_name;
+
+		try {
+			return $wpdb->get_var( $wpdb->prepare( 'SELECT `id` FROM %1s WHERE `title` = %s AND `type` = %s', array( $group_table, $slug, $type ) ) ); //phpcs:ignore
+		} catch ( Exception $e ) {
+			return false;
+		}
 	}
 }

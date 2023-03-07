@@ -20,7 +20,6 @@ use MintMail\App\Internal\Automation\Action\AutomationAction;
  */
 class AutomationManager {
 	use Singleton;
-
 	/**
 	 * Initialization
 	 */
@@ -178,7 +177,7 @@ class AutomationManager {
 						$automation_id = $log['automation_id'];
 						$identifier    = $log['identifier'];
 						$step_data     = HelperFunctions::get_step_data( $automation_id, $step_id );
-						if ( isset( $step_data['key'] ) && ( 'sendMail' === $step_data['key'] || 'sequence' === $step_data['key'] || 'webHookOutgoing' === $step_data['key'] ) ) {
+						if ( isset( $step_data['key'] ) && ( 'sendMail' === $step_data['key'] || 'sequence' === $step_data['key'] ) ) {
 							$data = array(
 								'automation_id' => $automation_id,
 								'step_id'       => $step_id,
@@ -196,7 +195,4 @@ class AutomationManager {
 			}
 		}
 	}
-
 }
-
-
