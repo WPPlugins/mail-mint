@@ -88,6 +88,7 @@ class Constants {
 		),
 	);
 
+
 	/**
 	 * Contact fields for mapping
 	 *
@@ -128,11 +129,4 @@ class Constants {
 		'timezone',
 		'designation',
 	);
-
-	/**
-	 * Maichimp api key for testing
-	 *
-	 * @var string $mailchimp_key
-	 */
-	public static $mailchimp_key = '11b321614d43814ca7d8406041bb3839-us8';
 }

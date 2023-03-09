@@ -35,7 +35,7 @@ abstract class BaseController extends \WP_REST_Controller {
 	 * @param int    $code Response success code.
 	 * @param mixed  $data Response data on success.
 	 *
-	 * @return array
+	 * @return array|\WP_Error|\WP_HTTP_Response|\WP_REST_Response
 	 * @since 1.0.0
 	 */
 	public function get_success_response( $message = '', $code = 0, $data = null ) {
@@ -53,7 +53,7 @@ abstract class BaseController extends \WP_REST_Controller {
 	 *
 	 * @param array $response Array of settings information.
 	 *
-	 * @return array
+	 * @return array|\WP_Error|\WP_HTTP_Response|\WP_REST_Response
 	 * @since 1.0.0
 	 */
 	public function get_success_response_data( $response ) {
@@ -69,7 +69,7 @@ abstract class BaseController extends \WP_REST_Controller {
 	 * @param int    $code Response error code.
 	 * @param mixed  $wp_error Response data on error.
 	 *
-	 * @return array
+	 * @return \WP_Error
 	 * @since 1.0.0
 	 */
 	public function get_error_response( $message = '', $code = 0, $wp_error = null ) {

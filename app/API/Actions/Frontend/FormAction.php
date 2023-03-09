@@ -12,12 +12,13 @@
 
 namespace Mint\MRM\API\Actions;
 
+use Mint\MRM\DataBase\Models\ContactGroupModel;
+use Mint\MRM\DataBase\Models\ListModel;
 use MRM\Common\MrmCommon;
 use Mint\MRM\DataStores\ContactData;
 use Mint\MRM\DataBase\Models\FormModel;
 use Mint\MRM\DataBase\Models\ContactModel;
 use Mint\MRM\Admin\API\Controllers\TagController;
-use Mint\MRM\Admin\API\Controllers\ListController;
 use Mint\MRM\DataBase\Models\ContactGroupPivotModel;
 use Mint\MRM\Admin\API\Controllers\MessageController;
 
@@ -138,7 +139,7 @@ class FormAction implements Action {
 		$exist_email = ContactModel::is_contact_exist( $form_email );
 		if ( $exist_email ) {
 			$contact_id = ContactModel::get_id_by_email( $form_email );
-			do_action( 'mrm_after_form_submit', $form_id, $contact_id, $contact );
+			do_action( 'mailmint_after_form_submit', $form_id, $contact_id, $contact );
 			$contact = ContactModel::get( $contact_id );
 
 			if ( $contact ) {
@@ -150,8 +151,8 @@ class FormAction implements Action {
 				$gids   = array_column( $gids, 'group_id' );
 				$result = array_diff( $ids, $gids );
 				if ( !empty( $result ) ) {
-					TagController::set_tags_to_contact( $ids, $contact_id );
-					ListController::set_lists_to_contact( $ids, $contact_id );
+					ContactGroupModel::set_tags_to_contact( $ids, $contact_id );
+					ContactGroupModel::set_lists_to_contact( $ids, $contact_id );
 					$response['status'] = 'success';
 					echo wp_json_encode( $response, true );
 					die();
@@ -162,10 +163,10 @@ class FormAction implements Action {
 				}
 			}
 		}
-		do_action( 'mrm_before_form_submit', $form_id, $contact );
+		do_action( 'mailmint_before_form_submit', $form_id, $contact );
 		$contact_id = ContactModel::insert( $contact );
 		if ( $contact_id ) {
-			do_action( 'mrm_after_form_submit', $form_id, $contact_id, $contact );
+			do_action( 'mailmint_after_form_submit', $form_id, $contact_id, $contact );
 			/**
 			 * Send Double Optin Email
 			 */
@@ -183,8 +184,8 @@ class FormAction implements Action {
 			 * Assign Tag and List for contact
 			 */
 
-			TagController::set_tags_to_contact( $ids, $contact_id );
-			ListController::set_lists_to_contact( $ids, $contact_id );
+			ContactGroupModel::set_tags_to_contact( $ids, $contact_id );
+			ContactGroupModel::set_lists_to_contact( $ids, $contact_id );
 			$meta_fields['meta_fields'] = isset( $form_data['meta_fields'] ) ? $form_data['meta_fields'] : array();
 			$is_ip_store                = get_option( '_mint_compliance' );
 			$is_ip_store                = isset( $is_ip_store['anonymize_ip'] ) ? $is_ip_store['anonymize_ip'] : 'no';

@@ -80,7 +80,7 @@ class AddTag extends AbstractAutomationAction {
 				if ( $contact_id ) {
 					if ( isset( $step_data['settings']['tag_settings']['tags'] ) ) {
 						$_items = $this->get_items( $step_data['settings']['tag_settings']['tags'] );
-						TagController::get_instance()->set_tags_to_contact( $_items, $contact_id );
+						ContactGroupModel::set_tags_to_contact( $_items, $contact_id );
 						$payload = array(
 							'automation_id' => $data['automation_id'],
 							'step_id'       => $step_id,
@@ -115,7 +115,7 @@ class AddTag extends AbstractAutomationAction {
 						}
 						if ( isset( $step_data['settings']['tag_settings']['tags'] ) ) {
 							$_items = $this->get_items( $step_data['settings']['tag_settings']['tags'] );
-							TagController::get_instance()->set_tags_to_contact( $_items, $contact_id );
+							ContactGroupModel::set_tags_to_contact( $_items, $contact_id );
 							$payload = array(
 								'automation_id' => $data['automation_id'],
 								'step_id'       => $step_id,

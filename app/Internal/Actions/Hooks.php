@@ -43,12 +43,10 @@ class Hooks {
 		$get = MrmCommon::get_sanitized_get_post();
 		$get = isset( $get[ 'get' ] ) ? $get[ 'get' ] : array();
 		if ( isset( $get['action'] ) && 'mint_action' === $get['action'] ) {
-			$target_url = !empty( $get['target'] ) ? $get['target'] : '#';
-			$hash       = !empty( $get['hash'] ) ? $get['hash'] : '';
-			$route      = !empty( $get['route'] ) ? $get['route'] : '';
-
-			$email    = EmailModel::get_broadcast_email_by_hash( $hash );
-			$email_id = isset( $email['id'] ) ? $email['id'] : '';
+			$target_url = ! empty( $get[ 'target' ] ) ? $get[ 'target' ] : '#';
+			$hash       = ! empty( $get[ 'hash' ] ) ? $get[ 'hash' ] : '';
+			$route      = ! empty( $get[ 'route' ] ) ? $get[ 'route' ] : '';
+			$email_id   = EmailModel::get_broadcast_email_by_hash( $hash );
 
 			if ( 'unsubscribe' === $route ) {
 				$unsubscribe_settings = get_option( '_mrm_general_unsubscriber_settings' );
@@ -108,8 +106,7 @@ class Hooks {
 		if ( isset( $cookie['mail_mint_link_trigger'] ) ) {
 			// Get mail mint email id from hash.
 			$hash     = !empty( $cookie['mail_mint_link_trigger'] ) ? $cookie['mail_mint_link_trigger'] : '';
-			$email    = EmailModel::get_broadcast_email_by_hash( $hash );
-			$email_id = !empty( $email['id'] ) ? $email['id'] : '';
+			$email_id = EmailModel::get_broadcast_email_by_hash( $hash );
 			// Insert email meta table to track order.
 			EmailModel::insert_email_meta( 'order_id', $order_id, $email_id );
 

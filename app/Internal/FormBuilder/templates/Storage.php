@@ -339,7 +339,7 @@ class Storage {
 			),
 
 		);
-		return apply_filters( 'mint_mail_form_template', $forms );
+		return apply_filters( 'mailmint_form_template', $forms );
 	}
 
 	/**

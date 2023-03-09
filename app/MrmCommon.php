@@ -11,6 +11,7 @@
 
 namespace MRM\Common;
 
+use Mint\MRM\Constants;
 use Mint\MRM\DataBase\Models\ContactGroupModel;
 use WC_Customer;
 use WP_REST_Request;
@@ -1043,4 +1044,31 @@ class MrmCommon {
 		return $_title;
 	}
 
+	/**
+	 * Generating 1x1 pixel transparent gif image
+	 *
+	 * @return void
+	 */
+	public static function generate_gif() {
+		nocache_headers();
+		if ( !headers_sent() ) {
+			header( 'Content-Type: image/gif', true, 301 ); // this causing the error Cannot modify header information - headers already sent by ...
+			// Transparent 1x1 GIF as hex format.
+		}
+		exit( "\x47\x49\x46\x38\x39\x61\x01\x00\x01\x00\x90\x00\x00\xff\x00\x00\x00\x00\x00\x21\xf9\x04\x05\x10\x00\x00\x00\x2c\x00\x00\x00\x00\x01\x00\x01\x00\x00\x02\x02\x04\x01\x00\x3b" );
+	}
+
+	/**
+	 * Return contact mapping attributes
+	 *
+	 * @return array
+	 * @since 1.0.8
+	 */
+	public static function import_contacts_map_attrs() {
+		/**
+		 * Get existing contact fields
+		 */
+		$contact_attrs = Constants::$contacts_attrs;
+		return apply_filters( 'mint_contacts_attrs', $contact_attrs );
+	}
 }

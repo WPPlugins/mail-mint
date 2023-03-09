@@ -106,7 +106,7 @@ class FormBuilderHelper {
 			'mrmformfield/mrm-button-block',
 		);
 
-		$allowed_blocks = apply_filters( 'mrm_add_form_builder_blocks_support', $allowed_blocks_for_editor );
+		$allowed_blocks = apply_filters( 'mailmint_add_form_builder_blocks_support', $allowed_blocks_for_editor );
 
 		$settings      = array(
 			'disableCustomColors'         => get_theme_support( 'disable-custom-colors' ),

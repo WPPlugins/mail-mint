@@ -87,17 +87,20 @@ class Helper {
 
 	/**
 	 * Get user ip
+	 *
+	 * @return mixed|string
 	 */
 	public static function get_user_ip() {
 		// Senitize GLOBAL Variable request.
 		$sanitize_server = MrmCommon::get_sanitized_get_post();
 		$sanitize_server = !empty( $sanitize_server[ 'server' ] ) ? $sanitize_server[ 'server' ] : array();
+		$ip              = '';
 
 		if ( !empty( $sanitize_server['HTTP_CLIENT_IP'] ) ) {
 			$ip = $sanitize_server['HTTP_CLIENT_IP'];
 		} elseif ( !empty( $sanitize_server['HTTP_X_FORWARDED_FOR'] ) ) {
 			$ip = $sanitize_server['HTTP_X_FORWARDED_FOR'];
-		} else {
+		} elseif ( !empty( $sanitize_server['REMOTE_ADDR'] ) ) {
 			$ip = $sanitize_server['REMOTE_ADDR'];
 		}
 

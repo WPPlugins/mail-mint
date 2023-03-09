@@ -89,7 +89,7 @@ class OptinConfirmation {
 
 				// Update contact status from pending to subscribed.
 				ContactModel::update( $args, $contact_id );
-				do_action( 'mail_mint_after_confirm_double_optin', $contact );
+				do_action( 'mailmint_after_confirm_double_optin', $contact );
 				// Create a note for the contact subscription.
 				$notes = array(
 					'title'       => __( 'Subscriber double opt-in confirmed', 'mrm' ),

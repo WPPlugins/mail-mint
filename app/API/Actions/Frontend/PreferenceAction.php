@@ -13,11 +13,13 @@
 namespace Mint\MRM\API\Actions;
 
 use Mint\MRM\API\Actions\Action;
+use Mint\MRM\DataBase\Models\ContactGroupModel;
 use Mint\MRM\DataBase\Models\ContactModel;
 use Mint\MRM\Admin\API\Controllers\TagController;
 use Mint\MRM\Admin\API\Controllers\ListController;
 use Mint\MRM\DataBase\Models\ContactGroupPivotModel;
 use Mint\MRM\DataBase\Models\EmailModel;
+use Mint\MRM\DataBase\Models\ListModel;
 
 
 /**
@@ -73,7 +75,7 @@ class PreferenceAction implements Action {
 		}
 		$contact = $contact_id ? ContactModel::get( $contact_id ) : array();
 		if ( $contact ) {
-			$assign_list = ListController::get_lists_to_contact( $contact );
+			$assign_list = ContactGroupModel::get_lists_to_contact( $contact );
 			$assign_id   = array();
 			if ( !empty( $assign_list['lists'] ) ) {
 				foreach ( $assign_list['lists'] as $list ) {
@@ -86,7 +88,7 @@ class PreferenceAction implements Action {
 			$contact   = ContactModel::get( $contact_id );
 			$assign_id = array();
 			if ( $contact ) {
-				$assign_list = ListController::get_lists_to_contact( $contact );
+				$assign_list = ContactGroupModel::get_lists_to_contact( $contact );
 				if ( ! empty( $assign_list[ 'lists' ] ) ) {
 					foreach ( $assign_list[ 'lists' ] as $list ) {
 						$assign_id[] = $list->id;
@@ -113,7 +115,7 @@ class PreferenceAction implements Action {
 
 			$update_contact = ContactModel::update( $pref_data, $contact_id );
 			if ( $update_contact ) {
-				$pivot_res = empty( $list_ids ) || TagController::set_tags_to_contact( $list_ids, $contact_id );
+				$pivot_res = empty( $list_ids ) || ContactGroupModel::set_tags_to_contact( $list_ids, $contact_id );
 				if ( $pivot_res ) {
 					$response = array(
 						'status'  => 'success',

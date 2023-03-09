@@ -11,9 +11,9 @@
 
 namespace Mint\MRM\Internal\Frontend;
 
-use Mint\MRM\Admin\API\Controllers\ListController;
 use Mint\MRM\Admin\API\Controllers\MessageController;
 use Mint\MRM\Admin\API\Controllers\TagController;
+use Mint\MRM\DataBase\Models\ContactGroupModel;
 use Mint\MRM\DataBase\Models\ContactModel;
 use Mint\MRM\DataStores\ContactData;
 use Mint\Mrm\Internal\Traits\Singleton;
@@ -155,11 +155,11 @@ class WooCommerceCheckoutContact {
 
 				if ( $contact_id ) {
 					if ( ! empty( $setting_tags ) ) {
-						TagController::set_tags_to_contact( $setting_tags, $contact_id );
+						ContactGroupModel::set_tags_to_contact( $setting_tags, $contact_id );
 					}
 
 					if ( ! empty( $setting_lists ) ) {
-						ListController::set_lists_to_contact( $setting_lists, $contact_id );
+						ContactGroupModel::set_lists_to_contact( $setting_lists, $contact_id );
 					}
 
 					$meta_data = array();

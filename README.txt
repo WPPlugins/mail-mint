@@ -5,7 +5,7 @@ Tags: email marketing automation, email marketing, email campaigns, marketing fu
 Requires at least: 5.8
 Tested up to:  6.1.1
 Requires PHP: 7.4
-Stable tag:  1.0.8
+Stable tag:  1.0.9
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -52,7 +52,7 @@ But that’s not all. Mail Mint has a special integration with WPFunnels to help
 
 You can plan and craft complete funnel journeys, including funnel pages and email automation flows, on a single visual canvas.
 
-This means if you have both Mail Mint Pro and WPFunnels Pro, you can create your funnels in one place without losing track of your funnel journey. 
+This means if you have both Mail Mint Pro and WPFunnels Pro, you can create your funnels in one place without losing track of your funnel journey.
 
 And eventually, launch successful funnel campaigns with strategic email campaigns faster and get more results.
 
@@ -111,7 +111,7 @@ This is especially effective when you want to run lead nurturing campaigns or we
 
 = 👉Ready Automation Recipes =
 
-You can easily use Automation Recipes - ready automation workflows to speed up your marketing effort. 
+You can easily use Automation Recipes - ready automation workflows to speed up your marketing effort.
 
 You won’t need to spend extra time planning an entire automation workflow. You can Simply choose a suitable automation recipe and import it with one click.
 
@@ -181,9 +181,23 @@ You will get an overview of leads growth rate, email campaign success, automatio
 = 👉 Advanced Integrations =
 Mail Mint has direct integration with **WordPress**, **WooCommerce**, and **Easy Digital Downloads** so that you can import users & customers into contacts in just a few clicks and set up automation flows to carry out all the default or custom email campaigns that you want to run for your online business.
 
-It also has integration with **Gravity Forms** so that after one submits data, the information will be added to Mail Mint and you will be able to trigger automation workflows.
+It also has integration with
+1. **Gravity Forms** [Pro]
+2. **Elementor Forms** [Pro]
+3. **JetForms** [Pro]
+
+So once your potential leads submit data, the information will be added to Mail Mint for you to be able to trigger automation workflows.
 
 This will make it easy for you to start using Mail Mint without any barriers.
+
+= 👉 Power Up Your Online Course Management With Tutor LMS =
+Manage your online courses more easily with Tutor LMS and automate the process of following up with your students. Get meaningful automation triggers based on students' actions to save time in course management.
+Here are the automation triggers for Tutor LMS,
+
+* Student Registration
+* After Course Enrollment
+* Instructor Approved
+* Enrollment Removed
 
 == ⭐ Crafts Funnels & Email Automation Flows On The Same Visual Canvas (Pro) ⭐ ==
 
@@ -195,7 +209,7 @@ WPFunnels is an easy-to-use canvas-based funnel builder which you can use to pla
 
 And if you use Mail Mint along with **WPFunnels**, you can set up the email automation flows for your funnels on the same visual canvas.
 
-This is a feature that has never existed until today. And it will make your job as a funnel creator so much easier as you no longer have to go back and forth in multiple tools to plan & design funnel pages and run email automation flows. 
+This is a feature that has never existed until today. And it will make your job as a funnel creator so much easier as you no longer have to go back and forth in multiple tools to plan & design funnel pages and run email automation flows.
 
 You can now do it all in a single platform!
 
@@ -368,11 +382,9 @@ Check out the amazing features you get with Mail Mint to boost your lead generat
 == Upcoming Features ==
 
 * Abandoned Cart Recovery Automation
-* Automation Recipes
 * Export Contacts
 * reCaptcha Support
-* LMS plugins Integration
-* JetForms Integration
+* Open AI Integration
 
 == Join Our Facebook Community ==
 
@@ -426,6 +438,8 @@ Mail Mint comes with everything you need to optimize your next marketing funnel 
 - Easy Digital Downloads Integration (Pro)
 - Custom Lead Form
 - Gravity Forms Integration (Pro)
+- JetForms Integration (Pro)
+- Elementor Forms Integration (Pro)
 - WPFunnels Integration (Pro)
 - TutorLMS Integration (Coming Soon)
 - Webhook
@@ -500,6 +514,13 @@ Right now, we have integration with Gravity forms, and we are planning to integr
 10. Visual Automation Workflow
 
 == Changelog ==
+
+= 1.0.9 (2023-03-09) =
+
+* New: Post Block In Drag & Drop Email Builder
+* New: Product Block In Drag & Drop Email Builder
+* Fix: Blank Email Sent From Automation
+* Enhancement: Custom Contact Field Is Shown While Importing CSV File
 
 
 = 1.0.8 (2023-03-01) =

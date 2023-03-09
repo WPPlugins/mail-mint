@@ -5,7 +5,7 @@
  * @package /includes/contacts/
  */
 
-use Mint\MRM\Admin\API\Controllers\ListController;
+use Mint\MRM\Admin\API\Controllers\MessageController;
 use Mint\MRM\Admin\API\Controllers\TagController;
 use Mint\MRM\DataBase\Models\ContactGroupModel;
 use Mint\MRM\DataBase\Models\ContactModel;
@@ -76,6 +76,9 @@ if ( !function_exists( 'mailmint_create_single_contact' ) ) {
 				if ( !$contact_id ) {
 					$contact    = new ContactData( $args[ 'email' ], $args );
 					$contact_id = ContactModel::insert( $contact );
+                    if ( 'pending' === $args['status'] ){
+                        MessageController::get_instance()->send_double_opt_in( $contact_id );
+                    }
 					if ( $contact_id && function_exists( 'mailmint_add_contact_to_groups' ) ) {
 						if ( !empty( $args[ 'lists' ] ) ) {
 							mailmint_add_contact_to_groups( 'lists', $args[ 'lists' ], $contact_id );
@@ -87,6 +90,9 @@ if ( !function_exists( 'mailmint_create_single_contact' ) ) {
 					return $contact_id;
 				} else {
 					$response = ContactModel::update( $args, $contact_id );
+                    if ( 'pending' === $args['status'] ){
+                        MessageController::get_instance()->send_double_opt_in( $contact_id );
+                    }
 					if ( $response && function_exists( 'mailmint_add_contact_to_groups' ) ) {
 						if ( !empty( $args[ 'lists' ] ) ) {
 							mailmint_add_contact_to_groups( 'lists', $args[ 'lists' ], $contact_id );
@@ -188,9 +194,9 @@ if ( !function_exists( 'mailmint_add_contact_to_groups' ) ) {
 			}
 			if ( !empty( $groups ) ) {
 				if ( 'lists' === $type ) {
-					ListController::set_lists_to_contact( $groups, $contact_id );
+					ContactGroupModel::set_lists_to_contact( $groups, $contact_id );
 				} elseif ( 'tags' === $type ) {
-					TagController::set_tags_to_contact( $groups, $contact_id );
+					ContactGroupModel::set_tags_to_contact( $groups, $contact_id );
 				}
 			}
 		}

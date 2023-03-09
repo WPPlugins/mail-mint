@@ -73,7 +73,7 @@ class Upgrade {
 		 * @param int MRM_VERSION new version
 		 * @since 1.0.0
 		 */
-		do_action( 'mrm_post_install', MRM_VERSION );
+		do_action( 'mailmint_post_install', MRM_VERSION );
 	}
 
 

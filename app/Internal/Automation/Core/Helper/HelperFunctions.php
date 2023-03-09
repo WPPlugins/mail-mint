@@ -7,6 +7,7 @@
 
 namespace MintMail\App\Internal\Automation;
 
+use Jet_Form_Builder\Classes\Tools;
 use Mint\MRM\DataBase\Models\FormModel;
 use Mint\MRM\DataBase\Tables\AutomationSchema;
 use Mint\MRM\DataBase\Tables\AutomationStepSchema;
@@ -1236,6 +1237,50 @@ class HelperFunctions { //phpcs:ignore
 			}
 		}
 		return implode( ',', $escaped );
+	}
+
+
+	/**
+	 * Check if edd is installed
+	 *
+	 * @return bool
+	 * @since  1.0.0
+	 */
+	public static function is_jetform_active() {
+        if ( in_array( 'jetformbuilder/jet-form-builder.php', apply_filters( 'active_plugins', get_option( 'active_plugins' ) ) ) ) { //phpcs:ignore
+			return true;
+		} elseif ( function_exists( 'is_plugin_active' ) ) {
+			if ( is_plugin_active( 'jetformbuilder/jet-form-builder.php' ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Get all Mail Mint forms
+	 *
+	 * @return array|object|\stdClass[]|\string[][]|null
+	 *
+	 * @since 1.0.0
+	 */
+	public static function get_jetform_forms() {
+		if ( self::is_jetform_active() ) {
+			if ( class_exists( 'Jet_Form_Builder\Classes\Tools' ) ) {
+				$forms       = Tools::get_forms_list_for_js();
+				$forms_merge = array_merge(
+					array(
+						array(
+							'value' => '',
+							'label' => 'Select form',
+						),
+					),
+					$forms
+				);
+				return $forms_merge;
+			}
+		}
+		return false;
 	}
 }
 

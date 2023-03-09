@@ -277,7 +277,7 @@ class CampaignController extends AdminBaseController {
 				$contacts
 			);
 
-			do_action( 'mrm_send_campaign_email', $messages );
+			do_action( 'mailmint_send_campaign_email', $messages );
 		}
 	}
 

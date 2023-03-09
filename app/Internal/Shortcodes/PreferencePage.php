@@ -15,6 +15,7 @@ use Mint\MRM\Admin\API\Controllers\ListController;
 use Mint\MRM\DataBase\Models\ContactGroupModel;
 use Mint\MRM\DataBase\Models\ContactModel;
 use Mint\MRM\DataBase\Models\EmailModel;
+use Mint\MRM\DataBase\Models\ListModel;
 use MRM\Common\MrmCommon;
 
 /**
@@ -372,7 +373,7 @@ class PreferencePage {
 			$contact_id = isset( $contact[ 'id' ] ) ? $contact[ 'id' ] : false;
 		}
 		$contact      = ContactModel::get( $contact_id );
-		$contact_list = ListController::get_lists_to_contact( $contact );
+		$contact_list = ContactGroupModel::get_lists_to_contact( $contact );
 		$ids          = array();
 
 		if ( ! empty( $contact_list[ 'lists' ] ) ) {

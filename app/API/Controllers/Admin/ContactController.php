@@ -19,13 +19,13 @@ use Exception;
 use Mint\MRM\DataStores\ContactData;
 use MRM\Common\MrmCommon;
 use Mint\MRM\Constants;
-use MailchimpMarketing;
 use Mint\MRM\DataBase\Models\ContactGroupModel;
 use Mint\MRM\DataBase\Models\CustomFieldModel;
 use Mint\MRM\DataBase\Models\FormModel;
 use Mint\MRM\Internal\Constants as InternalConstants;
 use Mint\MRM\Utilites\Helper\Contact;
 use Mint\MRM\Utilites\Helper\Import;
+use MailchimpMarketing;
 
 /**
  * This is the main class that controls the contacts feature. Its responsibilities are:
@@ -116,11 +116,11 @@ class ContactController extends AdminBaseController {
 			}
 
 			if ( isset( $params['tags'] ) ) {
-				TagController::set_tags_to_contact( $params['tags'], $contact_id );
+				ContactGroupModel::set_tags_to_contact( $params['tags'], $contact_id );
 			}
 
 			if ( isset( $params['lists'] ) ) {
-				ListController::set_lists_to_contact( $params['lists'], $contact_id );
+				ContactGroupModel::set_lists_to_contact( $params['lists'], $contact_id );
 			}
 
 			if ( $contact_id ) {
@@ -148,8 +148,8 @@ class ContactController extends AdminBaseController {
 
 		// Get and merge tags and lists.
 		if ( $contact ) {
-			$contact               = TagController::get_tags_to_contact( $contact );
-			$contact               = ListController::get_lists_to_contact( $contact );
+			$contact               = ContactGroupModel::get_tags_to_contact( $contact );
+			$contact               = ContactGroupModel::get_lists_to_contact( $contact );
 			$contact               = NoteController::get_notes_to_contact( $contact );
 			$contact               = MessageController::get_messages_to_contact( $contact );
 
@@ -245,8 +245,8 @@ class ContactController extends AdminBaseController {
 		// Merge tags and lists to contacts.
 		$contacts['data'] = array_map(
 			function( $contact ) {
-				$contact = TagController::get_tags_to_contact( $contact );
-				$contact = ListController::get_lists_to_contact( $contact );
+				$contact = ContactGroupModel::get_tags_to_contact( $contact );
+				$contact = ContactGroupModel::get_lists_to_contact( $contact );
 				return $contact;
 			},
 			$contacts['data']
@@ -371,7 +371,7 @@ class ContactController extends AdminBaseController {
 			if ( empty( $params['tags'] ) ) {
 				return $this->get_error_response( __( 'Please select an item first', 'mrm' ), 400 );
 			}
-			$success = TagController::set_tags_to_contact( $params['tags'], $params['contact_id'] );
+			$success = ContactGroupModel::set_tags_to_contact( $params['tags'], $params['contact_id'] );
 			$is_tag  = true;
 		}
 
@@ -379,7 +379,7 @@ class ContactController extends AdminBaseController {
 			if ( empty( $params['lists'] ) ) {
 				return $this->get_error_response( __( 'Please select an item first', 'mrm' ), 400 );
 			}
-			$success = ListController::set_lists_to_contact( $params['lists'], $params['contact_id'] );
+			$success = ContactGroupModel::set_lists_to_contact( $params['lists'], $params['contact_id'] );
 			$is_list = true;
 		}
 
@@ -408,12 +408,12 @@ class ContactController extends AdminBaseController {
 		$is_list = false;
 
 		if ( isset( $params['tags'] ) && isset( $params['contact_ids'] ) ) {
-			$success = TagController::set_tags_to_multiple_contacts( $params['tags'], $params['contact_ids'] );
+			$success = ContactGroupModel::set_tags_to_multiple_contacts( $params['tags'], $params['contact_ids'] );
 			$is_tag  = true;
 		}
 
 		if ( isset( $params['lists'] ) && isset( $params['contact_ids'] ) ) {
-			$success = ListController::set_lists_to_multiple_contacts( $params['lists'], $params['contact_ids'] );
+			$success = ContactGroupModel::set_lists_to_multiple_contacts( $params['lists'], $params['contact_ids'] );
 			$is_list = true;
 		}
 
@@ -615,10 +615,16 @@ class ContactController extends AdminBaseController {
 				'per_batch'   => $per_batch,
 			);
 
+            /**
+            * Get existing contact fields
+            */
+            $contact_attrs  = Constants::$contacts_attrs;
+            $contacts_attrs = apply_filters( 'mint_contacts_attrs', $contact_attrs );
+
 			$result = array(
 				'raw'     => $arr, // need to send the data back to the user for using in actual importing.
 				'headers' => $headers,
-				'fields'  => Constants::$contacts_attrs,
+				'fields'  => $contacts_attrs,
 			);
 
 			$result = array_merge($result, $batch_array);
@@ -626,6 +632,85 @@ class ContactController extends AdminBaseController {
 			return $this->get_success_response( __( 'File has been uploaded successfully.', 'mrm' ), 200, $result );
 		} catch ( Exception $e ) {
 			return $this->get_success_response( __( 'File has not been uploaded', 'mrm' ), 400 );
+		}
+	}
+
+	/**
+	 * Get all members of a list from Mailchimp
+	 * 
+	 * @param WP_REST_Request $request Request object used to generate the response.
+	 * @return array
+	 * 
+	 * @since 1.0.0
+	 */
+	public function get_all_mailchimp_members_of_list ( WP_REST_Request $request ){
+		try {
+			// Get parameters.
+			$params    = MrmCommon::get_api_params_values( $request );
+
+			$list_id = isset( $params['list_id'] ) ? $params[ 'list_id' ] : '';
+			$key     = isset( $params['key'] ) ? $params['key'] : '';
+
+			$key_server = $this->get_all_list_mailchimp_api_key_parser ( $key )['key_server'];
+
+			$ch = curl_init();
+
+			curl_setopt($ch, CURLOPT_URL, 'https://'.$key_server.'.api.mailchimp.com/3.0/lists/'. $list_id .'/members?count=1&offset=0' );
+			curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+			curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'GET');
+
+			$headers = array();
+			$headers[] = 'Authorization: apikey ' . $key;
+			curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
+
+			$temp_members = curl_exec($ch);
+			if (curl_errno($ch)) {
+				return 'Error:' . curl_error($ch);
+			}
+			
+			$result = json_decode($temp_members);
+
+			$total_items = $result->total_items;
+
+			$all_contacts = [];
+
+			$per_batch = 5000;
+			$total_iteration = ceil( $total_items/$per_batch );
+			$count = $per_batch;
+			$offset = 0;
+
+			for ($batch = 0; $batch < $total_iteration ; $batch++){
+				$offset = $per_batch * $batch;
+				curl_setopt($ch, CURLOPT_URL, 'https://'.$key_server.'.api.mailchimp.com/3.0/lists/'. $list_id .'/members?count=' .$count. '&offset='. $offset .'' );
+				curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+				curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'GET');
+
+				$headers = array();
+				$headers[] = 'Authorization: apikey ' . $key;
+				curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
+
+				$members = curl_exec($ch);
+				if (curl_errno($ch)) {
+					return 'Error:' . curl_error($ch);
+				}
+
+				$members_json = json_decode($members);
+				$all_contacts = array_merge( $all_contacts, $members_json->members );
+			}
+			curl_close ($ch);
+
+			$import_size = 500;
+			$total_contacts = count($all_contacts);
+			$total_batch = ceil( $total_contacts/$import_size );
+
+			return array (
+				'all_data'    => $all_contacts,
+				'total'       => $total_contacts,
+				'total_batch' => $total_batch,
+				'per_batch'   => $import_size
+			);
+		} catch ( Exception $e ) {
+			return $this->get_error_response( __( 'List retrieve failed', 'mrm' ), 400 );
 		}
 	}
 
@@ -642,7 +727,62 @@ class ContactController extends AdminBaseController {
 			// Get parameters.
 			$params    = MrmCommon::get_api_params_values( $request );
 			$key       = isset( $params['key'] ) ? $params['key'] : '';
+
+			if ( empty ( $key ) || is_wp_error($this->get_all_list_mailchimp_api_key_parser ( $key )) ){
+				return $this->get_success_response( __( 'Invalid MailChimp API key supplied.', 'mrm' ), 401 );
+			}
+
+			$response = $this->get_all_list_mailchimp_api_key_parser ( $key )['response'];
+
+			$mailchimp_lists = isset ( $response ) ? $response->lists : '';
+
+			$mailchimp_lists_data = [];
+
+			foreach ( $mailchimp_lists as $mailchimp_list ){
+				array_push( $mailchimp_lists_data, array( 'name' => $mailchimp_list->name, 'id' => $mailchimp_list->id ) );
+			}
+
+           $contact_attrs  = Constants::$contacts_attrs;
+           $contacts_attrs = apply_filters( 'mint_contacts_attrs', $contact_attrs );
+			
+			return $this->get_success_response(
+				__( 'List retrieved successfully', 'mrm' ),
+				200,
+				array(
+					'mailchimp_lists' => $mailchimp_lists_data,
+					'headers'         => array( 'email_address',
+												'FNAME',
+												'LNAME',
+												'addr1',
+												'addr2',
+												'city',
+												'state', 
+												'zip',
+												'country', 
+												'PHONE', 
+												'BIRTHDAY' ),
+					'fields'          => $contacts_attrs,
+				)
+			);
+
+		} catch ( Exception $e ) {
+			return $this->get_error_response( __( 'List retrieve failed', 'mrm' ), 400 );
+		}
+	}
+
+    	/**
+	 * Parse api key from user and send the lists, headers, fields to the user
+	 *
+	 * @param string $key Mailchimp API key.
+	 * @throws Exception    $e Throws an exception if the action could not be saved.
+	 * @return array
+	 * @since 1.0.0
+	 */
+	public function get_all_list_mailchimp_api_key_parser( $key ) {
+		try {
+			$key       = isset( $key ) ? $key : '';
 			$mailchimp = new MailchimpMarketing\ApiClient();
+
 			if ( empty( $key ) ) {
 				throw new Exception( 'Please send the api key in order to proceed' );
 			}
@@ -658,23 +798,19 @@ class ContactController extends AdminBaseController {
 					'server' => $key_server,
 				)
 			);
+
 			$response = $mailchimp->lists->getAllLists();
-			return $this->get_success_response(
-				__( 'List retrieved successfully', 'mrm' ),
-				200,
-				array(
-					'response' => $response,
-					'headers'  => array( 'name', 'email' ),
-					'fields'   => Constants::$contacts_attrs,
-				)
+
+			return array (
+				'response'   => $response,
+				'key'        => $key,
+				'key_server' => $key_server
 			);
+
 		} catch ( Exception $e ) {
-			return $this->get_error_response( __( 'List retrieve failed', 'mrm' ), 400 );
+			return $this->get_error_response( __( 'Key parsed has been failed', 'mrm' ), 400 );
 		}
 	}
-
-
-
 
 	/**
 	 * Prepare contact object from the uploaded CSV
@@ -753,11 +889,11 @@ class ContactController extends AdminBaseController {
                             MessageController::get_instance()->send_double_opt_in( $contact_id );
                         }
                         if ( isset( $params['tags'] ) ) {
-                            TagController::set_tags_to_contact( $params['tags'], $contact_id );
+                            ContactGroupModel::set_tags_to_contact( $params['tags'], $contact_id );
                         }
 
                         if ( isset( $params['lists'] ) ) {
-                            ListController::set_lists_to_contact( $params['lists'], $contact_id );
+                            ContactGroupModel::set_lists_to_contact( $params['lists'], $contact_id );
                         }
                         $imported++;
                     } else {
@@ -775,11 +911,11 @@ class ContactController extends AdminBaseController {
                         }
 
                         if ( isset( $params['tags'] ) ) {
-                            TagController::set_tags_to_contact( $params['tags'], $contact_id );
+                            ContactGroupModel::set_tags_to_contact( $params['tags'], $contact_id );
                         }
 
                         if ( isset( $params['lists'] ) ) {
-                            ListController::set_lists_to_contact( $params['lists'], $contact_id );
+                            ContactGroupModel::set_lists_to_contact( $params['lists'], $contact_id );
                         }
                         $exists++;
                     }
@@ -890,11 +1026,11 @@ class ContactController extends AdminBaseController {
                             MessageController::get_instance()->send_double_opt_in( $contact_id );
                         }
                         if ( isset( $params['tags'] ) ) {
-                            TagController::set_tags_to_contact( $params['tags'], $contact_id );
+                            ContactGroupModel::set_tags_to_contact( $params['tags'], $contact_id );
                         }
 
                         if ( isset( $params['lists'] ) ) {
-                            ListController::set_lists_to_contact( $params['lists'], $contact_id );
+                            ContactGroupModel::set_lists_to_contact( $params['lists'], $contact_id );
                         }
                         $imported++;
                     } else {
@@ -912,11 +1048,11 @@ class ContactController extends AdminBaseController {
                         }
 
                         if ( isset( $params['tags'] ) ) {
-                            TagController::set_tags_to_contact( $params['tags'], $contact_id );
+                            ContactGroupModel::set_tags_to_contact( $params['tags'], $contact_id );
                         }
 
                         if ( isset( $params['lists'] ) ) {
-                            ListController::set_lists_to_contact( $params['lists'], $contact_id );
+                            ContactGroupModel::set_lists_to_contact( $params['lists'], $contact_id );
                         }
                         $exists++;
                     }
@@ -950,15 +1086,107 @@ class ContactController extends AdminBaseController {
      * @since 1.0.0
      */
     public function import_contacts_mailchimp( WP_REST_Request $request ) {
+		$imported    = 0;
+        $skipped     = 0;
+        $exists      = 0;
+        $total_count = 0;
 
         // Get values from API.
         $params = MrmCommon::get_api_params_values( $request );
+
+		if ( isset( $params['automation_control'] ) &&  $params['automation_control'] ){
+            add_filter( 'mint_automation_trigger_control_on_import', '__return_true');
+        }
+
         try {
             if ( isset( $params['map'] ) && empty( $params['map'] ) ) {
                 throw new Exception( __( 'Please map at least one field for importing', 'mrm' ) );
             }
 
-            return $this->get_success_response( __( 'Import contact from mailchimp has been successful', 'mrm' ), 200 );
+			$mappings = isset( $params['map'] ) ? $params['map'] : array();
+            $headers = isset ( $params['headers'] ) ? $params['headers'] : [];
+            $data    = isset ( $params['data'] ) ? $params['data'] : [];
+
+			foreach ($data as $row){
+				$status       = isset( $params['status'] ) ? $params['status'] : '';
+                $created_by   = isset( $params['created_by'] ) ? $params['created_by'] : '';
+
+				$contact_args = array(
+                    'status'      => $status,
+                    'source'      => 'Mailchimp',
+                    'meta_fields' => array(),
+                    'created_by'  => $created_by,
+                );
+
+				foreach ( $mappings as $map ){
+					$target = isset( $map['target'] ) ? $map['target'] : '';
+                	$source = isset( $map['source'] ) ? $map['source'] : '';
+
+					if ( in_array( $target, array( 'email' ), true ) ) {
+                        $contact_args[ $target ] = $row[ $source ];
+                    } else if ( in_array( $target, array( 'first_name', 'last_name' ), true ) )  {
+                        $contact_args[ $target ] = $row[ 'merge_fields' ][ $source ];
+                    } else if ( in_array( $source, array( 'addr1', 'addr2', 'city', 'state', 'zip', 'country' ), true ) )  {
+						$contact_args[ 'meta_fields' ][ $target ] = isset( $row[ 'merge_fields' ][ 'ADDRESS' ][ $source ] ) ? $row[ 'merge_fields' ][ 'ADDRESS' ][ $source ] : '';
+					} else {
+						$contact_args[ 'meta_fields' ][ $target ] = $row[ 'merge_fields' ][ $source ];
+					}
+				}
+
+                if ( ! array_key_exists( 'email', $contact_args ) ) {
+                    return $this->get_error_response( __( 'The email field is required.', 'mrm' ), 400 );
+                }
+                $contact_email = trim( $contact_args['email'] );
+                if ( $contact_email && is_email( $contact_email ) ) {
+                    $is_exists = ContactModel::is_contact_exist( $contact_email );
+                    if ( ! $is_exists ) {
+                        $contact_args = $this->get_contact_status( $contact_args );
+                        $contact      = new ContactData( $contact_email, $contact_args );
+                        $contact_id   = ContactModel::insert( $contact );
+
+                        if ( isset( $contact_args['status'] ) && 'pending' === $contact_args['status'] ) {
+                            MessageController::get_instance()->send_double_opt_in( $contact_id );
+                        }
+                        if ( isset( $params['tags'] ) ) {
+                            ContactGroupModel::set_tags_to_contact( $params['tags'], $contact_id );
+                        }
+
+                        if ( isset( $params['lists'] ) ) {
+                            ContactGroupModel::set_lists_to_contact( $params['lists'], $contact_id );
+                        }
+                        $imported++;
+                    } else {
+                        $contact_args   = $this->get_contact_status( $contact_args );
+                        $contact_id     = ContactModel::get_id_by_email( $contact_email );
+                        $contact_update = ContactModel::update( $contact_args, $contact_id );
+
+                        if ( isset( $contact_args['status'] ) && 'pending' === $contact_args['status'] && isset( $params['optin_confirmation'] ) && $params['optin_confirmation'] ) {
+                            MessageController::get_instance()->send_double_opt_in( $contact_id );
+                        }
+
+                        if ( isset( $params['tags'] ) ) {
+                            ContactGroupModel::set_tags_to_contact( $params['tags'], $contact_id );
+                        }
+
+                        if ( isset( $params['lists'] ) ) {
+                            ContactGroupModel::set_lists_to_contact( $params['lists'], $contact_id );
+                        }
+                        $exists++;
+                    }
+                } else {
+                    $skipped++;
+                }
+                $total_count++;
+            }
+
+            $result = array(
+                'total'             => $total_count,
+                'skipped'           => $skipped,
+                'existing_contacts' => $exists,
+                'imported'          => $imported,
+            );
+
+            return $this->get_success_response( __( 'Import contact from mailchimp has been successful', 'mrm' ), 200, $result );
         } catch ( Exception $e ) {
             return $this->get_error_response( __( 'Import contact from mailchimp has not been successful', 'mrm' ), 400 );
         }
@@ -1080,11 +1308,11 @@ class ContactController extends AdminBaseController {
                         }
 
                         if ( isset( $params['tags'] ) ) {
-                            TagController::set_tags_to_contact( $params['tags'], $contact_id );
+                            ContactGroupModel::set_tags_to_contact( $params['tags'], $contact_id );
                         }
 
                         if ( isset( $params['lists'] ) ) {
-                            ListController::set_lists_to_contact( $params['lists'], $contact_id );
+                            ContactGroupModel::set_lists_to_contact( $params['lists'], $contact_id );
                         }
                         $imported++;
                     } else {
@@ -1104,11 +1332,11 @@ class ContactController extends AdminBaseController {
                         }
 
                         if ( isset( $params['tags'] ) ) {
-                            TagController::set_tags_to_contact( $params['tags'], $contact_id );
+                            ContactGroupModel::set_tags_to_contact( $params['tags'], $contact_id );
                         }
 
                         if ( isset( $params['lists'] ) ) {
-                            ListController::set_lists_to_contact( $params['lists'], $contact_id );
+                            ContactGroupModel::set_lists_to_contact( $params['lists'], $contact_id );
                         }
                         ++$exists;
                     }
@@ -1210,11 +1438,11 @@ class ContactController extends AdminBaseController {
                     }
 
                     if ( isset( $params['tags'] ) ) {
-                        TagController::set_tags_to_contact( $params['tags'], $contact_id );
+                        ContactGroupModel::set_tags_to_contact( $params['tags'], $contact_id );
                     }
 
                     if ( isset( $params['lists'] ) ) {
-                        ListController::set_lists_to_contact( $params['lists'], $contact_id );
+                        ContactGroupModel::set_lists_to_contact( $params['lists'], $contact_id );
                     }
                     $imported++;
                 } else {
@@ -1231,11 +1459,11 @@ class ContactController extends AdminBaseController {
                     }
 
                     if ( isset( $params['tags'] ) ) {
-                        TagController::set_tags_to_contact( $params['tags'], $contact_id );
+                        ContactGroupModel::set_tags_to_contact( $params['tags'], $contact_id );
                     }
 
                     if ( isset( $params['lists'] ) ) {
-                        ListController::set_lists_to_contact( $params['lists'], $contact_id );
+                        ContactGroupModel::set_lists_to_contact( $params['lists'], $contact_id );
                     }
                     $exists_count ++;
                 }
@@ -1257,7 +1485,6 @@ class ContactController extends AdminBaseController {
             return $this->get_success_response( __( 'Import has not been successful', 'mrm' ), 400 );
         }
     }
-
 
 	/**
      * Import contacts from woocommerce customers
@@ -1333,11 +1560,11 @@ class ContactController extends AdminBaseController {
                     }
 
                     if ( isset( $params['tags'] ) ) {
-                        TagController::set_tags_to_contact( $params['tags'], $contact_id );
+                        ContactGroupModel::set_tags_to_contact( $params['tags'], $contact_id );
                     }
 
                     if ( isset( $params['lists'] ) ) {
-                        ListController::set_lists_to_contact( $params['lists'], $contact_id );
+                        ContactGroupModel::set_lists_to_contact( $params['lists'], $contact_id );
                     }
                     $imported++;
                 } else {
@@ -1354,11 +1581,11 @@ class ContactController extends AdminBaseController {
                     }
 
                     if ( isset( $params['tags'] ) ) {
-                        TagController::set_tags_to_contact( $params['tags'], $contact_id );
+                        ContactGroupModel::set_tags_to_contact( $params['tags'], $contact_id );
                     }
 
                     if ( isset( $params['lists'] ) ) {
-                        ListController::set_lists_to_contact( $params['lists'], $contact_id );
+                        ContactGroupModel::set_lists_to_contact( $params['lists'], $contact_id );
                     }
                     $exists_count ++;
                 }
@@ -1460,8 +1687,8 @@ class ContactController extends AdminBaseController {
         if ( isset( $contacts['data'] ) ) {
             $contacts['data'] = array_map(
                 function( $contact ) {
-                    $contact = TagController::get_tags_to_contact( $contact );
-                    $contact = ListController::get_lists_to_contact( $contact );
+                    $contact = ContactGroupModel::get_tags_to_contact( $contact );
+                    $contact = ContactGroupModel::get_lists_to_contact( $contact );
                     return $contact;
                 },
                 $contacts['data']

@@ -12,6 +12,7 @@
 namespace Mint\MRM\Admin\API\Routes;
 
 use Mint\MRM\Admin\API\Controllers\ListController;
+use WP_REST_Server;
 
 /**
  * [Handle List Module related API callbacks]
@@ -20,15 +21,7 @@ use Mint\MRM\Admin\API\Controllers\ListController;
  * @package /app/API/Routes
  * @since 1.0.0
  */
-class ListRoute {
-
-	/**
-	 * Endpoint namespace.
-	 *
-	 * @var string
-	 * @since 1.0.0
-	 */
-	protected $namespace = 'mrm/v1';
+class ListRoute extends AdminRoute {
 
 	/**
 	 * Route base.
@@ -38,16 +31,19 @@ class ListRoute {
 	 */
 	protected $rest_base = 'lists';
 
-
 	/**
-	 * MRM_List class object
+	 * ListController class object
 	 *
-	 * @var object
-	 * @since 1.0.0
+	 * @var ListController
 	 */
 	protected $controller;
 
-
+	/**
+	 * Initialize responsible controller for this route
+	 */
+	public function __construct() {
+		$this->controller = new ListController();
+	}
 
 	/**
 	 * Register API endpoints routes for lists module
@@ -56,8 +52,6 @@ class ListRoute {
 	 * @since 1.0.0
 	 */
 	public function register_routes() {
-		$this->controller = ListController::get_instance();
-
 		/**
 		 * List create endpoint
 		 * Get and search lists endpoint
@@ -67,40 +61,22 @@ class ListRoute {
 		*/
 		register_rest_route(
 			$this->namespace,
-			'/' . $this->rest_base . '/',
+			$this->rest_base,
 			array(
 				array(
-					'methods'             => \WP_REST_Server::CREATABLE,
-					'callback'            => array(
-						$this->controller,
-						'create_or_update',
-					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this->controller, 'create_or_update' ),
+					'permission_callback' => array( $this->controller, 'rest_permissions_check'),
 				),
 				array(
-					'methods'             => \WP_REST_Server::READABLE,
-					'callback'            => array(
-						$this->controller,
-						'get_all',
-					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this->controller, 'get_all' ),
+					'permission_callback' => array( $this->controller, 'rest_permissions_check' ),
 				),
 				array(
-					'methods'             => \WP_REST_Server::DELETABLE,
-					'callback'            => array(
-						$this->controller,
-						'delete_all',
-					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
+					'methods'             => WP_REST_Server::DELETABLE,
+					'callback'            => array( $this->controller, 'delete_all' ),
+					'permission_callback' => array( $this->controller, 'rest_permissions_check' ),
 				),
 			)
 		);
@@ -113,42 +89,44 @@ class ListRoute {
 		 * @return void
 		 * @since 1.0.0
 		*/
-
 		register_rest_route(
 			$this->namespace,
-			'/' . $this->rest_base . '/(?P<list_id>[\d]+)',
+			$this->rest_base  . '/(?P<list_id>[\d]+)',
 			array(
 				array(
-					'methods'             => \WP_REST_Server::EDITABLE,
-					'callback'            => array(
-						$this->controller,
-						'create_or_update',
-					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
-				),
-				array(
-					'methods'             => \WP_REST_Server::READABLE,
-					'callback'            => array(
-						$this->controller,
-						'get_single',
-					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
+					'methods'             => WP_REST_Server::EDITABLE,
+					'callback'            => array( $this->controller, 'create_or_update' ),
+					'permission_callback' => array( $this->controller, 'rest_permissions_check' ),
+					'args'                => array(
+						'list_id' => array(
+							'type'     			=> 'integer',
+							'required' 			=> true,
+							'sanitize_callback' => 'sanitize_text_field',
+						),
 					),
 				),
 				array(
-					'methods'             => \WP_REST_Server::DELETABLE,
-					'callback'            => array(
-						$this->controller,
-						'delete_single',
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this->controller, 'get_single' ),
+					'permission_callback' => array( $this->controller, 'rest_permissions_check' ),
+					'args'                => array(
+						'list_id' => array(
+							'type'     			=> 'integer',
+							'required' 			=> true,
+							'sanitize_callback' => 'sanitize_text_field',
+						),
 					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
+				),
+				array(
+					'methods'             => WP_REST_Server::DELETABLE,
+					'callback'            => array( $this->controller, 'delete_single' ),
+					'permission_callback' => array( $this->controller, 'rest_permissions_check' ),
+					'args'                => array(
+						'list_id' => array(
+							'type'     			=> 'integer',
+							'required' 			=> true,
+							'sanitize_callback' => 'sanitize_text_field',
+						),
 					),
 				),
 			)
@@ -156,19 +134,12 @@ class ListRoute {
 
 		register_rest_route(
 			$this->namespace,
-			'/select-lists/',
+			$this->rest_base . '/select',
 			array(
-
 				array(
-					'methods'             => \WP_REST_Server::READABLE,
-					'callback'            => array(
-						$this->controller,
-						'get_all_to_custom_select',
-					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this->controller, 'get_lists_for_dropdown' ),
+					'permission_callback' => array( $this->controller, 'rest_permissions_check' ),
 				),
 			)
 		);

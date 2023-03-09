@@ -261,7 +261,7 @@ class ContactRoute {
 		);
 
 		/**
-		 * Contact import raw send attrs endpoint
+		 * Contact import mailchimp send attrs endpoint
 		 *
 		 * @return void
 		 * @since 1.0.0
@@ -275,6 +275,30 @@ class ContactRoute {
 					'callback'            => array(
 						$this->controller,
 						'import_contacts_mailchimp_get_attrs',
+					),
+					'permission_callback' => array(
+						$this->controller,
+						'rest_permissions_check',
+					),
+				),
+			)
+		);
+
+		/**
+		 * Contact import mailchimp get members endpoint
+		 *
+		 * @return void
+		 * @since 1.0.0
+		*/
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/import/mailchimp/members',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::CREATABLE,
+					'callback'            => array(
+						$this->controller,
+						'get_all_mailchimp_members_of_list',
 					),
 					'permission_callback' => array(
 						$this->controller,

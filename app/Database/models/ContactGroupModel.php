@@ -12,6 +12,7 @@
 
 namespace Mint\MRM\DataBase\Models;
 
+use Mint\MRM\Admin\API\Controllers\ContactPivotController;
 use Mint\MRM\DataBase\Tables\ContactGroupPivotSchema;
 use Mint\MRM\DataBase\Tables\ContactGroupSchema;
 use Mint\Mrm\Internal\Traits\Singleton;
@@ -28,8 +29,6 @@ use PHPUnit\Exception;
  * @version 1.0.0
  */
 class ContactGroupModel {
-
-	use Singleton;
 
 	/**
 	 * Insert group information to database
@@ -118,35 +117,30 @@ class ContactGroupModel {
 
 		// Return groups for list view.
 		try {
-			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared
-			$select_query  = $wpdb->prepare(
-				"SELECT COUNT( DISTINCT contact_id,group_id) as total_contacts, g.id, g.title, g.data, g.created_at
-            from $pivot_table as p right join $group_table as g
-            on p.group_id = g.id
-            where type = %s
-            {$search_terms}
-            group by g.id, g.title, g.data, g.created_at
-            order by $order_by $order_type
-            limit $offset, $limit",
-				array( $type )
-			);
-			$query_results = $wpdb->get_results( $select_query, ARRAY_A ); // db call ok. ; no-cache ok.
+			$query  = 'SELECT COUNT( DISTINCT contact_id,group_id) as total_contacts, g.id, g.title, g.data, g.created_at ';
+			$query .= $wpdb->prepare( 'from %1s as p right join %1s as g ', $pivot_table, $group_table ); //phpcs:ignore
+			$query .= 'on p.group_id = g.id ';
+			$query .= $wpdb->prepare( 'where type = %s ', $type );
+			$query .= "{$search_terms} ";
+			$query .= 'group by g.id, g.title, g.data, g.created_at ';
+			$query .= $wpdb->prepare( 'order by %s %s ', $order_by, $order_type );
+			$query .= $wpdb->prepare( 'limit %d, %d', $offset, $limit );
 
-			$count_query  = $wpdb->prepare(
-				"SELECT COUNT(*) as total FROM (
-                SELECT count(group_id) as total_contacts, g.id, g.title, g.data, g.created_at
-            from $pivot_table as p right join $group_table as g
-            on p.group_id = g.id
-            where type=%s
-            {$search_terms}
-            group by g.id, g.title, g.data, g.created_at
-            ) as table1",
-				array( $type )
-			);
-			$count_result = $wpdb->get_results( $count_query ); // db call ok. ; no-cache ok.
-			$count        = (int) $count_result['0']->total;
+			$query_results = $wpdb->get_results( $query, ARRAY_A ); //phpcs:ignore
+
+			$query  = 'SELECT COUNT(*) as total FROM ( ';
+			$query .= 'SELECT count(group_id) as total_contacts, g.id, g.title, g.data, g.created_at ';
+			$query .= $wpdb->prepare( 'from %1s as p right join %1s as g ', $pivot_table, $group_table ); //phpcs:ignore
+			$query .= 'on p.group_id = g.id ';
+			$query .= $wpdb->prepare( 'where type = %s ', $type );
+			$query .= "{$search_terms} ";
+			$query .= 'group by g.id, g.title, g.data, g.created_at ';
+			$query .= ') as table1 ';
+
+			$count_result = $wpdb->get_var( $query ); //phpcs:ignore
+			$count        = (int) $count_result;
 			$total_pages  = ceil( $count / $limit );
+
 			return array(
 				'data'        => $query_results,
 				'total_pages' => $total_pages,
@@ -170,7 +164,7 @@ class ContactGroupModel {
 		global $wpdb;
 		$group_table = $wpdb->prefix . ContactGroupSchema::$table_name;
 
-		$results = $wpdb->get_results( $wpdb->prepare( "SELECT id, title FROM $group_table WHERE type = %s ORDER BY title ASC", array( $type ) ), ARRAY_A ); // db call ok. ; no-cache ok.
+		$results = $wpdb->get_results( $wpdb->prepare( "SELECT `id`, `title` FROM %1s WHERE type = %s ORDER BY `title` ASC", array( $group_table, $type ) ), ARRAY_A ); //phpcs:ignore
 		return array(
 			'data' => $results,
 		);
@@ -215,8 +209,9 @@ class ContactGroupModel {
 		try {
 			if ( is_array( $ids ) ) {
 				self::delete_contact_group_relation( $ids );
-				$ids = implode( ',', array_map( 'intval', $ids ) );
-				$wpdb->query( "DELETE FROM {$group_table} WHERE id IN ($ids)" ); // db call ok. ; no-cache ok.
+				$ids   = implode( ',', array_map( 'intval', $ids ) );
+				$query = $wpdb->prepare( 'DELETE FROM %1s WHERE `id` IN(%1s)', $group_table, $ids ); //phpcs:ignore
+				$wpdb->query( $query ); //phpcs:ignore
 			}
 			return true;
 		} catch ( \Exception $e ) {
@@ -238,33 +233,11 @@ class ContactGroupModel {
 		$group_table = $wpdb->prefix . ContactGroupSchema::$table_name;
 
 		try {
-			$select_query = $wpdb->prepare( "SELECT * FROM $group_table WHERE id = %d", array( $id ) );
-			return $wpdb->get_row( $select_query, ARRAY_A ); // db call ok. ; no-cache ok.
+			$select_query = $wpdb->prepare( "SELECT * FROM %1s WHERE id = %d", array( $group_table, $id ) ); //phpcs:ignore
+			return $wpdb->get_row( $select_query, ARRAY_A ); //phpcs:ignore
 		} catch ( \Exception $e ) {
 			return false;
 		}
-	}
-
-
-	/**
-	 * Check existing tag, list or segment on database
-	 *
-	 * @param mixed  $slug group slug.
-	 * @param string $type group type.
-	 *
-	 * @return bool
-	 * @since 1.0.0
-	 */
-	public static function is_group_exist( $slug, $type ) {
-		global $wpdb;
-		$group_table = $wpdb->prefix . ContactGroupSchema::$table_name;
-
-		$select_query  = $wpdb->prepare( "SELECT * FROM $group_table WHERE slug = %s AND type = %s", array( $slug, $type ) );
-		$select_result = $wpdb->get_results( $select_query ); // db call ok. ; no-cache ok.
-		if ( $select_result ) {
-			return true;
-		}
-		return false;
 	}
 
 
@@ -283,8 +256,8 @@ class ContactGroupModel {
 
 		try {
 			$groups       = implode( ',', array_map( 'intval', $group_ids ) );
-			$select_query = $wpdb->prepare( "SELECT * FROM $table_name WHERE id IN ($groups) AND type = %s", array( $type ) );
-			return $wpdb->get_results( $select_query ); // db call ok. ; no-cache ok.
+			$select_query = $wpdb->prepare( "SELECT * FROM %1s WHERE id IN ({$groups}) AND type = %s", array( $table_name, $type ) ); //phpcs:ignore
+			return $wpdb->get_results( $select_query ); //phpcs:ignore
 		} catch ( \Exception $e ) {
 			return false;
 		}
@@ -303,7 +276,7 @@ class ContactGroupModel {
 		global $wpdb;
 		$group_table = $wpdb->prefix . ContactGroupSchema::$table_name;
 
-		$result = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $group_table WHERE id= %d", array( $id ) ) ); // db call ok. ; no-cache ok.
+		$result = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM %1s WHERE id= %d", array( $group_table, $id ) ) ); //phpcs:ignore
 		if ( $result ) {
 			return true;
 		}
@@ -322,9 +295,7 @@ class ContactGroupModel {
 	public static function get_groups_count( $type ) {
 		global $wpdb;
 		$group_table = $wpdb->prefix . ContactGroupSchema::$table_name;
-		return absint( $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM $group_table WHERE type = %s", array( $type ) ) ) ); // db call ok. ; no-cache ok.
-		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		// phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
+		return absint( $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(`id`) FROM %1s WHERE type = %s', array( $group_table, $type ) ) ) ); //phpcs:ignore
 	}
 
 	/**
@@ -340,8 +311,7 @@ class ContactGroupModel {
 		$table_name = $wpdb->prefix . ContactGroupSchema::$table_name;
 
 		try {
-			$select_query = $wpdb->get_results( $wpdb->prepare( "SELECT id, title  FROM $table_name WHERE  type = %s", array( $type ) ),ARRAY_A ); // phpcs:ignore
-			return $select_query; // db call ok. ; no-cache ok.
+			return $wpdb->get_results( $wpdb->prepare( "SELECT `id`, `title`  FROM %1s WHERE  type = %s", array( $table_name, $type ) ),ARRAY_A ); // phpcs:ignore
 		} catch ( \Exception $e ) {
 			return false;
 		}
@@ -401,5 +371,190 @@ class ContactGroupModel {
 		} catch ( Exception $e ) {
 			return false;
 		}
+	}
+
+	/**
+	 * Add lists to new contact
+	 *
+	 * @param array     $lists List of lists.
+	 * @param int|array $contact_id Contact ID.
+	 *
+	 * @return bool
+	 * @since 1.0.0
+	 */
+	public static function set_lists_to_contact( $lists, $contact_id ) {
+		$pivot_ids = array_map(
+			function( $list ) use ( $contact_id ) {
+				return array(
+					'group_id'   => isset( $list[ 'id' ] ) ? $list[ 'id' ] : $list,
+					'contact_id' => $contact_id,
+				);
+			},
+			$lists
+		);
+
+		$response        = ContactPivotController::set_groups_to_contact( $pivot_ids );
+		$trigger_control = apply_filters( 'mint_automation_trigger_control_on_import', false );
+
+		if ( ! $trigger_control ) {
+			do_action( 'mailmint_list_applied', $lists, $contact_id );
+		}
+
+		return $response;
+	}
+
+	/**
+	 * Add lists to multiple contacts
+	 *
+	 * @param array $lists List of lists.
+	 * @param mixed $contact_ids Contact IDs.
+	 *
+	 * @return bool
+	 * @since 1.0.0
+	 */
+	public static function set_lists_to_multiple_contacts( $lists, $contact_ids ) {
+		$res             = array_map(
+			function ( $list ) use ( $contact_ids ) {
+				$pivot_ids = array_map(
+					function ( $contact_id ) use ( $list ) {
+						return array(
+							'group_id'   => $list['id'],
+							'contact_id' => $contact_id,
+						);
+					},
+					$contact_ids
+				);
+
+				( ContactPivotController::set_groups_to_contact( $pivot_ids ) );
+			},
+			$lists
+		);
+		$trigger_control = apply_filters( 'mint_automation_trigger_control_on_import', false );
+
+		if ( ! $trigger_control ) {
+			do_action( 'mailmint_list_applied', $lists, $contact_ids );
+		}
+		return $res;
+	}
+
+	/**
+	 * Return lists which are assigned to a contact
+	 *
+	 * @param mixed $contact Single contact object.
+	 *
+	 * @return array
+	 * @since 1.0.0
+	 */
+	public static function get_lists_to_contact( $contact ) {
+		$contact_id = 0;
+		if ( ! empty( $contact[ 'contact_id' ] ) ) {
+			$contact_id = $contact[ 'contact_id' ];
+		} elseif ( ! empty( $contact[ 'id' ] ) ) {
+			$contact_id = $contact[ 'id' ];
+		}
+		$contact['lists'] = array();
+		$results          = $contact_id ? ContactPivotController::get_instance()->get_groups_to_contact( $contact_id ) : array();
+
+		if ( ! empty( $results ) ) {
+			$list_ids = array_map(
+				function( $list_id ) {
+					return $list_id['group_id'];
+				},
+				$results
+			);
+
+			$contact['lists'] = !empty( $list_ids ) ? self::get_groups_to_contact( $list_ids, 'lists' ) : array();
+		}
+
+		return $contact;
+	}
+
+	/**
+	 * Add tags to new contact
+	 *
+	 * @param array     $tags List of tags.
+	 * @param int|array $contact_id Contact Id.
+	 *
+	 * @return bool
+	 * @since 1.0.0
+	 */
+	public static function set_tags_to_contact( $tags, $contact_id ) {
+		$pivot_ids       = array_map(
+			function ( $tag ) use ( $contact_id ) {
+				return array(
+					'group_id'   => isset( $tag['id'] ) ? $tag['id'] : $tag,
+					'contact_id' => $contact_id,
+				);
+			},
+			$tags
+		);
+		$response        = ContactPivotController::set_groups_to_contact( $pivot_ids );
+		$trigger_control = apply_filters( 'mint_automation_trigger_control_on_import', false );
+
+		if ( ! $trigger_control ) {
+			do_action( 'mailmint_tag_applied', $tags, $contact_id );
+		}
+		return $response;
+	}
+
+	/**
+	 * Add tags to multiple contacts
+	 *
+	 * @param array $tags List of tags.
+	 * @param mixed $contact_ids Contact Id.
+	 *
+	 * @return bool
+	 * @since 1.0.0
+	 */
+	public static function set_tags_to_multiple_contacts( $tags, $contact_ids ) {
+		$res             = array_map(
+			function ( $tag ) use ( $contact_ids ) {
+				$pivot_ids = array_map(
+					function ( $contact_id ) use ( $tag ) {
+						return array(
+							'group_id'   => $tag['id'],
+							'contact_id' => $contact_id,
+						);
+					},
+					$contact_ids
+				);
+
+				$response = ContactPivotController::set_groups_to_contact( $pivot_ids );
+			},
+			$tags
+		);
+		$trigger_control = apply_filters( 'mint_automation_trigger_control_on_import', false );
+
+		if ( ! $trigger_control ) {
+			do_action( 'mailmint_tag_applied', $tags, $contact_ids );
+		}
+		return $res;
+	}
+
+	/**
+	 * Return tags which are assigned to a contact
+	 *
+	 * @param mixed $contact Single contact object.
+	 *
+	 * @return array
+	 * @since 1.0.0
+	 */
+	public static function get_tags_to_contact( $contact ) {
+		$contact_id      = isset( $contact['contact_id'] ) ? $contact['contact_id'] : $contact['id'];
+		$contact['tags'] = array();
+		$results         = ContactPivotController::get_instance()->get_groups_to_contact( $contact_id );
+
+		if ( ! empty( $results ) ) {
+			$tag_ids = array_map(
+				function( $tag_id ) {
+					return $tag_id['group_id'];
+				},
+				$results
+			);
+
+			$contact['tags'] = self::get_groups_to_contact( $tag_ids, 'tags' );
+		}
+
+		return $contact;
 	}
 }

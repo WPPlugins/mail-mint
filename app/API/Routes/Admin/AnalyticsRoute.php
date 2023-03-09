@@ -20,14 +20,7 @@ use WP_REST_Server;
  * @package /app/API/Routes
  * @since 1.0.0
  */
-class AnalyticsRoute {
-	/**
-	 * Endpoint namespace.
-	 *
-	 * @var string
-	 * @since 1.0.0
-	 */
-	protected $namespace = 'mrm/v1';
+class AnalyticsRoute extends AdminRoute {
 
 	/**
 	 * Route base.
@@ -41,11 +34,17 @@ class AnalyticsRoute {
 	/**
 	 * AnalyticsController class object
 	 *
-	 * @var object
+	 * @var AnalyticsController
 	 * @since 1.0.0
 	 */
 	protected $controller;
 
+	/**
+	 * Initialize responsible controller for this route
+	 */
+	public function __construct() {
+		$this->controller = new AnalyticsController();
+	}
 
 	/**
 	 * Register API endpoints routes for analytics module
@@ -54,10 +53,9 @@ class AnalyticsRoute {
 	 * @since 1.0.0
 	 */
 	public function register_routes() {
-		$this->controller = AnalyticsController::get_instance();
 		register_rest_route(
 			$this->namespace,
-			'/' . $this->rest_base . '/',
+			$this->rest_base,
 			array(
 				array(
 					'methods'             => WP_REST_Server::READABLE,
@@ -68,10 +66,9 @@ class AnalyticsRoute {
 					'permission_callback' => array(
 						$this->controller,
 						'rest_permissions_check',
-					),
+					)
 				),
 			)
 		);
-
 	}
 }

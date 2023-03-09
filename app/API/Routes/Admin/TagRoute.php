@@ -12,6 +12,7 @@
 namespace Mint\MRM\Admin\API\Routes;
 
 use Mint\MRM\Admin\API\Controllers\TagController;
+use WP_REST_Server;
 
 /**
  * [Manage Tag Module related API callbacks]
@@ -20,15 +21,7 @@ use Mint\MRM\Admin\API\Controllers\TagController;
  * @package /app/API/Routes
  * @since 1.0.0
  */
-class TagRoute {
-
-	/**
-	 * Endpoint namespace.
-	 *
-	 * @var string
-	 * @since 1.0.0
-	 */
-	protected $namespace = 'mrm/v1';
+class TagRoute extends AdminRoute {
 
 	/**
 	 * Route base.
@@ -38,14 +31,22 @@ class TagRoute {
 	 */
 	protected $rest_base = 'tags';
 
-
 	/**
-	 * MRM_Tag_Controller class object
+	 * TagController class object
 	 *
-	 * @var object
+	 * @var TagController
 	 * @since 1.0.0
 	 */
 	protected $controller;
+
+	/**
+	 * Constructor function for creating a new instance of the class.
+	 * 
+	 * @since 1.0.0
+	 */
+	public function __construct() {
+		$this->controller = new TagController();
+	}
 
 
 	/**
@@ -55,7 +56,6 @@ class TagRoute {
 	 * @since 1.0.0
 	 */
 	public function register_routes() {
-		$this->controller = TagController::get_instance();
 
 		/**
 		 * Create Tag endpoint
@@ -66,40 +66,22 @@ class TagRoute {
 		*/
 		register_rest_route(
 			$this->namespace,
-			'/' . $this->rest_base . '/',
+			$this->rest_base,
 			array(
 				array(
-					'methods'             => \WP_REST_Server::CREATABLE,
-					'callback'            => array(
-						$this->controller,
-						'create_or_update',
-					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this->controller, 'create_or_update' ),
+					'permission_callback' => array( $this->controller, 'rest_permissions_check' ),
 				),
 				array(
-					'methods'             => \WP_REST_Server::READABLE,
-					'callback'            => array(
-						$this->controller,
-						'get_all',
-					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this->controller, 'get_all' ),
+					'permission_callback' => array( $this->controller, 'rest_permissions_check' ),
 				),
 				array(
-					'methods'             => \WP_REST_Server::DELETABLE,
-					'callback'            => array(
-						$this->controller,
-						'delete_all',
-					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
+					'methods'             => WP_REST_Server::DELETABLE,
+					'callback'            => array( $this->controller, 'delete_all' ),
+					'permission_callback' => array( $this->controller, 'rest_permissions_check' ),
 				),
 			)
 		);
@@ -113,62 +95,30 @@ class TagRoute {
 		*/
 		register_rest_route(
 			$this->namespace,
-			'/' . $this->rest_base . '/(?P<tag_id>[\d]+)',
+			$this->rest_base . '/(?P<tag_id>[\d]+)',
 			array(
 				array(
-					'methods'             => \WP_REST_Server::EDITABLE,
-					'callback'            => array(
-						$this->controller,
-						'create_or_update',
-					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
-				),
-				array(
-					'methods'             => \WP_REST_Server::READABLE,
-					'callback'            => array(
-						$this->controller,
-						'get_single',
-					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
+					'methods'             => WP_REST_Server::EDITABLE,
+					'callback'            => array( $this->controller, 'create_or_update' ),
+					'permission_callback' => array( $this->controller, 'rest_permissions_check' ),
+					'args'                => array(
+						'tag_id' => array(
+							'type'     			=> 'integer',
+							'required' 			=> true,
+							'sanitize_callback' => 'sanitize_text_field',
+						),
 					),
 				),
 				array(
-					'methods'             => \WP_REST_Server::DELETABLE,
-					'callback'            => array(
-						$this->controller,
-						'delete_single',
-					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
-				),
-			)
-		);
-
-		/**
-		 * Contacts related to a tag
-		 *
-		 * @since 1.0.0
-		*/
-		register_rest_route(
-			$this->namespace,
-			'/' . $this->rest_base . '/(?P<tag_id>[\d]+)/contacts',
-			array(
-				array(
-					'methods'             => \WP_REST_Server::READABLE,
-					'callback'            => array(
-						$this->controller,
-						'get_contacts',
-					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
+					'methods'             => WP_REST_Server::DELETABLE,
+					'callback'            => array( $this->controller, 'delete_single' ),
+					'permission_callback' => array( $this->controller, 'rest_permissions_check' ),
+					'args'                => array(
+						'tag_id' => array(
+							'type'     			=> 'integer',
+							'required' 			=> true,
+							'sanitize_callback' => 'sanitize_text_field',
+						),
 					),
 				),
 			)
@@ -176,19 +126,12 @@ class TagRoute {
 
 		register_rest_route(
 			$this->namespace,
-			'/select-tags/',
+			$this->rest_base . '/select',
 			array(
-
 				array(
-					'methods'             => \WP_REST_Server::READABLE,
-					'callback'            => array(
-						$this->controller,
-						'get_all_to_custom_select',
-					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this->controller, 'get_tags_for_dropdown' ),
+					'permission_callback' => array( $this->controller, 'rest_permissions_check' ),
 				),
 			)
 		);

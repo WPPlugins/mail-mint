@@ -121,8 +121,19 @@ class CustomFieldModel {
 		);
 	}
 
-
-
+	/**
+	 * Run SQL query to get fields from database
+	 *
+	 * @return array
+	 * @since 1.0.8
+	 */
+	public static function get_custom_fields_to_map() {
+		global $wpdb;
+		$fields_table = $wpdb->prefix . CustomFieldSchema::$table_name;
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		return $wpdb->get_results( $wpdb->prepare( 'SELECT title as name, slug FROM %1s ', $fields_table ), ARRAY_A ); //phpcs:ignore
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+	}
 
 	/**
 	 * Delete a field from the database

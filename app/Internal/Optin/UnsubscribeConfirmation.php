@@ -105,8 +105,7 @@ class UnsubscribeConfirmation {
 			// get the plugin's unsubscribe settings.
 			$unsubscribe_settings = get_option( '_mrm_general_unsubscriber_settings' );
 			$confirmation_type    = isset( $unsubscribe_settings[ 'confirmation_type' ] ) ? $unsubscribe_settings[ 'confirmation_type' ] : 'redirect-page';
-			$broadcast_email      = EmailModel::get_broadcast_email_by_hash( $hash );
-			$broadcast_email_id   = isset( $broadcast_email['id'] ) ? $broadcast_email['id'] : '';
+			$broadcast_email_id   = EmailModel::get_broadcast_email_by_hash( $hash );
 
 			// check if the contact is subscribed.
 			if ( $contact_id && 'subscribed' === $contact_status ) {

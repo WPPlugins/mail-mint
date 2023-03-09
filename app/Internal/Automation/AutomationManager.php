@@ -27,7 +27,7 @@ class AutomationManager {
 		add_action( MINT_TRIGGER_AUTOMATION, array( $this, 'trigger_automation' ), 10 );
 		add_action( MINT_PROCESS_AUTOMATION, array( $this, 'process_automation_data' ), 10 );
 		add_action( MINT_AUTOMATION_AFTER_DOUBLE_OPTIN, array( $this, 'process_automation_after_double_optin' ), 10 );
-		add_action( 'mail_mint_after_confirm_double_optin', array( $this, 'mintmail_contact_status_change' ), 10, 1 );
+		add_action( 'mailmint_after_confirm_double_optin', array( $this, 'mintmail_contact_status_change' ), 10, 1 );
 	}
 
 

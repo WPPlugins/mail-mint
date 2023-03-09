@@ -113,7 +113,7 @@ class WCSettingController extends SettingBaseController {
 		global $wpdb;
 		$group_table = $wpdb->prefix . ContactGroupSchema::$table_name;
 
-		$select_query = $wpdb->prepare( 'SELECT id FROM %1s WHERE id = %d AND type = %s', $group_table, (int) $id, $type ); //phpcs:ignore
+		$select_query = $wpdb->prepare( 'SELECT `id` FROM %1s WHERE `id` = %d AND type = %s', $group_table, (int) $id, $type ); //phpcs:ignore
 		$group_id = $wpdb->get_var( $select_query ); //phpcs:ignore
 		return $group_id && (int) $group_id === (int) $id;
 	}

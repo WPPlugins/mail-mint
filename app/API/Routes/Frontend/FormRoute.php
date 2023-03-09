@@ -31,7 +31,7 @@ class FormRoute extends FrontendRoute {
 
 
 	/**
-	 * FormController class object
+	 * FormSubmissionController class object
 	 *
 	 * @var FormSubmissionController
 	 */

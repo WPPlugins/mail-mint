@@ -13,7 +13,6 @@
 namespace Mint\MRM\DataBase\Models;
 
 use Mint\MRM\DataBase\Tables\AutomationMetaSchema;
-use Mint\MRM\DataBase\Tables\AutomationSchema;
 use Mint\MRM\DataBase\Tables\ContactMetaSchema;
 use Mint\MRM\DataBase\Tables\FormSchema;
 use Mint\MRM\DataBase\Tables\CampaignSchema;

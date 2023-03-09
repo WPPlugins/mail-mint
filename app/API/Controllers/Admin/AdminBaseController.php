@@ -12,7 +12,6 @@
 
 namespace Mint\MRM\Admin\API\Controllers;
 
-use WP_REST_Request;
 use MRM\Common\MrmCommon;
 use Mint\MRM\API\Controllers\BaseController;
 
@@ -23,61 +22,10 @@ use Mint\MRM\API\Controllers\BaseController;
  */
 abstract class AdminBaseController extends BaseController {
 
-
 	/**
-	 * Create or update an object
+	 * User accessibility check for REST API
 	 *
-	 * @param WP_REST_Request $request Request object used to generate the response.
-	 *
-	 * @return WP_REST_Response
-	 */
-	abstract public function create_or_update( WP_REST_Request $request );
-
-
-	/**
-	 * Delete a single object
-	 *
-	 * @param WP_REST_Request $request Request object used to generate the response.
-	 *
-	 * @return WP_REST_Response
-	 */
-	abstract public function delete_single( WP_REST_Request $request );
-
-
-	/**
-	 * Delete all or multiple objects
-	 *
-	 * @param WP_REST_Request $request Request object used to generate the response.
-	 *
-	 * @return WP_REST_Response
-	 */
-	abstract public function delete_all( WP_REST_Request $request );
-
-
-	/**
-	 * Get an object
-	 *
-	 * @param WP_REST_Request $request Request object used to generate the response.
-	 *
-	 * @return WP_REST_Response
-	 */
-	abstract public function get_single( WP_REST_Request $request );
-
-
-	/**
-	 * Get all or multipla objects
-	 *
-	 * @param WP_REST_Request $request Request object used to generate the response.
-	 *
-	 * @return WP_REST_Response
-	 */
-	abstract public function get_all( WP_REST_Request $request );
-
-
-    /**
-	 * User accessability check for REST API
-	 *
-	 * @return bool
+	 * @return \WP_Error|bool
 	 * @since 1.0.0
 	 */
     public function rest_permissions_check() {

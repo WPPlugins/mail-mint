@@ -33,9 +33,9 @@ class MintFormTriggers {
 	 * Initialization of WordPress hooks
 	 */
 	public function init() {
-		add_action( 'mrm_after_form_submit', array( $this, 'mrm_after_form_submission' ), 10, 3 );
-		add_action( 'mint_tag_applied', array( $this, 'mrm_after_tag_applied' ), 10, 2 );
-		add_action( 'mint_list_applied', array( $this, 'mrm_after_list_applied' ), 10, 2 );
+		add_action( 'mailmint_after_form_submit', array( $this, 'mrm_after_form_submission' ), 10, 3 );
+		add_action( 'mailmint_tag_applied', array( $this, 'mrm_after_tag_applied' ), 10, 2 );
+		add_action( 'mailmint_list_applied', array( $this, 'mrm_after_list_applied' ), 10, 2 );
 	}
 
 

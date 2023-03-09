@@ -79,7 +79,7 @@ class AddList extends AbstractAutomationAction {
 					if ( isset( $step_data['settings']['list_settings']['lists'] ) ) {
 						$_items = $this->get_items( $step_data['settings']['list_settings']['lists'] );
 
-						ListController::get_instance()->set_lists_to_contact( $_items, $contact_id );
+						ContactGroupModel::set_lists_to_contact( $_items, $contact_id );
 						$payload = array(
 							'automation_id' => $data['automation_id'],
 							'step_id'       => $step_id,
@@ -114,7 +114,7 @@ class AddList extends AbstractAutomationAction {
 						}
 						if ( isset( $step_data['settings']['list_settings']['lists'] ) ) {
 							$_items = $this->get_items( $step_data['settings']['list_settings']['lists'] );
-							ListController::get_instance()->set_lists_to_contact( $_items, $contact_id );
+							ContactGroupModel::set_lists_to_contact( $_items, $contact_id );
 							$payload = array(
 								'automation_id' => $data['automation_id'],
 								'step_id'       => $step_id,

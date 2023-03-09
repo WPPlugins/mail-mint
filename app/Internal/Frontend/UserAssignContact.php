@@ -11,9 +11,9 @@
 
 namespace Mint\MRM\Internal\Admin;
 
-use Mint\MRM\Admin\API\Controllers\ListController;
 use Mint\MRM\Admin\API\Controllers\MessageController;
 use Mint\MRM\Admin\API\Controllers\TagController;
+use Mint\MRM\DataBase\Models\ContactGroupModel;
 use Mint\MRM\DataBase\Models\ContactModel;
 use Mint\MRM\DataStores\ContactData;
 use Mint\Mrm\Internal\Traits\Singleton;
@@ -96,8 +96,8 @@ class UserAssignContact {
 								foreach ( $list_data as $id ) {
 									$ids[] = $id;
 								}
-								TagController::set_tags_to_contact( $ids, $contact_id );
-								ListController::set_lists_to_contact( $ids, $contact_id );
+								ContactGroupModel::set_tags_to_contact( $ids, $contact_id );
+								ContactGroupModel::set_lists_to_contact( $ids, $contact_id );
 							}
 						}
 					}
@@ -170,8 +170,8 @@ class UserAssignContact {
 							foreach ( $group_data as $id ) {
 								$ids[] = $id;
 							}
-							TagController::set_tags_to_contact( $ids, $contact_id );
-							ListController::set_lists_to_contact( $ids, $contact_id );
+							ContactGroupModel::set_tags_to_contact( $ids, $contact_id );
+							ContactGroupModel::set_lists_to_contact( $ids, $contact_id );
 						}
 					}
 				}

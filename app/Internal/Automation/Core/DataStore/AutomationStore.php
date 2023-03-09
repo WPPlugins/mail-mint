@@ -331,9 +331,9 @@ class AutomationModel {
 
 						if ( !empty( $select_query[ $key ]['steps'] ) ) {
 							foreach ( $select_query[ $key ]['steps'] as $step_key => $step ) {
-								if ( 'sendMail' === $step['key'] && isset( $step['settings']['message_data']['body'] ) ) {
-									$select_query[ $key ]['steps'][ $step_key ]['settings']['message_data']['body'] = '';
-								}
+//								if ( 'sendMail' === $step['key'] && isset( $step['settings']['message_data']['body'] ) ) {
+//									$select_query[ $key ]['steps'][ $step_key ]['settings']['message_data']['body'] = '';
+//								}
 								$step_enterance = HelperFunctions::count_total_enterance_in_step( $step['step_id'] );
 								$step_completed = HelperFunctions::count_completed_step( $step['step_id'] );
 								$step_exited    = HelperFunctions::count_exited_step( $step['step_id'] );

@@ -662,7 +662,7 @@ class ContactModel {
 	public static function get_contacts_count() {
 		global $wpdb;
 		$table_name = $wpdb->prefix . ContactSchema::$table_name;
-		return absint( $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM $table_name" ) ) ); // db call ok. ; no-cache ok.
+		return absint( $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(`id`) FROM %1s', $table_name ) ) ); //phpcs:ignore
 	}
 
 
@@ -811,8 +811,8 @@ class ContactModel {
 
 		// Get and merge tags and lists.
 		if ( $contact ) {
-			$contact = TagController::get_tags_to_contact( $contact );
-			$contact = ListController::get_lists_to_contact( $contact );
+			$contact = ContactGroupModel::get_tags_to_contact( $contact );
+			$contact = ContactGroupModel::get_lists_to_contact( $contact );
 
 			if ( isset( $contact[ 'created_at' ] ) ) {
 				$contact[ 'created_at' ] = MrmCommon::date_time_format_with_core( $contact[ 'created_at' ] );

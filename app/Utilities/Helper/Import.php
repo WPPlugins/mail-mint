@@ -154,11 +154,12 @@ class Import {
 		/**
 		 * Get existing contact fields
 		 */
-		$contact_attrs = Constants::$contacts_attrs;
+		$contact_attrs  = Constants::$contacts_attrs;
+		$contacts_attrs = apply_filters( 'mint_contacts_attrs', $contact_attrs );
 
 		return array(
 			'headers' => $headers,
-			'fields'  => $contact_attrs,
+			'fields'  => $contacts_attrs,
 		);
 	}
 

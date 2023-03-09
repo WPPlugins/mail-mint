@@ -29,8 +29,6 @@ use Mint\Mrm\Internal\Traits\Singleton;
  */
 class EmailModel {
 
-	use Singleton;
-
 	/**
 	 * SQL query to create a new email
 	 *
@@ -543,7 +541,8 @@ class EmailModel {
 	 * Get broadcast email id by email hash
 	 *
 	 * @param string $hash Email address hash.
-	 * @return object|array
+	 *
+	 * @return string
 	 *
 	 * @since 1.0.0
 	 */
@@ -551,7 +550,7 @@ class EmailModel {
 		global $wpdb;
 		$email_table  = $wpdb->prefix . EmailSchema::$table_name;
 		$select_query = $wpdb->prepare( "SELECT `id` FROM {$email_table} WHERE email_hash=%s", $hash ); //phpcs:ignore
-		return $wpdb->get_row( $select_query, ARRAY_A ); // db call ok. ; no-cache ok.
+		return $wpdb->get_var( $select_query ); // db call ok. ; no-cache ok.
 	}
 
 
