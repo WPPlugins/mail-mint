@@ -82,6 +82,7 @@ return array(
     'Mint\\MRM\\Admin\\API\\Controllers\\ListController' => $baseDir . '/app/API/Controllers/Admin/ListController.php',
     'Mint\\MRM\\Admin\\API\\Controllers\\MessageController' => $baseDir . '/app/API/Controllers/Admin/MessageController.php',
     'Mint\\MRM\\Admin\\API\\Controllers\\NoteController' => $baseDir . '/app/API/Controllers/Admin/NoteController.php',
+    'Mint\\MRM\\Admin\\API\\Controllers\\OpenAISettingController' => $baseDir . '/app/API/Controllers/Admin/OpenAISettingController.php',
     'Mint\\MRM\\Admin\\API\\Controllers\\OptinSettingController' => $baseDir . '/app/API/Controllers/Admin/OptinSettingController.php',
     'Mint\\MRM\\Admin\\API\\Controllers\\ProductController' => $baseDir . '/app/API/Controllers/Admin/ProductContoller.php',
     'Mint\\MRM\\Admin\\API\\Controllers\\SettingBaseController' => $baseDir . '/app/API/Controllers/Admin/SettingBaseController.php',

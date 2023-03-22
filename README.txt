@@ -1,11 +1,11 @@
 === Effortless Email Marketing Automation for Your Funnels - Mail Mint ===
 Contributors: coderexltd, getwpfunnels, coderexco
 Donate link: https://getwpfunnels.com/
-Tags: email marketing automation, email marketing, email campaigns, marketing funnels, marketing automation, lead form
+Tags: email marketing automation, email marketing, email campaigns, marketing funnels, marketing automation, lead form, email copywriting, chatgpt integration
 Requires at least: 5.8
 Tested up to:  6.1.1
 Requires PHP: 7.4
-Stable tag:  1.0.9
+Stable tag:  1.1.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,13 +27,14 @@ It is specially built for marketers and funnel creators like you to use email ma
 
 [youtube https://youtu.be/Tja09ULY19g]
 
-== ⭐ Just Out: Special Integration With The WPFunnels Visual Canvas ⭐ ==
+== ⭐ Special Integration With The WPFunnels Visual Canvas ⭐ ==
 
 We've just launched an integration for Mail Mint with WPFunnels to let you plan and create email marketing automation for your funnels on the same visual canvas.
 
 This means you can plan & design your sales funnel journey and set up email automation flows on a single visual platform!
 
 <a href="https://getwpfunnels.com/single-visual-canvas-for-funnels-and-email-automation/?utm_source=wordpress&utm_medium=mmdesc&utm_campaign=mmandwpflaunch" target="_blank">Learn all about it here.</a>
+
 
 == Why Use Mail Mint? ==
 Email marketing is still the best way to get more leads and drive more sales. However, when creating marketing funnels, you have to go back and forth between multiple tools to run successful campaigns.
@@ -72,6 +73,7 @@ You will easily be able to import contacts by
 * WordPress users as contacts
 * WooCommerce customers (Pro)
 * Easy Digital Downloads customers (Pro)
+* Mailchimp Contact Import
 
 Or you may choose to add contacts manually.
 
@@ -108,6 +110,14 @@ Other than regular emails, you may also send or schedule email sequences with co
 
 This is especially effective when you want to run lead nurturing campaigns or well-planned promotional campaigns such as lunch campaigns, webinar funnels, lead conversion emails, upsell campaigns, etc.
 
+
+= ⭐  Just Out! ChatGPT - OpenAI Integration [Pro] ⭐ =
+
+Now it will be easier for you to create targeted email campaigns for relevant clients. Your favorite email marketing automation tool Mail Mint is now integrated with ChatGPT - OpenAI to save you time and effort.
+
+ChatGPT - OpenAI with Mail Mint to help you create targeted and engaging email campaigns effortlessly.
+
+Now you can tailor your emails to each subscriber's preferences, ensuring higher engagement rates.
 
 = 👉Ready Automation Recipes =
 
@@ -184,11 +194,12 @@ Mail Mint has direct integration with **WordPress**, **WooCommerce**, and **Easy
 It also has integration with
 1. **Gravity Forms** [Pro]
 2. **Elementor Forms** [Pro]
-3. **JetForms** [Pro]
+3. **JetFormBuilder** [Pro]
 
 So once your potential leads submit data, the information will be added to Mail Mint for you to be able to trigger automation workflows.
 
 This will make it easy for you to start using Mail Mint without any barriers.
+
 
 = 👉 Power Up Your Online Course Management With Tutor LMS =
 Manage your online courses more easily with Tutor LMS and automate the process of following up with your students. Get meaningful automation triggers based on students' actions to save time in course management.
@@ -249,7 +260,7 @@ Check out the amazing features you get with Mail Mint to boost your lead generat
 * Hero block with pre-built layout
 * Content Wrapper
 * Custom Footer
-* Products Suggestion Block (Pro)
+* Product Block (Pro)
 * Recent Posts Block (Pro)
 * Layout & Design Control
 * Save Email As Template
@@ -381,10 +392,11 @@ Check out the amazing features you get with Mail Mint to boost your lead generat
 
 == Upcoming Features ==
 
+* Conditional Nodes in Automation
 * Abandoned Cart Recovery Automation
 * Export Contacts
 * reCaptcha Support
-* Open AI Integration
+* Fluent Forms Integration
 
 == Join Our Facebook Community ==
 
@@ -441,7 +453,7 @@ Mail Mint comes with everything you need to optimize your next marketing funnel 
 - JetForms Integration (Pro)
 - Elementor Forms Integration (Pro)
 - WPFunnels Integration (Pro)
-- TutorLMS Integration (Coming Soon)
+- TutorLMS Integration
 - Webhook
 
 = 3. How is Mail Mint unique? =
@@ -514,6 +526,14 @@ Right now, we have integration with Gravity forms, and we are planning to integr
 10. Visual Automation Workflow
 
 == Changelog ==
+
+= 1.1.0 (2023-03-22) =
+* New: Mailchimp Contact Import
+* New: OpenAI Integration (Pro)
+* Fix: Contact filters were not showing when refreshed
+* Fix: "+Add List" Button loading issue in individual contact
+* Fix: "+Add Tag" Button loading issue in individual contact
+* Enhancement: Default Dashboard Analytics filter changed to "All"
 
 = 1.0.9 (2023-03-09) =
 

@@ -12,6 +12,8 @@
 
 namespace Mint\MRM\DataBase\Models;
 
+use DateInterval;
+use DateTime;
 use Mint\MRM\DataBase\Tables\ContactSchema;
 use Mint\MRM\DataBase\Tables\EmailMetaSchema;
 use Mint\MRM\DataBase\Tables\EmailSchema;
@@ -693,6 +695,43 @@ class EmailModel {
 			if ( !empty( $order_ids ) ) {
 				$revenue_arr = self::get_order_total_for_week( $order_ids );
 			}
+		} elseif ( 'all' === $filter ) {
+			global $wpdb;
+			$contact_table = $wpdb->prefix . ContactSchema::$table_name;
+
+			$first_date = $wpdb->get_row( $wpdb->prepare( 'SELECT created_at FROM %1s LIMIT 1', $contact_table ), ARRAY_A ); //phpcs:ignore
+			$first_date = isset( $first_date['created_at'] ) ? $first_date['created_at'] : '';
+			$prev_date  = new DateTime( $first_date );
+			$curt_date  = new DateTime();
+			$interval   = $prev_date->diff( $curt_date );
+			$days       = $interval->days;
+
+			if ( $days <= 7 ) {
+				$order_ids = self::get_order_ids_for_week( $email_type );
+				if ( !empty( $order_ids ) ) {
+					$revenue_arr = self::get_order_total_for_week( $order_ids );
+				}
+			} elseif ( $days > 7 && $days <= 31 ) {
+				$order_ids = self::get_order_ids_for_month( $email_type );
+				if ( !empty( $order_ids ) ) {
+					$revenue_arr = self::get_order_total_for_month( $order_ids );
+				}
+			} elseif ( $days > 31 && $days <= 365 ) {
+				$order_ids = self::get_order_ids_for_year( $email_type );
+				if ( !empty( $order_ids ) ) {
+					$revenue_arr = self::get_order_total_for_year( $order_ids );
+				}
+			} elseif ( $days > 365 && $days <= 1460 ) {
+				$order_ids = self::get_order_ids_for_quarterly( $first_date, $email_type );
+				if ( !empty( $order_ids ) ) {
+					$revenue_arr = self::get_order_total_for_quarterly( $order_ids, $first_date );
+				}
+			} else {
+				$order_ids = self::get_order_ids_for_all_yearly( $first_date, $email_type );
+				if ( !empty( $order_ids ) ) {
+					$revenue_arr = self::get_order_total_for_all_yearly( $order_ids, $first_date );
+				}
+			}
 		} elseif ( 'monthly' === $filter ) {
 			$order_ids = self::get_order_ids_for_month( $email_type );
 			if ( !empty( $order_ids ) ) {
@@ -792,6 +831,81 @@ class EmailModel {
 
 
 	/**
+	 * Get order total by quarter for the current year and the next 4 years.
+	 *
+	 * @param array  $order_ids The IDs of the orders to calculate the total for.
+	 * @param string $first_date The date of the first order.
+	 * @return array An array of the total order amounts for each quarter, indexed by quarter label.
+	 * @since 1.0.0
+	 */
+	public static function get_order_total_for_quarterly( $order_ids, $first_date ) {
+		global $wpdb;
+
+		$query  = "SELECT CONCAT(YEAR(date_created), ' Q', QUARTER(date_created)) AS label";
+		$query .= ', SUM(total_sales) as order_total ';
+		$query .= "FROM {$wpdb->prefix}wc_order_stats ";
+		$query .= 'WHERE (order_id IN (' . implode( ',', $order_ids ) . ') OR parent_id IN (' . implode( ',', $order_ids ) . ')) ';
+		$query .= "AND status IN ('wc-processing', 'wc-completed', 'wc-refunded', 'wc-on-hold', 'wc-wpfnl-main-order') ";
+		$query .= 'AND date_created >= DATE_SUB(NOW(), INTERVAL 5 YEAR)';
+		$query .= "GROUP BY CONCAT(YEAR(date_created), ' Q', QUARTER(date_created)) ";
+		$query .= "ORDER BY CONCAT(YEAR(date_created), ' Q', QUARTER(date_created)) ASC";
+		$result = $wpdb->get_results( $query, ARRAY_A ); //phpcs:ignore
+		$result = array_column( $result, 'order_total', 'label' );
+
+		$quarters     = array();
+		$current_year = gmdate( 'Y', strtotime( $first_date ) );
+		$count        = 0;
+
+		for ( $year = $current_year; $year < $current_year + 4; $year++ ) {
+			for ( $quarter = 1; $quarter <= 4; $quarter++ ) {
+				$count++;
+				if ( $count > 20 ) {
+					break 2;
+				}
+
+				$label       = $year . ' Q' . $quarter;
+				$subscribers = isset( $result[ $label ] ) ? $result[ $label ] : 0;
+
+				$quarters[ $label ] = $subscribers;
+			}
+		}
+		return array_merge( $quarters, $result );
+	}
+
+	/**
+	 * Get order total by quarter for the current year and the next 4 years.
+	 *
+	 * @param array  $order_ids The IDs of the orders to calculate the total for.
+	 * @param string $first_date The date of the first order.
+	 * @return array An array of the total order amounts for each quarter, indexed by quarter label.
+	 * @since 1.0.0
+	 */
+	public static function get_order_total_for_all_yearly( $order_ids, $first_date ) {
+		global $wpdb;
+
+		$query  = "SELECT DATE_FORMAT(date_created, '%Y') AS label";
+		$query .= ', SUM(total_sales) as order_total ';
+		$query .= "FROM {$wpdb->prefix}wc_order_stats ";
+		$query .= 'WHERE (order_id IN (' . implode( ',', $order_ids ) . ') OR parent_id IN (' . implode( ',', $order_ids ) . ')) ';
+		$query .= "AND status IN ('wc-processing', 'wc-completed', 'wc-refunded', 'wc-on-hold', 'wc-wpfnl-main-order') ";
+		$query .= 'AND date_created BETWEEN DATE_SUB(NOW(), INTERVAL 5 YEAR) AND DATE_ADD(NOW(), INTERVAL 1 YEAR) ';
+		$query .= 'GROUP BY YEAR(date_created) ';
+		$query .= 'ORDER BY YEAR(date_created) ASC';
+
+		$result = $wpdb->get_results( $query, ARRAY_A ); //phpcs:ignore
+		$result = array_column( $result, 'order_total', 'label' );
+
+		$start_year = gmdate( 'Y', strtotime( $first_date ) );
+		$last_year  = $start_year + 5;
+
+		$years = array();
+		for ( $year = $start_year; $year < $last_year; $year++ ) {
+			$years[ $year ] = isset( $result[ $year ] ) ? $result[ $year ] : 0;
+		}
+		return $years;
+	}
+
+	/**
 	 * Prepare order total or revenue for week
 	 *
 	 * @param mixed $order_ids array of all order ids.
@@ -877,11 +991,12 @@ class EmailModel {
 			return self::get_order_ids_for_week( $first, $second );
 		} elseif ( 'monthly' === $filter ) {
 			return self::get_order_ids_for_month( $first, $second );
+		} elseif ( 'all' === $filter ) {
+			return self::get_order_ids_for_all( $first, $second );
 		} else {
 			return self::get_order_ids_for_year( $first, $second );
 		}
 	}
-
 
 	/**
 	 * Return order ids for week
@@ -923,6 +1038,65 @@ class EmailModel {
 		return array();
 	}
 
+	/**
+	 * Return order ids for week
+	 *
+	 * @param mixed $first First email type.
+	 * @param mixed $second Second to filter revenue data.
+	 *
+	 * @return array
+	 * @since 1.0.0
+	 */
+	public static function get_order_ids_for_all( $first = '', $second = '' ) {
+		global $wpdb;
+		$email_table      = $wpdb->prefix . EmailSchema::$table_name;
+		$email_meta_table = $wpdb->prefix . EmailMetaSchema::$table_name;
+		$contact_table    = $wpdb->prefix . ContactSchema::$table_name;
+
+		$first_date = $wpdb->get_row( $wpdb->prepare( 'SELECT created_at FROM %1s LIMIT 1', $contact_table ), ARRAY_A ); //phpcs:ignore
+		$first_date = isset( $first_date['created_at'] ) ? $first_date['created_at'] : '';
+		$prev_date  = new DateTime( $first_date );
+		$curt_date  = new DateTime();
+		$interval   = $prev_date->diff( $curt_date );
+		$days       = $interval->days;
+
+		if ( $days <= 7 ) {
+			return self::get_order_ids_for_week( $first, $second );
+		} elseif ( $days > 7 && $days <= 31 ) {
+			return self::get_order_ids_for_month( $first, $second );
+		} elseif ( $days > 31 && $days <= 365 ) {
+			return self::get_order_ids_for_year( $first, $second );
+		} elseif ( $days > 365 && $days <= 1460 ) {
+			return self::get_order_ids_for_quarterly( $first_date, $first, $second );
+		} else {
+			return self::get_order_ids_for_all_yearly( $first_date, $first, $second );
+		}
+
+		$condition = '';
+
+		if ( empty( $second ) ) {
+			$condition = "AND mint_email_id IN (SELECT id FROM {$email_table} WHERE email_type = '{$first}') ";
+		} else {
+			$condition = "AND mint_email_id IN (SELECT id FROM {$email_table} WHERE email_type = '{$first}' OR email_type = '{$second}') ";
+		}
+
+		$week_start_end = get_weekstartend( current_time( 'mysql' ), get_option( 'start_of_week', 1 ) );
+
+		if ( ! empty( $week_start_end[ 'start' ] ) && ! empty( $week_start_end[ 'end' ] ) ) {
+			$start_of_week = date_i18n( 'Y-m-d', $week_start_end[ 'start' ] );
+			$end_of_week   = date_i18n( 'Y-m-d', $week_start_end[ 'end' ] );
+
+			$query  = 'SELECT meta_value ';
+			$query .= "FROM {$email_meta_table} ";
+			$query .= "WHERE meta_key =  'order_id' ";
+			$query .= $condition;
+			$query .= "AND DATE_FORMAT(created_at, '%Y-%m-%d') >= '{$start_of_week}' ";
+			$query .= "AND DATE_FORMAT(created_at, '%Y-%m-%d') <= '{$end_of_week}' ";
+			return $wpdb->get_col( $query ); //phpcs:ignore
+		}
+
+		return array();
+	}
 
 	/**
 	 * Prepare order ids for month
@@ -954,6 +1128,71 @@ class EmailModel {
 		return $wpdb->get_col( $query ); //phpcs:ignore
 	}
 
+	/**
+	 * Prepare order ids for month
+	 *
+	 * @param mixed $first_date First entry date on contacts table.
+	 * @param mixed $first First email type.
+	 * @param mixed $second Second to filter revenue data.
+	 * @return array
+	 * @since 1.0.0
+	 */
+	public static function get_order_ids_for_quarterly( $first_date, $first = '', $second = '' ) {
+		global $wpdb;
+		$email_table      = $wpdb->prefix . EmailSchema::$table_name;
+		$email_meta_table = $wpdb->prefix . EmailMetaSchema::$table_name;
+
+		$condition = '';
+		$years     = 4;
+		$end_date  = date( 'Y-m-d H:i:s', strtotime( "+{$years} years", strtotime( $first_date ) ) ); //phpcs:ignore
+
+		if ( empty( $second ) ) {
+			$condition = "AND mint_email_id IN (SELECT id FROM {$email_table} WHERE email_type = '{$first}') ";
+		} else {
+			$condition = "AND mint_email_id IN (SELECT id FROM {$email_table} WHERE email_type = '{$first}' OR email_type = '{$second}') ";
+		}
+
+		$query  = 'SELECT meta_value ';
+		$query .= "FROM {$email_meta_table} ";
+		$query .= "WHERE meta_key =  'order_id' ";
+		$query .= $condition;
+		$query .= $wpdb->prepare( 'AND created_at BETWEEN %s AND %s ', $first_date, $end_date );
+
+		return $wpdb->get_col( $query ); //phpcs:ignore
+	}
+
+	/**
+	 * Prepare order ids for month
+	 *
+	 * @param mixed $first_date First entry date on contacts table.
+	 * @param mixed $first First email type.
+	 * @param mixed $second Second to filter revenue data.
+	 * @return array
+	 * @since 1.0.0
+	 */
+	public static function get_order_ids_for_all_yearly( $first_date, $first = '', $second = '' ) {
+		global $wpdb;
+		$email_table      = $wpdb->prefix . EmailSchema::$table_name;
+		$email_meta_table = $wpdb->prefix . EmailMetaSchema::$table_name;
+
+		$condition = '';
+		$years     = 5;
+		$end_date  = date( 'Y-m-d H:i:s', strtotime( "+{$years} years", strtotime( $first_date ) ) ); //phpcs:ignore
+
+		if ( empty( $second ) ) {
+			$condition = "AND mint_email_id IN (SELECT id FROM {$email_table} WHERE email_type = '{$first}') ";
+		} else {
+			$condition = "AND mint_email_id IN (SELECT id FROM {$email_table} WHERE email_type = '{$first}' OR email_type = '{$second}') ";
+		}
+
+		$query  = 'SELECT meta_value ';
+		$query .= "FROM {$email_meta_table} ";
+		$query .= "WHERE meta_key =  'order_id' ";
+		$query .= $condition;
+		$query .= $wpdb->prepare( 'AND created_at BETWEEN %s AND %s ', $first_date, $end_date );
+
+		return $wpdb->get_col( $query ); //phpcs:ignore
+	}
 
 	/**
 	 * Prepare order ids for year

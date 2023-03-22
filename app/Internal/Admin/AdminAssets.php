@@ -240,6 +240,8 @@ class AdminAssets {
 			        'is_mailmint_pro_license_active' => MrmCommon::is_mailmint_pro_license_active(),
 			        'is_edd_active'                  => HelperFunctions::is_edd_active(),
                     'contacts_map_attrs'             => MrmCommon::import_contacts_map_attrs(),
+                    'post_types'                     => MrmCommon::get_all_post_types(),
+                    'open_ai_key'                    => get_option( '_mint_open_ai_key','' ),
                     'is_jetform_active'              => HelperFunctions::is_jetform_active()
 		        )
 	        );
@@ -284,6 +286,8 @@ class AdminAssets {
 			        'is_gform_active'                => HelperFunctions::is_gform_active(),
 			        'get_gforms'                     => HelperFunctions::get_gform_forms(),
 			        'get_mailmint_forms'             => HelperFunctions::get_mailmint_forms(),
+                    'post_types'                     => MrmCommon::get_all_post_types(),
+                    'open_ai_key'                    => get_option( '_mint_open_ai_key','' ),
                     'is_jetform_active'              => HelperFunctions::is_jetform_active(),
                     'get_jetform_forms'              => HelperFunctions::get_jetform_forms()
 		        )

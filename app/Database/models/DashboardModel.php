@@ -12,6 +12,7 @@
 
 namespace Mint\MRM\DataBase\Models;
 
+use DateTime;
 use Mint\MRM\DataBase\Tables\AutomationMetaSchema;
 use Mint\MRM\DataBase\Tables\ContactMetaSchema;
 use Mint\MRM\DataBase\Tables\FormSchema;
@@ -40,14 +41,14 @@ class DashboardModel {
 	/**
 	 * Get top card data
 	 *
-	 * @param string $filter Filter by monthly, weekly, yearly and custom range.
+	 * @param string $filter Filter by all, monthly, weekly, yearly and custom range.
 	 * @param string $start_date Start date for custom range.
 	 * @param string $end_date End date for custom range.
 	 *
 	 * @return array
 	 * @since 1.0.0
 	 */
-	public static function get_top_cards_data( $filter = 'weekly', $start_date = '', $end_date = '' ) {
+	public static function get_top_cards_data( $filter = 'all', $start_date = '', $end_date = '' ) {
 		global $wpdb;
 		$contact_table    = $wpdb->prefix . ContactSchema::$table_name;
 		$form_table       = $wpdb->prefix . FormSchema::$table_name;
@@ -182,6 +183,20 @@ class DashboardModel {
 	}
 
 	/**
+	 * Get where query for all filter
+	 *
+	 * @return string[]
+	 *
+	 * @since 1.0.0
+	 */
+	private static function get_where_query_for_all() {
+		return array(
+			'conditions_1' => '1=1',
+			'conditions_2' => '1=1',
+		);
+	}
+
+	/**
 	 * Get where query for monthly filter
 	 *
 	 * @return string[]
@@ -233,7 +248,7 @@ class DashboardModel {
 				$date_condition = 'YEAR(' . $date_field . ') = YEAR(NOW())';
 				break;
 			default:
-				$date_condition = '';
+				$date_condition = '1=1';
 				break;
 		}
 
@@ -268,6 +283,19 @@ class DashboardModel {
 			$curr_month_pending_contacts      = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM %1s WHERE status=%s AND EXTRACT(YEAR_MONTH FROM created_at) = EXTRACT(YEAR_MONTH FROM now())", array( $contact_table, 'pending' ) ) ); //phpcs:ignore
 			$curr_month_subscribed_contacts   = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM %1s WHERE status=%s AND EXTRACT(YEAR_MONTH FROM created_at) = EXTRACT(YEAR_MONTH FROM now())", array( $contact_table, 'subscribed' ) ) ); //phpcs:ignore
 			$curr_month_unsubscribed_contacts = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM %1s WHERE status=%s AND EXTRACT(YEAR_MONTH FROM created_at) = EXTRACT(YEAR_MONTH FROM now())", array( $contact_table, 'unsubscribed' ) ) ); //phpcs:ignore
+
+			$contact_chart_data = array(
+				'total_subscriber'   => $curr_month_subscribed_contacts,
+				'total_unsubscriber' => $curr_month_unsubscribed_contacts,
+				'total_pending'      => $curr_month_pending_contacts,
+			);
+
+			$contact_chart_data['total_contacts'] = $curr_month_subscribed_contacts + $curr_month_unsubscribed_contacts + $curr_month_pending_contacts;
+			return $contact_chart_data;
+		} elseif ( 'all' === $filter ) {
+			$curr_month_pending_contacts      = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM %1s WHERE status=%s", array( $contact_table, 'pending' ) ) ); //phpcs:ignore
+			$curr_month_subscribed_contacts   = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM %1s WHERE status=%s", array( $contact_table, 'subscribed' ) ) ); //phpcs:ignore
+			$curr_month_unsubscribed_contacts = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM %1s WHERE status=%s", array( $contact_table, 'unsubscribed' ) ) ); //phpcs:ignore
 
 			$contact_chart_data = array(
 				'total_subscriber'   => $curr_month_subscribed_contacts,
@@ -504,6 +532,121 @@ class DashboardModel {
 	}
 
 	/**
+	 * Get subscribers for all filter tag
+	 *
+	 * @return array|\stdClass[]
+	 *
+	 * @since 1.0.0
+	 */
+	public static function get_subscribers_for_all() {
+		global $wpdb;
+		$contact_table = $wpdb->prefix . ContactSchema::$table_name;
+
+		$first_date = $wpdb->get_row( $wpdb->prepare( 'SELECT created_at FROM %1s LIMIT 1', $contact_table ), ARRAY_A ); //phpcs:ignore
+		$first_date = isset( $first_date['created_at'] ) ? $first_date['created_at'] : '';
+		$prev_date  = new DateTime( $first_date );
+		$curt_date  = new DateTime();
+		$interval   = $prev_date->diff( $curt_date );
+		$days       = $interval->days;
+
+		if ( $days <= 7 ) {
+			return self::get_subscribers_for_weekly();
+		} elseif ( $days > 7 && $days <= 31 ) {
+			return self::get_subscribers_for_monthly();
+		} elseif ( $days > 31 && $days <= 365 ) {
+			return self::get_subscribers_for_yearly();
+		} elseif ( $days > 365 && $days <= 1460 ) {
+			return self::get_subscribers_for_quarterly( $first_date );
+		} else {
+			return self::get_subscribers_for_all_yearly( $first_date );
+		}
+	}
+
+	/**
+	 * Retrieves the subscriber growth rate for every quarter from the current year to the next four years.
+	 *
+	 * @param string $first_date First date while data inserted on contacts table.
+	 * @return array An array containing the yearly subscriber growth rate data.
+	 * @since 1.0.0
+	 */
+	public static function get_subscribers_for_quarterly( $first_date ) {
+		global $wpdb;
+		$contact_meta_table = $wpdb->prefix . ContactMetaSchema::$table_name;
+
+		$query  = "SELECT CONCAT(YEAR(created_at), ' Q', QUARTER(created_at)) AS label";
+		$query .= ', COUNT(contact_id) as subscribers ';
+		$query .= 'FROM %1s ';
+		$query .= 'WHERE meta_key = %s ';
+		$query .= 'AND meta_value = %s ';
+		$query .= 'AND created_at >= DATE_SUB(NOW(), INTERVAL 5 YEAR)';
+		$query .= 'GROUP BY YEAR(created_at), QUARTER(created_at) ';
+		$query .= 'ORDER BY YEAR(created_at) ASC, QUARTER(created_at) ASC';
+		$result = $wpdb->get_results( $wpdb->prepare( $query, array( $contact_meta_table, 'status_changed', 'subscribed' ) ), ARRAY_A ); //phpcs:ignore
+		$result = array_column( $result, 'subscribers', 'label' );
+
+		$current_year = gmdate( 'Y', strtotime( $first_date ) );
+
+		$quarters = array();
+		$count    = 0;
+
+		for ( $year = $current_year; $year < $current_year + 4; $year++ ) {
+			for ( $quarter = 1; $quarter <= 4; $quarter++ ) {
+				$count++;
+				if ( $count > 20 ) {
+					break 2;
+				}
+
+				$label       = $year . ' Q' . $quarter;
+				$subscribers = isset( $result[ $label ] ) ? $result[ $label ] : 0;
+
+				$quarters[ $label ] = $subscribers;
+			}
+		}
+
+		return array(
+			'new_subscribers'   => $quarters,
+			'total_subscribers' => self::get_total_subscribers(),
+		);
+	}
+
+	/**
+	 * Retrieves the subscriber growth rate for every year from the current year to the next five years.
+	 *
+	 * @param string $first_date First date while data inserted on contacts table.
+	 * @return array An array containing the yearly subscriber growth rate data.
+	 * @since 1.0.0
+	 */
+	public static function get_subscribers_for_all_yearly( $first_date ) {
+		global $wpdb;
+		$contact_meta_table = $wpdb->prefix . ContactMetaSchema::$table_name;
+
+		$query  = "SELECT DATE_FORMAT(created_at, '%Y') AS label";
+		$query .= ', COUNT(contact_id) as subscribers ';
+		$query .= 'FROM %1s ';
+		$query .= 'WHERE meta_key = %s ';
+		$query .= 'AND meta_value = %s ';
+		$query .= 'AND created_at BETWEEN DATE_SUB(NOW(), INTERVAL 5 YEAR) AND DATE_ADD(NOW(), INTERVAL 1 YEAR) ';
+		$query .= "GROUP BY DATE_FORMAT(created_at, '%Y') ";
+		$query .= "ORDER BY DATE_FORMAT(created_at, '%Y') ASC";
+
+		$result = $wpdb->get_results( $wpdb->prepare( $query, array( $contact_meta_table, 'status_changed', 'subscribed' ) ), ARRAY_A ); //phpcs:ignore
+		$result = array_column( $result, 'subscribers', 'label' );
+
+		$start_year = gmdate( 'Y', strtotime( $first_date ) );
+		$last_year  = $start_year + 5;
+
+		$yearly_data = array();
+		for ( $year = $start_year; $year <= $last_year; $year++ ) {
+			$yearly_data[ $year ] = isset( $result[ $year ] ) ? $result[ $year ] : 0;
+		}
+
+		return array(
+			'new_subscribers'   => $yearly_data,
+			'total_subscribers' => self::get_total_subscribers(),
+		);
+	}
+
+	/**
 	 * Get total subscribers till date
 	 *
 	 * @return string|null
@@ -545,8 +688,9 @@ class DashboardModel {
 		}
 
 		$existing_subscribers = self::prepare_existing_subscribers( $total_subscribers, $labels, $values, $filter );
-		$existing_max         = ! empty( $existing_subscribers[ 'values' ] ) ? max( $existing_subscribers[ 'values' ] ) : 0;
-		$new_max              = ! empty( $values ) ? max( $values ) : 0;
+
+		$existing_max = ! empty( $existing_subscribers[ 'values' ] ) ? max( $existing_subscribers[ 'values' ] ) : 0;
+		$new_max      = ! empty( $values ) ? max( $values ) : 0;
 
 		$max = max( array( $existing_max, $new_max ) );
 
@@ -574,13 +718,37 @@ class DashboardModel {
 	 * @since 1.0.0
 	 */
 	public static function prepare_existing_subscribers( $total_subscribers, $labels, $new_values, $filter ) {
+		global $wpdb;
+		$contact_table        = $wpdb->prefix . ContactSchema::$table_name;
 		$existing_subscribers = array( 'values' => array() );
 		$label                = '';
 
-		if ( 'yearly' === $filter ) {
+		$first_date = $wpdb->get_row( $wpdb->prepare( 'SELECT created_at FROM %1s LIMIT 1', $contact_table ), ARRAY_A ); //phpcs:ignore
+		$first_date = isset( $first_date['created_at'] ) ? $first_date['created_at'] : '';
+		$prev_date  = new DateTime( $first_date );
+		$curt_date  = new DateTime();
+		$interval   = $prev_date->diff( $curt_date );
+		$days       = $interval->days;
+
+		if ( 'yearly' === strtolower( $filter ) ) {
 			$label = date_format( current_datetime(), 'M' );
-		} elseif ( 'monthly' === $filter || 'weekly' === $filter ) {
+		} elseif ( 'monthly' === strtolower( $filter ) || 'weekly' === strtolower( $filter ) ) {
 			$label = date_format( current_datetime(), 'M j' );
+		} else {
+			switch ( true ) {
+				case ( $days <= 7 ):
+					$label = date_format( current_datetime(), 'M j' );
+					break;
+				case ( $days <= 31 ):
+					$label = date_format( current_datetime(), 'M j' );
+					break;
+				case ( $days <= 365 ):
+					$label = date_format( current_datetime(), 'M' );
+					break;
+				default:
+					$label = date_format( current_datetime(), 'M' );
+					break;
+			}
 		}
 
 		$label_index = array_search( $label, $labels, true );

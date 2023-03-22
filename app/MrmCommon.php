@@ -617,19 +617,29 @@ class MrmCommon {
 	 */
 	public static function price_format_with_wc_currency( $price ) {
 		$is_acive = self::is_wc_active();
-		$price    = number_format( (float) ( $price ), 2, '.', '' );
 		$format   = '';
 		if ( $is_acive ) {
-			$currency_pos = get_option( 'woocommerce_currency_pos', 'left' );
+			$symbol             = html_entity_decode( get_woocommerce_currency_symbol() ); //phpcs:ignore
+			$currency_pos       = get_option( 'woocommerce_currency_pos', 'left' );
+			$minor_unit         = wc_get_price_decimals();
+			$decimal_separator  = wc_get_price_decimal_separator();
+			$thousand_separator = wc_get_price_thousand_separator();
 
-			if ( 'left' === $currency_pos ) {
-				$format = get_woocommerce_currency_symbol() . $price;
-			} elseif ( 'right' === $currency_pos ) {
-				$format = $price . get_woocommerce_currency_symbol();
-			} elseif ( 'left_space' === $currency_pos ) {
-				$format = get_woocommerce_currency_symbol() . ' ' . $price;
-			} else {
-				$format = $price . ' ' . get_woocommerce_currency_symbol();
+			$price = number_format( (float) ( $price ), $minor_unit, $decimal_separator, $thousand_separator );
+
+			switch ( $currency_pos ) {
+				case 'left_space':
+					$format = $symbol . ' ' . $price;
+					break;
+				case 'left':
+					$format = $symbol . $price;
+					break;
+				case 'right_space':
+					$format = $price . ' ' . $symbol;
+					break;
+				case 'right':
+					$format = $price . $symbol;
+					break;
 			}
 		}
 		return $format;
@@ -1070,5 +1080,32 @@ class MrmCommon {
 		 */
 		$contact_attrs = Constants::$contacts_attrs;
 		return apply_filters( 'mint_contacts_attrs', $contact_attrs );
+	}
+
+	/**
+	 * Retrieves all post types registered in WordPress, except for "product" and "product_variation" post types.
+	 *
+	 * @return array An array of objects containing the names and labels of allowed post types.
+	 *
+	 * @since 1.0.8
+	 */
+	public static function get_all_post_types() {
+		$args       = array(
+			'public' => true,
+		);
+		$post_types = get_post_types( $args, 'objects' );
+
+		$allowed_post_types = array();
+		foreach ( $post_types as $post_type ) {
+			if ( 'product' !== $post_type->name ) {
+				$single_type          = (object) array(
+					'value' => $post_type->name,
+					'label' => $post_type->label,
+				);
+				$allowed_post_types[] = $single_type;
+			}
+		}
+
+		return $allowed_post_types;
 	}
 }

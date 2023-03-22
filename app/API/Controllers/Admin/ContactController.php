@@ -25,7 +25,6 @@ use Mint\MRM\DataBase\Models\FormModel;
 use Mint\MRM\Internal\Constants as InternalConstants;
 use Mint\MRM\Utilites\Helper\Contact;
 use Mint\MRM\Utilites\Helper\Import;
-use MailchimpMarketing;
 
 /**
  * This is the main class that controls the contacts feature. Its responsibilities are:
@@ -214,7 +213,7 @@ class ContactController extends AdminBaseController {
 				$wc_data = apply_filters( 'mail_mint_contact_woocommerce_purchase_reports', $contact['email'] );
 			
 				$contact ['total_orders'] = isset( $wc_data['total_orders'] ) ? $wc_data['total_orders'] : '';
-				$contact ['total_spent']  = isset( $wc_data['total_spent'] ) ? $wc_data['total_spent'] : '';
+				$contact ['total_spent']  = isset( $wc_data['total_spent'] ) ? MrmCommon::price_format_with_wc_currency( $wc_data['total_spent'] ) : '';
 			}
 			return $this->get_success_response( 'Query Successfull', 200, $contact );
 		}
@@ -644,74 +643,57 @@ class ContactController extends AdminBaseController {
 	 * @since 1.0.0
 	 */
 	public function get_all_mailchimp_members_of_list ( WP_REST_Request $request ){
-		try {
-			// Get parameters.
-			$params    = MrmCommon::get_api_params_values( $request );
+		// Get parameters.
+        $params    = MrmCommon::get_api_params_values( $request );
 
-			$list_id = isset( $params['list_id'] ) ? $params[ 'list_id' ] : '';
-			$key     = isset( $params['key'] ) ? $params['key'] : '';
+        $list_id = isset( $params['list_id'] ) ? $params[ 'list_id' ] : '';
+        $key     = isset( $params['key'] ) ? $params['key'] : '';
 
-			$key_server = $this->get_all_list_mailchimp_api_key_parser ( $key )['key_server'];
+        $all_contacts = [];
+        $batch_size   = 100;
 
-			$ch = curl_init();
+        // Define a recursive function to fetch the members in batches.
+        $fetch_members = function ( $offset ) use ( &$fetch_members, $key, $list_id, $batch_size, &$all_contacts ) {
+            $response = Import::get_mailchimp_response( $key, "lists/{$list_id}/members", $offset );
 
-			curl_setopt($ch, CURLOPT_URL, 'https://'.$key_server.'.api.mailchimp.com/3.0/lists/'. $list_id .'/members?count=1&offset=0' );
-			curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-			curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'GET');
+            // Add the members to the array.
+            array_push( $all_contacts, ...$response->members );
 
-			$headers = array();
-			$headers[] = 'Authorization: apikey ' . $key;
-			curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
+            // If there are more members to fetch, call the function again with an updated offset.
+            if ( $response->total_items > ( $offset + $batch_size ) ) {
+                $fetch_members( $offset + $batch_size );
+            }
+        };
 
-			$temp_members = curl_exec($ch);
-			if (curl_errno($ch)) {
-				return 'Error:' . curl_error($ch);
-			}
-			
-			$result = json_decode($temp_members);
+        // Call the recursive function with an initial offset of 0.
+        $fetch_members( 0 );
 
-			$total_items = $result->total_items;
+        $total_contacts = count($all_contacts);
 
-			$all_contacts = [];
+        $headers      = [];
+        $response     = Import::get_mailchimp_response( $key, "lists/{$list_id}/merge-fields" );
+        $merge_fields = $response->merge_fields;
 
-			$per_batch = 5000;
-			$total_iteration = ceil( $total_items/$per_batch );
-			$count = $per_batch;
-			$offset = 0;
+        array_walk($merge_fields, function($merge_field) use (&$headers) {
+            $headers[] = $merge_field->tag;
+        });
 
-			for ($batch = 0; $batch < $total_iteration ; $batch++){
-				$offset = $per_batch * $batch;
-				curl_setopt($ch, CURLOPT_URL, 'https://'.$key_server.'.api.mailchimp.com/3.0/lists/'. $list_id .'/members?count=' .$count. '&offset='. $offset .'' );
-				curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-				curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'GET');
-
-				$headers = array();
-				$headers[] = 'Authorization: apikey ' . $key;
-				curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
-
-				$members = curl_exec($ch);
-				if (curl_errno($ch)) {
-					return 'Error:' . curl_error($ch);
-				}
-
-				$members_json = json_decode($members);
-				$all_contacts = array_merge( $all_contacts, $members_json->members );
-			}
-			curl_close ($ch);
-
-			$import_size = 500;
-			$total_contacts = count($all_contacts);
-			$total_batch = ceil( $total_contacts/$import_size );
-
-			return array (
-				'all_data'    => $all_contacts,
-				'total'       => $total_contacts,
-				'total_batch' => $total_batch,
-				'per_batch'   => $import_size
-			);
-		} catch ( Exception $e ) {
-			return $this->get_error_response( __( 'List retrieve failed', 'mrm' ), 400 );
-		}
+        return array (
+            'all_data'    => $all_contacts,
+            'total'       => count($all_contacts),
+            'total_batch' => ceil( $total_contacts / $batch_size ),
+            'per_batch'   => $batch_size,
+            'headers'     => array_merge( array( 
+                                'email_address',
+                                'addr1',
+                                'addr2',
+                                'city',
+                                'state', 
+                                'zip',
+                                'country') ,
+                                $headers
+                            )
+        );
 	}
 
 	/**
@@ -723,93 +705,32 @@ class ContactController extends AdminBaseController {
 	 * @since 1.0.0
 	 */
 	public function import_contacts_mailchimp_get_attrs( WP_REST_Request $request ) {
-		try {
-			// Get parameters.
-			$params    = MrmCommon::get_api_params_values( $request );
-			$key       = isset( $params['key'] ) ? $params['key'] : '';
+		// Get parameters.
+        $key = isset( MrmCommon::get_api_params_values( $request )['key'] ) ? MrmCommon::get_api_params_values( $request )['key'] : '';
 
-			if ( empty ( $key ) || is_wp_error($this->get_all_list_mailchimp_api_key_parser ( $key )) ){
-				return $this->get_success_response( __( 'Invalid MailChimp API key supplied.', 'mrm' ), 401 );
-			}
+        $response = Import::get_mailchimp_response( $key, 'lists' );
+        
+        if( property_exists($response, 'status') && 401 == $response->status ){
+            return $this->get_success_response( __( $response->detail , 'mrm' ), 401 );
+        }
+        $lists = isset ( $response ) ? $response->lists : '';
 
-			$response = $this->get_all_list_mailchimp_api_key_parser ( $key )['response'];
+        $lists_arr = [];
+        array_walk($lists, function($list) use (&$lists_arr) {
+            $lists_arr[] = ['name' => $list->name, 'id' => $list->id];
+        });
 
-			$mailchimp_lists = isset ( $response ) ? $response->lists : '';
-
-			$mailchimp_lists_data = [];
-
-			foreach ( $mailchimp_lists as $mailchimp_list ){
-				array_push( $mailchimp_lists_data, array( 'name' => $mailchimp_list->name, 'id' => $mailchimp_list->id ) );
-			}
-
-           $contact_attrs  = Constants::$contacts_attrs;
-           $contacts_attrs = apply_filters( 'mint_contacts_attrs', $contact_attrs );
-			
-			return $this->get_success_response(
-				__( 'List retrieved successfully', 'mrm' ),
-				200,
-				array(
-					'mailchimp_lists' => $mailchimp_lists_data,
-					'headers'         => array( 'email_address',
-												'FNAME',
-												'LNAME',
-												'addr1',
-												'addr2',
-												'city',
-												'state', 
-												'zip',
-												'country', 
-												'PHONE', 
-												'BIRTHDAY' ),
-					'fields'          => $contacts_attrs,
-				)
-			);
-
-		} catch ( Exception $e ) {
-			return $this->get_error_response( __( 'List retrieve failed', 'mrm' ), 400 );
-		}
-	}
-
-    	/**
-	 * Parse api key from user and send the lists, headers, fields to the user
-	 *
-	 * @param string $key Mailchimp API key.
-	 * @throws Exception    $e Throws an exception if the action could not be saved.
-	 * @return array
-	 * @since 1.0.0
-	 */
-	public function get_all_list_mailchimp_api_key_parser( $key ) {
-		try {
-			$key       = isset( $key ) ? $key : '';
-			$mailchimp = new MailchimpMarketing\ApiClient();
-
-			if ( empty( $key ) ) {
-				throw new Exception( 'Please send the api key in order to proceed' );
-			}
-			$key_array = explode( '-', $key );
-			if ( count( $key_array ) > 1 ) {
-				$key_server = $key_array[1];
-			} else {
-				throw new Exception( 'Cannot figure out the server from the api key.' );
-			}
-			$mailchimp->setConfig(
-				array(
-					'apiKey' => $key,
-					'server' => $key_server,
-				)
-			);
-
-			$response = $mailchimp->lists->getAllLists();
-
-			return array (
-				'response'   => $response,
-				'key'        => $key,
-				'key_server' => $key_server
-			);
-
-		} catch ( Exception $e ) {
-			return $this->get_error_response( __( 'Key parsed has been failed', 'mrm' ), 400 );
-		}
+        $contacts_attrs = apply_filters( 'mint_contacts_attrs', Constants::$contacts_attrs );
+        
+        return $this->get_success_response(
+            __( 'List retrieved successfully', 'mrm' ),
+            200,
+            array(
+                'mailchimp_lists' => $lists_arr,
+                'headers'         => array(),
+                'fields'          => $contacts_attrs,
+            )
+        );
 	}
 
 	/**

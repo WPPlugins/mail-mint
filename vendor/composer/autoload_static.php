@@ -106,6 +106,7 @@ class ComposerStaticInit4d1bfbaa0bd46b2ca7686f3f3dfcdc91
         'Mint\\MRM\\Admin\\API\\Controllers\\ListController' => __DIR__ . '/../..' . '/app/API/Controllers/Admin/ListController.php',
         'Mint\\MRM\\Admin\\API\\Controllers\\MessageController' => __DIR__ . '/../..' . '/app/API/Controllers/Admin/MessageController.php',
         'Mint\\MRM\\Admin\\API\\Controllers\\NoteController' => __DIR__ . '/../..' . '/app/API/Controllers/Admin/NoteController.php',
+        'Mint\\MRM\\Admin\\API\\Controllers\\OpenAISettingController' => __DIR__ . '/../..' . '/app/API/Controllers/Admin/OpenAISettingController.php',
         'Mint\\MRM\\Admin\\API\\Controllers\\OptinSettingController' => __DIR__ . '/../..' . '/app/API/Controllers/Admin/OptinSettingController.php',
         'Mint\\MRM\\Admin\\API\\Controllers\\ProductController' => __DIR__ . '/../..' . '/app/API/Controllers/Admin/ProductContoller.php',
         'Mint\\MRM\\Admin\\API\\Controllers\\SettingBaseController' => __DIR__ . '/../..' . '/app/API/Controllers/Admin/SettingBaseController.php',

@@ -16,6 +16,7 @@ use EDD\Database\Queries\Customer;
 use EDD_Customer;
 use Exception;
 use Mint\MRM\Constants;
+use stdClass;
 
 /**
  * Import class
@@ -410,6 +411,64 @@ class Import {
 			'offset'      => $offset,
 			'per_batch'   => $per_batch,
 		);
+	}
+
+	/**
+	 * Preapre the response based on the Mailchimp API endpoint
+	 *
+	 * @param string $api_key Mailchimp API key.
+	 * @param string $endpoint Mailchimp API endpoint.
+	 * @param int    $offset Mailchimp API endpoint offset size.
+	 *
+	 * @return object
+	 * @since 1.0.9
+	 */
+	public static function get_mailchimp_response( string $api_key, string $endpoint, int $offset = 0 ) {
+		$key   = ( preg_match( '/[a-zA-Z0-9]{32}-[a-zA-Z0-9]{2,4}$/', $api_key ) ) ? $api_key : false;
+		$error = new stdClass();
+		if ( empty( $key ) ) {
+			$error->status = 401;
+			$error->detail = 'Your API key may be invalid, or you\'ve attempted to access the wrong datacenter.';
+			return $error;
+		}
+
+		$key_array = explode( '-', $key );
+
+		if ( count( $key_array ) > 1 ) {
+			$key_server = $key_array[1];
+		} else {
+			$error->status = 401;
+			$error->detail = 'Your API key may be invalid, or you\'ve attempted to access the wrong datacenter.';
+			return $error;
+		}
+
+		$url = sprintf( 'https://user:%s@%s.api.mailchimp.com/3.0/', $key, $key_server );
+
+		$url .= $endpoint . '?' . http_build_query(
+			array(
+				'count'  => 100,
+				'offset' => $offset,
+			)
+		);
+
+		$args = array(
+			'headers' => array(
+				'Content-Type' => 'application/json',
+				'X-Api-Key'    => 'apikey12345',
+			),
+		);
+
+		$response = wp_remote_get(
+			esc_url_raw( $url ),
+			$args
+		);
+		if ( ( !is_wp_error( $response ) ) && ( 200 === wp_remote_retrieve_response_code( $response ) ) ) {
+				return json_decode( $response['body'] );
+		}
+
+		$error->status = 401;
+		$error->detail = 'Your API key may be invalid, or you\'ve attempted to access the wrong datacenter.';
+		return $error;
 	}
 
 }

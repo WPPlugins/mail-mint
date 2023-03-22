@@ -48,18 +48,15 @@ class DashboardController {
 	public function get_reports( WP_REST_Request $request ) {
 		// Get query params from the API.
 		$params     = MrmCommon::get_api_params_values( $request );
-		$filter     = ! empty( $params[ 'filter' ] ) ? $params[ 'filter' ] : 'weekly';
+		$filter     = ! empty( $params[ 'filter' ] ) ? $params[ 'filter' ] : 'all';
 		$start_date = ! empty( $params[ 'start_date' ] ) ? $params[ 'start_date' ] : gmdate( 'Y-m-d' );
 		$end_date   = ! empty( $params[ 'end_date' ] ) ? $params[ 'end_date' ] : gmdate( 'Y-m-d' );
 
 		$top_cards_data = DashboardModel::get_top_cards_data( $filter, $start_date, $end_date );
 		$campaign       = DashboardModel::get_email_campaign_data( $filter, $start_date, $end_date );
 		$subscribers    = !MrmCommon::is_wc_active() ? DashboardModel::get_subscribers_report( $filter ) : array();
-		$revenue        = !MrmCommon::is_wc_active() ? DashboardModel::get_revenue_reports( $filter ) : array();
+		$revenue        = MrmCommon::is_wc_active() ? DashboardModel::get_revenue_reports( $filter ) : array();
 		$contact        = DashboardModel::get_contact_chart_data( $filter );
-
-		// get campaign analytics
-//        $campaign_analytics_data = DashboardModel::get_campaign_analytics_data();
 
 		$contact[ 'success' ] = true;
 
@@ -69,7 +66,6 @@ class DashboardController {
 			'form_data'       => !empty( $top_cards_data[ 'form_data' ] ) ? $top_cards_data[ 'form_data' ] : array(),
 			'automation_data' => !empty( $top_cards_data[ 'automation_data' ] ) ? $top_cards_data[ 'automation_data' ] : array(),
 		);
-
 
 		$response = [
 			'success' => true,

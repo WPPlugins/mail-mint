@@ -13,6 +13,7 @@ namespace Mint\MRM\Admin\API\Routes;
 
 use Mint\MRM\Admin\API\Controllers\ComplianceSettingController;
 use Mint\MRM\Admin\API\Controllers\GeneralSettingController;
+use Mint\MRM\Admin\API\Controllers\OpenAISettingController;
 use Mint\MRM\Admin\API\Controllers\WCSettingController;
 use Mint\MRM\Admin\API\Controllers\BusinessBasicSettingController;
 use Mint\MRM\Admin\API\Controllers\BusinessSocialSettingController;
@@ -108,6 +109,14 @@ class SettingRoute {
 	 * @since 1.0.0
 	 */
 	protected $compliance_controller;
+
+	/**
+	 * SMTPSettingController class instance variable
+	 *
+	 * @var object
+	 * @since 1.0.0
+	 */
+	protected $openai_controller;
 
 
 	/**
@@ -371,6 +380,39 @@ class SettingRoute {
                     ),
                     'permission_callback' => array(
                         $this->compliance_controller,
+                        'rest_permissions_check',
+                    ),
+                ),
+            )
+        );
+
+        // Open AI APi Setting
+        $this->openai_controller = OpenAISettingController::get_instance();
+
+        // API routes for compliance settings.
+        register_rest_route(
+            $this->namespace,
+            '/' . $this->rest_base . '/open-ai-key',
+            array(
+                array(
+                    'methods'             => \WP_REST_Server::CREATABLE,
+                    'callback'            => array(
+                        $this->openai_controller,
+                        'create_or_update',
+                    ),
+                    'permission_callback' => array(
+                        $this->openai_controller,
+                        'rest_permissions_check',
+                    ),
+                ),
+                array(
+                    'methods'             => \WP_REST_Server::READABLE,
+                    'callback'            => array(
+                        $this->openai_controller,
+                        'get',
+                    ),
+                    'permission_callback' => array(
+                        $this->openai_controller,
                         'rest_permissions_check',
                     ),
                 ),
