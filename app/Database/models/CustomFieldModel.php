@@ -226,4 +226,18 @@ class CustomFieldModel {
 		return $select_result;
 	}
 
+	/**
+	 * Run SQL query to map custom fields with segmentation
+	 *
+	 * @return array
+	 * @since 1.0.8
+	 */
+	public static function get_custom_fields_to_segment() {
+		global $wpdb;
+		$fields_table = $wpdb->prefix . CustomFieldSchema::$table_name;
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		return $wpdb->get_results( $wpdb->prepare( 'SELECT title as label, slug as value, type, meta FROM %1s ', $fields_table ), ARRAY_A ); //phpcs:ignore
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+	}
+
 }

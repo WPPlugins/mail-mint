@@ -5,7 +5,7 @@ Tags: email marketing automation, email marketing, email campaigns, marketing fu
 Requires at least: 5.8
 Tested up to:  6.1.1
 Requires PHP: 7.4
-Stable tag:  1.1.0
+Stable tag:  1.1.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -320,6 +320,7 @@ Check out the amazing features you get with Mail Mint to boost your lead generat
 * WordPress Trigger: User Login
 * WooCommerce Trigger: First Order In Store (Pro)
 * WooCommerce Trigger: New Order Placed (Pro)
+* Woocommerce Trigger - Specific Product Purchased (Pro)
 * WooCommerce Trigger: Target Order Status (Pro)
 * WooCommerce Trigger: Order Failed (Pro)
 * Gravity Forms Trigger: Form Submitted (Pro)
@@ -526,6 +527,13 @@ Right now, we have integration with Gravity forms, and we are planning to integr
 10. Visual Automation Workflow
 
 == Changelog ==
+
+= 1.1.1 (2023-03-28) =
+* New: Custom Field In Dynamic Segmentation (Pro)
+* New: Automation Editor Zoom In/Out Functionality
+* New: Woocommerce Trigger - Specific Product Purchased (Pro)
+* Fix: Removed the Image tag shown in the Email
+* Fix: Compatibility issue with WPFunnels (Pro)
 
 = 1.1.0 (2023-03-22) =
 * New: Mailchimp Contact Import

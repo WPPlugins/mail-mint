@@ -119,7 +119,7 @@ class SendMail extends AbstractAutomationAction {
 					),
 					$domain_link . '/wp-json/mrm/v1/analytics/'
 				);
-				$image_url          = "<img src= $track_url />";
+				$image_url          = "<img width='1' height='1' src= $track_url />";
 				$email_data['body'] = $email_data['body'] . $image_url;
 				$email_data['body'] = Helper::replace_url( $email_data['body'], $rand_hash );
 				$email_data['body'] = Helper::replace_placeholder( $business_settings, $email_data['body'], $email_data['receiver_email'], $rand_hash );

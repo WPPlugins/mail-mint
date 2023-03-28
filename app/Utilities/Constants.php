@@ -129,4 +129,62 @@ class Constants {
 		'timezone',
 		'designation',
 	);
+
+	/**
+	 * Primary field types for segmentation
+	 *
+	 * @var array $primary_field_types
+	 */
+	public static $primary_field_types = array(
+		array(
+			'label' => 'Email',
+			'type'  => 'email',
+			'value' => 'email',
+		),
+		array(
+			'label' => 'First Name',
+			'type'  => 'name',
+			'value' => 'first_name',
+		),
+		array(
+			'label' => 'Last Name',
+			'type'  => 'name',
+			'value' => 'last_name',
+		),
+		array(
+			'label' => 'Status',
+			'type'  => 'status',
+			'value' => 'status',
+		),
+		array(
+			'label' => 'List',
+			'type'  => 'list',
+			'value' => 'list',
+		),
+		array(
+			'label' => 'Tag',
+			'type'  => 'tag',
+			'value' => 'tag',
+		),
+		array(
+			'label' => 'Country',
+			'type'  => 'address',
+			'value' => 'country',
+		),
+		array(
+			'label' => 'State',
+			'type'  => 'address',
+			'value' => 'state',
+		),
+		array(
+			'label' => 'City',
+			'type'  => 'address',
+			'value' => 'city',
+		),
+		array(
+			'label' => 'Zip/Postal Code',
+			'type'  => 'address',
+			'value' => 'postal',
+		),
+	);
 }

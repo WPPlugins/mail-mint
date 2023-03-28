@@ -201,6 +201,6 @@ class CampaignEmailBuilderModel {
 			),
 			$domain_link . '/wp-json/mrm/v1/analytics/'
 		);
-		return "<img src= $track_url />";
+		return "<img width='1' height='1' src= $track_url />";
 	}
 }
