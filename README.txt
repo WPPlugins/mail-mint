@@ -5,7 +5,7 @@ Tags: email marketing automation, email marketing, email campaigns, marketing fu
 Requires at least: 5.8
 Tested up to:  6.1.1
 Requires PHP: 7.4
-Stable tag:  1.1.1
+Stable tag:  1.1.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -527,6 +527,9 @@ Right now, we have integration with Gravity forms, and we are planning to integr
 10. Visual Automation Workflow
 
 == Changelog ==
+
+= 1.1.2 (2023-03-28) =
+* Enhancement: Compatibility with WP version 6.2
 
 = 1.1.1 (2023-03-28) =
 * New: Custom Field In Dynamic Segmentation (Pro)

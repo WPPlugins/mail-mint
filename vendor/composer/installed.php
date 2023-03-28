@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => 'coderex/code-rex-crm',
-        'pretty_version' => 'dev-develop',
-        'version' => 'dev-develop',
-        'reference' => '803b0a4693090a3a75857cf7ac6ecf41af963956',
+        'pretty_version' => 'dev-master',
+        'version' => 'dev-master',
+        'reference' => '4ba638d5260dfeb49c35739e58bb43ac06f8f811',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -20,9 +20,9 @@
             'dev_requirement' => false,
         ),
         'coderex/code-rex-crm' => array(
-            'pretty_version' => 'dev-develop',
-            'version' => 'dev-develop',
-            'reference' => '803b0a4693090a3a75857cf7ac6ecf41af963956',
+            'pretty_version' => 'dev-master',
+            'version' => 'dev-master',
+            'reference' => '4ba638d5260dfeb49c35739e58bb43ac06f8f811',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
