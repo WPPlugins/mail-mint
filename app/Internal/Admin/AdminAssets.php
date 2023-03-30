@@ -194,6 +194,8 @@ class AdminAssets {
 		    'logo_url'      => '',
 	    );
 
+        $recaptcha_default = MrmCommon::recaptcha_default_configuration();
+
         if ( 'toplevel_page_mrm-admin' === $hook ) {
 
             // Broadcasts.
@@ -242,7 +244,8 @@ class AdminAssets {
                     'contacts_map_attrs'             => MrmCommon::import_contacts_map_attrs(),
                     'post_types'                     => MrmCommon::get_all_post_types(),
                     'open_ai_key'                    => get_option( '_mint_open_ai_key','' ),
-                    'is_jetform_active'              => HelperFunctions::is_jetform_active()
+                    'is_jetform_active'              => HelperFunctions::is_jetform_active(),
+                    'recaptcha_settings'             => get_option( '_mint_recaptcha_settings', $recaptcha_default ),
 		        )
 	        );
         }

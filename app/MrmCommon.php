@@ -297,6 +297,73 @@ class MrmCommon {
 
 
 	/**
+	 * Function used to prepare reCAPTCHA default configuration
+	 *
+	 * @return array
+	 * @since 1.0.0
+	 */
+	public static function recaptcha_default_configuration() {
+		return array(
+			'enable'       => false,
+			'v3_invisible' => array(
+				'site_key'   => '',
+				'secret_key' => '',
+			),
+			'v2_visible'   => array(
+				'site_key'   => '',
+				'secret_key' => '',
+			),
+			'api_version'  => 'v2_visible',
+		);
+	}
+
+	/**
+	 * Verify reCaptcha response.
+	 *
+	 * @param string $token response from the user.
+	 *
+	 * @return bool
+	 * @since 1.1.0
+	 */
+	public static function get_recaptcha_response( $token ) {
+		$verify_url = 'https://www.google.com/recaptcha/api/siteverify';
+
+		$settings = get_option( '_mint_recaptcha_settings' );
+		$version  = isset( $settings['api_version'] ) ? $settings['api_version'] : '';
+		$version  = isset( $settings['api_version'] ) ? $settings['api_version'] : '';
+
+		$v3_secret_key = isset( $settings['v3_invisible']['secret_key'] ) ? $settings['v3_invisible']['secret_key'] : array();
+		$v2_secret_key = isset( $settings['v2_visible']['secret_key'] ) ? $settings['v2_visible']['secret_key'] : array();
+
+		$response = wp_remote_post(
+			$verify_url,
+			array(
+				'method' => 'POST',
+				'body'   => array(
+					'secret'   => 'v3_invisible' === $version ? $v3_secret_key : $v2_secret_key,
+					'response' => $token,
+				),
+			)
+		);
+
+		$is_valid = false;
+
+		if ( ! is_wp_error( $response ) ) {
+			$result = json_decode( wp_remote_retrieve_body( $response ) );
+			if ( 'v3_invisible' === $version && $result->success ) {
+				$score       = $result->score;
+				$check_score = apply_filters( 'mail_mint_recaptcha_v3_ref_score', 0.5 );
+				$is_valid    = $score >= $check_score;
+			} else {
+				$is_valid = $result->success;
+			}
+		}
+
+		return $is_valid;
+	}
+
+
+	/**
 	 * Function used to prepare business settings default configuration
 	 *
 	 * @return array
@@ -825,6 +892,9 @@ class MrmCommon {
 			),
 			'option' => array(
 				'value' => true,
+			),
+			'script' => array(
+				'src' => array(),
 			),
 		);
 

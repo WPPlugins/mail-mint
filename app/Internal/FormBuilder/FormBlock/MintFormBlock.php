@@ -218,12 +218,23 @@ class MintFormBlock {
 
 			$block_html .= render_block( $block );
 		}
+		$settings           = get_option( '_mint_recaptcha_settings' );
+		$recaptch_is_enable = isset( $settings['enable'] ) ? $settings['enable'] : false;
+		$version            = isset( $settings['api_version'] ) ? $settings['api_version'] : '';
+		$v3_site_key        = isset( $settings['v3_invisible']['site_key'] ) ? $settings['v3_invisible']['site_key'] : array();
+		$recapcha_js        = '';
+		$hidden_recaptcha   = '';
+		if ( 'v3_invisible' === $version && $recaptch_is_enable ) {
+			$recapcha_js      = '<script src="https://www.google.com/recaptcha/api.js?render=' . $v3_site_key . '"></script>'; //phpcs:ignore
+			$hidden_recaptcha = '<input type="hidden" id="g-recaptcha-response" name="g-recaptcha-response"/>';
+		}
 		if ( 0 === $form_id ) {
 			$html = '<div class="mintmrm">
                         <p>No form added</p>
                     </div>';
 		} else {
 			if ( $show ) {
+				$html .= $recapcha_js;
 				$html .= '<div class="mintmrm">
             <div id="mrm-' . $form_placement . '" class="mrm-form-wrapper mrm-' . $form_animation . ' mrm-' . $form_placement . '">
                 <div class="mrm-form-wrapper-inner ' . $class . '">';
@@ -237,9 +248,20 @@ class MintFormBlock {
                     <div class="mrm-form-overflow">
                         <form method="post" id="mrm-form">';
 				$html .= '<input type="hidden" name="form_id" value="' . $attributes['form_id'] . '" />';
+				$html .= $hidden_recaptcha;
 				$html .= $block_html;
-				$html .= '</form>
-                        </div>
+				$html .= '</form>';
+				if ( 'v3_invisible' === $version && $recaptch_is_enable ) {
+					$html .= '<script>
+                                grecaptcha.ready(function() {
+                                    grecaptcha.execute("' . $v3_site_key . '", {action: "homepage"}).then(function(token) {
+                                        document.getElementById("g-recaptcha-response").value = token;
+                                    });
+                                });
+                            </script>';
+				}
+				$html .='</div>
+                   
                     </div>
                 </div>
     

@@ -844,4 +844,10 @@
   display: none !important;
 }
 
+.mintmrm .mrm-form-wrapper .g-recaptcha {
+  transform:scale(0.77);
+  transform-origin:0 0;
+  margin-top : 12px;
+}
+
 /*# sourceMappingURL=frontend.css.map */

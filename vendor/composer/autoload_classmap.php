@@ -90,6 +90,7 @@ return array(
     'Mint\\MRM\\Admin\\API\\Controllers\\WCSettingController' => $baseDir . '/app/API/Controllers/Admin/WCSettingController.php',
     'Mint\\MRM\\Admin\\API\\Controllers\\WPController' => $baseDir . '/app/API/Controllers/Admin/WPController.php',
     'Mint\\MRM\\Admin\\API\\Controllers\\WorkflowController' => $baseDir . '/app/API/Controllers/Admin/WorkflowController.php',
+    'Mint\\MRM\\Admin\\API\\Controllers\\reCaptchaSettingController' => $baseDir . '/app/API/Controllers/Admin/reCaptchaSettingController.php',
     'Mint\\MRM\\Admin\\API\\Routes\\AdminRoute' => $baseDir . '/app/API/Routes/Admin/AdminRoute.php',
     'Mint\\MRM\\Admin\\API\\Routes\\AnalyticsRoute' => $baseDir . '/app/API/Routes/Admin/AnalyticsRoute.php',
     'Mint\\MRM\\Admin\\API\\Routes\\AutomationJobRoute' => $baseDir . '/app/Internal/Automation/Core/API/Routes/AutomationJobRoute.php',

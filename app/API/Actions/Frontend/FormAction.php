@@ -46,7 +46,6 @@ class FormAction implements Action {
 
 		$form_data                = array();
 		$form_data['meta_fields'] = array();
-
 		if ( $post_data ) {
 			foreach ( $post_data as $key => $value ) {
 				if ( 'email' === $key ) {
@@ -66,6 +65,30 @@ class FormAction implements Action {
 
 		if ( !$form_id ) {
 			return $response;
+		}
+		/**
+		 * Recaptch Add.
+		 */
+		$recaptcha_settings = get_option( '_mint_recaptcha_settings' );
+		$recaptch_is_enable = isset( $recaptcha_settings['enable'] ) ? $recaptcha_settings['enable'] : false;
+		if ( $recaptch_is_enable ) {
+			if ( isset( $post_data['g-recaptcha-response'] ) && empty( $post_data['g-recaptcha-response'] ) ) {
+				$response = array(
+					'status'  => 'failed',
+					'message' => 'ReCaptcha is require',
+				);
+				return $response;
+			} else {
+				$token              = isset( $post_data['g-recaptcha-response'] ) ? $post_data['g-recaptcha-response'] : '';
+				$recapthca_response = MrmCommon::get_recaptcha_response( $token );
+				if ( !$recapthca_response ) {
+					$response = array(
+						'status'  => 'failed',
+						'message' => 'ReCaptcha is not valid',
+					);
+					return $response;
+				}
+			}
 		}
 
 		$form_email = isset( $form_data['email'] ) ? $form_data['email'] : '';

@@ -12,6 +12,7 @@
 namespace Mint\MRM\Internal\Admin;
 
 use Mint\Mrm\Internal\Traits\Singleton;
+use MRM\Common\MrmCommon;
 
 /**
  * [Manages plugin's frontend assets]
@@ -43,6 +44,7 @@ class FrontendAssets {
 	 * @since 1.0.0
 	 */
 	public function enqueue_scripts( $hook ) {
+		$recaptcha_default = MrmCommon::recaptcha_default_configuration();
 		wp_enqueue_script(
 			MRM_PLUGIN_NAME,
 			MRM_DIR_URL . 'assets/frontend/js/frontend.js',
@@ -54,11 +56,13 @@ class FrontendAssets {
 			MRM_PLUGIN_NAME,
 			'MRM_Frontend_Vars',
 			array(
-				'ajaxurl'           => admin_url( 'admin-ajax.php' ),
+				'ajaxurl'            => admin_url( 'admin-ajax.php' ),
 				// This is a nonce created for front-end form submissions.
 				// This is used in the following file: /assets/frontend/js/frontend.js.
-				'nonce'             => wp_create_nonce( 'wp_rest' ),
-				'form_cookies_time' => apply_filters( 'mailmint_set_form_cookies_time', $this->set_dissmiss_time() ),
+				'nonce'              => wp_create_nonce( 'wp_rest' ),
+				'form_cookies_time'  => apply_filters( 'mailmint_set_form_cookies_time', $this->set_dissmiss_time() ),
+				'recaptcha_settings' => get_option( '_mint_recaptcha_settings', $recaptcha_default ),
+
 			)
 		);
 	}

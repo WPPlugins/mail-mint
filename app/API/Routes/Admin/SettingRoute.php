@@ -19,6 +19,7 @@ use Mint\MRM\Admin\API\Controllers\BusinessBasicSettingController;
 use Mint\MRM\Admin\API\Controllers\BusinessSocialSettingController;
 use Mint\MRM\Admin\API\Controllers\EmailSettingController;
 use Mint\MRM\Admin\API\Controllers\OptinSettingController;
+use Mint\MRM\Admin\API\Controllers\reCaptchaSettingController;
 use Mint\MRM\Admin\API\Controllers\SMTPSettingController;
 
 /**
@@ -117,6 +118,14 @@ class SettingRoute {
 	 * @since 1.0.0
 	 */
 	protected $openai_controller;
+
+	/**
+	 * reCaptchaSettingController class instance variable
+	 *
+	 * @var object
+	 * @since 1.0.0
+	 */
+	protected $recaptcha_controller;
 
 
 	/**
@@ -418,6 +427,46 @@ class SettingRoute {
                 ),
             )
         );
+
+		/**
+		 * Register rest routes for recaptcha settings
+		 *
+		 * @since 1.0.0
+		 */
+		$this->recaptcha_controller = reCaptchaSettingController::get_instance();
+
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/recaptcha',
+			array(
+
+				// POST request for store on wp_options table.
+				array(
+					'methods'             => \WP_REST_Server::CREATABLE,
+					'callback'            => array(
+						$this->recaptcha_controller,
+						'create_or_update',
+					),
+					'permission_callback' => array(
+						$this->recaptcha_controller,
+						'rest_permissions_check',
+					),
+				),
+
+				// GET request for retrieving double opt-in settings.
+				array(
+					'methods'             => \WP_REST_Server::READABLE,
+					'callback'            => array(
+						$this->recaptcha_controller,
+						'get',
+					),
+					'permission_callback' => array(
+						$this->recaptcha_controller,
+						'rest_permissions_check',
+					),
+				),
+			)
+		);
 
 	}
 }

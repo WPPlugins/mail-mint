@@ -186,9 +186,20 @@ class ContactForm {
 
 			$block_html .= render_block( $block );
 		}
+		$settings           = get_option( '_mint_recaptcha_settings' );
+		$recaptch_is_enable = isset( $settings['enable'] ) ? $settings['enable'] : false;
+		$version            = isset( $settings['api_version'] ) ? $settings['api_version'] : '';
+		$v3_site_key        = isset( $settings['v3_invisible']['site_key'] ) ? $settings['v3_invisible']['site_key'] : array();
+		$recapcha_js        = '';
+		$hidden_recaptcha   = '';
+		if ( 'v3_invisible' === $version && $recaptch_is_enable ) {
+			$recapcha_js      = ' <script src="https://www.google.com/recaptcha/api.js?render=' . $v3_site_key . '"></script>'; //phpcs:ignore
+			$hidden_recaptcha = '<input type="hidden" id="g-recaptcha-response" name="g-recaptcha-response"/>';
+		}
 		if ( $show ) {
 			ob_start();
 			?>
+			<?php echo $recapcha_js; //phpcs:ignore ?>
 			<div class="mintmrm">
                 <div id="mrm-<?php echo esc_attr( $form_placement ); ?>" class="mrm-form-wrapper mrm-<?php echo esc_attr( $form_animation ); echo isset( $this->attributes[ 'class' ] ) ? esc_attr( $this->attributes[ 'class' ] ) : ''; echo ' mrm-' . esc_attr( $form_placement ); // phpcs:ignore. ?>">
 					<div class="mrm-form-wrapper-inner <?php echo esc_attr( $class ); ?> ">
@@ -206,8 +217,22 @@ class ContactForm {
 						<div class="mrm-form-overflow">
 							<form class="mrm-form" method="post" id="mrm-form">
 								<input type="hidden" name="form_id" value="<?php echo isset( $form_data[ 'id' ] ) ? esc_attr( $form_data[ 'id' ] ) : 0; ?>"/>
+								<?php echo wp_kses( $hidden_recaptcha, MrmCommon::wp_kseser_for_contact() ); ?>
 								<?php echo wp_kses( $block_html, MrmCommon::wp_kseser_for_contact() ); ?>
 							</form>
+							<?php
+							if ( $recaptch_is_enable && 'v3_invisible' === $version ) {
+								?>
+								<script>
+									grecaptcha.ready(function() {
+										grecaptcha.execute('<?php echo $v3_site_key; //phpcs:ignore ?>', {action: 'homepage'}).then(function(token) {
+											document.getElementById("g-recaptcha-response").value = token;
+										});
+									});
+								</script>
+								<?php
+							}
+							?>
 
 						</div>
 

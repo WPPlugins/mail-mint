@@ -114,6 +114,7 @@ class ComposerStaticInit4d1bfbaa0bd46b2ca7686f3f3dfcdc91
         'Mint\\MRM\\Admin\\API\\Controllers\\WCSettingController' => __DIR__ . '/../..' . '/app/API/Controllers/Admin/WCSettingController.php',
         'Mint\\MRM\\Admin\\API\\Controllers\\WPController' => __DIR__ . '/../..' . '/app/API/Controllers/Admin/WPController.php',
         'Mint\\MRM\\Admin\\API\\Controllers\\WorkflowController' => __DIR__ . '/../..' . '/app/API/Controllers/Admin/WorkflowController.php',
+        'Mint\\MRM\\Admin\\API\\Controllers\\reCaptchaSettingController' => __DIR__ . '/../..' . '/app/API/Controllers/Admin/reCaptchaSettingController.php',
         'Mint\\MRM\\Admin\\API\\Routes\\AdminRoute' => __DIR__ . '/../..' . '/app/API/Routes/Admin/AdminRoute.php',
         'Mint\\MRM\\Admin\\API\\Routes\\AnalyticsRoute' => __DIR__ . '/../..' . '/app/API/Routes/Admin/AnalyticsRoute.php',
         'Mint\\MRM\\Admin\\API\\Routes\\AutomationJobRoute' => __DIR__ . '/../..' . '/app/Internal/Automation/Core/API/Routes/AutomationJobRoute.php',

@@ -23,7 +23,7 @@ jQuery(document).ready(function ($) {
             })
             .then(function(res){ return res.json(); })
             .then(function(response){
-
+                $(that).find(".mrm-submit-button").removeClass("show-loader");
                 if (response.status === "success") {
                     $(".response").addClass("mintmrm-success");
                     $(that).find(".mrm-submit-button").removeClass("show-loader");
@@ -146,5 +146,25 @@ jQuery(document).ready(function ($) {
                 }
             })
     });
+
+    if ($("#mint-google-recaptcha").length > 0) {
+        var recaptch_mint = $("#mint-google-recaptcha");
+        if(window.MRM_Frontend_Vars.recaptcha_settings.enable &&  window.MRM_Frontend_Vars.recaptcha_settings.api_version === "v2_visible"){
+            recaptch_mint.append(`<script src="https://www.google.com/recaptcha/api.js" async defer></script>`)
+        }
+        if(window.MRM_Frontend_Vars.recaptcha_settings.enable &&  window.MRM_Frontend_Vars.recaptcha_settings.api_version === "v2_visible"){
+            recaptch_mint.append(`<div class="g-recaptcha" data-sitekey="`+window.MRM_Frontend_Vars.recaptcha_settings.v2_visible.site_key+`"></div>`)
+
+            document.addEventListener("DOMContentLoaded", function() {
+                var site_key = window.MRM_Frontend_Vars.recaptcha_settings.v3_invisible.site_key;
+                grecaptcha.ready(function() {
+                    grecaptcha.execute(site_key, { action: "homepage" }).then(function(token) {
+                        document.getElementById("g-recaptcha-response").value = token;
+                    });
+                });
+            });
+        }
+    }
+
 
 });

@@ -3,9 +3,9 @@ Contributors: coderexltd, getwpfunnels, coderexco
 Donate link: https://getwpfunnels.com/
 Tags: email marketing automation, email marketing, email campaigns, marketing funnels, marketing automation, lead form, email copywriting, chatgpt integration
 Requires at least: 5.8
-Tested up to:  6.1.1
+Tested up to:  6.2
 Requires PHP: 7.4
-Stable tag:  1.1.2
+Stable tag:  1.2.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -527,6 +527,9 @@ Right now, we have integration with Gravity forms, and we are planning to integr
 10. Visual Automation Workflow
 
 == Changelog ==
+
+= 1.2.0 (2023-03-29) =
+* New: reCAPTCHA Support On Custom Lead Form
 
 = 1.1.2 (2023-03-28) =
 * Enhancement: Compatibility with WP version 6.2
