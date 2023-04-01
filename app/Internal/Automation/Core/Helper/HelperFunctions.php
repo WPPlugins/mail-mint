@@ -456,29 +456,6 @@ class HelperFunctions { //phpcs:ignore
 	}
 
 	/**
-	 * Check if wpfunnels is installed
-	 *
-	 * @return bool
-	 * @since  1.0.0
-	 */
-	public static function is_wpf_free_pro_active() {
-		$is_wpf_pro_activated  = apply_filters( 'is_wpf_pro_active', false );
-		$is_wpf_free_activated = false;
-        if ( in_array( 'wpfunnels/wpfnl.php', apply_filters( 'active_plugins', get_option( 'active_plugins' ) ) ) ) { //phpcs:ignore
-            $is_wpf_free_activated =  true;
-        } elseif ( function_exists( 'is_plugin_active' ) ) {
-            if ( is_plugin_active( 'wpfunnels/wpfnl.php' ) ) {
-                $is_wpf_free_activated =  true;
-            }
-        }
-        if($is_wpf_pro_activated && $is_wpf_free_activated){
-            return  true;
-        }
-        return false;
-	}
-
-
-	/**
 	 * Get automation id by stepID.
 	 *
 	 * @param string $id StepID.

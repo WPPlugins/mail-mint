@@ -3,9 +3,9 @@ Contributors: coderexltd, getwpfunnels, coderexco
 Donate link: https://getwpfunnels.com/
 Tags: email marketing automation, email marketing, email campaigns, marketing funnels, marketing automation, lead form, email copywriting, chatgpt integration
 Requires at least: 5.8
-Tested up to:  6.2
+Tested up to: 6.2
 Requires PHP: 7.4
-Stable tag:  1.2.0
+Stable tag:  1.2.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,8 +18,6 @@ Power up your funnels on WordPress with email marketing automation to get more l
 Mail Mint helps you optimize your marketing campaigns using a simple tool that is less cluttered and easy to use for managing leads, running targeted email campaigns, and simplifying automation flows.
 
 It is specially built for marketers and funnel creators like you to use email marketing automation easily in a clutter-free UI and increase your conversions.
-
-> [Get Mail Mint Pro]((https://getwpfunnels.com/email-marketing-automation-mail-mint/?utm_source=repo&utm_medium=repo&utm_campaign=mm_repo&utm_id=mm_pro"_blank)) at a huge 60% launch discount.
 
 
 | <a href="https://getwpfunnels.com/docs/mail-mint/" target="_blank">Documentation</a> | <a href="https://www.facebook.com/groups/wpfunnels/" target="_blank">Join our Facebook Community</a> |
@@ -111,7 +109,7 @@ Other than regular emails, you may also send or schedule email sequences with co
 This is especially effective when you want to run lead nurturing campaigns or well-planned promotional campaigns such as lunch campaigns, webinar funnels, lead conversion emails, upsell campaigns, etc.
 
 
-= ⭐  Just Out! ChatGPT - OpenAI Integration [Pro] ⭐ =
+= ⭐  ChatGPT - OpenAI Integration [Pro] ⭐ =
 
 Now it will be easier for you to create targeted email campaigns for relevant clients. Your favorite email marketing automation tool Mail Mint is now integrated with ChatGPT - OpenAI to save you time and effort.
 
@@ -195,6 +193,7 @@ It also has integration with
 1. **Gravity Forms** [Pro]
 2. **Elementor Forms** [Pro]
 3. **JetFormBuilder** [Pro]
+4. **Elementor Forms** [Pro]
 
 So once your potential leads submit data, the information will be added to Mail Mint for you to be able to trigger automation workflows.
 
@@ -212,7 +211,7 @@ Here are the automation triggers for Tutor LMS,
 
 == ⭐ Crafts Funnels & Email Automation Flows On The Same Visual Canvas (Pro) ⭐ ==
 
-[youtube https://youtu.be/05kkYj4EwLM]
+[youtube https://youtu.be/y2X4bDZzmsU]
 
 One of the most unique features of Mail Mint is its unique integration with WPFunnels.
 
@@ -289,6 +288,7 @@ Check out the amazing features you get with Mail Mint to boost your lead generat
 * Pop-up form
 * Fly-ins
 * Opt-in bar (fixed to top or bottom)
+* reCAPTCHA Support
 * Full design and typography customization
 * Option to display on specific pages only
 * Option to display form site-wide
@@ -396,7 +396,6 @@ Check out the amazing features you get with Mail Mint to boost your lead generat
 * Conditional Nodes in Automation
 * Abandoned Cart Recovery Automation
 * Export Contacts
-* reCaptcha Support
 * Fluent Forms Integration
 
 == Join Our Facebook Community ==
@@ -527,6 +526,9 @@ Right now, we have integration with Gravity forms, and we are planning to integr
 10. Visual Automation Workflow
 
 == Changelog ==
+
+= 1.2.1 (2023-04-01) =
+* Fix: Automation Analytics issue
 
 = 1.2.0 (2023-03-29) =
 * New: reCAPTCHA Support On Custom Lead Form
