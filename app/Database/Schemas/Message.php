@@ -63,10 +63,10 @@ class EmailSchema implements Schema {
                 `scheduled_at` TIMESTAMP NULL,
                 `created_at` TIMESTAMP NULL,
                 `updated_at` TIMESTAMP NULL,
-                INDEX `campaign_id_index` (`campaign_id` DESC),
-                INDEX `automation_id_index` (`automation_id` DESC),
-                INDEX `email_id_index` (`email_id` DESC),
-                INDEX `contact_id_index` (`contact_id` DESC)
+                INDEX `campaign_id_index` (`campaign_id` ASC),
+                INDEX `automation_id_index` (`automation_id` ASC),
+                INDEX `email_id_index` (`email_id` ASC),
+                INDEX `contact_id_index` (`contact_id` ASC)
              ) ";
 	}
 }

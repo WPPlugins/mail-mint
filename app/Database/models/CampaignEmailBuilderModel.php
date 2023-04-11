@@ -192,7 +192,7 @@ class CampaignEmailBuilderModel {
 	 * @since 1.0.0
 	 */
 	public static function get_email_track_url( $email_hash ) {
-		$domain_link = MrmCommon::get_domain_link();
+		$domain_link = get_site_url();
 		$track_url   = add_query_arg(
 			array(
 				'mint'  => 1,
@@ -202,5 +202,52 @@ class CampaignEmailBuilderModel {
 			$domain_link . '/wp-json/mrm/v1/analytics/'
 		);
 		return "<img width='1' height='1' src= $track_url />";
+	}
+
+	/**
+	 * Get email builder ids for a given campaign id.
+	 * 
+	 * @param mixed $campaign_id Campaign ID for which to fetch email builder IDs.
+	 * 
+	 * @return string Comma separated list of email builder IDs.
+	 * @since 1.2.2
+	 */
+	public static function get_email_ids_by_campaign_id( $campaign_id ) {
+		global $wpdb;
+		$campaign_emails_table = $wpdb->prefix . CampaignSchema::$campaign_emails_table;
+
+		$ids = $wpdb->get_results( $wpdb->prepare( "SELECT id FROM $campaign_emails_table WHERE campaign_id = %d", $campaign_id ), ARRAY_A ); //phpcs:ignore.
+		$ids = implode( ',', array_column( $ids, 'id' ) );
+		return $ids;
+	}
+
+	/**
+	 * Get email step ids by campaign ids.
+	 * 
+	 * @param mixed $campaign_ids Array of campaign ids.
+	 * 
+	 * @return string Comma-separated string of email step ids.
+	 * @since 1.2.2
+	 */
+	public static function get_step_ids_by_campaign_ids( $campaign_ids ) {
+		global $wpdb;
+		$campaign_emails_table = $wpdb->prefix . CampaignSchema::$campaign_emails_table;
+		$ids                   = $wpdb->get_results( $wpdb->prepare( "SELECT id FROM $campaign_emails_table WHERE campaign_id IN(%1s)", $campaign_ids ), ARRAY_A ); //phpcs:ignore.
+		$ids                   = implode( ',', array_column( $ids, 'id' ) );
+		return $ids;
+	}
+
+	/**
+	 * Deletes all child rows in the campaign email builder table based on a list of email IDs.
+	 * 
+	 * @param mixed $email_ids Comma-separated list of email IDs.
+	 * 
+	 * @return void
+	 * @since 1.2.2
+	 */
+	public static function delete_all_child_row_by_email_ids( $email_ids ) {
+		global $wpdb;
+		$builder_table       = $wpdb->prefix . CampaignEmailBuilderSchema::$table_name;
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %1s WHERE email_id IN(%1s)', $builder_table, $email_ids ) ); //  phpcs:ignore.
 	}
 }

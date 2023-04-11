@@ -1686,7 +1686,7 @@ class ContactController extends AdminBaseController {
         $contact_columns = isset( $params['contact_columns'] ) ? $params['contact_columns'] : array();
         $success         = update_option( 'mrm_contact_columns', maybe_serialize( $contact_columns ) );
         if ( $success ) {
-            return $this->get_success_response( __( 'Columns has been save successfully', 'mrm' ), 201, $contact_columns );
+            return $this->get_success_response( __( 'Columns has been saved successfully', 'mrm' ), 201, $contact_columns );
         }
         return $this->get_error_response( __( 'Failed to save columns', 'mrm' ), 400 );
     }

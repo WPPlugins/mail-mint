@@ -51,7 +51,7 @@ class FormMetaSchema implements Schema {
             `meta_value` longtext,
             `created_at` TIMESTAMP NULL,
             `updated_at` TIMESTAMP NULL,
-            INDEX `meta_key_index` (`meta_key` DESC)
+            INDEX `meta_key_index` (`meta_key` ASC)
          ) ";
 	}
 }

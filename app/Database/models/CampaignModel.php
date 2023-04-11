@@ -498,6 +498,10 @@ class CampaignModel {
 
 		try {
 			$scheduled_email_delete = EmailModel::delete_scheduled_emails( 'campaign_id', $id );
+
+			//Deletes child rows in campaign_meta_table and campaign_emails_table for a given campaign ID.
+			self::delete_child_row_campaign_id( $id );
+
 			if ( $scheduled_email_delete ) {
 				return $wpdb->delete( $campaign_table, array( 'id' => $id ) ); // db call ok. ; no-cache ok.
 			}
@@ -507,6 +511,26 @@ class CampaignModel {
 		}
 	}
 
+	/**
+	 * Deletes child rows in campaign_meta_table and campaign_emails_table for a given campaign ID.
+	 * 
+	 * @param mixed $campaign_id Campaign ID for which the child rows are to be deleted.
+	 * 
+	 * @return void
+	 * @since 1.2.2
+	 */
+	public static function delete_child_row_campaign_id( $campaign_id ) {
+		global $wpdb;
+		$campaign_meta_table   = $wpdb->prefix . CampaignSchema::$campaign_meta_table;
+		$campaign_emails_table = $wpdb->prefix . CampaignSchema::$campaign_emails_table;
+
+		$wpdb->delete( $campaign_meta_table, array( 'campaign_id' => $campaign_id ) ); //  phpcs:ignore.
+		$email_ids = CampaignEmailBuilderModel::get_email_ids_by_campaign_id( $campaign_id );
+		CampaignEmailBuilderModel::delete_all_child_row_by_email_ids( $email_ids );
+		$wpdb->delete( $campaign_emails_table, array( 'campaign_id' => $campaign_id ) ); //  phpcs:ignore.
+
+		
+	}	
 
 	/**
 	 * Delete multiple campaigns from the database
@@ -526,7 +550,31 @@ class CampaignModel {
 				EmailModel::delete_scheduled_emails( 'campaign_id', $id );
 			}
 			$ids = implode( ',', array_map( 'intval', $ids ) );
+			self::delete_all_child_row_by_campaign_ids( $ids );
 			return $wpdb->query( "DELETE FROM $campaign_table WHERE id IN ( $ids )" ); // db call ok. ; no-cache ok.
+		}
+		return false;
+	}
+
+	/**
+	 * Deletes all child rows associated with the given campaign IDs.
+	 *
+	 * @param array $campaign_ids An array of campaign IDs to delete child rows for.
+	 * @return bool
+	 * @since 1.2.2
+	 */
+	public static function delete_all_child_row_by_campaign_ids( $campaign_ids ) {
+		if ( $campaign_ids ) {
+			global $wpdb;
+			$campaign_meta_table   = $wpdb->prefix . CampaignSchema::$campaign_meta_table;
+			$campaign_emails_table = $wpdb->prefix . CampaignSchema::$campaign_emails_table;
+
+			$wpdb->query( $wpdb->prepare( 'DELETE FROM %1s WHERE campaign_id IN(%1s)', $campaign_meta_table, $campaign_ids ) ); //  phpcs:ignore.
+			$email_ids = CampaignEmailBuilderModel::get_step_ids_by_campaign_ids( $campaign_ids );
+			CampaignEmailBuilderModel::delete_all_child_row_by_email_ids( $email_ids );
+			$wpdb->query( $wpdb->prepare( 'DELETE FROM %1s WHERE campaign_id IN(%1s)', $campaign_emails_table, $campaign_ids ) ); //  phpcs:ignore.
+
+			return true;
 		}
 		return false;
 	}

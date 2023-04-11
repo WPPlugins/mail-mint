@@ -102,8 +102,8 @@ class CampaignSchema {
             `created_by` bigint(20) unsigned NULL,
             `created_at` TIMESTAMP NULL,
             `updated_at` TIMESTAMP NULL,
-            INDEX `cid_index` (`id` DESC),
-            INDEX `ctitle_index` (`title` DESC)
+            INDEX `cid_index` (`id` ASC),
+            INDEX `ctitle_index` (`title` ASC)
          ) $charset_collate;";
 
 		dbDelta( $sql );
@@ -127,7 +127,7 @@ class CampaignSchema {
             `meta_value` longtext,
             `created_at` TIMESTAMP NULL,
             `updated_at` TIMESTAMP NULL,
-            INDEX `campaign_id_index` (`campaign_id` DESC)
+            INDEX `campaign_id_index` (`campaign_id` ASC)
          ) $charset_collate;";
 		dbDelta( $sql );
 	}
@@ -162,7 +162,7 @@ class CampaignSchema {
             `scheduled_at` TIMESTAMP NULL,
             `created_at` TIMESTAMP NULL,
             `updated_at` TIMESTAMP NULL,
-            INDEX `campaign_id_index` (`campaign_id` DESC)
+            INDEX `campaign_id_index` (`campaign_id` ASC)
          ) $charset_collate;";
 
 		dbDelta( $sql );
@@ -184,7 +184,7 @@ class CampaignSchema {
             `campaign_emails_id` BIGINT(20) NOT NULL,
             `meta_key` VARCHAR(50) NOT NULL,
             `meta_value` longtext,
-            INDEX `campaign_emails_id_index` (`campaign_emails_id` DESC)
+            INDEX `campaign_emails_id_index` (`campaign_emails_id` ASC)
          ) $charset_collate;";
 		dbDelta( $sql );
 	}

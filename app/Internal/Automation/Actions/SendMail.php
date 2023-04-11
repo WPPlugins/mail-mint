@@ -109,7 +109,7 @@ class SendMail extends AbstractAutomationAction {
 					'body'           => !empty( $step_data['settings']['message_data']['body'] ) ? $step_data['settings']['message_data']['body'] : '',
 					'header'         => $headers,
 				);
-				$domain_link        = MrmCommon::get_domain_link();
+				$domain_link        = get_site_url();
 				$rand_hash          = MrmCommon::get_rand_email_hash( $data['data']['user_email'], $data['automation_id'] );
 				$track_url          = add_query_arg(
 					array(

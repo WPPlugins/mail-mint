@@ -74,6 +74,7 @@ class UserAssignContact {
 									'last_name'  => $last_name,
 									'status'     => MrmCommon::is_double_optin_enable() ? 'pending' : 'subscribed',
 									'source'     => 'Signup',
+									'wp_user_id' => $user_id,
 								)
 							);
 							$contact_id = ContactModel::insert( $contact );

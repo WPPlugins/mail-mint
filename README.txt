@@ -5,7 +5,7 @@ Tags: email marketing automation, email marketing, email campaigns, marketing fu
 Requires at least: 5.8
 Tested up to: 6.2
 Requires PHP: 7.4
-Stable tag:  1.2.2
+Stable tag:  1.2.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -526,6 +526,16 @@ Right now, we have integration with Gravity forms, and we are planning to integr
 10. Visual Automation Workflow
 
 == Changelog ==
+= 1.2.3 (2023-04-11) =
+* Fix: Child rows were not getting deleted after deleting a campaign
+* Fix: Indexing Issue in Database Schema
+* Fix: Added Default Option to Custom Field Dropdown for Data Saving
+* Fix: Email Open/Click Tracking URL Using get_site_url()
+* Fix: User Deletion Issue from WP User List
+* Fix: Contact Import Issue Without Header Row
+* Fix: Cookie Setting Issue on Campaign/Automation Email Sequence
+* Fix: Custom Field Issue with Dropdown/Checkbox Field Type
+
 
 = 1.2.2 (2023-04-04) =
 * Fix: Version Compatibility with Free and Pro

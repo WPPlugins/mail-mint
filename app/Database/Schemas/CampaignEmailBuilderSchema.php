@@ -64,7 +64,7 @@ class CampaignEmailBuilderSchema {
             `json_data` longtext,
             `created_at` TIMESTAMP NULL,
             `updated_at` TIMESTAMP NULL,
-            INDEX `email_id_index` (`email_id` DESC)
+            INDEX `email_id_index` (`email_id` ASC)
          ) $charset_collate;";
 		dbDelta( $sql );
 	}
