@@ -240,14 +240,16 @@ class Import {
 	/**
 	 * Import WC customers information from orders and metadata table
 	 *
+	 * @param int $offset The starting point of orders to retrieve customers.
 	 * @return array
 	 * @since 1.0.0
 	 */
-	public static function get_wc_customers() {
+	public static function get_wc_customers( $offset ) {
 		$all_order_ids = wc_get_orders(
 			array(
 				'return'       => 'ids',
-				'numberposts'  => '-1',
+				'limit'        => 100,
+				'offset'       => $offset,
 				'type'         => 'shop_order',
 				'parent'       => 0,
 				'date_created' => '<' . time(),
@@ -276,11 +278,6 @@ class Import {
 			},
 			$all_order_ids
 		);
-		/**
-		 * Count orders
-		 */
-		$order_count = count( $all_order_ids );
-
 		return $customers;
 	}
 

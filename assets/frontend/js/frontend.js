@@ -30,6 +30,7 @@ jQuery(document).ready(function ($) {
                     if (response.confirmation_type === "same_page") {
                         if (response.after_form_submission === "hide_form") {
                             $(".mrm-form-wrapper form").hide();
+                            $(".mrm-form-wrapper").hide();
                         } else if (
                             response.after_form_submission === "reset_form"
                         ) {
@@ -121,6 +122,7 @@ jQuery(document).ready(function ($) {
 
 
     $(".mrm-form-close").on("click", function () {
+        $(this).parent().parent().hide();
         var form_id = $(this).attr('form-id')
         let that = this;
         var data = new FormData();

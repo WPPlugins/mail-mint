@@ -649,7 +649,8 @@ class ContactController extends AdminBaseController {
         $list_id = isset( $params['list_id'] ) ? $params[ 'list_id' ] : '';
         $key     = isset( $params['key'] ) ? $params['key'] : '';
 
-        $all_contacts = [];
+        $response = Import::get_mailchimp_response( $key, "lists/{$list_id}/members" );
+        $all_contacts = $response->members;
         $batch_size   = 100;
 
         // Define a recursive function to fetch the members in batches.
@@ -666,8 +667,6 @@ class ContactController extends AdminBaseController {
         };
 
         // Call the recursive function with an initial offset of 0.
-        $fetch_members( 0 );
-
         $total_contacts = count($all_contacts);
 
         $headers      = [];
@@ -1310,13 +1309,12 @@ class ContactController extends AdminBaseController {
             }
             $mappings = isset( $params['map'] ) ? $params['map'] : array();
 
-            $wc_customers = Import::get_wc_customers();
+            $wc_customers = Import::get_wc_customers($params['offset']);
 
             foreach ( $wc_customers as $wc_customer ) {
                 if ( isset( $wc_customer ) ) {
                     $contact_email = $wc_customer['Email'];
                 }
-
                 if ( !is_email( $contact_email ) ){
                     $skipped++;
                     continue;
@@ -1340,7 +1338,7 @@ class ContactController extends AdminBaseController {
                     if ( in_array( $target, array( 'first_name', 'last_name', 'email' ), true ) ) {
                         $contact_args[ $target ] = $wc_customer[ $source ];
                     } else {
-                        $contact_args['meta_fields'][ $target ] = $wc_customer[ $source ];
+                        $contact_args['meta_fields'][ $target ] = isset( $wc_customer[ $source ] ) ? $wc_customer[ $source ] : '';
                     }
                 }
                 if ( ! array_key_exists( 'email', $contact_args ) ) {
@@ -1349,7 +1347,6 @@ class ContactController extends AdminBaseController {
                 $contact_email = trim( $contact_args['email'] );
 
                 $exists = ContactModel::is_contact_exist( $contact_email );
-
                 if ( ! $exists ) {
                     $contact      = new ContactData( $contact_email, $contact_args );
                     $contact_id = ContactModel::insert( $contact );
@@ -1372,6 +1369,7 @@ class ContactController extends AdminBaseController {
 						$total_count++;
 						continue;
 					}
+
                     $contact_id     = ContactModel::get_id_by_email( $contact_email );
                     $contact_update = ContactModel::update( $contact_args, $contact_id );
 
@@ -1386,19 +1384,21 @@ class ContactController extends AdminBaseController {
                     if ( isset( $params['lists'] ) ) {
                         ContactGroupModel::set_lists_to_contact( $params['lists'], $contact_id );
                     }
-                    $exists_count ++;
+                    $skipped++;
                 }
                 $total_count ++;
             }
-
+            
             /**
              * Prepare data for success response.
              */
             $result = array(
                 'imported'          => $imported,
-                'total'             => $total_count,
+                'total'             => count( $wc_customers ),
                 'skipped'           => $skipped,
                 'existing_contacts' => $exists_count,
+                'offset'            => $params['offset'] + 100,
+                'should_process'  => count($wc_customers) ? 1 : 0
             );
 
             return $this->get_success_response( __( 'Import has been successful', 'mrm' ), 200, $result );
@@ -1646,11 +1646,13 @@ class ContactController extends AdminBaseController {
 
         $custom_fields      = CustomFieldModel::get_all();
         $custom_fields_data = isset( $custom_fields['data'] ) ? $custom_fields['data'] : array();
+        
         $fields             = array_map(
             function( $custom_field ) {
+                $meta = maybe_unserialize( $custom_field['meta'] );
                 return array(
                     'id'    => $custom_field['slug'],
-                    'value' => $custom_field['title'],
+                    'value' => isset( $meta['label'] ) ? $meta['label'] : '',
                 );
             },
             $custom_fields_data

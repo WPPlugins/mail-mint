@@ -206,9 +206,9 @@ class CampaignEmailBuilderModel {
 
 	/**
 	 * Get email builder ids for a given campaign id.
-	 * 
+	 *
 	 * @param mixed $campaign_id Campaign ID for which to fetch email builder IDs.
-	 * 
+	 *
 	 * @return string Comma separated list of email builder IDs.
 	 * @since 1.2.2
 	 */
@@ -223,9 +223,9 @@ class CampaignEmailBuilderModel {
 
 	/**
 	 * Get email step ids by campaign ids.
-	 * 
+	 *
 	 * @param mixed $campaign_ids Array of campaign ids.
-	 * 
+	 *
 	 * @return string Comma-separated string of email step ids.
 	 * @since 1.2.2
 	 */
@@ -239,15 +239,15 @@ class CampaignEmailBuilderModel {
 
 	/**
 	 * Deletes all child rows in the campaign email builder table based on a list of email IDs.
-	 * 
+	 *
 	 * @param mixed $email_ids Comma-separated list of email IDs.
-	 * 
+	 *
 	 * @return void
 	 * @since 1.2.2
 	 */
 	public static function delete_all_child_row_by_email_ids( $email_ids ) {
 		global $wpdb;
-		$builder_table       = $wpdb->prefix . CampaignEmailBuilderSchema::$table_name;
+		$builder_table = $wpdb->prefix . CampaignEmailBuilderSchema::$table_name;
 		$wpdb->query( $wpdb->prepare( 'DELETE FROM %1s WHERE email_id IN(%1s)', $builder_table, $email_ids ) ); //  phpcs:ignore.
 	}
 }

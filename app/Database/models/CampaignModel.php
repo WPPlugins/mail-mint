@@ -499,7 +499,7 @@ class CampaignModel {
 		try {
 			$scheduled_email_delete = EmailModel::delete_scheduled_emails( 'campaign_id', $id );
 
-			//Deletes child rows in campaign_meta_table and campaign_emails_table for a given campaign ID.
+			// Deletes child rows in campaign_meta_table and campaign_emails_table for a given campaign ID.
 			self::delete_child_row_campaign_id( $id );
 
 			if ( $scheduled_email_delete ) {
@@ -513,9 +513,9 @@ class CampaignModel {
 
 	/**
 	 * Deletes child rows in campaign_meta_table and campaign_emails_table for a given campaign ID.
-	 * 
+	 *
 	 * @param mixed $campaign_id Campaign ID for which the child rows are to be deleted.
-	 * 
+	 *
 	 * @return void
 	 * @since 1.2.2
 	 */
@@ -528,9 +528,7 @@ class CampaignModel {
 		$email_ids = CampaignEmailBuilderModel::get_email_ids_by_campaign_id( $campaign_id );
 		CampaignEmailBuilderModel::delete_all_child_row_by_email_ids( $email_ids );
 		$wpdb->delete( $campaign_emails_table, array( 'campaign_id' => $campaign_id ) ); //  phpcs:ignore.
-
-		
-	}	
+	}
 
 	/**
 	 * Delete multiple campaigns from the database

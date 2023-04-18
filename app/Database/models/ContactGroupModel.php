@@ -123,7 +123,7 @@ class ContactGroupModel {
 			$query .= $wpdb->prepare( 'where type = %s ', $type );
 			$query .= "{$search_terms} ";
 			$query .= 'group by g.id, g.title, g.data, g.created_at ';
-			$query .= $wpdb->prepare( 'order by %s %s ', $order_by, $order_type );
+			$query .= $wpdb->prepare( sprintf( 'order by %s %s ', $order_by, $order_type ) ); //phpcs:ignore
 			$query .= $wpdb->prepare( 'limit %d, %d', $offset, $limit );
 
 			$query_results = $wpdb->get_results( $query, ARRAY_A ); //phpcs:ignore
