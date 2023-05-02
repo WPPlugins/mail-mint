@@ -278,6 +278,7 @@ class ContactModel {
 		$contact_group_pivot_table = $wpdb->prefix . ContactGroupPivotSchema::$table_name;
 
 		try {
+			self::remove_form_entries_for_deleted_contact( $id );
 			$wpdb->delete( $contact_meta_table, array( 'contact_id' => $id ) ); // db call ok. ; no-cache ok.
 			$wpdb->delete( $contact_note_table, array( 'contact_id' => $id ) ); // db call ok. ; no-cache ok.
 			$wpdb->delete( $contact_group_pivot_table, array( 'contact_id' => $id ) ); // db call ok. ; no-cache ok.
@@ -305,6 +306,11 @@ class ContactModel {
 		$contact_group_pivot_table = $wpdb->prefix . ContactGroupPivotSchema::$table_name;
 
 		try {
+			if ( !empty( $contact_ids ) ) {
+				foreach ( $contact_ids as $id ) {
+					self::remove_form_entries_for_deleted_contact( $id );
+				}
+			}
 			$contact_ids = implode( ',', array_map( 'intval', $contact_ids ) );
 
 			$wpdb->query( "DELETE FROM $contacts_table WHERE id IN($contact_ids)" ); // db call ok. ; no-cache ok.
@@ -828,5 +834,88 @@ class ContactModel {
 		}
 
 		return $contact;
+	}
+
+	/**
+	 * Return contact source via id
+	 *
+	 * @param mixed $id contact id.
+	 *
+	 * @return array
+	 * @since 1.0.0
+	 */
+	public static function get_contact_source_by_id( $id ) {
+		global $wpdb;
+		$contacts_table = $wpdb->prefix . ContactSchema::$table_name;
+        return $wpdb->get_row( $wpdb->prepare( "SELECT source FROM $contacts_table WHERE id = %d", array( $id ) ), ARRAY_A ); //phpcs:ignore
+	}
+
+	/**
+	 *  /**
+	 * Get source form id which is added by form.
+	 *
+	 * @param string $source Get Contact source.
+	 * @return string
+	 */
+	public static function get_form_id_by_source( $source ) {
+		if ( !$source ) {
+			return null;
+		}
+		$source_form = explode( '-', $source );
+		$form_id     = isset( $source_form['1'] ) ? $source_form['1'] : null;
+		return $form_id;
+	}
+
+	/**
+	 * Check contact source is form or not.
+	 *
+	 * @param string $source Get contact source.
+	 * @return bool|null
+	 */
+	public static function is_contact_source_by_form( $source ) {
+		if ( !$source ) {
+			return null;
+		}
+		if ( preg_match( '/form/i', $source ) ) {
+			return true;
+		}
+		return false;
+	}
+
+	/**
+	 * Remove form entries when contact is deleted
+	 *
+	 * @param int $id Contact id.
+	 * @return bool
+	 */
+	public static function remove_form_entries_for_deleted_contact( $id ) {
+		if ( !$id && !is_numeric( $id ) ) {
+			return false;
+		}
+
+		$source = self::get_contact_source_by_id( $id );
+		if ( !isset( $source['source'] ) ) {
+			return false;
+		}
+
+		$is_source_form = self::is_contact_source_by_form( $source['source'] );
+		if ( !$is_source_form ) {
+			return false;
+		}
+
+		$form_id = self::get_form_id_by_source( $source['source'] );
+		if ( !$form_id ) {
+			return false;
+		}
+
+		$entries = FormModel::get_form_meta_value_with_key( $form_id, 'entries' );
+		if ( isset( $entries['meta_fields']['entries'] ) ) {
+			$entries_count       = isset( $entries['meta_fields']['entries'] ) ? $entries['meta_fields']['entries'] : 0;
+			$args['meta_fields'] = array(
+				'entries' => $entries_count - 1,
+			);
+			return FormModel::update_meta_fields( $form_id, $args );
+		}
+		return false;
 	}
 }

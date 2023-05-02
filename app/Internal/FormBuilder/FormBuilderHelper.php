@@ -56,7 +56,6 @@ class FormBuilderHelper {
 			return;
 		}
 
-		$current_screen->is_block_editor( true );
 		$script_handle     = 'mrm-form-builder-scripts';
 		$script_path       = 'build/index.js';
 		$script_asset_path = dirname( __FILE__ ) . '/build/index.asset.php';

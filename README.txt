@@ -5,7 +5,7 @@ Tags: email marketing automation, email marketing, email campaigns, marketing fu
 Requires at least: 5.8
 Tested up to: 6.2
 Requires PHP: 7.4
-Stable tag:  1.2.4
+Stable tag:  1.2.5
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -526,6 +526,15 @@ Right now, we have integration with Gravity forms, and we are planning to integr
 10. Visual Automation Workflow
 
 == Changelog ==
+
+= 1.2.5 (2023-05-02) =
+* Fix: Form entries were unchanged for deleted contacts
+* Fix: Address bar saving issue in settings
+* Fix: Design issue with Blocksy Theme
+* Fix: Multiple Post Block not working in email builder
+* Fix: Multiple Product Block not working in email builder
+* Fix: Custom Blocks data conflicting issue when dropped in between two email blocks
+
 
 = 1.2.4 (2023-04-18) =
 * Fix: Hide Form Functionality

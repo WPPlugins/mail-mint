@@ -317,7 +317,7 @@ class FormModel {
 				if ( self::is_form_meta_exist( $form_id, $key ) ) {
 					// phpcs:disable WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 					// phpcs:disable WordPress.DB.SlowDBQuery.slow_db_query_meta_key
-					$wpdb->update(
+					$results = $wpdb->update(
 						$form_meta_table,
 						array(
 							'meta_value' => $value,
@@ -327,8 +327,12 @@ class FormModel {
 							'form_id'  => $form_id,
 						)
 					); // db call ok. ; no-cache ok.
+					if ( $results ) {
+						return true;
+					}
+					return false;
 				} else {
-					$wpdb->insert(
+					$results = $wpdb->insert(
 						$form_meta_table,
 						array(
 							'form_id'    => $form_id,
@@ -338,6 +342,10 @@ class FormModel {
 					); // db call ok. ; no-cache ok.
 					// phpcs:enable WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 					// phpcs:disable WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+					if ( $results ) {
+						return true;
+					}
+					return false;
 				}
 			}
 		}
