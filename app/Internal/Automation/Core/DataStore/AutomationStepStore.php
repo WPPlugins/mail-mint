@@ -129,23 +129,27 @@ class AutomationStepModel {
 					$payload['settings']              = serialize( $settings ); //phpcs:ignore
 				}
 			}
-
 			$updated = $wpdb->update(
 				$automation_step_table,
 				$payload,
 				array( 'id' => $payload['id'] )
 			); // db call ok. ; no-cache ok.
-
+			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery
+			// phpcs:disable WordPress.DB.DirectDatabaseQuery.NoCaching
 			if ( $updated ) {
-				return true;
+				$updated_id = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $automation_step_table WHERE id = %d", $payload['id'] ) );
+				return $updated_id;
 			} else {
 				return false;
 			}
+			// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery
+			// phpcs:enable WordPress.DB.DirectDatabaseQuery.NoCaching
 		} catch ( \Exception $e ) {
 			return false;
 		}
 	}
-
 
 	/**
 	 * Delete step by id
@@ -251,6 +255,38 @@ class AutomationStepModel {
 			return true;
 		}
 		return false;
+	}
+
+	/**
+	 * Retrieve an array of step IDs for a given automation ID.
+	 *
+	 * @param int $automation_id The ID of the automation to retrieve step IDs for.
+	 *
+	 * @return string A comma-separated string of step IDs associated with the given automation ID.
+	 * @since 1.1.2
+	 */
+	public static function get_step_ids_by_automation_id( $automation_id ) {
+		global $wpdb;
+		$automation_step_table = $wpdb->prefix . AutomationStepSchema::$table_name;
+		$ids                   = $wpdb->get_results( $wpdb->prepare( "SELECT id FROM $automation_step_table WHERE automation_id = %d", $automation_id ), ARRAY_A ); //phpcs:ignore.
+		$ids                   = implode( ',', array_column( $ids, 'id' ) );
+		return $ids;
+	}
+
+	/**
+	 * Retrieve an array of step IDs for a given automation IDs.
+	 *
+	 * @param int $automation_ids The ID of the automation to retrieve step IDs for.
+	 *
+	 * @return string A comma-separated string of step IDs associated with the given automation ID.
+	 * @since 1.1.2
+	 */
+	public static function get_step_ids_by_automation_ids( $automation_ids ) {
+		global $wpdb;
+		$automation_step_table = $wpdb->prefix . AutomationStepSchema::$table_name;
+		$ids                   = $wpdb->get_results( $wpdb->prepare( "SELECT id FROM $automation_step_table WHERE automation_id IN(%1s)", $automation_ids ), ARRAY_A ); //phpcs:ignore.
+		$ids                   = implode( ',', array_column( $ids, 'id' ) );
+		return $ids;
 	}
 
 }

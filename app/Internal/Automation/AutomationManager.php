@@ -7,11 +7,7 @@
 
 namespace MintMail\App\Internal\Automation;
 
-use MailMint\App\Helper;
-
-use MRM\Common\MrmCommon;
 use Mint\Mrm\Internal\Traits\Singleton;
-use Mint\MRM\DataBase\Models\EmailModel;
 use MintMail\App\Internal\Automation\Action\AutomationAction;
 /**
  * Automation manager
@@ -28,6 +24,8 @@ class AutomationManager {
 		add_action( MINT_PROCESS_AUTOMATION, array( $this, 'process_automation_data' ), 10 );
 		add_action( MINT_AUTOMATION_AFTER_DOUBLE_OPTIN, array( $this, 'process_automation_after_double_optin' ), 10 );
 		add_action( 'mailmint_after_confirm_double_optin', array( $this, 'mintmail_contact_status_change' ), 10, 1 );
+		add_action( 'mailmint_after_email_open', array( $this, 'process_after_email_open' ), 10, 1 );
+		add_action( 'mailmint_after_email_click', array( $this, 'process_after_email_click' ), 10, 1 );
 	}
 
 
@@ -190,6 +188,143 @@ class AutomationManager {
 							);
 							do_action( MINT_AUTOMATION_AFTER_DOUBLE_OPTIN, $data );
 						}
+					}
+				}
+			}
+		}
+	}
+
+	/**
+	 * Processes the action hook 'mailmint_after_email_open'
+	 * by retrieving automation log data and triggering automation after email open.
+	 *
+	 * @param int $email_id The ID of the email that was opened.
+	 *
+	 * @return void
+	 * @since 1.2.6
+	 */
+	public function process_after_email_open( $email_id ) {
+		$email_address = HelperFunctions::get_email_address_by_email_id( $email_id );
+
+		$status = array(
+			'processing',
+			'hold',
+		);
+
+		$automation_log = HelperFunctions::get_automaiton_log_data_by_email( $email_address, $status );
+
+		if ( is_array( $automation_log ) && !empty( $automation_log ) ) {
+			foreach ( $automation_log as $log ) {
+				if ( !empty( $log['automation_id'] ) && !empty( $log['step_id'] ) ) {
+					$step_id       = $log['step_id'];
+					$automation_id = $log['automation_id'];
+					$identifier    = $log['identifier'];
+					$step_data     = HelperFunctions::get_step_data( $automation_id, $step_id );
+					if ( isset( $step_data['key'] ) && ( 'condition' === $step_data['key'] ) ) {
+						$data = array(
+							'automation_id' => $automation_id,
+							'step_id'       => $step_id,
+							'identifier'    => $identifier,
+							'key'           => $step_data['key'],
+							'data'          => array(
+								'user_email' => $email_address,
+							),
+
+						);
+
+						$this->process_automation_after_email_open( $data );
+					}
+				}
+			}
+		}
+	}
+
+	/**
+	 * Process automation step after email is opened.
+	 *
+	 * @param array $data An array of data related to the automation step.
+	 *
+	 * @return void
+	 * @since 1.2.6
+	 */
+	public function process_automation_after_email_open( $data ) {
+		if ( $data && is_array( $data ) ) {
+			$step_data = array(
+				'step_id'       => $data['step_id'],
+				'automation_id' => $data['automation_id'],
+				'identifier'    => $data['identifier'],
+				'data'          => $data['data'],
+				'email_opened'  => 'yes',
+			);
+			$key       = $data['key'];
+			$this->action_process( $step_data, $key );
+		}
+		do_action( MINT_AUTOMATION_AFTER_EMAIL_OPEN, $data );
+	}
+
+	/**
+	 * Process automation step after email is clicked.
+	 *
+	 * @param array $data An array of data related to the automation step.
+	 *
+	 * @return void
+	 * @since 1.2.6
+	 */
+	public function process_automation_after_email_click( $data ) {
+		if ( $data && is_array( $data ) ) {
+			$step_data = array(
+				'step_id'       => $data['step_id'],
+				'automation_id' => $data['automation_id'],
+				'identifier'    => $data['identifier'],
+				'data'          => $data['data'],
+				'email_clicked' => 'yes',
+			);
+			$key       = $data['key'];
+			$this->action_process( $step_data, $key );
+		}
+
+		do_action( MINT_AUTOMATION_AFTER_EMAIL_CLICK, $data );
+	}
+
+	/**
+	 * Processes the action hook 'mailmint_after_email_click'
+	 * by retrieving automation log data and triggering automation after email click.
+	 *
+	 * @param int $email_id The ID of the email that was clicked.
+	 *
+	 * @return void
+	 * @since 1.2.6
+	 */
+	public function process_after_email_click( $email_id ) {
+		$email_address = HelperFunctions::get_email_address_by_email_id( $email_id );
+
+		$status = array(
+			'processing',
+			'hold',
+		);
+
+		$automation_log = HelperFunctions::get_automaiton_log_data_by_email( $email_address, $status );
+
+		if ( is_array( $automation_log ) && !empty( $automation_log ) ) {
+			foreach ( $automation_log as $log ) {
+				if ( !empty( $log['automation_id'] ) && !empty( $log['step_id'] ) ) {
+					$step_id       = $log['step_id'];
+					$automation_id = $log['automation_id'];
+					$identifier    = $log['identifier'];
+					$step_data     = HelperFunctions::get_step_data( $automation_id, $step_id );
+					if ( isset( $step_data['key'] ) && ( 'condition' === $step_data['key'] ) ) {
+						$data = array(
+							'automation_id' => $automation_id,
+							'step_id'       => $step_id,
+							'identifier'    => $identifier,
+							'key'           => $step_data['key'],
+							'data'          => array(
+								'user_email' => $email_address,
+							),
+
+						);
+
+						$this->process_automation_after_email_click( $data );
 					}
 				}
 			}

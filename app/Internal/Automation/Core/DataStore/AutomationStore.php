@@ -50,7 +50,7 @@ class AutomationModel {
 				$automation_id = '';
 				$saved_steps   = array();
 				if ( isset( $payload['id'] ) ) {
-					$saved_steps = HelperFunctions::get_all_automation_step_by_id( $payload['id'] );
+					$saved_steps = HelperFunctions::get_all_step_by_automation_id( $payload['id'] );
 					$response    = $this->update( $payload );
 					if ( $response ) {
 						$automation_id = $payload['id'];
@@ -75,13 +75,67 @@ class AutomationModel {
 									'settings'      => isset( $step['settings'] ) ? $step['settings'] : array(),
 									'next_step_id'  => isset( $step['next_step_id'] ) ? $step['next_step_id'] : '',
 								);
+								if ( 'logical' === $step['type'] ) {
+									$yes_steps                 = !empty( $step['node_data']['yes'] ) ? $step['node_data']['yes'] : array();
+									$no_steps                  = !empty( $step['node_data']['no'] ) ? $step['node_data']['no'] : array();
+									$step_data['next_step_id'] = array(
+										'logical_next_step_id' => isset( $step['logical_next_step_id'] ) ? $step['logical_next_step_id'] : array(),
+										'next_step_id' => isset( $step['next_step_id'] ) ? $step['next_step_id'] : '',
+									);
+									foreach ( $yes_steps as $value => $logical_step ) {
+										$logical_step_data = array(
+											'id'           => isset( $logical_step['id'] ) ? $logical_step['id'] : '',
+											'automation_id' => $automation_id,
+											'step_id'      => $logical_step['step_id'],
+											'key'          => $logical_step['key'],
+											'type'         => $logical_step['type'],
+											'settings'     => isset( $logical_step['settings'] ) ? $logical_step['settings'] : array(),
+											'next_step_id' => isset( $logical_step['next_step_id'] ) ? $logical_step['next_step_id'] : '',
+										);
+										if ( !empty( $logical_step['id'] ) ) {
+											array_push( $updated_step_ids, $logical_step['id'] );
+										}
+										$logical_step_id                          = AutomationStepModel::get_instance()->create_or_update( $logical_step_data );
+										$step['node_data']['yes'][ $value ]['id'] = $logical_step_id;
+										$step_meta_value                          = array(
+											'popover_type' => $logical_step['popover_type'],
+											'parent_index' => $logical_step['parent_index'],
+											'condition_type' => $logical_step['condition_type'],
+										);
+										HelperFunctions::update_automation_step_meta( $logical_step_id, 'conditional_data', maybe_serialize( $step_meta_value ) );
+									}
+									foreach ( $no_steps as $no_value => $logical_step ) {
+										$logical_step_data = array(
+											'id'           => isset( $logical_step['id'] ) ? $logical_step['id'] : '',
+											'automation_id' => $automation_id,
+											'step_id'      => $logical_step['step_id'],
+											'key'          => $logical_step['key'],
+											'type'         => $logical_step['type'],
+											'settings'     => isset( $logical_step['settings'] ) ? $logical_step['settings'] : array(),
+											'next_step_id' => isset( $logical_step['next_step_id'] ) ? $logical_step['next_step_id'] : '',
+										);
+										if ( !empty( $logical_step['id'] ) ) {
+											array_push( $updated_step_ids, $logical_step['id'] );
+										}
+										$logical_step_id                            = AutomationStepModel::get_instance()->create_or_update( $logical_step_data );
+										$step['node_data']['no'][ $no_value ]['id'] = $logical_step_id;
+										$step_meta_value                            = array(
+											'popover_type' => $logical_step['popover_type'],
+											'parent_index' => $logical_step['parent_index'],
+											'condition_type' => $logical_step['condition_type'],
+										);
+										HelperFunctions::update_automation_step_meta( $logical_step_id, 'conditional_data', maybe_serialize( $step_meta_value ) );
+									}
+								}
 								if ( !empty( $step['id'] ) ) {
 									array_push( $updated_step_ids, $step['id'] );
 								}
-								AutomationStepModel::get_instance()->create_or_update( $step_data );
+								$step_id = AutomationStepModel::get_instance()->create_or_update( $step_data );
+								if ( 'logical' === $step['type'] ) {
+									HelperFunctions::update_automation_step_meta( $step_id, 'conditional_node_step', maybe_serialize( $step['node_data'] ) );
+								}
 							}
 						}
-
 						if ( !empty( $saved_steps ) ) {
 							foreach ( $saved_steps as $saved_step ) {
 								if ( isset( $saved_step['id'] ) && !in_array( $saved_step['id'], $updated_step_ids ) ) { //phpcs:ignore
@@ -99,6 +153,7 @@ class AutomationModel {
 
 		return false;
 	}
+
 
 
 	/**
@@ -229,7 +284,6 @@ class AutomationModel {
 
 			$count       = (int) $count_query;
 			$total_pages = ceil( $count / $limit );
-
 			return array(
 				'data'        => $select_query,
 				'total_pages' => $total_pages,
@@ -328,7 +382,6 @@ class AutomationModel {
 				foreach ( $select_query as $key =>$data ) {
 					if ( isset( $data['id'] ) ) {
 						$select_query[ $key ]['steps'] = HelperFunctions::get_all_automation_step_by_id( $id );
-
 						if ( !empty( $select_query[ $key ]['steps'] ) ) {
 							foreach ( $select_query[ $key ]['steps'] as $step_key => $step ) {
 								$step_enterance = HelperFunctions::count_total_enterance_in_step( $step['step_id'] );
@@ -371,6 +424,8 @@ class AutomationModel {
 			$wpdb->query( $wpdb->prepare( 'DELETE FROM %1s WHERE automation_id IN(%1s)', $automation_meta_table, $automation_ids ) ); //  phpcs:ignore.
 			$wpdb->query( $wpdb->prepare( 'DELETE FROM %1s WHERE automation_id IN(%1s)', $automation_log_table, $automation_ids ) ); //  phpcs:ignore.
 			$wpdb->query( $wpdb->prepare( 'DELETE FROM %1s WHERE automation_id IN(%1s)', $automation_job_table, $automation_ids ) ); //  phpcs:ignore.
+			$step_ids = AutomationStepModel::get_step_ids_by_automation_ids( $automation_ids );
+			AutomationStepModel::delete_all_child_row_by_step_ids( $step_ids );
 			$wpdb->query( $wpdb->prepare( 'DELETE FROM %1s WHERE automation_id IN(%1s)', $automation_step_table, $automation_ids ) ); //  phpcs:ignore.
 
 			return true;
@@ -397,7 +452,10 @@ class AutomationModel {
 			$wpdb->delete( $automation_meta_table, array( 'automation_id' => $automation_id ) ); // db call ok. ; no-cache ok. //  phpcs:ignore.
 			$wpdb->delete( $automation_log_table, array( 'automation_id' => $automation_id ) ); // db call ok. ; no-cache ok. //  phpcs:ignore.
 			$wpdb->delete( $automation_job_table, array( 'automation_id' => $automation_id ) ); // db call ok. ; no-cache ok. //  phpcs:ignore.
+			$step_ids = AutomationStepModel::get_step_ids_by_automation_id( $automation_id );
+			AutomationStepModel::delete_all_child_row_by_step_ids( $step_ids );
 			$wpdb->delete( $automation_step_table, array( 'automation_id' => $automation_id ) ); // db call ok. ; no-cache ok. //  phpcs:ignore.
+
 			return true;
 		}
 		return false;

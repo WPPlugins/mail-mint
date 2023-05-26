@@ -507,7 +507,7 @@ class FormModel {
 
 		try {
 			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			$form_query = $wpdb->prepare( "SELECT `id`, `title`, `group_ids`, `form_position` FROM $form_table WHERE id = %d", array( $id ) );
+			$form_query = $wpdb->prepare( "SELECT `id`, `title`, `group_ids`, `status` ,`form_position` FROM $form_table WHERE id = %d", array( $id ) );
 			// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared
 			$form_result = json_decode( wp_json_encode( $wpdb->get_results( $form_query ) ), true ); // db call ok; no-cache ok.

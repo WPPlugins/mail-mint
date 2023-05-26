@@ -37,16 +37,64 @@ class Hooks {
 	}
 
 	/**
+	 * Remove Hash from Sting.
+	 *
+	 * @param string $query_string Get Query string.
+	 * @return string[]
+	 * @since 1.2.7
+	 */
+	public function filter_params_by_hash( $query_string ) {
+		if ( !$query_string ) {
+			return array();
+		}
+		$params = explode( '&', $query_string );
+		$params = array_filter(
+			$params,
+			function( $param ) {
+				return strpos( $param, 'hash=' ) !== 0;
+			}
+		);
+		return $params;
+	}
+
+
+	/**
+	 * Generate Targeted URl Using Parameter
+	 *
+	 * @param string $query_string Get Query string.
+	 * @return string
+	 * @since 1.2.7
+	 */
+	public function get_target_url( $query_string ) {
+		$params = $this->filter_params_by_hash( $query_string );
+		$url    = '';
+		$count  = count( $params );
+		if ( strpos( $query_string, 'target=' ) !== false ) {
+			for ( $i = 1; $i < $count; $i++ ) {
+				if ( $i > 1 ) {
+					$url .= '&';
+				}
+				$url .= $params[ $i ];
+			}
+		}
+		return substr( $url, 7 );
+	}
+
+	/**
 	 * Redirect email url & count click
 	 */
 	public function redirect_email_url() {
-		$get = MrmCommon::get_sanitized_get_post();
-		$get = isset( $get[ 'get' ] ) ? $get[ 'get' ] : array();
+		$get_server = MrmCommon::get_sanitized_get_post();
+		$get        = isset( $get_server[ 'get' ] ) ? $get_server[ 'get' ] : array();
 		if ( isset( $get['action'] ) && 'mint_action' === $get['action'] ) {
 			$target_url = ! empty( $get[ 'target' ] ) ? $get[ 'target' ] : '#';
-			$hash       = ! empty( $get[ 'hash' ] ) ? $get[ 'hash' ] : '';
-			$route      = ! empty( $get[ 'route' ] ) ? $get[ 'route' ] : '';
-			$email_id   = EmailModel::get_broadcast_email_by_hash( $hash );
+
+			if ( !empty( $get_server['server']['QUERY_STRING'] ) ) {
+				$target_url = $this->get_target_url( $get_server['server']['QUERY_STRING'] );
+			}
+			$hash     = ! empty( $get[ 'hash' ] ) ? $get[ 'hash' ] : '';
+			$route    = ! empty( $get[ 'route' ] ) ? $get[ 'route' ] : '';
+			$email_id = EmailModel::get_broadcast_email_by_hash( $hash );
 
 			if ( 'unsubscribe' === $route ) {
 				$unsubscribe_settings = get_option( '_mrm_general_unsubscriber_settings' );
@@ -87,6 +135,9 @@ class Hooks {
 				if ( 'no' === $is_ip_store ) {
 					EmailModel::insert_or_update_email_meta( 'user_click_ip', Helper::get_user_ip(), $email_id );
 				}
+
+				do_action( 'mailmint_after_email_click', $email_id );
+
 				header( 'Location: ' . $target_url );
 				exit();
 			}

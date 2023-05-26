@@ -68,12 +68,12 @@ class FormController extends AdminBaseController {
 		if ( empty( $title ) ) {
 			return $this->get_error_response( __( 'Form name is mandatory', 'mrm' ), 200 );
 		}
-        if( !isset($params['source']) || 'template' !== $params['source']){
-            $group = isset( $params['group_ids'] ) ? $params['group_ids'] : array();
+		if( isset($params['status']) && 'draft'  !== $params['status']){
+			$group = isset( $params['group_ids'] ) ? $params['group_ids'] : array();
             if( empty( $group['lists'] ) && empty( $group['tags']) ){
                 return $this->get_error_response( __( 'Please select a list or tag', 'mrm' ), 200 );
             }
-        }
+		}
 		if ( strlen( $title ) > 150 ) {
 			return $this->get_error_response( __( 'Form title character limit exceeded 150 characters', 'mrm' ), 200 );
 		}

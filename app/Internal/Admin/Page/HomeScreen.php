@@ -38,7 +38,7 @@ class HomeScreen {
 		add_action( 'admin_head', function() {
 			remove_submenu_page( self::MENU_SLUG, 'mint-mail-automation-editor' );
 		} );
-        add_action('admin_init', array($this, 'admin_redirects'));
+        add_action('activated_plugin', array($this, 'mint_admin_redirects'));
 
         add_filter( 'plugin_action_links_' . MAILMINT_BASE_NAME, [ $this, 'plugin_action_links' ] );
         add_action( 'admin_head', array( $this,'hide_update_noticee_to_mailmint' ), 1 );
@@ -135,16 +135,25 @@ class HomeScreen {
 
 
 	/**
-     * Redirect to setup wizard after very first plugin activation
+     * Redirects the user to the Mail Mint setup wizard or the Mail Mint admin page based on the presence of a transient.
      *
+	 * @param string $plugin The path of the plugin being activated or deactivated.
 	 * @return void
+	 * 
      * @since 1.0.0
 	 */
-	public function admin_redirects() {
-		if (  'yes' === get_transient('mailmint_show_setup_wizard') ) {
-			delete_transient('mailmint_show_setup_wizard');
-			wp_redirect( admin_url( '/admin.php?page=mrm-admin#/setup-wizard/welcome' ) );
-			exit;
+	public function mint_admin_redirects( $plugin) {
+		if ( sanitize_text_field( $plugin ) === plugin_basename( 'mail-mint/mail-mint.php' ) ) {
+			$url = admin_url('/admin.php?page=mrm-admin#/setup-wizard/welcome');
+			$url = esc_url($url, FILTER_SANITIZE_URL);
+			if ( 'yes' === get_transient('mailmint_show_setup_wizard') ) {
+				delete_transient('mailmint_show_setup_wizard');
+				wp_redirect($url);
+    			exit;
+			}else{
+				wp_redirect(admin_url('/admin.php?page=mrm-admin'));
+    			exit;
+			}
 		}
 	}
 

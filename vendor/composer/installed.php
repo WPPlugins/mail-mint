@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => 'coderex/code-rex-crm',
-        'pretty_version' => 'dev-master',
-        'version' => 'dev-master',
-        'reference' => '097e914112c88353fba38c061927fa943fa3b016',
+        'pretty_version' => 'dev-develop',
+        'version' => 'dev-develop',
+        'reference' => '678ff7c4c6e3b86672ce7006c62b492cae363199',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -11,18 +11,18 @@
     ),
     'versions' => array(
         'appsero/client' => array(
-            'pretty_version' => 'v1.2.2',
-            'version' => '1.2.2.0',
-            'reference' => 'fba140030f7141ed71eeba192b5437b2f30d81a8',
+            'pretty_version' => 'v1.2.3',
+            'version' => '1.2.3.0',
+            'reference' => 'ddfaa9ce62618e0aee4f95ddeb37a27ebd9a3508',
             'type' => 'library',
             'install_path' => __DIR__ . '/../appsero/client',
             'aliases' => array(),
             'dev_requirement' => false,
         ),
         'coderex/code-rex-crm' => array(
-            'pretty_version' => 'dev-master',
-            'version' => 'dev-master',
-            'reference' => '097e914112c88353fba38c061927fa943fa3b016',
+            'pretty_version' => 'dev-develop',
+            'version' => 'dev-develop',
+            'reference' => '678ff7c4c6e3b86672ce7006c62b492cae363199',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

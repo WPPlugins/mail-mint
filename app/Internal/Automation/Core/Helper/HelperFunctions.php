@@ -7,9 +7,12 @@
 
 namespace MintMail\App\Internal\Automation;
 
+use DateTime;
+use FluentForm\App\Helpers\Helper;
 use Jet_Form_Builder\Classes\Tools;
 use Mint\MRM\DataBase\Models\FormModel;
 use Mint\MRM\DataBase\Tables\AutomationSchema;
+use Mint\MRM\DataBase\Tables\AutomationStepMetaSchema;
 use Mint\MRM\DataBase\Tables\AutomationStepSchema;
 use Mint\MRM\DataBase\Tables\AutomationJobSchema;
 use Mint\MRM\DataBase\Tables\AutomationLogSchema;
@@ -101,18 +104,35 @@ class HelperFunctions { //phpcs:ignore
 	 * @since 1.0.0
 	 */
 	public static function get_all_automation_step_by_id( $automation_id = '' ) {
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.NoCaching
 		global $wpdb;
-		$automation_table      = $wpdb->prefix . AutomationSchema::$table_name;
-		$automation_step_table = $wpdb->prefix . AutomationStepSchema::$table_name;
-		$results               = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $automation_step_table as step WHERE step.automation_id = %d", $automation_id ), ARRAY_A ); // phpcs:ignore.
-
+		$automation_table           = $wpdb->prefix . AutomationSchema::$table_name;
+		$automation_step_table      = $wpdb->prefix . AutomationStepSchema::$table_name;
+		$automation_step_meta_table = $wpdb->prefix . AutomationStepMetaSchema::$table_name;
+		$results                    = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT *, step.id FROM $automation_step_table as step LEFT JOIN $automation_step_meta_table as meta ON step.id = meta.automation_step_id WHERE step.automation_id = %d",
+				$automation_id
+			),
+			ARRAY_A
+		);
 		if ( $results ) {
 			foreach ( $results as $key =>$result ) {
 				if ( isset( $result['settings'] ) ) {
 					$results[ $key ]['settings'] = maybe_unserialize( $result['settings'] );
 				}
+				if ( 'logical' === $result['type'] && 'condition' === $result['key'] && isset( $result['next_step_id'] ) ) {
+					$logical_next_step                       = maybe_unserialize( $result['next_step_id'] );
+					$results[ $key ]['next_step_id']         = $logical_next_step['next_step_id'];
+					$results[ $key ]['logical_next_step_id'] = $logical_next_step['logical_next_step_id'];
+					$condition_node                          = maybe_unserialize( $result['meta_value'] );
+					$condition_node_yes                      = $condition_node['yes'];
+					$condition_node_no                       = $condition_node['no'];
+					$results[ $key ]['node_data']            = self::condition_node_step_analysis( $condition_node_yes, $condition_node_no );
+				}
 			}
-
 			$formatted_steps = self::get_formatted_steps( $automation_id, $results );
 			if ( !empty( $formatted_steps ) ) {
 				return $formatted_steps;
@@ -120,6 +140,64 @@ class HelperFunctions { //phpcs:ignore
 			return $results;
 		}
 		return array();
+	}
+
+	/**
+	 * Get conditional node analytics.
+	 *
+	 * @param array $condition_node_yes Get Node Yes step.
+	 * @param array $condition_node_no Get Node No Step.
+	 * @return array[]
+	 */
+	public static function condition_node_step_analysis( $condition_node_yes, $condition_node_no ) {
+		if ( !empty( $condition_node_no ) ) {
+			foreach ( $condition_node_no as $step_key => $step ) {
+				$step_enterance                              = self::count_total_enterance_in_step( $step['step_id'] );
+				$step_completed                              = self::count_completed_step( $step['step_id'] );
+				$step_exited                                 = self::count_exited_step( $step['step_id'] );
+				$condition_node_no[ $step_key ]['enterance'] = $step_enterance;
+				$condition_node_no[ $step_key ]['completed'] = $step_completed;
+				$condition_node_no[ $step_key ]['exited']    = $step_exited;
+			}
+		}
+		if ( !empty( $condition_node_yes ) ) {
+			foreach ( $condition_node_yes as $step_key => $step ) {
+				$step_enterance                               = self::count_total_enterance_in_step( $step['step_id'] );
+				$step_completed                               = self::count_completed_step( $step['step_id'] );
+				$step_exited                                  = self::count_exited_step( $step['step_id'] );
+				$condition_node_yes[ $step_key ]['enterance'] = $step_enterance;
+				$condition_node_yes[ $step_key ]['completed'] = $step_completed;
+				$condition_node_yes[ $step_key ]['exited']    = $step_exited;
+			}
+		}
+
+		$node_data = array(
+			'yes' => $condition_node_yes,
+			'no'  => $condition_node_no,
+		);
+		return $node_data;
+	}
+
+	/**
+	 * Get All step by Automation ID.
+	 *
+	 * @param int $automation_id Get automaiton ID .
+	 * @return array|object|\stdClass[]|null
+	 */
+	public static function get_all_step_by_automation_id( $automation_id = '' ) {
+		global $wpdb;
+		$automation_table           = $wpdb->prefix . AutomationSchema::$table_name;
+		$automation_step_table      = $wpdb->prefix . AutomationStepSchema::$table_name;
+		$automation_step_meta_table = $wpdb->prefix . AutomationStepMetaSchema::$table_name;
+		$results                    = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT *, step.id FROM $automation_step_table as step LEFT JOIN $automation_step_meta_table as meta ON step.id = meta.automation_step_id WHERE step.automation_id = %d",
+				$automation_id
+			),
+			ARRAY_A
+		);
+
+		return $results;
 	}
 
 	/**
@@ -158,8 +236,6 @@ class HelperFunctions { //phpcs:ignore
 		return array();
 	}
 
-
-
 	/**
 	 * Get next step
 	 *
@@ -177,20 +253,74 @@ class HelperFunctions { //phpcs:ignore
 				$results               = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $automation_step_table as step WHERE step.automation_id = %d and step.step_id = %s", $automation_id, $step_id ), ARRAY_A ); // phpcs:ignore.
 				if ( is_array( $results ) && isset( $results[0] ) ) {
 					if ( 'condition' === $results[0]['key'] ) {
-						$step_data = self::get_conditional_next_step_data( $automation_id, $results[0]['next_step_id'] );
+						$next_step_data = maybe_unserialize( $results[0]['next_step_id'] );
+						$step_data      = self::get_step_data( $automation_id, $next_step_data['next_step_id'] );
 					} else {
 						$step_data = self::get_step_data( $automation_id, $results[0]['next_step_id'] );
 					}
-
 					if ( is_array( $step_data ) && !empty( $step_data ) ) {
-						return array(
+						$condition_step = array(
 							'automation_id' => $automation_id,
 							'step_id'       => $step_data['step_id'],
 							'step_type'     => $step_data['step_type'],
 							'key'           => $step_data['key'],
 						);
+						return $condition_step;
 					}
+					return '';
+				}
+			} else {
+				$automation_step_table = $wpdb->prefix . AutomationStepSchema::$table_name;
+				$results               = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $automation_step_table as step WHERE step.automation_id = %d AND step.type = %s", $automation_id ,'trigger'), ARRAY_A ); // phpcs:ignore.
+				if ( $results ) {
+					if ( is_array( $results ) ) {
+						foreach ( $results as $step ) {
+							if ( isset( $step['step_id'] ) ) {
+								return array(
+									'automation_id' => $automation_id,
+									'step_id'       => $step['step_id'],
+									'step_type'     => $step['type'],
+									'key'           => $step['key'],
+								);
+							}
+						}
+					}
+				}
+			}
+		}
+		return false;
+	}
 
+	/**
+	 * Get next step after logical step.
+	 *
+	 * @param int     $automation_id automation id.
+	 * @param string  $step_id step id.
+	 * @param boolean $maybe_matched rule match.
+	 *
+	 * @since 1.0.0
+	 */
+	public static function get_next_step_after_logical_step( $automation_id, $step_id = '', $maybe_matched ) { //phpcs:ignore
+		if ( $automation_id ) {
+			global $wpdb;
+			if ( $step_id ) {
+				$automation_step_table = $wpdb->prefix . AutomationStepSchema::$table_name;
+				$results               = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $automation_step_table as step WHERE step.automation_id = %d and step.step_id = %s", $automation_id, $step_id ), ARRAY_A ); // phpcs:ignore.
+				if ( is_array( $results ) && isset( $results[0] ) ) {
+					if ( 'condition' === $results[0]['key'] ) {
+						$next_step_data = maybe_unserialize( $results[0]['next_step_id'] );
+						$condition_type = $maybe_matched ? 'yes' : 'no';
+						$step_data      = self::get_step_data( $automation_id, $next_step_data['logical_next_step_id'][ $condition_type ] );
+					}
+					if ( is_array( $step_data ) && !empty( $step_data ) ) {
+						$condition_step = array(
+							'automation_id' => $automation_id,
+							'step_id'       => $step_data['step_id'],
+							'step_type'     => $step_data['step_type'],
+							'key'           => $step_data['key'],
+						);
+						return $condition_step;
+					}
 					return '';
 				}
 			} else {
@@ -236,7 +366,8 @@ class HelperFunctions { //phpcs:ignore
 				$results               = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $automation_step_table as step WHERE step.automation_id = %d and step.next_step_id = %s", $automation_id, $step_id ), ARRAY_A ); // phpcs:ignore.
 				if ( is_array( $results ) && isset( $results[0] ) ) {
 					if ( 'condition' === $results[0]['key'] ) {
-						$step_data = self::get_conditional_next_step_data( $automation_id, $results[0]['step_id'] );
+						$next_step_data = maybe_unserialize( $results[0]['next_step_id'] );
+						$step_data      = self::get_step_data( $automation_id, $next_step_data['next_step_id'] );
 					} else {
 						$step_data = self::get_step_data( $automation_id, $results[0]['step_id'] );
 					}
@@ -293,16 +424,13 @@ class HelperFunctions { //phpcs:ignore
 		global $wpdb;
 		$automation_table      = $wpdb->prefix . AutomationSchema::$table_name;
 		$automation_step_table = $wpdb->prefix . AutomationStepSchema::$table_name;
-		$setp_data             = array(
-			'true'  => '',
-			'false' => '',
-		);
+		$setp_data             = array();
 		$step_ids              = maybe_unserialize( $step_ids );
 		if ( is_array( $step_ids ) ) {
-			if ( !empty( $step_ids['true'] ) ) {
-				$results = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $automation_step_table as step WHERE step.automation_id = %d and step.step_id = %s", $automation_id, $step_ids['true'] ), ARRAY_A ); // phpcs:ignore.
+			if ( !empty( $step_ids['logical_next_step_id']['yes'] ) ) {
+				$results = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $automation_step_table as step WHERE step.automation_id = %d and step.step_id = %s", $automation_id, $step_ids['logical_next_step_id']['yes'] ), ARRAY_A ); // phpcs:ignore.
 				if ( is_array( $results ) && isset( $results[0] ) ) {
-					$setp_data['true'] = array(
+					$setp_data['node_data']['yes'] = array(
 						'automation_id' => $automation_id,
 						'step_id'       => $results[0]['step_id'],
 						'step_type'     => $results[0]['type'],
@@ -313,10 +441,10 @@ class HelperFunctions { //phpcs:ignore
 				}
 			}
 
-			if ( !empty( $step_ids['false'] ) ) {
-				$results = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $automation_step_table as step WHERE step.automation_id = %d and step.step_id = %s", $automation_id, $step_ids['false'] ), ARRAY_A ); // phpcs:ignore.
+			if ( !empty( $step_ids['logical_next_step_id']['no'] ) ) {
+				$results = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $automation_step_table as step WHERE step.automation_id = %d and step.step_id = %s", $automation_id, $step_ids['logical_next_step_id']['no'] ), ARRAY_A ); // phpcs:ignore.
 				if ( is_array( $results ) && isset( $results[0] ) ) {
-					$setp_data['false'] = array(
+					$setp_data['node_data']['no'] = array(
 						'automation_id' => $automation_id,
 						'step_id'       => $results[0]['step_id'],
 						'step_type'     => $results[0]['type'],
@@ -514,10 +642,19 @@ class HelperFunctions { //phpcs:ignore
 				if ( isset( $data['identifier'] ) ) {
 					$count_query     = $wpdb->get_results( $wpdb->prepare( "SELECT COUNT( log.id ) as count FROM $automation_log_table AS log WHERE log.automation_id = %s AND log.identifier = %s AND log.status = %s", $id, $data['identifier'], 'completed'), ARRAY_A ); //  phpcs:ignore
 					$steps       = self::get_all_automation_step_by_id( $id );
-
+					$steps_yes   = 0;
+					$steps_no    = 0;
+					foreach ( $steps as $step ) {
+						if ( 'logical' === $step['type'] && 'condition' === $step['key'] && isset( $step['next_step_id'] ) ) {
+							$condition_node = maybe_unserialize( $step['meta_value'] );
+							$steps_yes      = count( $condition_node['yes'] );
+							$steps_no       = count( $condition_node['no'] );
+						}
+					}
 					if ( is_array( $count_query ) && isset( $count_query[0]['count'] ) && is_array( $steps ) ) {
-						$total_steps = count( $steps );
-						if ( $count_query[0]['count'] == $total_steps ) { //phpcs:ignore
+						$total_steps_yes = count( $steps ) + $steps_yes;
+						$total_steps_no  = count( $steps ) + $steps_no;
+						if ( $count_query[0]['count'] == $total_steps_yes || $count_query[0]['count'] == $total_steps_no ) { //phpcs:ignore
 							$completed ++;
 						}
 					}
@@ -683,12 +820,12 @@ class HelperFunctions { //phpcs:ignore
 	 * @param string $automation_id Automation ID.
 	 * @param string $meta_key Meta Key.
 	 * @param string $meta_value Meta value.
+	 * @since 1.2.7
 	 */
 	public static function update_automation_meta( $automation_id, $meta_key, $meta_value ) {
 		global $wpdb;
 		$automation_meta_table = $wpdb->prefix . AutomationMetaSchema::$table_name;
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$select_query = $wpdb->prepare( "SELECT * FROM $automation_meta_table WHERE automation_id = %d AND meta_key = %s", array( $automation_id, $meta_key ) );
+		$select_query          = $wpdb->prepare( "SELECT * FROM $automation_meta_table WHERE automation_id = %d AND meta_key = %s", array( $automation_id, $meta_key ) );
 		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared
 		$results = $wpdb->get_results( $select_query ); // db call ok. ; no-cache ok.
@@ -737,6 +874,111 @@ class HelperFunctions { //phpcs:ignore
 
 
 	/**
+	 * Update/insert automation meta.
+	 *
+	 * @param string $automation_id Automation ID.
+	 * @param string $meta_key Meta Key.
+	 * @since 1.2.7
+	 */
+	public static function get_automation_meta( $automation_id, $meta_key ) {
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		global $wpdb;
+		$automation_meta_table = $wpdb->prefix . AutomationMetaSchema::$table_name;
+		$select_query          = $wpdb->prepare( "SELECT meta_key,meta_value FROM $automation_meta_table WHERE automation_id = %d AND meta_key = %s", array( $automation_id, $meta_key ) );
+        // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared
+		$results = $wpdb->get_results( $select_query, ARRAY_A ); // db call ok. ; no-cache ok.
+        // phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
+		return $results;
+	}
+
+	/**
+	 * Update/insert automation meta.
+	 *
+	 * @param string $automation_step_id Automation ID.
+	 * @param string $meta_key Meta Key.
+	 * @since 1.2.7
+	 */
+	public static function get_automation_step_meta( $automation_step_id, $meta_key ) {
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		global $wpdb;
+		$automation_step_meta_table = $wpdb->prefix . AutomationStepMetaSchema::$table_name;
+		$select_query               = $wpdb->prepare( "SELECT * FROM $automation_step_meta_table WHERE automation_step_id = %d AND meta_key = %s", array( $automation_step_id, $meta_key ) );
+
+        // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared
+		$results = $wpdb->get_row( $select_query, ARRAY_A ); // db call ok. ; no-cache ok.
+        // phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
+		return $results;
+	}
+
+	/**
+	 * Update/insert automation meta.
+	 *
+	 * @param string $automation_step_id Automation ID.
+	 * @param string $meta_key Meta Key.
+	 * @param string $meta_value Meta value.
+	 */
+	public static function update_automation_step_meta( $automation_step_id, $meta_key, $meta_value ) {
+		global $wpdb;
+		$automation_step_meta_table = $wpdb->prefix . AutomationStepMetaSchema::$table_name;
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared
+
+		$select_query = $wpdb->prepare( "SELECT * FROM $automation_step_meta_table WHERE automation_step_id = %d AND meta_key = %s", array( $automation_step_id, $meta_key ) );
+		$results      = $wpdb->get_results( $select_query ); // db call ok. ; no-cache ok.
+
+		if ( is_array( $results ) && !empty( $results ) ) {
+			try {
+				$payload               = array(
+					'id'         => isset( $results[0]->id ) ? $results[0]->id : '',
+					'meta_key'   => $meta_key, // phpcs:ignore.
+					'meta_value' => $meta_value, // phpcs:ignore.
+				);
+				$payload['updated_at'] = current_time( 'mysql' );
+				$updated               = $wpdb->update(
+					$automation_step_meta_table,
+					$payload,
+					array( 'ID' => $payload['id'] )
+				); // db call ok. ; no-cache ok.
+
+				if ( $updated ) {
+					$updated_id = $wpdb->get_var(
+						$wpdb->prepare(
+							"SELECT ID FROM $automation_step_meta_table WHERE ID = %d",
+							$payload['id']
+						)
+					);
+					return $updated_id;
+				} else {
+					return false;
+				}
+			} catch ( \Exception $e ) {
+				return false;
+			}
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.NoCaching
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery
+		// phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
+		} else {
+			try {
+				$wpdb->insert(
+					$automation_step_meta_table,
+					array(
+						'automation_step_id' => $automation_step_id,
+						'meta_key'      => $meta_key, // phpcs:ignore.
+						'meta_value'    => $meta_value, // phpcs:ignore.
+						'created_at'         => current_time( 'mysql' ),
+						'updated_at'         => current_time( 'mysql' ),
+					)
+				); // db call ok.
+				return $wpdb->insert_id;
+			} catch ( \Exception $e ) {
+				return false;
+			}
+		}
+	}
+
+
+	/**
 	 * Count total completed subscriber
 	 *
 	 * @param int    $id Automation ID.
@@ -760,10 +1002,19 @@ class HelperFunctions { //phpcs:ignore
 				if ( isset( $data['identifier'] ) ) {
 					$count_query     = $wpdb->get_results( $wpdb->prepare( "SELECT COUNT( log.id ) as count FROM $automation_log_table AS log WHERE log.automation_id = %s AND log.identifier = %s AND log.status = %s AND created_at > DATE_SUB(NOW(), INTERVAL %d DAY) ", $id, $data['identifier'], 'completed', $day ), ARRAY_A ); //  phpcs:ignore
 					$steps       = self::get_all_automation_step_by_id( $id );
-
+					$steps_yes   = 0;
+					$steps_no    = 0;
+					foreach ( $steps as $step ) {
+						if ( 'logical' === $step['type'] && 'condition' === $step['key'] && isset( $step['next_step_id'] ) ) {
+							$condition_node = maybe_unserialize( $step['meta_value'] );
+							$steps_yes      = count( $condition_node['yes'] );
+							$steps_no       = count( $condition_node['no'] );
+						}
+					}
 					if ( is_array( $count_query ) && isset( $count_query[0]['count'] ) && is_array( $steps ) ) {
-						$total_steps = count( $steps );
-						if ( $count_query[0]['count'] == $total_steps ) { //phpcs:ignore
+						$total_steps_yes = count( $steps ) + $steps_yes;
+						$total_steps_no  = count( $steps ) + $steps_no;
+                        if ( $count_query[0]['count'] == $total_steps_yes || $count_query[0]['count'] == $total_steps_no ) { //phpcs:ignore
 							$completed ++;
 						}
 					}
@@ -1303,6 +1554,402 @@ class HelperFunctions { //phpcs:ignore
 		}
 		return false;
 	}
+
+	/**
+	 * Check if the Fluent Forms plugin is active on the WordPress site.
+	 *
+	 * @return bool Returns true if the Fluent Forms plugin is active, false otherwise.
+	 * @since  1.2.5
+	 */
+	public static function is_fluentform_active() {
+		if ( defined( 'FLUENTFORM' ) ) {
+			return true;
+		}
+		return false;
+	}
+
+	/**
+	 * Retrieves the list of Fluent Forms and formats them as an array of options
+	 * for a dropdown select input
+	 *
+	 * @return array|false Array of formatted form options or false if Fluent Form plugin is not active
+	 *
+	 * @since 1.2.5
+	 */
+	public static function get_fluentform_forms() {
+		if ( self::is_fluentform_active() ) {
+			$forms = Helper::getForms();
+
+			if ( is_array( $forms ) ) {
+				// Use array_map function to format each form object as an array of options.
+				$formatted_forms = array();
+				foreach ( $forms as $key => $value ) {
+					$formatted_forms[] = array(
+						'value' => $key,
+						'label' => $value,
+					);
+				}
+			}
+
+			return $formatted_forms;
+		}
+		return false;
+	}
+
+	/**
+	 * Wrapper function to find and return data related to sending an email in a larger automation or workflow system.
+	 *
+	 * @param mixed $autamation_data An array containing data related to an automation or workflow system.
+	 *
+	 * @return array
+	 * @since 1.1.2
+	 */
+	public static function find_send_mail_action( $autamation_data ) {
+		$step = self::get_prev_step( $autamation_data['automation_id'], $autamation_data['step_id'] );
+		$data = self::find_send_mail_recursion( $step, $autamation_data );
+		return $data;
+	}
+
+	/**
+	 * Recursively find the step in an automation or workflow system that sends an email.
+	 *
+	 * @param mixed $step An array representing the current step in the automation or workflow system.
+	 * @param mixed $autamation_data An array containing data related to the automation or workflow system.
+	 *
+	 * @return array|null
+	 * @since 1.1.2
+	 */
+	private static function find_send_mail_recursion( $step, $autamation_data ) {
+		if ( isset( $step['key'] ) && 'sendMail' === $step['key'] ) {
+			return $step;
+		} elseif ( isset( $step['key'] ) && 'trigger' === $step['step_type'] ) {
+			return $step;
+		} else {
+			$step = self::get_prev_step( $step['automation_id'], $step['step_id'] );
+			if ( isset( $step['key'] ) && 'sendMail' === $step['key'] ) {
+				return $step;
+			} else {
+				self::find_send_mail_recursion( $step, $autamation_data );
+			}
+		}
+	}
+
+	/**
+	 * Calculates the time difference in seconds between two date/time strings.
+	 *
+	 * @param string $datetime1 The first date/time string in 'Y-m-d H:i:s' format.
+	 * @param string $datetime2 The second date/time string in 'Y-m-d H:i:s' format.
+	 *
+	 * @return int The time difference in seconds.
+	 * @since 1.2.7
+	 */
+	public static function get_time_diff_in_seconds( $datetime1, $datetime2 ) {
+		// phpcs:disable Generic.WhiteSpace.DisallowSpaceIndent.SpacesUsed
+		// phpcs:disable WordPress.WhiteSpace.PrecisionAlignment.Found
+		$datetime1 = new DateTime( $datetime1 );
+		$datetime2 = new DateTime( $datetime2 );
+		$interval  = $datetime1->diff( $datetime2 );
+		$seconds   = ( $interval->days * 24 * 60 * 60 ) +
+					 ( $interval->h * 60 * 60 ) +
+					 ( $interval->i * 60 ) +
+				   $interval->s;
+		return $seconds;
+	}
+
+	/**
+	 * Get the date from a specific key in a conditional step array.
+	 *
+	 * @param array  $automation_meta An array of automation meta data.
+	 * @param string $key The key to search in the conditional step array.
+	 * @return string|null Returns the date string if found, otherwise null.
+	 * @since 1.2.7
+	 */
+	public static function get_date_from_conditional_step_array( $automation_meta, $key ) {
+		$meta_value = isset( $automation_meta[0]['meta_value'] ) ? maybe_unserialize( $automation_meta[0]['meta_value'] ) : '';
+
+		foreach ( $meta_value as $item ) {
+			if ( array_key_exists( $key, $item ) ) {
+				$format = 'n/j/Y, h:i:s A';
+				$date   = DateTime::createFromFormat( $format, $item[ $key ] );
+				if ( $date && $date->format( $format ) === $item[ $key ] ) {
+					return $item[ $key ];
+				}
+				return null;
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * Run SQL Query to get email address by email id
+	 *
+	 * @param mixed $email_id Email id from the broadcast email meta.
+	 *
+	 * @return string
+	 * @since 1.0.0
+	 */
+	public static function get_email_address_by_email_id( $email_id ) {
+		global $wpdb;
+		$emails_table = $wpdb->prefix . EmailSchema::$table_name;
+		return $wpdb->get_var( $wpdb->prepare( "SELECT email_address FROM $emails_table WHERE id = %d", array( $email_id ) ) ); //phpcs:ignore
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
+	}
+
+	/**
+	 * Retrieves an automation step record from the database by step ID.
+	 *
+	 * @param string $step_id The unique ID of the automation step to retrieve.
+	 *
+	 * @return array|null The automation step record as an associative array, or null if not found.
+	 * @since 1.2.6
+	 */
+	public static function get_automation_step_by_step_id( $step_id ) {
+		global $wpdb;
+		$step_table = $wpdb->prefix . AutomationStepSchema::$table_name;
+		return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $step_table WHERE step_id = %s", array( $step_id ) ), ARRAY_A ); //phpcs:ignore
+	}
+
+	/**
+	 * Clone an automation and update its name and status.
+	 *
+	 * @param array $original_automation The original automation to duplicate.
+	 * @param int   $automation_id The original automation id to duplicate.
+	 * @return int|false The new automation or false on failure.
+	 *
+	 * @since 1.2.6
+	 */
+	public static function clone_automation( $original_automation, $automation_id ) {
+		// Create a copy of the original automation and update its name and status.
+		$new_automation           = !empty( $original_automation['data'][0] ) ? $original_automation['data'][0] : array();
+		$new_automation['name']   = $new_automation['name'] . ' [Duplicate]';
+		$new_automation['status'] = 'draft';
+
+		// Remove the ID to allow a new one to be assigned when inserted into the database.
+		unset( $new_automation['id'] );
+
+		// Insert the new automation and get its ID.
+		$new_automation_id = AutomationModel::get_instance()->create( $new_automation );
+		if ( empty( $new_automation_id ) ) {
+			return false;
+		}
+
+		// Get the at-most-date meta for the original automation and update it for the new automation.
+		$most_date_meta = self::get_automation_meta( $automation_id, '_at_most_date' );
+		$most_date_meta = isset( $most_date_meta[0]['meta_value'] ) ? $most_date_meta[0]['meta_value'] : maybe_serialize( array() );
+		self::update_automation_meta( $new_automation_id, '_at_most_date', $most_date_meta );
+		self::update_automation_meta( $new_automation_id, 'source', 'mint' );
+
+		$new_automation['id'] = $new_automation_id;
+		return $new_automation;
+	}
+
+	/**
+	 * Updates the step data for "yes" node with new IDs and returns the updated $step_data.
+	 *
+	 * @param array      $yes_steps  The "yes" steps to process.
+	 * @param array      $step_data  The existing step data.
+	 * @param int|string $key The key of the current step in the parent node.
+	 * @param int        $automation_id  The ID of the automation to be updated.
+	 * @param string     $conditional_type  The type of the automation to be updated.
+	 *
+	 * @return array  The updated step data.
+	 */
+	public static function generate_automation_node_steps_data( $yes_steps, $step_data, $key, $automation_id, $conditional_type ) {
+		foreach ( $yes_steps as $_key => $_step ) {
+			$random           = substr( md5( mt_rand() ), 0, 5 ); //phpcs:ignore
+			$next_step_random = substr( md5( mt_rand() ), 0, 5 ); //phpcs:ignore
+
+			if ( isset( $_step['step_id'] ) ) {
+				$step_data[ $key ]['node_data'][ $conditional_type ][ $_key ] = array(
+					'automation_id' => $automation_id,
+					'key'           => $_step['key'],
+					'type'          => $_step['type'],
+					'settings'      => isset( $_step['settings'] ) ? $_step['settings'] : array(),
+					'old_id'        => $_step['id'],
+				);
+
+				if ( isset( $yes_steps[ $_key +1 ] ) ) {
+					$step_data[ $key ]['node_data'][ $conditional_type ][ $_key ]['next_step_id'] = $next_step_random;
+				} else {
+					$step_data[ $key ]['node_data'][ $conditional_type ][ $_key ]['next_step_id'] = array();
+				}
+
+				if ( 0 === $_key ) {
+					$step_data[ $key ]['node_data'][ $conditional_type ][ $_key ]['step_id'] = $random;
+					$step_data[ $key ]['logical_next_step_id'][ $conditional_type ]          = $step_data[ $key ]['node_data'][ $conditional_type ][ $_key ]['step_id'];
+				} else {
+					$step_data[ $key ]['node_data'][ $conditional_type ][ $_key ]['step_id'] = $step_data[ $key ]['node_data'][ $conditional_type ][ $_key -1 ]['next_step_id'];
+				}
+			}
+		}
+
+		return $step_data;
+	}
+
+	/**
+	 * Prepares the logical steps for an automation duplication.
+	 *
+	 * @param mixed $step_data The original step data for the automation.
+	 * @param mixed $step The step data to be duplicated.
+	 * @param mixed $key The key of the step in the step data array.
+	 * @param mixed $automation_id The ID of the automation being duplicated.
+	 *
+	 * @return array The updated step data.
+	 * @since 1.2.6
+	 */
+	public static function update_step_data_on_automation_duplication( $step_data, $step, $key, $automation_id ) {
+		$step_data[ $key ]['node_data']  = $step['node_data'];
+		$step_data[ $key ]['meta_key']   = $step['meta_key']; //phpcs:ignore
+		$step_data[ $key ]['meta_value'] = $step['meta_value']; //phpcs:ignore
+
+		$yes_steps = !empty( $step_data[ $key ]['node_data']['yes'] ) ? $step_data[ $key ]['node_data']['yes'] : array();
+		$no_steps  = !empty( $step_data[ $key ]['node_data']['no'] ) ? $step_data[ $key ]['node_data']['no'] : array();
+
+		$step_data[ $key ]['next_step_id'] = isset( $step_data[ $key ]['next_step_id'] ) ? $step_data[ $key ]['next_step_id'] : '';
+
+		$step_data[ $key ]['logical_next_step_id'] = isset( $step['logical_next_step_id'] ) ? $step['logical_next_step_id'] : array();
+
+		// Updates the step data for "yes" node with new IDs and returns the updated $step_data.
+		$step_data = self::generate_automation_node_steps_data( $yes_steps, $step_data, $key, $automation_id, 'yes' );
+
+		// Generate no node steps data for an automation.
+		$step_data = self::generate_automation_node_steps_data( $no_steps, $step_data, $key, $automation_id, 'no' );
+		return $step_data;
+	}
+
+	/**
+	 * Creates duplicate steps for an automation and saves them in the database.
+	 *
+	 * @param array $step_data     An array of data for the steps to duplicate.
+	 * @param int   $automation_id The ID of the automation to duplicate the steps for.
+	 *
+	 * @return void
+	 * @since 1.2.6
+	 */
+	public static function create_duplicate_automation_steps( array $step_data, int $automation_id ): void {
+		foreach ( $step_data as $step_key => $dup_step ) {
+			if ( isset( $dup_step['step_id'] ) ) {
+				$duplicate_step = array(
+					'automation_id' => $automation_id,
+					'step_id'       => $dup_step['step_id'],
+					'key'           => $dup_step['key'],
+					'type'          => $dup_step['type'],
+					'settings'      => isset( $dup_step['settings'] ) ? $dup_step['settings'] : array(),
+					'next_step_id'  => isset( $dup_step['next_step_id'] ) ? $dup_step['next_step_id'] : '',
+				);
+
+				if ( 'logical' === $dup_step['type'] ) {
+					$yes_steps = !empty( $dup_step['node_data']['yes'] ) ? $dup_step['node_data']['yes'] : array();
+					$no_steps  = !empty( $dup_step['node_data']['no'] ) ? $dup_step['node_data']['no'] : array();
+
+					$duplicate_step['next_step_id'] = array(
+						'logical_next_step_id' => isset( $dup_step['logical_next_step_id'] ) ? $dup_step['logical_next_step_id'] : array(),
+						'next_step_id'         => isset( $dup_step['next_step_id'] ) ? $dup_step['next_step_id'] : '',
+					);
+
+					$dup_step = self::update_duplicate_automation_node_steps_data( $yes_steps, $automation_id, 'yes', $dup_step );
+					$dup_step = self::update_duplicate_automation_node_steps_data( $no_steps, $automation_id, 'no', $dup_step );
+				}
+				$duplicate_step_id    = AutomationStepModel::get_instance()->create_or_update( $duplicate_step );
+				$automation_step_data = self::get_automation_step_by_step_id( $dup_step['step_id'] );
+
+				if ( is_array( $automation_step_data ) && 'condition' === $automation_step_data['key'] ) {
+					self::update_automation_step_meta( $duplicate_step_id, 'conditional_node_step', maybe_serialize( $dup_step['node_data'] ) );
+				}
+			}
+		}
+	}
+
+	/**
+	 * Updates the yes node steps data for a duplicated automation.
+	 *
+	 * @param array  $yes_steps An array of yes node steps data.
+	 * @param int    $automation_id The ID of the duplicated automation.
+	 * @param string $type Conditional node type.
+	 * @param array  $dup_step duplicate steps.
+	 *
+	 * @return $dup_step
+	 * @since 1.2.6
+	 */
+	public static function update_duplicate_automation_node_steps_data( $yes_steps, $automation_id, $type, $dup_step ) {
+		foreach ( $yes_steps as $value => $logical_step ) {
+			$logical_step_data = array(
+				'id'            => isset( $logical_step['id'] ) ? $logical_step['id'] : '',
+				'automation_id' => $automation_id,
+				'step_id'       => isset( $logical_step['step_id'] ) ? $logical_step['step_id'] : '',
+				'key'           => isset( $logical_step['key'] ) ? $logical_step['key'] : '',
+				'type'          => isset( $logical_step['type'] ) ? $logical_step['type'] : '',
+				'settings'      => isset( $logical_step['settings'] ) ? $logical_step['settings'] : array(),
+				'next_step_id'  => isset( $logical_step['next_step_id'] ) ? $logical_step['next_step_id'] : '',
+			);
+
+			$logical_step_id                                = AutomationStepModel::get_instance()->create_or_update( $logical_step_data );
+			$dup_step['node_data'][ $type ][ $value ]['id'] = $logical_step_id;
+
+			$_step_meta       = self::get_automation_step_meta( $logical_step['old_id'], 'conditional_data' );
+			$_step_meta_value = isset( $_step_meta['meta_value'] ) ? maybe_unserialize( $_step_meta['meta_value'] ) : '';
+
+			$dup_step['node_data'][ $type ][ $value ]['popover_type']   = isset( $_step_meta_value['popover_type'] ) ? $_step_meta_value['popover_type'] : '';
+			$dup_step['node_data'][ $type ][ $value ]['parent_index']   = isset( $_step_meta_value['parent_index'] ) ? $_step_meta_value['parent_index'] : '';
+			$dup_step['node_data'][ $type ][ $value ]['condition_type'] = isset( $_step_meta_value['condition_type'] ) ? $_step_meta_value['condition_type'] : '';
+
+			$step_meta_value = array(
+				'popover_type'   => isset( $_step_meta_value['popover_type'] ) ? $_step_meta_value['popover_type'] : '',
+				'parent_index'   => isset( $_step_meta_value['parent_index'] ) ? $_step_meta_value['parent_index'] : '',
+				'condition_type' => isset( $_step_meta_value['condition_type'] ) ? $_step_meta_value['condition_type'] : '',
+			);
+			self::update_automation_step_meta( $logical_step_id, 'conditional_data', maybe_serialize( $step_meta_value ) );
+		}
+        return $dup_step;
+	}
+
+	/**
+	 * Updates step data with new IDs and next step IDs based on given step and key
+	 *
+	 * @param array $steps         Array of steps.
+	 * @param array $step_data     Array of step data.
+	 * @param int   $key           Key of the step to be updated.
+	 * @param array $step          Array containing information about the step to be updated.
+	 * @param int   $automation_id ID of the automation.
+	 *
+	 * @return array Array of updated step data.
+	 * @since 1.2.6
+	 */
+	public static function generate_individual_step_data( array $steps, array $step_data, int $key, array $step, int $automation_id ): array {
+		$random           = substr( md5( mt_rand() ), 0, 5 ); //phpcs:ignore
+		$next_step_random = substr( md5( mt_rand() ), 0, 5 ); //phpcs:ignore
+
+		if ( isset( $step['step_id'] ) ) {
+			$step_data[ $key ] = array(
+				'automation_id' => $automation_id,
+				'key'           => $step['key'],
+				'type'          => $step['type'],
+				'settings'      => isset( $step['settings'] ) ? $step['settings'] : array(),
+				'old_id'        => $step['id'],
+			);
+
+			if ( isset( $steps[ $key + 1 ] ) ) {
+				$step_data[ $key ]['next_step_id'] = ( 'logical' === $step_data[ $key ]['type'] && 'condition' === $step_data[ $key ]['key'] ) ? $next_step_random : $next_step_random;
+			} else {
+				$step_data[ $key ]['next_step_id'] = array();
+			}
+
+			if ( 0 === $key ) {
+				$step_data[ $key ]['step_id'] = $random;
+			} else {
+				$step_data[ $key ]['step_id'] = ( 'logical' === $step_data[ $key - 1 ]['type'] && 'condition' === $step_data[ $key - 1 ]['key'] ) ? $step_data[ $key - 1 ]['next_step_id'] : $step_data[ $key - 1 ]['next_step_id'];
+			}
+
+			if ( 'logical' === $step['type'] && 'condition' === $step['key'] ) {
+				$step_data = self::update_step_data_on_automation_duplication( $step_data, $step, $key, $automation_id );
+			}
+		}
+
+		return $step_data;
+	}
+
 }
 
 

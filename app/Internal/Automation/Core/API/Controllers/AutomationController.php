@@ -12,16 +12,12 @@
 
 namespace Mint\MRM\Admin\API\Controllers;
 
-use Mint\MRM\DataBase\Models\EmailModel;
-use MintMail\App\Internal\Automation\AutomationJobModel;
 use MintMail\App\Internal\Automation\AutomationModel;
 use Mint\Mrm\Internal\Traits\Singleton;
-
 use MintMail\App\Internal\Automation\AutomationStepModel;
 use MintMail\App\Internal\Automation\Recipe\AutomationRecipe;
 use WP_REST_Request;
 use Exception;
-use MailMint\App\Helper;
 use MintMail\App\Internal\Automation\HelperFunctions;
 use MRM\Common\MrmCommon;
 
@@ -65,12 +61,16 @@ class AutomationController extends AdminBaseController {
 	 * @since 1.0.0
 	 */
 	public function create_or_update( WP_REST_Request $request ) {
-		$params = MrmCommon::get_api_params_values( $request );
-
+		$params           = MrmCommon::get_api_params_values( $request );
+		$get_at_most_date = isset( $params['atMostDate'] ) ? $params['atMostDate'] : '';
+		unset( $params['atMostDate'] );
 		try {
 			$automation_id = AutomationModel::get_instance()->create_or_update( $params );
 			if ( $automation_id ) {
 				HelperFunctions::update_automation_meta( $automation_id, 'source', 'mint' );
+
+				HelperFunctions::update_automation_meta( $automation_id, '_at_most_date', maybe_serialize( $get_at_most_date ) );
+
 				$data = array(
 					'automation_id' => $automation_id,
 				);
@@ -205,9 +205,14 @@ class AutomationController extends AdminBaseController {
 	public function get_single( WP_REST_Request $request ) {
 		$params = MrmCommon::get_api_params_values( $request );
 		if( !empty( $params['id'] ) ){
-			$automations = AutomationModel::get_single( $params['id'] );
+			$automations        = AutomationModel::get_single( $params['id'] );
+            $automation_meta    = HelperFunctions::get_automation_meta( $params['id'], '_at_most_date' );
 			// Prepare human_time_diff for every Automation.
 			if ( isset( $automations['data'] ) ) {
+                if( isset( $automation_meta[0] ) && isset( $automation_meta[0]['meta_key'] ) && '_at_most_date' === $automation_meta[0]['meta_key'] && !empty($automation_meta[0]['meta_value'] )){
+                    $value = maybe_unserialize( $automation_meta[0]['meta_value'] );
+                    $automations['data'][0]['atMostDate'] = $value;
+                }
 				$automations['data'] = array_map(
 					function( $automation ) {
 						if ( isset( $automation['created_at'] ) ) {
@@ -218,6 +223,7 @@ class AutomationController extends AdminBaseController {
 					$automations['data']
 				);
 			}
+
 			if ( isset( $automations ) ) {
 				return $this->get_success_response( __( 'Query Successfull', 'mrm' ), 200, $automations );
 			}
@@ -249,78 +255,47 @@ class AutomationController extends AdminBaseController {
     }
 
     /**
-     * Export Automation.
+     * Duplicate an automation with its steps.
      *
-     * @param WP_REST_Request $request
-     * @return array|\WP_Error
+     * @param WP_REST_Request $request The request object.
+     * 
+     * @return WP_REST_Response Returns a success or error response object.
+     * @since 1.2.6
      */
     public function duplicate_automation( WP_REST_Request $request )
     {
         $params = MrmCommon::get_api_params_values( $request );
-        if( !empty( $params['id'] ) ){
-            $automations = AutomationModel::get_single( $params['id'] );
-            if ( isset( $automations ) ) {
-                try {
-                    $automations = !empty($automations['data'][0]) ? $automations['data'][0] : [];
-                    $automations['name'] = $automations['name']. '[Duplicate]';
-                    $automations['status'] = 'draft';
-                    unset($automations['id']);
-                    $automation_id = AutomationModel::get_instance()->create( $automations );
-                    if ( $automation_id ) {
-                        if ( !empty( $automations['steps'] ) && is_array( $automations['steps'] ) ) {
-                            $steps            = $automations['steps'];
-                            $step_data = array();
-                            foreach ( $steps as $key =>$step ) {
-                                $random             = substr(md5(mt_rand()), 0, 5);
-                                $next_step_random   = substr(md5(mt_rand()), 0, 5);
-                                if ( isset( $step['step_id'] ) ) {
-                                    $step_data[$key] = array(
-                                        'automation_id' => $automation_id,
-                                        'key'           => $step['key'],
-                                        'type'          => $step['type'],
-                                        'settings'      => isset( $step['settings'] ) ? $step['settings'] : array(),
-                                    );
-                                    if(isset($steps[$key+1])){
-                                        $step_data[$key]['next_step_id'] = $next_step_random;
-                                    }else{
-                                        $step_data[$key]['next_step_id'] = [];
-                                    }
-                                    if($key == 0){
-                                        $step_data[$key]['step_id'] = $random;
-                                    }else{
-                                        $step_data[$key]['step_id'] = $step_data[$key-1]['next_step_id'];
-                                    }
 
-                                }
-                            }
-                            foreach ($step_data as $key => $dup_step ){
-                                if ( isset( $dup_step['step_id'] ) ) {
-                                    $duplicate_step = array(
-                                        'automation_id' => $automation_id,
-                                        'step_id'       => $dup_step['step_id'],
-                                        'key'           => $dup_step['key'],
-                                        'type'          => $dup_step['type'],
-                                        'settings'      => isset( $dup_step['settings'] ) ? $dup_step['settings'] : array(),
-                                        'next_step_id'  => isset( $dup_step['next_step_id'] ) ? $dup_step['next_step_id'] : '',
-                                    );
-                                    AutomationStepModel::get_instance()->create_or_update( $duplicate_step );
-                                }
-                            }
-
-                        }
-                        HelperFunctions::update_automation_meta( $automation_id, 'source', 'mint' );
-                        $data = array(
-                            'automation_id' => $automation_id,
-                        );
-                        return $this->get_success_response( __( 'Automation has been duplicate successfully', 'mrm' ), 200, $data );
-                    }
-                    return $this->get_error_response( __( 'Failed to duplicate', 'mrm' ), 400 );
-                } catch ( Exception $e ) {
-                    return $this->get_error_response( __( 'Failed to duplicate automation step', 'mrm' ), 400 );
-                }
-            }
+        if (empty($params['id'])) {
+            return $this->get_error_response('Failed to Get Data', 400);
         }
-        return $this->get_error_response( 'Failed to Get Data', 400 );
+
+		// Get the original automation.
+		$original_automation = AutomationModel::get_single( $params['id'] );
+		if ( empty( $original_automation ) ) {
+			return false;
+		}
+
+        $automations   = HelperFunctions::clone_automation( $original_automation, $params['id'] );
+        $automation_id = isset($automations['id']) ? $automations['id'] : '';
+
+        if ( !$automation_id ) {
+            return $this->get_error_response(__('Failed to duplicate', 'mrm'), 400);
+        }
+
+        $step_data = [];
+
+        foreach ($automations['steps'] as $key => $step) {
+            $step_data = HelperFunctions::generate_individual_step_data($automations['steps'], $step_data, $key, $step, $automation_id);
+        }
+
+        HelperFunctions::create_duplicate_automation_steps($step_data, $automation_id);
+
+        $data = [
+            'automation_id' => $automation_id,
+        ];
+
+        return $this->get_success_response(__('Automation has been duplicated successfully', 'mrm'), 200, $data);
     }
 
     /**

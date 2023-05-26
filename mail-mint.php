@@ -15,7 +15,7 @@
  * Plugin Name:       Email Marketing Automation - Mail Mint
  * Plugin URI:        https://getwpfunnels.com/email-marketing-automation-mail-mint/
  * Description:       Effortless 📧 email marketing automation tool to collect & manage leads, run email campaigns, and initiate basic email automation.
- * Version:           1.2.5
+ * Version:           1.3.0
  * Author:            WPFunnels Team
  * Author URI:        https://getwpfunnels.com/
  * License:           GPL-2.0+
@@ -34,7 +34,7 @@ if ( ! defined( 'WPINC' ) ) {
  * Start at version 1.0.0 and use SemVer - https://semver.org
  * Rename this for your plugin and update it as you release new versions.
  */
-define( 'MRM_VERSION', '1.2.5' );
+define( 'MRM_VERSION', '1.3.0' );
 define( 'MRM_DB_VERSION', '1.0.2' );
 define( 'MINT_DEV_MODE', false );
 define( 'MRM_PLUGIN_NAME', 'mrm' );
@@ -54,30 +54,43 @@ define( 'MRM_ADMIN_DIST_CSS_FOLDER', 'assets/admin/dist/css/' );
 if ( !defined( 'MAILMINT_ACTIVATE_SCHEDULE_CAMPAIGN' ) ) {
 	define( 'MAILMINT_ACTIVATE_SCHEDULE_CAMPAIGN', 'mailmint_activate_schedule_campaign' );
 }
+
 if ( !defined( 'MAILMINT_SCHEDULE_EMAILS' ) ) {
 	define( 'MAILMINT_SCHEDULE_EMAILS', 'mailmint_schedule_emails' );
 }
+
 if ( !defined( 'MAILMINT_SEND_SCHEDULED_EMAILS' ) ) {
 	define( 'MAILMINT_SEND_SCHEDULED_EMAILS', 'mailmint_send_scheduled_emails' );
 }
+
 // Automation trigger actions.
 if ( !defined( 'MINT_TRIGGER_AUTOMATION' ) ) {
 	define( 'MINT_TRIGGER_AUTOMATION', 'mint_trigger_automation' );
 }
+
 if ( !defined( 'MINT_PROCESS_AUTOMATION' ) ) {
 	define( 'MINT_PROCESS_AUTOMATION', 'mint_process_automation_data' );
 }
+
 if ( !defined( 'MINT_PROCESS_SEQUENCE' ) ) {
 	define( 'MINT_PROCESS_SEQUENCE', 'mint_process_sequence' );
 }
+
 if ( !defined( 'MINT_AUTOMATION_GROUP' ) ) {
 	define( 'MINT_AUTOMATION_GROUP', 'mint_automation' );
 }
+
 if ( !defined( 'MINT_AUTOMATION_AFTER_DOUBLE_OPTIN' ) ) {
 	define( 'MINT_AUTOMATION_AFTER_DOUBLE_OPTIN', 'mint_automation_after_double_optin' );
 }
-// Automation trigger actions.
 
+if ( !defined( 'MINT_AUTOMATION_AFTER_EMAIL_OPEN' ) ) {
+	define( 'MINT_AUTOMATION_AFTER_EMAIL_OPEN', 'mint_automation_after_email_open' );
+}
+
+if ( !defined( 'MINT_AUTOMATION_AFTER_EMAIL_CLICK' ) ) {
+	define( 'MINT_AUTOMATION_AFTER_EMAIL_CLICK', 'mint_automation_after_email_click' );
+}
 
 /**
  * The code that runs during plugin activation.

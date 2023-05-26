@@ -45,8 +45,9 @@ class AnalyticsActions implements Action {
 			}
 		}
 
-		MrmCommon::generate_gif();
+		do_action('mailmint_after_email_open', $email_id);
 
+		MrmCommon::generate_gif();
 		return array(
 			'status'  => 'success',
 			'message' => __( 'Email traced successfully', 'mrm' ),

@@ -5,7 +5,7 @@ Tags: email marketing automation, email marketing, email campaigns, marketing fu
 Requires at least: 5.8
 Tested up to: 6.2
 Requires PHP: 7.4
-Stable tag:  1.2.5
+Stable tag:  1.3.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,9 +13,12 @@ License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Power up your funnels on WordPress with email marketing automation to get more leads & sales.
 
 == Description ==
+
+== 🎉🎉 Get 20% Off on Mail Mint - Celebrate WordPress' 20th Anniversary With Us! 🎉🎉 ==
+
 Power up your funnels on WordPress with email marketing automation to get more leads & sales.
 
-Mail Mint helps you optimize your marketing campaigns using a simple tool that is less cluttered and easy to use for managing leads, running targeted email campaigns, and simplifying automation flows.
+Mail Mint helps you optimize your marketing campaigns using a simple tool that is less cluttered and easy to use for managing unlimited leads, running targeted email campaigns, and simplifying automation flows.
 
 It is specially built for marketers and funnel creators like you to use email marketing automation easily in a clutter-free UI and increase your conversions.
 
@@ -60,9 +63,11 @@ You will get everything you need to collect leads and convert your prospects wit
 
 = 👉 Easy Contact Management =
 
-You may add or Import unlimited contacts easily and then organize them into lists, tags, or segments (Pro) in just a few clicks.
+You may add or Import contacts easily and then organize them into lists, tags, or segments (Pro) in just a few clicks.
 
 Its clutter-free UI means you will be in control of how you want to manage your leads.
+
+== ✨ The best part is you can upload unlimited contacts in Mail Mint! ✨==
 
 You will easily be able to import contacts by
 
@@ -165,6 +170,15 @@ Once the automation is triggered, you can create a complete workflow using the f
 * Remove From List(s) (Pro)
 * Send Email Sequence (Pro)
 
+= 👉 Conditions In Email Automation =
+You can now use conditions in email automation. This means you can set up different conditions based on whether your different user actions.
+
+The two conditions that you can use in Email Automation currently are,
+
+✅ Email Open 
+✅ Email Click
+
+
 = 👉 Custom Lead Form =
 Mail Mint has its own lead form builder so that you can collect targeted leads from anywhere on your websites.
 
@@ -194,6 +208,7 @@ It also has integration with
 2. **Elementor Forms** [Pro]
 3. **JetFormBuilder** [Pro]
 4. **Elementor Forms** [Pro]
+5. **Fluent Forms** [Pro]
 
 So once your potential leads submit data, the information will be added to Mail Mint for you to be able to trigger automation workflows.
 
@@ -393,10 +408,9 @@ Check out the amazing features you get with Mail Mint to boost your lead generat
 
 == Upcoming Features ==
 
-* Conditional Nodes in Automation
 * Abandoned Cart Recovery Automation
 * Export Contacts
-* Fluent Forms Integration
+* MailPoet Contact Import
 
 == Join Our Facebook Community ==
 
@@ -526,6 +540,12 @@ Right now, we have integration with Gravity forms, and we are planning to integr
 10. Visual Automation Workflow
 
 == Changelog ==
+
+
+= 1.3.0 (2023-05-17) =
+- New: Action-Based Conditions in Email Automation (Pro)
+- New: Fluent Form Integration with Mail Mint (Pro)
+- Fix: Form builder - Popup form did not hide when it was set not to be hidden within given days
 
 = 1.2.5 (2023-05-02) =
 * Fix: Form entries were unchanged for deleted contacts

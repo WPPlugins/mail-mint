@@ -280,6 +280,8 @@ class AdminAssets {
 			        'business_basic_settings'        => get_option( '_mrm_business_basic_info_setting', $default ),
 			        'business_social_settings'       => get_option( '_mrm_business_social_info_setting', array( 'socialMedia' => array() ) ),
 			        'date_format'                    => get_option( 'date_format', 'F j, Y' ),
+			        'time_format'                    => get_option( 'time_format', 'H:i' ),
+			        'gmt_offset'                     => get_option('gmt_offset'),
 			        'admin_email'                    => get_bloginfo( 'admin_email' ),
 			        'sequences'                      => HelperFunctions::get_sequences(),
 			        'is_mailmint_pro_active'         => MrmCommon::is_mailmint_pro_active(),
@@ -292,7 +294,9 @@ class AdminAssets {
                     'post_types'                     => MrmCommon::get_all_post_types(),
                     'open_ai_key'                    => get_option( '_mint_open_ai_key','' ),
                     'is_jetform_active'              => HelperFunctions::is_jetform_active(),
-                    'get_jetform_forms'              => HelperFunctions::get_jetform_forms()
+                    'get_jetform_forms'              => HelperFunctions::get_jetform_forms(),
+                    'is_fluentform_active'           => HelperFunctions::is_fluentform_active(),
+                    'get_fluentform_forms'           => HelperFunctions::get_fluentform_forms()
 		        )
 	        );
         }

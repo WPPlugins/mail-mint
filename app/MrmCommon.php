@@ -1178,4 +1178,18 @@ class MrmCommon {
 
 		return $allowed_post_types;
 	}
+
+	/**
+	 * Convert a string from snake_case to CamelCase.
+	 *
+	 * @param string $string The input string in snake_case format.
+	 * @return string The input string converted to CamelCase format.
+	 * @since 1.1.0
+	 */
+	public static function convert_to_camelcase( string $string ): string {
+		$string = str_replace( '_', ' ', $string ); // replace underscore with space.
+		$string = ucwords( $string ); // capitalize first letter of each word.
+		$string = str_replace( ' ', '', $string ); // remove spaces.
+		return $string;
+	}
 }
