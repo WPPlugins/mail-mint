@@ -256,28 +256,10 @@ class AutomationModel {
 			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			if ( 'all' === $status ) {
 				$select_query = $wpdb->get_results( $wpdb->prepare( "SELECT automation.id,automation.name,automation.status,automation.created_at FROM $automation_table as automation LEFT JOIN $automation_meta_table AS meta ON automation.id = meta.automation_id {$search_terms} {$condition} meta.meta_key  = %s AND  meta.meta_value  = %s ORDER BY automation.id DESC LIMIT %d, %d", array( 'source', 'mint', $offset, $limit ) ), ARRAY_A ); // db call ok. ; no-cache ok.
-				if ( is_array( $select_query ) ) {
-					foreach ( $select_query as $key =>$data ) {
-						if ( isset( $data['id'] ) ) {
-							$select_query[ $key ]['enterance']  = HelperFunctions::count_total_enterance( $data['id'] );
-							$select_query[ $key ]['completed']  = HelperFunctions::count_completed_automation( $data['id'] );
-							$select_query[ $key ]['processing'] = HelperFunctions::count_exited_automation( $data['id'] );
-						}
-					}
-				}
-				$count_query = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $automation_table as automation LEFT JOIN $automation_meta_table AS meta ON automation.id = meta.automation_id {$search_terms} {$condition} meta.meta_key  = %s AND  meta.meta_value  = %s", array( 'source', 'mint' ) ) ); // db call ok. ; no-cache ok.
+				$count_query  = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $automation_table as automation LEFT JOIN $automation_meta_table AS meta ON automation.id = meta.automation_id {$search_terms} {$condition} meta.meta_key  = %s AND  meta.meta_value  = %s", array( 'source', 'mint' ) ) ); // db call ok. ; no-cache ok.
 			} else {
 				$select_query = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $automation_table {$search_terms} {$condition} status=%s ORDER BY id DESC LIMIT %d, %d", array( $status, $offset, $limit ) ), ARRAY_A ); // db call ok. ; no-cache ok.
-				if ( is_array( $select_query ) ) {
-					foreach ( $select_query as $key =>$data ) {
-						if ( isset( $data['id'] ) ) {
-							$select_query[ $key ]['enterance']  = HelperFunctions::count_total_enterance( $data['id'] );
-							$select_query[ $key ]['completed']  = HelperFunctions::count_completed_automation( $data['id'] );
-							$select_query[ $key ]['processing'] = HelperFunctions::count_exited_automation( $data['id'] );
-						}
-					}
-				}
-				$count_query = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) as total FROM $automation_table WHERE status=%s", array( $status ) ) ); // db call ok. ; no-cache ok.
+				$count_query  = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) as total FROM $automation_table WHERE status=%s", array( $status ) ) ); // db call ok. ; no-cache ok.
 			}
 
 			// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared

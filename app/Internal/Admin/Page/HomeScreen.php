@@ -224,18 +224,28 @@ class HomeScreen {
      *
      * @since 1.0.0
      */
-	public function plugin_action_links($links) {
+    public function plugin_action_links($links) {
 
-        // documentation link
-        $doc_link = sprintf( '<a href="%1$s" target="_blank">%2$s</a>', 'https://getwpfunnels.com/docs/mail-mint/', esc_html__( 'Documentation', 'mrm' ) );
-        array_unshift( $links, $doc_link );
+        // settings link
+        $settings_link = sprintf(
+            '<a href="%1$s">%2$s</a>',
+            admin_url('admin.php?page=mrm-admin#/settings/business-info'),
+            esc_html__('Settings', 'mrm')
+        );
+        array_unshift($links, $settings_link);
 
-	    // settings link
-        $settings_link = sprintf( '<a href="%1$s">%2$s</a>', admin_url( 'admin.php?page=mrm-admin#/settings/business-info' ), esc_html__( 'Settings', 'mrm' ) );
-        array_unshift( $links, $settings_link );
+        if (!defined('MAILMINT_PRO')) {
+            $doc_link = sprintf(
+                '<a href="%1$s" target="_blank" style="color: #7742e6;font-weight: bold;">%2$s</a>',
+                'https://getwpfunnels.com/email-marketing-automation-mail-mint/?utm_source=mm-plugins-page-CTA&utm_medium=wp-plugins-page+&utm_campaign=mm-plugins-page-pro-CTA&utm_id=mm-plugins-page-pro-CTA#price',
+                esc_html__('Upgrade to Pro', 'mrm')
+            );
+            $links[] = $doc_link;
+        }
 
         return $links;
     }
+
 
     /**
      * Hide Admin notice for Mailmint.

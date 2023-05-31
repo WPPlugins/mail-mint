@@ -2924,6 +2924,2026 @@ class DefaultEmailTemplates {
 					'html_content'    => '',
 					'thumbnail_image' => $image_path . '/thumbnails/giveaway.png',
 				),
+				array(
+					'id'              => 10,
+					'is_pro'          => false,
+					'title'           => 'Black Friday Deal',
+					'json_content'    => [
+                        'subject' => 'Welcome to MINT CRM email',
+                        'subTitle' => 'Nice to meet you!',
+                        'content' => [
+                            'type' => 'page',
+                            'data' => [
+                                'value' => [
+                                    'breakpoint' => '480px',
+                                    'headAttributes' => '',
+                                    'font-size' => '14px',
+                                    'line-height' => '1.7',
+                                    'headStyles' => [
+                                    ],
+                                    'fonts' => [
+                                    ],
+                                    'responsive' => true,
+                                    'font-family' => 'lucida Grande,Verdana,Microsoft YaHei',
+                                    'text-color' => '#000000',
+                                ],
+                            ],
+                            'attributes' => [
+                                'background-color' => '#ececec',
+                                'width' => '600px',
+                                'css-class' => 'mjml-body',
+                            ],
+                            'children' => [
+                                0 => [
+                                    'type' => 'advanced_wrapper',
+                                    'data' => [
+                                        'value' => [
+                                        ],
+                                    ],
+                                    'attributes' => [
+                                        'background-color' => '#F5F6FB',
+                                        'padding' => '24px 24px 40px 24px',
+                                        'border' => 'none',
+                                        'direction' => 'ltr',
+                                        'text-align' => 'center',
+                                    ],
+                                    'children' => [
+                                        0 => [
+                                            'type' => 'advanced_image',
+                                            'data' => [
+                                                'value' => [
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'align' => 'center',
+                                                'height' => 'auto',
+                                                'padding' => '0px 0px 24px 0px',
+                                                'src' => $image_path .'50-your-logo.png',
+                                                'width' => '100%',
+                                            ],
+                                            'children' => [
+                                            ],
+                                        ],
+                                        1 => [
+                                            'type' => 'advanced_hero',
+                                            'data' => [
+                                                'value' => [
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'background-color' => '#ffffff',
+                                                'background-position' => 'top center',
+                                                'mode' => 'fluid-height',
+                                                'padding' => '40px 0px 310px 0px',
+                                                'vertical-align' => 'top',
+                                                'background-url' => $image_path .'50-hero-bg.png',
+                                                'background-width' => 'cover',
+                                                'background-height' => 'cover',
+                                            ],
+                                            'children' => [
+                                                0 => [
+                                                    'type' => 'advanced_image',
+                                                    'data' => [
+                                                        'value' => [
+                                                        ],
+                                                    ],
+                                                    'attributes' => [
+                                                        'align' => 'center',
+                                                        'height' => 'auto',
+                                                        'padding' => '0px 0px 24px 0px',
+                                                        'src' => $image_path .'black-friday-image.png',
+                                                        'width' => '230px',
+                                                    ],
+                                                    'children' => [
+                                                    ],
+                                                ],
+                                                1 => [
+                                                    'type' => 'text',
+                                                    'data' => [
+                                                        'value' => [
+                                                            'content' => '<font color="#f8e71c">50% Off</font> Everything',
+                                                        ],
+                                                    ],
+                                                    'attributes' => [
+                                                        'padding' => '10px 0px 10px 0px',
+                                                        'align' => 'center',
+                                                        'color' => '#FFFFFF',
+                                                        'font-size' => '44px',
+                                                        'line-height' => '1.1',
+                                                        'font-family' => 'Arial',
+                                                        'font-weight' => '600',
+                                                    ],
+                                                    'children' => [
+                                                    ],
+                                                ],
+                                            ],
+                                        ],
+                                        2 => [
+                                            'type' => 'advanced_spacer',
+                                            'data' => [
+                                                'value' => [
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'height' => '24px',
+                                                'padding' => '   ',
+                                            ],
+                                            'children' => [
+                                            ],
+                                        ],
+                                        3 => [
+                                            'type' => 'advanced_section',
+                                            'data' => [
+                                                'value' => [
+                                                    'noWrap' => false,
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'background-color' => '#ffffff',
+                                                'padding' => '40px 20px 40px 20px',
+                                                'background-repeat' => 'repeat',
+                                                'background-size' => 'auto',
+                                                'background-position' => 'top center',
+                                                'border' => 'none',
+                                                'direction' => 'ltr',
+                                                'text-align' => 'center',
+                                            ],
+                                            'children' => [
+                                                0 => [
+                                                    'type' => 'advanced_column',
+                                                    'attributes' => [
+                                                        'width' => [
+                                                            0 => '25%',
+                                                            1 => '25%',
+                                                            2 => '25%',
+                                                            3 => '25%',
+                                                        ],
+                                                        'padding' => '0px 0px 0px 0px',
+                                                    ],
+                                                    'data' => [
+                                                        'value' => [
+                                                        ],
+                                                    ],
+                                                    'children' => [
+                                                        0 => [
+                                                            'type' => 'advanced_text',
+                                                            'data' => [
+                                                                'value' => [
+                                                                    'content' => 'Black Friday Special Deal Is Here!',
+                                                                ],
+                                                            ],
+                                                            'attributes' => [
+                                                                'padding' => '0px 0px 24px 0px',
+                                                                'align' => 'center',
+                                                                'font-family' => 'Arial',
+                                                                'font-size' => '30px',
+                                                                'font-weight' => '600',
+                                                                'line-height' => '1.3',
+                                                                'letter-spacing' => 'normal',
+                                                                'color' => '#2B2D38',
+                                                            ],
+                                                            'children' => [
+                                                            ],
+                                                        ],
+                                                        1 => [
+                                                            'type' => 'advanced_text',
+                                                            'data' => [
+                                                                'value' => [
+                                                                    'content' => 'It\'s that time of year again - Black Friday! We\'re excited to announce our amazing deals that you won\'t want to miss out on.&nbsp;<div><br><div>&nbsp;Starting this Friday, November 26th, we\'re offering discounts of up to 50% off on select products. From electronics to clothing, there\'s something for everyone on your list. Plus, we\'re offering free shipping on all orders over $50!&nbsp;</div><div><br></div><div>&nbsp;Hurry, these deals won\'t last long. Don\'t wait until it\'s too late to get your holiday shopping done.</div></div>',
+                                                                ],
+                                                            ],
+                                                            'attributes' => [
+                                                                'padding' => '0px 0px 35px 0px',
+                                                                'align' => 'left',
+                                                                'font-family' => 'Arial',
+                                                                'font-size' => '16px',
+                                                                'font-weight' => '400',
+                                                                'line-height' => '1.7',
+                                                                'letter-spacing' => 'normal',
+                                                                'color' => '#878792',
+                                                            ],
+                                                            'children' => [
+                                                            ],
+                                                        ],
+                                                        2 => [
+                                                            'type' => 'advanced_button',
+                                                            'data' => [
+                                                                'value' => [
+                                                                    'content' => 'GET THE DEAL NOW',
+                                                                ],
+                                                            ],
+                                                            'attributes' => [
+                                                                'align' => 'center',
+                                                                'font-family' => 'Arial',
+                                                                'background-color' => '#2F3033',
+                                                                'color' => '#ffffff',
+                                                                'font-weight' => 'normal',
+                                                                'font-style' => 'normal',
+                                                                'border-radius' => '100px',
+                                                                'padding' => '0px 0px 0px 0px',
+                                                                'inner-padding' => '16px 30px 16px 30px',
+                                                                'font-size' => '15px',
+                                                                'line-height' => '1.2',
+                                                                'target' => '_blank',
+                                                                'vertical-align' => 'middle',
+                                                                'border' => 'none',
+                                                                'text-align' => 'center',
+                                                                'letter-spacing' => 'normal',
+                                                                'href' => '#',
+                                                            ],
+                                                            'children' => [
+                                                            ],
+                                                        ],
+                                                    ],
+                                                ],
+                                            ],
+                                        ],
+                                        4 => [
+                                            'type' => 'advanced_spacer',
+                                            'data' => [
+                                                'value' => [
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'height' => '30px',
+                                                'padding' => '   ',
+                                            ],
+                                            'children' => [
+                                            ],
+                                        ],
+                                        5 => [
+                                            'type' => 'advanced_social',
+                                            'data' => [
+                                                'value' => [
+                                                    'elements' => [
+                                                        0 => [
+                                                            'href' => '',
+                                                            'target' => '_blank',
+                                                            'src' => $image_path . $pinterest,
+                                                            'content' => '',
+                                                        ],
+                                                        1 => [
+                                                            'href' => '',
+                                                            'target' => '_blank',
+                                                            'src' => $image_path . $facebook,
+                                                            'content' => '',
+                                                        ],
+                                                        2 => [
+                                                            'href' => '',
+                                                            'target' => '_blank',
+                                                            'src' => $image_path . $instagram,
+                                                            'content' => '',
+                                                        ],
+                                                        3 => [
+                                                            'href' => '',
+                                                            'target' => '_blank',
+                                                            'src' => $image_path . $twitter,
+                                                            'content' => '',
+                                                        ],
+                                                    ],
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'align' => 'center',
+                                                'color' => '#333333',
+                                                'mode' => 'horizontal',
+                                                'font-size' => '13px',
+                                                'font-weight' => 'normal',
+                                                'font-style' => 'normal',
+                                                'font-family' => 'Arial',
+                                                'border-radius' => '',
+                                                'padding' => '0px 25px 0px 25px',
+                                                'inner-padding' => '4px 5px 4px 5px',
+                                                'line-height' => '1.6',
+                                                'text-padding' => '4px 4px 4px 0px',
+                                                'icon-padding' => '0px',
+                                                'icon-size' => '40px',
+                                            ],
+                                            'children' => [
+                                            ],
+                                        ],
+                                        6 => [
+                                            'type' => 'advanced_spacer',
+                                            'data' => [
+                                                'value' => [
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'height' => '30px',
+                                                'padding' => '   ',
+                                            ],
+                                            'children' => [
+                                            ],
+                                        ],
+                                        7 => [
+                                            'type' => 'advanced_divider',
+                                            'data' => [
+                                                'value' => [
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'align' => 'center',
+                                                'border-width' => '1px',
+                                                'border-style' => 'solid',
+                                                'border-color' => '#E2E3EC',
+                                                'padding' => '0px 0px 0px 0px',
+                                            ],
+                                            'children' => [
+                                            ],
+                                        ],
+                                        8 => [
+                                            'type' => 'advanced_text',
+                                            'data' => [
+                                                'value' => [
+                                                    'content' => 'No longer want to be Mail Mint friends?<br>&nbsp;<a href="{{link.preference}}" target="_blank" style="color: inherit; text-decoration: underline;" tabindex="-1">Email Preference</a>&nbsp; |&nbsp;&nbsp;<a href="{{link.unsubscribe}}" target="_blank" style="color: inherit; text-decoration: underline;" tabindex="-1">Unsubscribe</a><b><br></b>',
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'padding' => '30px 0px 24px 0px',
+                                                'align' => 'center',
+                                                'color' => '#878792',
+                                                'line-height' => '1.6',
+                                                'font-size' => '15px',
+                                                'font-family' => 'Arial',
+                                                'font-weight' => '400',
+                                            ],
+                                            'children' => [
+                                            ],
+                                        ],
+                                        9 => [
+                                            'type' => 'advanced_text',
+                                            'data' => [
+                                                'value' => [
+                                                    'content' => '© 2022 {{business.name}}, {{business.address}}',
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'padding' => '0px 35px 0px 35px',
+                                                'align' => 'center',
+                                                'font-family' => 'Arial',
+                                                'font-size' => '14px',
+                                                'font-weight' => '400',
+                                                'line-height' => '1.7',
+                                                'letter-spacing' => 'normal',
+                                                'color' => 'rgba(135, 135, 146, 1)',
+                                            ],
+                                            'children' => [
+                                            ],
+                                        ],
+                                    ],
+                                ],
+                            ],
+                        ],
+                    ],
+					'html_content'    => '',
+					'thumbnail_image' => $image_path . '/thumbnails/black-friday.jpg',
+				),
+                array(
+                    'id'              => 11,
+                    'is_pro'          => true,
+                    'title'           => 'Fitness Gym Membership',
+                    'json_content'    => [],
+                    'html_content'    => '',
+                    'thumbnail_image' => $image_path . '/thumbnails/marketing-email.jpg',
+                ),
+
+                array(
+                    'id'              => 12,
+                    'is_pro'          => false,
+                    'title'           => 'Online Store Last Minute Shopping',
+                    'json_content'    => [
+                        'subject' => 'Welcome to MINT CRM email',
+                        'subTitle' => 'Nice to meet you!',
+                        'content' => [
+                            'type' => 'page',
+                            'data' => [
+                                'value' => [
+                                    'breakpoint' => '480px',
+                                    'headAttributes' => '',
+                                    'font-size' => '14px',
+                                    'line-height' => '1.7',
+                                    'headStyles' => [
+                                    ],
+                                    'fonts' => [
+                                    ],
+                                    'responsive' => true,
+                                    'font-family' => 'lucida Grande,Verdana,Microsoft YaHei',
+                                    'text-color' => '#000000',
+                                ],
+                            ],
+                            'attributes' => [
+                                'background-color' => '#ececec',
+                                'width' => '600px',
+                                'css-class' => 'mjml-body',
+                            ],
+                            'children' => [
+                                0 => [
+                                    'type' => 'advanced_wrapper',
+                                    'data' => [
+                                        'value' => [
+                                        ],
+                                    ],
+                                    'attributes' => [
+                                        'background-color' => '#F5F6FB',
+                                        'padding' => '24px 24px 40px 24px',
+                                        'border' => 'none',
+                                        'direction' => 'ltr',
+                                        'text-align' => 'center',
+                                    ],
+                                    'children' => [
+                                        0 => [
+                                            'type' => 'advanced_image',
+                                            'data' => [
+                                                'value' => [
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'align' => 'center',
+                                                'height' => 'auto',
+                                                'padding' => '0px 0px 20px 0px',
+                                                'src' =>  $image_path .'left-logo.png',
+                                                'width' => '100%',
+                                                'href' => '#',
+                                            ],
+                                            'children' => [
+                                            ],
+                                        ],
+                                        1 => [
+                                            'type' => 'advanced_image',
+                                            'data' => [
+                                                'value' => [
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'align' => 'center',
+                                                'height' => 'auto',
+                                                'padding' => '0px 0px 0px 0px',
+                                                'src' => $image_path .'last-minute-hero-image.png',
+                                                'container-background-color' => '#DBD5D2',
+                                            ],
+                                            'children' => [
+                                            ],
+                                        ],
+                                        2 => [
+                                            'type' => 'advanced_hero',
+                                            'data' => [
+                                                'value' => [
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'background-color' => '#ffffff',
+                                                'background-position' => 'center center',
+                                                'mode' => 'fluid-height',
+                                                'padding' => '40px 30px 50px 30px',
+                                                'vertical-align' => 'top',
+                                                'background-url' => '',
+                                            ],
+                                            'children' => [
+                                                0 => [
+                                                    'type' => 'text',
+                                                    'data' => [
+                                                        'value' => [
+                                                            'content' => 'Last Minute Shopping Again?',
+                                                        ],
+                                                    ],
+                                                    'attributes' => [
+                                                        'padding' => '0px 0px 16px 0px',
+                                                        'align' => 'center',
+                                                        'color' => '#2B2D38',
+                                                        'font-size' => '38px',
+                                                        'line-height' => '1.22',
+                                                        'font-weight' => '700',
+                                                        'font-family' => 'Arial',
+                                                    ],
+                                                    'children' => [
+                                                    ],
+                                                ],
+                                                1 => [
+                                                    'type' => 'text',
+                                                    'data' => [
+                                                        'value' => [
+                                                            'content' => 'Shop our jeans pant and top for ladies because is a gift they will cheer about the holiday season. Order by 10/16 to get in time for the holidays',
+                                                        ],
+                                                    ],
+                                                    'attributes' => [
+                                                        'align' => 'center',
+                                                        'background-color' => '#414141',
+                                                        'color' => '#878792',
+                                                        'font-weight' => '400',
+                                                        'border-radius' => '3px',
+                                                        'padding' => '0px 0px 0px 0px',
+                                                        'inner-padding' => '10px 25px 10px 25px',
+                                                        'line-height' => '1.62',
+                                                        'target' => '_blank',
+                                                        'vertical-align' => 'middle',
+                                                        'border' => 'none',
+                                                        'text-align' => 'center',
+                                                        'href' => '#',
+                                                        'font-size' => '16px',
+                                                        'font-family' => 'Arial',
+                                                    ],
+                                                    'children' => [
+                                                    ],
+                                                ],
+                                                2 => [
+                                                    'type' => 'advanced_button',
+                                                    'data' => [
+                                                        'value' => [
+                                                            'content' => 'SHOP NOW',
+                                                        ],
+                                                    ],
+                                                    'attributes' => [
+                                                        'align' => 'center',
+                                                        'font-family' => 'Arial',
+                                                        'background-color' => 'rgba(87, 59, 255, 1)',
+                                                        'color' => '#ffffff',
+                                                        'font-weight' => 'normal',
+                                                        'font-style' => 'normal',
+                                                        'border-radius' => '100px',
+                                                        'padding' => '30px 25px 0px 25px',
+                                                        'inner-padding' => '17px 30px 17px 30px',
+                                                        'font-size' => '16px',
+                                                        'line-height' => '1.2',
+                                                        'target' => '_blank',
+                                                        'vertical-align' => 'middle',
+                                                        'border' => 'none',
+                                                        'text-align' => 'center',
+                                                        'letter-spacing' => 'normal',
+                                                        'href' => '',
+                                                    ],
+                                                    'children' => [
+                                                    ],
+                                                ],
+                                            ],
+                                        ],
+                                        3 => [
+                                            'type' => 'advanced_spacer',
+                                            'data' => [
+                                                'value' => [
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'height' => '24px',
+                                                'padding' => '   ',
+                                            ],
+                                            'children' => [
+                                            ],
+                                        ],
+                                        4 => [
+                                            'type' => 'advanced_section',
+                                            'data' => [
+                                                'value' => [
+                                                    'noWrap' => false,
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'background-color' => '',
+                                                'padding' => '95px 20px 95px 20px',
+                                                'background-repeat' => 'no-repeat',
+                                                'background-size' => 'auto',
+                                                'background-position' => 'top center',
+                                                'border' => 'none',
+                                                'direction' => 'ltr',
+                                                'text-align' => 'center',
+                                                'background-url' => $image_path .'happy-women.png',
+                                            ],
+                                            'children' => [
+                                                0 => [
+                                                    'type' => 'advanced_column',
+                                                    'attributes' => [
+                                                        'width' => [
+                                                            0 => '25%',
+                                                            1 => '25%',
+                                                            2 => '25%',
+                                                            3 => '25%',
+                                                        ],
+                                                        'padding' => '0px 0px 0px 0px',
+                                                    ],
+                                                    'data' => [
+                                                        'value' => [
+                                                        ],
+                                                    ],
+                                                    'children' => [
+                                                        0 => [
+                                                            'type' => 'advanced_text',
+                                                            'data' => [
+                                                                'value' => [
+                                                                    'content' => 'No supply chain issues with a Dame gift card',
+                                                                ],
+                                                            ],
+                                                            'attributes' => [
+                                                                'padding' => '0px 0px 0px 0px',
+                                                                'align' => 'center',
+                                                                'font-family' => 'Arial',
+                                                                'font-size' => '42px',
+                                                                'font-weight' => '700',
+                                                                'line-height' => '1.22',
+                                                                'letter-spacing' => 'normal',
+                                                                'color' => '#ffffff',
+                                                            ],
+                                                            'children' => [
+                                                            ],
+                                                        ],
+                                                        1 => [
+                                                            'type' => 'advanced_button',
+                                                            'data' => [
+                                                                'value' => [
+                                                                    'content' => 'GET YOUR GIFT CAR',
+                                                                ],
+                                                            ],
+                                                            'attributes' => [
+                                                                'align' => 'center',
+                                                                'font-family' => 'Arial',
+                                                                'background-color' => '#ffffff',
+                                                                'color' => '#573BFF',
+                                                                'font-weight' => '600',
+                                                                'font-style' => 'normal',
+                                                                'border-radius' => '100px',
+                                                                'padding' => '40px 0px 0px 0px',
+                                                                'inner-padding' => '17px 30px 17px 30px',
+                                                                'font-size' => '16px',
+                                                                'line-height' => '1.2',
+                                                                'target' => '_blank',
+                                                                'vertical-align' => 'middle',
+                                                                'border' => 'none',
+                                                                'text-align' => 'center',
+                                                                'letter-spacing' => '1px',
+                                                                'href' => '',
+                                                            ],
+                                                            'children' => [
+                                                            ],
+                                                        ],
+                                                    ],
+                                                ],
+                                            ],
+                                        ],
+                                        5 => [
+                                            'type' => 'advanced_spacer',
+                                            'data' => [
+                                                'value' => [
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'height' => '24px',
+                                                'padding' => '   ',
+                                            ],
+                                            'children' => [
+                                            ],
+                                        ],
+                                        6 => [
+                                            'type' => 'advanced_section',
+                                            'data' => [
+                                                'value' => [
+                                                    'noWrap' => false,
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'background-color' => '#2B2D38',
+                                                'padding' => '30px 0px 30px 0px',
+                                                'background-repeat' => 'repeat',
+                                                'background-size' => 'auto',
+                                                'background-position' => 'top center',
+                                                'border' => 'none',
+                                                'direction' => 'ltr',
+                                                'text-align' => 'center',
+                                            ],
+                                            'children' => [
+                                                0 => [
+                                                    'type' => 'advanced_column',
+                                                    'attributes' => [
+                                                        'width' => [
+                                                            0 => '25%',
+                                                            1 => '25%',
+                                                            2 => '25%',
+                                                            3 => '25%',
+                                                        ],
+                                                        'padding' => '10px 0px 10px 0px',
+                                                        'vertical-align' => 'middle',
+                                                        'border' => '',
+                                                    ],
+                                                    'data' => [
+                                                        'value' => [
+                                                        ],
+                                                    ],
+                                                    'children' => [
+                                                        0 => [
+                                                            'type' => 'advanced_image',
+                                                            'data' => [
+                                                                'value' => [
+                                                                ],
+                                                            ],
+                                                            'attributes' => [
+                                                                'align' => 'center',
+                                                                'height' => 'auto',
+                                                                'padding' => '0px 0px 0px 0px',
+                                                                'src' => $image_path .'fast.png',
+                                                                'width' => '40px',
+                                                            ],
+                                                            'children' => [
+                                                            ],
+                                                        ],
+                                                        1 => [
+                                                            'type' => 'advanced_text',
+                                                            'data' => [
+                                                                'value' => [
+                                                                    'content' => 'Express Shipping Available',
+                                                                ],
+                                                            ],
+                                                            'attributes' => [
+                                                                'padding' => '10px 45px 10px 45px',
+                                                                'align' => 'center',
+                                                                'font-family' => 'Arial',
+                                                                'font-size' => '16px',
+                                                                'font-weight' => '400',
+                                                                'line-height' => '1.5',
+                                                                'letter-spacing' => 'normal',
+                                                                'color' => 'rgba(255, 255, 255, 0.6);',
+                                                            ],
+                                                            'children' => [
+                                                            ],
+                                                        ],
+                                                    ],
+                                                ],
+                                                1 => [
+                                                    'type' => 'advanced_column',
+                                                    'attributes' => [
+                                                        'width' => [
+                                                            0 => '25%',
+                                                            1 => '25%',
+                                                            2 => '25%',
+                                                            3 => '25%',
+                                                        ],
+                                                        'padding' => '10px 0px 10px 0px',
+                                                    ],
+                                                    'data' => [
+                                                        'value' => [
+                                                        ],
+                                                    ],
+                                                    'children' => [
+                                                        0 => [
+                                                            'type' => 'advanced_image',
+                                                            'data' => [
+                                                                'value' => [
+                                                                ],
+                                                            ],
+                                                            'attributes' => [
+                                                                'align' => 'center',
+                                                                'height' => 'auto',
+                                                                'padding' => '0px 0px 0px 0px',
+                                                                'src' => $image_path .'customer-service.png',
+                                                                'width' => '40px',
+                                                            ],
+                                                            'children' => [
+                                                            ],
+                                                        ],
+                                                        1 => [
+                                                            'type' => 'advanced_text',
+                                                            'data' => [
+                                                                'value' => [
+                                                                    'content' => 'Questions? <a href="" target="_blank" style="color: inherit; text-decoration: underline;" tabindex="-1"><font color="#ffffff" style="">Contact us</font></a> or visit our <a href="" target="_blank" style="color: inherit; text-decoration: underline;" tabindex="-1"><font color="#ffffff" style="">FAQ page</font></a>',
+                                                                ],
+                                                            ],
+                                                            'attributes' => [
+                                                                'padding' => '10px 45px 10px 45px',
+                                                                'align' => 'center',
+                                                                'font-family' => 'Arial',
+                                                                'font-size' => '16px',
+                                                                'font-weight' => '400',
+                                                                'line-height' => '1.5',
+                                                                'letter-spacing' => 'normal',
+                                                                'color' => 'rgba(255, 255, 255, 0.6);',
+                                                            ],
+                                                            'children' => [
+                                                            ],
+                                                        ],
+                                                    ],
+                                                ],
+                                            ],
+                                        ],
+                                        7 => [
+                                            'type' => 'advanced_social',
+                                            'data' => [
+                                                'value' => [
+                                                    'elements' => [
+                                                        0 => [
+                                                            'href' => '#',
+                                                            'target' => '_blank',
+                                                            'src' => $image_path . $pinterest,
+                                                            'content' => '',
+                                                        ],
+                                                        1 => [
+                                                            'href' => '#',
+                                                            'target' => '_blank',
+                                                            'src' => $image_path . $facebook,
+                                                            'content' => '',
+                                                        ],
+                                                        2 => [
+                                                            'href' => '',
+                                                            'target' => '_blank',
+                                                            'src' => $image_path . $instagram,
+                                                            'content' => '',
+                                                        ],
+                                                        3 => [
+                                                            'href' => '',
+                                                            'target' => '_blank',
+                                                            'src' => $image_path . $twitter,
+                                                            'content' => '',
+                                                        ],
+                                                    ],
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'align' => 'center',
+                                                'color' => '#333333',
+                                                'mode' => 'horizontal',
+                                                'font-size' => '13px',
+                                                'font-weight' => 'normal',
+                                                'border-radius' => '3px',
+                                                'padding' => '36px 25px 36px 25px',
+                                                'inner-padding' => '4px 5px 4px 5px',
+                                                'line-height' => '22px',
+                                                'text-padding' => '4px 4px 4px 0px',
+                                                'icon-padding' => '0px',
+                                                'icon-size' => '40px',
+                                            ],
+                                            'children' => [
+                                            ],
+                                        ],
+                                        8 => [
+                                            'type' => 'advanced_divider',
+                                            'data' => [
+                                                'value' => [
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'align' => 'center',
+                                                'border-width' => '1px',
+                                                'border-style' => 'solid',
+                                                'border-color' => '#E2E3EC',
+                                                'padding' => '0px 0px 0px 0px',
+                                            ],
+                                            'children' => [
+                                            ],
+                                        ],
+                                        9 => [
+                                            'type' => 'advanced_text',
+                                            'data' => [
+                                                'value' => [
+                                                    'content' => 'No longer want to be Mail Mint friends?<br>&nbsp;<a href="{{link.preference}}" target="_blank" style="color: inherit; text-decoration: underline;" tabindex="-1">Email Preference</a>&nbsp; |&nbsp;&nbsp;<a href="{{link.unsubscribe}}" target="_blank" style="color: inherit; text-decoration: underline;" tabindex="-1">Unsubscribe</a><b><br></b>',
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'padding' => '36px 0px 12px 0px',
+                                                'align' => 'center',
+                                                'color' => 'rgba(135, 135, 146, 1)',
+                                                'line-height' => '1.6',
+                                                'font-size' => '15px',
+                                                'font-family' => 'Arial',
+                                                'font-weight' => '400',
+                                            ],
+                                            'children' => [
+                                            ],
+                                        ],
+                                        10 => [
+                                            'type' => 'advanced_text',
+                                            'data' => [
+                                                'value' => [
+                                                    'content' => '© 2022 {{business.name}}, {{business.address}}',
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'padding' => '10px 0px 10px 0px',
+                                                'align' => 'center',
+                                                'font-family' => 'Arial',
+                                                'font-size' => '14px',
+                                                'font-weight' => '400',
+                                                'line-height' => '1.62',
+                                                'letter-spacing' => 'normal',
+                                                'color' => 'rgba(135, 135, 146, 1)',
+                                            ],
+                                            'children' => [
+                                            ],
+                                        ],
+                                    ],
+                                ],
+                            ],
+                        ],
+                    ],
+                    'html_content'    => '',
+                    'thumbnail_image' => $image_path . '/thumbnails/last-minute.jpeg',
+                ),
+
+                array(
+                    'id'              => 13,
+                    'is_pro'          => true,
+                    'title'           => 'Post Purchase Follow Up',
+                    'json_content'    => [],
+                    'html_content'    => '',
+                    'thumbnail_image' => $image_path . '/thumbnails/recent-purchase.jpg',
+                ),
+
+                array(
+                    'id'              => 14,
+                    'is_pro'          => true,
+                    'title'           => 'Juice Store',
+                    'json_content'    => [],
+                    'html_content'    => '',
+                    'thumbnail_image' => $image_path . '/thumbnails/abandoned-cart-2.jpg',
+                ),
+                array(
+                    'id'              => 15,
+                    'is_pro'          => false,
+                    'title'           => 'Upgrade Notice',
+                    'json_content'    => [
+                        'subject' => 'Welcome to MINT CRM email',
+                        'subTitle' => 'Nice to meet you!',
+                        'content' => [
+                            'type' => 'page',
+                            'data' => [
+                                'value' => [
+                                    'breakpoint' => '480px',
+                                    'headAttributes' => '',
+                                    'font-size' => '14px',
+                                    'line-height' => '1.7',
+                                    'headStyles' => [
+                                    ],
+                                    'fonts' => [
+                                    ],
+                                    'responsive' => true,
+                                    'font-family' => 'lucida Grande,Verdana,Microsoft YaHei',
+                                    'text-color' => '#000000',
+                                ],
+                            ],
+                            'attributes' => [
+                                'background-color' => '#ececec',
+                                'width' => '600px',
+                                'css-class' => 'mjml-body',
+                            ],
+                            'children' => [
+                                0 => [
+                                    'type' => 'advanced_wrapper',
+                                    'data' => [
+                                        'value' => [
+                                        ],
+                                    ],
+                                    'attributes' => [
+                                        'background-color' => '#F5F6FB',
+                                        'padding' => '24px 24px 40px 24px',
+                                        'border' => 'none',
+                                        'direction' => 'ltr',
+                                        'text-align' => 'center',
+                                    ],
+                                    'children' => [
+                                        0 => [
+                                            'type' => 'advanced_image',
+                                            'data' => [
+                                                'value' => [
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'align' => 'center',
+                                                'height' => 'auto',
+                                                'padding' => '0px 0px 24px 0px',
+                                                'src' => $image_path . 'left-logo.png',
+                                                'width' => '100%',
+                                            ],
+                                            'children' => [
+                                            ],
+                                        ],
+                                        1 => [
+                                            'type' => 'advanced_hero',
+                                            'data' => [
+                                                'value' => [
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'background-color' => '#C6E5FC',
+                                                'background-position' => 'top center',
+                                                'mode' => 'fluid-height',
+                                                'padding' => '44px 20px 95px 20px',
+                                                'vertical-align' => 'top',
+                                                'background-url' => '',
+                                                'background-width' => 'cover',
+                                                'background-height' => 'cover',
+                                            ],
+                                            'children' => [
+                                                0 => [
+                                                    'type' => 'advanced_image',
+                                                    'data' => [
+                                                        'value' => [
+                                                        ],
+                                                    ],
+                                                    'attributes' => [
+                                                        'align' => 'center',
+                                                        'height' => 'auto',
+                                                        'padding' => '0px 0px 0px 0px',
+                                                        'src' => $image_path . 'attention-hero-image.png',
+                                                        'width' => '457px',
+                                                    ],
+                                                    'children' => [
+                                                    ],
+                                                ],
+                                            ],
+                                        ],
+                                        2 => [
+                                            'type' => 'advanced_section',
+                                            'data' => [
+                                                'value' => [
+                                                    'noWrap' => false,
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'background-color' => '#ffffff',
+                                                'padding' => '40px 20px 40px 20px',
+                                                'background-repeat' => 'repeat',
+                                                'background-size' => 'auto',
+                                                'background-position' => 'top center',
+                                                'border' => 'none',
+                                                'direction' => 'ltr',
+                                                'text-align' => 'center',
+                                            ],
+                                            'children' => [
+                                                0 => [
+                                                    'type' => 'advanced_column',
+                                                    'attributes' => [
+                                                        'width' => [
+                                                            0 => '25%',
+                                                            1 => '25%',
+                                                            2 => '25%',
+                                                            3 => '25%',
+                                                        ],
+                                                        'padding' => '0px 0px 0px 0px',
+                                                    ],
+                                                    'data' => [
+                                                        'value' => [
+                                                        ],
+                                                    ],
+                                                    'children' => [
+                                                        0 => [
+                                                            'type' => 'advanced_text',
+                                                            'data' => [
+                                                                'value' => [
+                                                                    'content' => 'Attention! This announcement is specifically for you.&nbsp;<br>',
+                                                                ],
+                                                            ],
+                                                            'attributes' => [
+                                                                'padding' => '0px 0px 14px 0px',
+                                                                'align' => 'center',
+                                                                'font-family' => 'Arial',
+                                                                'font-size' => '32px',
+                                                                'font-weight' => '700',
+                                                                'line-height' => '1.22',
+                                                                'letter-spacing' => 'normal',
+                                                                'color' => '#0E1D3F',
+                                                            ],
+                                                            'children' => [
+                                                            ],
+                                                        ],
+                                                        1 => [
+                                                            'type' => 'advanced_text',
+                                                            'data' => [
+                                                                'value' => [
+                                                                    'content' => 'Get ready to tune in and discover the exciting 10 major upgrades we\'re introducing with the latest release of Mail Mint.',
+                                                                ],
+                                                            ],
+                                                            'attributes' => [
+                                                                'padding' => '0px 0px 25px 0px',
+                                                                'align' => 'center',
+                                                                'font-family' => 'Arial',
+                                                                'font-size' => '16px',
+                                                                'font-weight' => '400',
+                                                                'line-height' => '1.62',
+                                                                'letter-spacing' => 'normal',
+                                                                'color' => '#878792',
+                                                            ],
+                                                            'children' => [
+                                                            ],
+                                                        ],
+                                                        2 => [
+                                                            'type' => 'advanced_button',
+                                                            'data' => [
+                                                                'value' => [
+                                                                    'content' => 'LET ME KNOW ABOUT THE UPGRADES',
+                                                                ],
+                                                            ],
+                                                            'attributes' => [
+                                                                'align' => 'center',
+                                                                'font-family' => 'Arial',
+                                                                'background-color' => '#573BFF',
+                                                                'color' => '#ffffff',
+                                                                'font-weight' => 'normal',
+                                                                'font-style' => 'normal',
+                                                                'border-radius' => '100px',
+                                                                'padding' => '0px 0px 0px 0px',
+                                                                'inner-padding' => '16px 30px 16px 30px',
+                                                                'font-size' => '15px',
+                                                                'line-height' => '1.5',
+                                                                'target' => '_blank',
+                                                                'vertical-align' => 'middle',
+                                                                'border' => 'none',
+                                                                'text-align' => 'center',
+                                                                'letter-spacing' => '0.6px',
+                                                                'href' => '#',
+                                                            ],
+                                                            'children' => [
+                                                            ],
+                                                        ],
+                                                    ],
+                                                ],
+                                            ],
+                                        ],
+                                        3 => [
+                                            'type' => 'advanced_spacer',
+                                            'data' => [
+                                                'value' => [
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'height' => '30px',
+                                                'padding' => '   ',
+                                            ],
+                                            'children' => [
+                                            ],
+                                        ],
+                                        4 => [
+                                            'type' => 'advanced_social',
+                                            'data' => [
+                                                'value' => [
+                                                    'elements' => array(
+                                                        0 => array(
+                                                            'href' => '#',
+                                                            'target' => '_blank',
+                                                            'src'  => $image_path . $pinterest,
+                                                            'content' => '',
+                                                        ),
+                                                        1 => array(
+                                                            'href' => '#',
+                                                            'target' => '_blank',
+                                                            'src'  => $image_path . $facebook,
+                                                            'content' => '',
+                                                        ),
+                                                        2 => array(
+                                                            'href' => '',
+                                                            'target' => '_blank',
+                                                            'src'  => $image_path . $instagram,
+                                                            'content' => '',
+                                                        ),
+                                                        3 => array(
+                                                            'href' => '',
+                                                            'target' => '_blank',
+                                                            'src'  => $image_path . $twitter,
+                                                            'content' => '',
+                                                        ),
+                                                    ),
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'align' => 'center',
+                                                'color' => '#333333',
+                                                'mode' => 'horizontal',
+                                                'font-size' => '13px',
+                                                'font-weight' => 'normal',
+                                                'font-style' => 'normal',
+                                                'font-family' => 'Arial',
+                                                'border-radius' => '',
+                                                'padding' => '0px 25px 0px 25px',
+                                                'inner-padding' => '4px 5px 4px 5px',
+                                                'line-height' => '1.6',
+                                                'text-padding' => '4px 4px 4px 0px',
+                                                'icon-padding' => '0px',
+                                                'icon-size' => '40px',
+                                            ],
+                                            'children' => [
+                                            ],
+                                        ],
+                                        5 => [
+                                            'type' => 'advanced_spacer',
+                                            'data' => [
+                                                'value' => [
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'height' => '30px',
+                                                'padding' => '   ',
+                                            ],
+                                            'children' => [
+                                            ],
+                                        ],
+                                        6 => [
+                                            'type' => 'advanced_divider',
+                                            'data' => [
+                                                'value' => [
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'align' => 'center',
+                                                'border-width' => '1px',
+                                                'border-style' => 'solid',
+                                                'border-color' => '#E2E3EC',
+                                                'padding' => '0px 0px 0px 0px',
+                                            ],
+                                            'children' => [
+                                            ],
+                                        ],
+                                        7 => [
+                                            'type' => 'advanced_text',
+                                            'data' => [
+                                                'value' => [
+                                                    'content' => 'No longer want to be Mail Mint friends?<br>&nbsp;<a href="{{link.preference}}" target="_blank" style="color: inherit; text-decoration: underline;" tabindex="-1">Email Preference</a>&nbsp; |&nbsp;&nbsp;<a href="{{link.unsubscribe}}" target="_blank" style="color: inherit; text-decoration: underline;" tabindex="-1">Unsubscribe</a><b><br></b>',
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'padding' => '30px 0px 24px 0px',
+                                                'align' => 'center',
+                                                'color' => '#878792',
+                                                'line-height' => '1.6',
+                                                'font-size' => '15px',
+                                                'font-family' => 'Arial',
+                                                'font-weight' => '400',
+                                            ],
+                                            'children' => [
+                                            ],
+                                        ],
+                                        8 => [
+                                            'type' => 'advanced_text',
+                                            'data' => [
+                                                'value' => [
+                                                    'content' => '© 2022 {{business.name}}, {{business.address}}',
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'padding' => '0px 35px 0px 35px',
+                                                'align' => 'center',
+                                                'font-family' => 'Arial',
+                                                'font-size' => '14px',
+                                                'font-weight' => '400',
+                                                'line-height' => '1.7',
+                                                'letter-spacing' => 'normal',
+                                                'color' => 'rgba(135, 135, 146, 1)',
+                                            ],
+                                            'children' => [
+                                            ],
+                                        ],
+                                    ],
+                                ],
+                            ],
+                        ],
+                    ],
+                    'html_content'    => '',
+                    'thumbnail_image' => $image_path . '/thumbnails/upgrade-notice.jpeg',
+                ),
+                array(
+                    'id'              => 16,
+                    'is_pro'          => false,
+                    'title'           => 'Subscription Cancellation Notice',
+                    'json_content'    => [
+                        'subject' => 'Welcome to MINT CRM email',
+                        'subTitle' => 'Nice to meet you!',
+                        'content' => [
+                            'type' => 'page',
+                            'data' => [
+                                'value' => [
+                                    'breakpoint' => '480px',
+                                    'headAttributes' => '',
+                                    'font-size' => '14px',
+                                    'line-height' => '1.7',
+                                    'headStyles' => [
+                                    ],
+                                    'fonts' => [
+                                    ],
+                                    'responsive' => true,
+                                    'font-family' => 'lucida Grande,Verdana,Microsoft YaHei',
+                                    'text-color' => '#000000',
+                                ],
+                            ],
+                            'attributes' => [
+                                'background-color' => '#ececec',
+                                'width' => '600px',
+                                'css-class' => 'mjml-body',
+                            ],
+                            'children' => [
+                                0 => [
+                                    'type' => 'advanced_wrapper',
+                                    'data' => [
+                                        'value' => [
+                                        ],
+                                    ],
+                                    'attributes' => [
+                                        'background-color' => '#F5F6FB',
+                                        'padding' => '24px 24px 40px 24px',
+                                        'border' => 'none',
+                                        'direction' => 'ltr',
+                                        'text-align' => 'center',
+                                    ],
+                                    'children' => [
+                                        0 => [
+                                            'type' => 'advanced_image',
+                                            'data' => [
+                                                'value' => [
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'align' => 'center',
+                                                'height' => 'auto',
+                                                'padding' => '0px 0px 24px 0px',
+                                                'src' => $image_path . 'left-logo.png',
+                                                'width' => '100%',
+                                            ],
+                                            'children' => [
+                                            ],
+                                        ],
+                                        1 => [
+                                            'type' => 'advanced_hero',
+                                            'data' => [
+                                                'value' => [
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'background-color' => '#C6E5FC',
+                                                'background-position' => 'top center',
+                                                'mode' => 'fluid-height',
+                                                'padding' => '50px 20px 50px 20px',
+                                                'vertical-align' => 'top',
+                                                'background-url' => '',
+                                                'background-width' => 'cover',
+                                                'background-height' => 'cover',
+                                            ],
+                                            'children' => [
+                                                0 => [
+                                                    'type' => 'advanced_image',
+                                                    'data' => [
+                                                        'value' => [
+                                                        ],
+                                                    ],
+                                                    'attributes' => [
+                                                        'align' => 'center',
+                                                        'height' => 'auto',
+                                                        'padding' => '0px 0px 25px 0px',
+                                                        'src' => $image_path . 'sorry-hero-img.png',
+                                                        'width' => '285px',
+                                                    ],
+                                                    'children' => [
+                                                    ],
+                                                ],
+                                                1 => [
+                                                    'type' => 'text',
+                                                    'data' => [
+                                                        'value' => [
+                                                            'content' => 'Sorry To See You Go!',
+                                                        ],
+                                                    ],
+                                                    'attributes' => [
+                                                        'padding' => '0px 0px 0px 0px',
+                                                        'align' => 'center',
+                                                        'color' => '#0E1D3F',
+                                                        'font-size' => '32px',
+                                                        'line-height' => '1.1',
+                                                        'font-family' => 'Arial',
+                                                        'font-weight' => '700',
+                                                    ],
+                                                    'children' => [
+                                                    ],
+                                                ],
+                                            ],
+                                        ],
+                                        2 => [
+                                            'type' => 'advanced_spacer',
+                                            'data' => [
+                                                'value' => [
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'height' => '24px',
+                                                'padding' => '   ',
+                                            ],
+                                            'children' => [
+                                            ],
+                                        ],
+                                        3 => [
+                                            'type' => 'advanced_section',
+                                            'data' => [
+                                                'value' => [
+                                                    'noWrap' => false,
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'background-color' => '#ffffff',
+                                                'padding' => '40px 20px 40px 20px',
+                                                'background-repeat' => 'repeat',
+                                                'background-size' => 'auto',
+                                                'background-position' => 'top center',
+                                                'border' => 'none',
+                                                'direction' => 'ltr',
+                                                'text-align' => 'center',
+                                            ],
+                                            'children' => [
+                                                0 => [
+                                                    'type' => 'advanced_column',
+                                                    'attributes' => [
+                                                        'width' => [
+                                                            0 => '25%',
+                                                            1 => '25%',
+                                                            2 => '25%',
+                                                            3 => '25%',
+                                                        ],
+                                                        'padding' => '0px 0px 0px 0px',
+                                                    ],
+                                                    'data' => [
+                                                        'value' => [
+                                                        ],
+                                                    ],
+                                                    'children' => [
+                                                        0 => [
+                                                            'type' => 'advanced_text',
+                                                            'data' => [
+                                                                'value' => [
+                                                                    'content' => 'Hi Aaron Mathieu,',
+                                                                ],
+                                                            ],
+                                                            'attributes' => [
+                                                                'padding' => '0px 0px 16px 0px',
+                                                                'align' => 'left',
+                                                                'font-family' => 'Arial',
+                                                                'font-size' => '24px',
+                                                                'font-weight' => '700',
+                                                                'line-height' => '1.3',
+                                                                'letter-spacing' => 'normal',
+                                                                'color' => '#0E1D3F',
+                                                            ],
+                                                            'children' => [
+                                                            ],
+                                                        ],
+                                                        1 => [
+                                                            'type' => 'advanced_text',
+                                                            'data' => [
+                                                                'value' => [
+                                                                    'content' => 'We wanted to inform you that your Mail Mint subscription has been canceled. We hope to see you return soon and take advantage of our wide selection of templates. If you ever wish to resume your subscription you can resubscribe it at any time.<br>',
+                                                                ],
+                                                            ],
+                                                            'attributes' => [
+                                                                'padding' => '0px 0px 30px 0px',
+                                                                'align' => 'left',
+                                                                'font-family' => 'Arial',
+                                                                'font-size' => '16px',
+                                                                'font-weight' => '400',
+                                                                'line-height' => '1.7',
+                                                                'letter-spacing' => 'normal',
+                                                                'color' => '#878792',
+                                                            ],
+                                                            'children' => [
+                                                            ],
+                                                        ],
+                                                        2 => [
+                                                            'type' => 'advanced_button',
+                                                            'data' => [
+                                                                'value' => [
+                                                                    'content' => 'RENEW MY SUBSCRIPTION',
+                                                                ],
+                                                            ],
+                                                            'attributes' => [
+                                                                'align' => 'center',
+                                                                'font-family' => 'Arial',
+                                                                'background-color' => '#573BFF',
+                                                                'color' => '#ffffff',
+                                                                'font-weight' => 'normal',
+                                                                'font-style' => 'normal',
+                                                                'border-radius' => '100px',
+                                                                'padding' => '0px 0px 17px 0px',
+                                                                'inner-padding' => '16px 30px 16px 30px',
+                                                                'font-size' => '15px',
+                                                                'line-height' => '1.5',
+                                                                'target' => '_blank',
+                                                                'vertical-align' => 'middle',
+                                                                'border' => 'none',
+                                                                'text-align' => 'center',
+                                                                'letter-spacing' => 'normal',
+                                                                'href' => '#',
+                                                            ],
+                                                            'children' => [
+                                                            ],
+                                                        ],
+                                                        3 => [
+                                                            'type' => 'advanced_text',
+                                                            'data' => [
+                                                                'value' => [
+                                                                    'content' => 'Questions? <font color="#573bff">Contact Us</font> anytime<br>',
+                                                                ],
+                                                            ],
+                                                            'attributes' => [
+                                                                'padding' => '0px 0px 0px 0px',
+                                                                'align' => 'center',
+                                                                'font-family' => 'Arial',
+                                                                'font-size' => '15px',
+                                                                'font-weight' => '400',
+                                                                'line-height' => '1.5',
+                                                                'letter-spacing' => 'normal',
+                                                                'color' => '#878792',
+                                                            ],
+                                                            'children' => [
+                                                            ],
+                                                        ],
+                                                    ],
+                                                ],
+                                            ],
+                                        ],
+                                        4 => [
+                                            'type' => 'advanced_spacer',
+                                            'data' => [
+                                                'value' => [
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'height' => '30px',
+                                                'padding' => '   ',
+                                            ],
+                                            'children' => [
+                                            ],
+                                        ],
+                                        5 => [
+                                            'type' => 'advanced_social',
+                                            'data' => [
+                                                'value' => [
+                                                    'elements' => array(
+                                                        0 => array(
+                                                            'href' => '#',
+                                                            'target' => '_blank',
+                                                            'src'  => $image_path . $pinterest,
+                                                            'content' => '',
+                                                        ),
+                                                        1 => array(
+                                                            'href' => '#',
+                                                            'target' => '_blank',
+                                                            'src'  => $image_path . $facebook,
+                                                            'content' => '',
+                                                        ),
+                                                        2 => array(
+                                                            'href' => '',
+                                                            'target' => '_blank',
+                                                            'src'  => $image_path . $instagram,
+                                                            'content' => '',
+                                                        ),
+                                                        3 => array(
+                                                            'href' => '',
+                                                            'target' => '_blank',
+                                                            'src'  => $image_path . $twitter,
+                                                            'content' => '',
+                                                        ),
+                                                    ),
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'align' => 'center',
+                                                'color' => '#333333',
+                                                'mode' => 'horizontal',
+                                                'font-size' => '13px',
+                                                'font-weight' => 'normal',
+                                                'font-style' => 'normal',
+                                                'font-family' => 'Arial',
+                                                'border-radius' => '',
+                                                'padding' => '0px 25px 0px 25px',
+                                                'inner-padding' => '4px 5px 4px 5px',
+                                                'line-height' => '1.6',
+                                                'text-padding' => '4px 4px 4px 0px',
+                                                'icon-padding' => '0px',
+                                                'icon-size' => '40px',
+                                            ],
+                                            'children' => [
+                                            ],
+                                        ],
+                                        6 => [
+                                            'type' => 'advanced_spacer',
+                                            'data' => [
+                                                'value' => [
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'height' => '30px',
+                                                'padding' => '   ',
+                                            ],
+                                            'children' => [
+                                            ],
+                                        ],
+                                        7 => [
+                                            'type' => 'advanced_divider',
+                                            'data' => [
+                                                'value' => [
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'align' => 'center',
+                                                'border-width' => '1px',
+                                                'border-style' => 'solid',
+                                                'border-color' => '#E2E3EC',
+                                                'padding' => '0px 0px 0px 0px',
+                                            ],
+                                            'children' => [
+                                            ],
+                                        ],
+                                        8 => [
+                                            'type' => 'advanced_text',
+                                            'data' => [
+                                                'value' => [
+                                                    'content' => 'No longer want to be Mail Mint friends?<br>&nbsp;<a href="{{link.preference}}" target="_blank" style="color: inherit; text-decoration: underline;" tabindex="-1">Email Preference</a>&nbsp; |&nbsp;&nbsp;<a href="{{link.unsubscribe}}" target="_blank" style="color: inherit; text-decoration: underline;" tabindex="-1">Unsubscribe</a><b><br></b>',
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'padding' => '30px 0px 24px 0px',
+                                                'align' => 'center',
+                                                'color' => '#878792',
+                                                'line-height' => '1.6',
+                                                'font-size' => '15px',
+                                                'font-family' => 'Arial',
+                                                'font-weight' => '400',
+                                            ],
+                                            'children' => [
+                                            ],
+                                        ],
+                                        9 => [
+                                            'type' => 'advanced_text',
+                                            'data' => [
+                                                'value' => [
+                                                    'content' => '© 2022 {{business.name}}, {{business.address}}',
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'padding' => '0px 35px 0px 35px',
+                                                'align' => 'center',
+                                                'font-family' => 'Arial',
+                                                'font-size' => '14px',
+                                                'font-weight' => '400',
+                                                'line-height' => '1.7',
+                                                'letter-spacing' => 'normal',
+                                                'color' => 'rgba(135, 135, 146, 1)',
+                                            ],
+                                            'children' => [
+                                            ],
+                                        ],
+                                    ],
+                                ],
+                            ],
+                        ],
+                    ],
+                    'html_content'    => '',
+                    'thumbnail_image' => $image_path . '/thumbnails/subscription-cancellation-notice.jpeg',
+                ),
+                array(
+                    'id'              => 17,
+                    'is_pro'          => false,
+                    'title'           => 'Limited Time Deal',
+                    'json_content'    => [
+                        'subject' => 'Welcome to MINT CRM email',
+                        'subTitle' => 'Nice to meet you!',
+                        'content' => [
+                            'type' => 'page',
+                            'data' => [
+                                'value' => [
+                                    'breakpoint' => '480px',
+                                    'headAttributes' => '',
+                                    'font-size' => '14px',
+                                    'line-height' => '1.7',
+                                    'headStyles' => [
+                                    ],
+                                    'fonts' => [
+                                    ],
+                                    'responsive' => true,
+                                    'font-family' => 'lucida Grande,Verdana,Microsoft YaHei',
+                                    'text-color' => '#000000',
+                                ],
+                            ],
+                            'attributes' => [
+                                'background-color' => '#ececec',
+                                'width' => '600px',
+                                'css-class' => 'mjml-body',
+                            ],
+                            'children' => [
+                                0 => [
+                                    'type' => 'advanced_wrapper',
+                                    'data' => [
+                                        'value' => [
+                                        ],
+                                    ],
+                                    'attributes' => [
+                                        'background-color' => '#F5F6FB',
+                                        'padding' => '24px 24px 40px 24px',
+                                        'border' => 'none',
+                                        'direction' => 'ltr',
+                                        'text-align' => 'center',
+                                    ],
+                                    'children' => [
+                                        0 => [
+                                            'type' => 'advanced_image',
+                                            'data' => [
+                                                'value' => [
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'align' => 'center',
+                                                'height' => 'auto',
+                                                'padding' => '0px 0px 24px 0px',
+                                                'src' => $image_path . 'left-logo.png',
+                                                'width' => '100%',
+                                            ],
+                                            'children' => [
+                                            ],
+                                        ],
+                                        1 => [
+                                            'type' => 'advanced_section',
+                                            'data' => [
+                                                'value' => [
+                                                    'noWrap' => false,
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'background-color' => '#ffffff',
+                                                'padding' => '40px 20px 40px 20px',
+                                                'background-repeat' => 'repeat',
+                                                'background-size' => 'auto',
+                                                'background-position' => 'top center',
+                                                'border' => 'none',
+                                                'direction' => 'ltr',
+                                                'text-align' => 'center',
+                                            ],
+                                            'children' => [
+                                                0 => [
+                                                    'type' => 'advanced_column',
+                                                    'attributes' => [
+                                                        'width' => [
+                                                            0 => '25%',
+                                                            1 => '25%',
+                                                            2 => '25%',
+                                                            3 => '25%',
+                                                        ],
+                                                        'padding' => '0px 0px 0px 0px',
+                                                    ],
+                                                    'data' => [
+                                                        'value' => [
+                                                        ],
+                                                    ],
+                                                    'children' => [
+                                                        0 => [
+                                                            'type' => 'advanced_text',
+                                                            'data' => [
+                                                                'value' => [
+                                                                    'content' => '48 HOURS ONLY',
+                                                                ],
+                                                            ],
+                                                            'attributes' => [
+                                                                'padding' => '0px 0px 14px 0px',
+                                                                'align' => 'center',
+                                                                'font-family' => 'Arial',
+                                                                'font-size' => '18px',
+                                                                'font-weight' => '400',
+                                                                'line-height' => '1.62',
+                                                                'letter-spacing' => 'normal',
+                                                                'color' => '#573BFF',
+                                                            ],
+                                                            'children' => [
+                                                            ],
+                                                        ],
+                                                        1 => [
+                                                            'type' => 'advanced_text',
+                                                            'data' => [
+                                                                'value' => [
+                                                                    'content' => 'Limited Time Deal',
+                                                                ],
+                                                            ],
+                                                            'attributes' => [
+                                                                'padding' => '0px 0px 30px 0px',
+                                                                'align' => 'center',
+                                                                'font-family' => 'Arial',
+                                                                'font-size' => '34px',
+                                                                'font-weight' => '400',
+                                                                'line-height' => '1.22',
+                                                                'letter-spacing' => 'normal',
+                                                                'color' => '#0E1D3F',
+                                                            ],
+                                                            'children' => [
+                                                            ],
+                                                        ],
+                                                        2 => [
+                                                            'type' => 'advanced_image',
+                                                            'data' => [
+                                                                'value' => [
+                                                                ],
+                                                            ],
+                                                            'attributes' => [
+                                                                'align' => 'center',
+                                                                'height' => 'auto',
+                                                                'padding' => '0px 0px 30px 0px',
+                                                                'src' => $image_path . 'prime-hero-img.png',
+                                                            ],
+                                                            'children' => [
+                                                            ],
+                                                        ],
+                                                        3 => [
+                                                            'type' => 'advanced_text',
+                                                            'data' => [
+                                                                'value' => [
+                                                                    'content' => 'Here\'s an exclusive limited time deal that you don\'t want to miss!&nbsp;<div>For a limited period only, take advantage of our products at a huge 50% discount!&nbsp;</div><div>Seize the opportunity, this deal won\'t be there forever</div>',
+                                                                ],
+                                                            ],
+                                                            'attributes' => [
+                                                                'padding' => '0px 0px 30px 0px',
+                                                                'align' => 'left',
+                                                                'font-family' => 'Arial',
+                                                                'font-size' => '16px',
+                                                                'font-weight' => '400',
+                                                                'line-height' => '1.62',
+                                                                'letter-spacing' => 'normal',
+                                                                'color' => '#878792',
+                                                            ],
+                                                            'children' => [
+                                                            ],
+                                                        ],
+                                                        4 => [
+                                                            'type' => 'advanced_button',
+                                                            'data' => [
+                                                                'value' => [
+                                                                    'content' => 'CHECK OUT THE DEAL',
+                                                                ],
+                                                            ],
+                                                            'attributes' => [
+                                                                'align' => 'center',
+                                                                'font-family' => 'Arial',
+                                                                'background-color' => '#573BFF',
+                                                                'color' => '#ffffff',
+                                                                'font-weight' => 'normal',
+                                                                'font-style' => 'normal',
+                                                                'border-radius' => '100px',
+                                                                'padding' => '0px 0px 0px 0px',
+                                                                'inner-padding' => '16px 30px 16px 30px',
+                                                                'font-size' => '15px',
+                                                                'line-height' => '1.5',
+                                                                'target' => '_blank',
+                                                                'vertical-align' => 'middle',
+                                                                'border' => 'none',
+                                                                'text-align' => 'center',
+                                                                'letter-spacing' => '0.6px',
+                                                                'href' => '#',
+                                                            ],
+                                                            'children' => [
+                                                            ],
+                                                        ],
+                                                    ],
+                                                ],
+                                            ],
+                                        ],
+                                        2 => [
+                                            'type' => 'advanced_spacer',
+                                            'data' => [
+                                                'value' => [
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'height' => '30px',
+                                                'padding' => '   ',
+                                            ],
+                                            'children' => [
+                                            ],
+                                        ],
+                                        3 => [
+                                            'type' => 'advanced_social',
+                                            'data' => [
+                                                'value' => [
+                                                    'elements' => array(
+                                                        0 => array(
+                                                            'href' => '#',
+                                                            'target' => '_blank',
+                                                            'src'  => $image_path . $pinterest,
+                                                            'content' => '',
+                                                        ),
+                                                        1 => array(
+                                                            'href' => '#',
+                                                            'target' => '_blank',
+                                                            'src'  => $image_path . $facebook,
+                                                            'content' => '',
+                                                        ),
+                                                        2 => array(
+                                                            'href' => '',
+                                                            'target' => '_blank',
+                                                            'src'  => $image_path . $instagram,
+                                                            'content' => '',
+                                                        ),
+                                                        3 => array(
+                                                            'href' => '',
+                                                            'target' => '_blank',
+                                                            'src'  => $image_path . $twitter,
+                                                            'content' => '',
+                                                        ),
+                                                    ),
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'align' => 'center',
+                                                'color' => '#333333',
+                                                'mode' => 'horizontal',
+                                                'font-size' => '13px',
+                                                'font-weight' => 'normal',
+                                                'font-style' => 'normal',
+                                                'font-family' => 'Arial',
+                                                'border-radius' => '',
+                                                'padding' => '0px 25px 0px 25px',
+                                                'inner-padding' => '4px 5px 4px 5px',
+                                                'line-height' => '1.6',
+                                                'text-padding' => '4px 4px 4px 0px',
+                                                'icon-padding' => '0px',
+                                                'icon-size' => '40px',
+                                            ],
+                                            'children' => [
+                                            ],
+                                        ],
+                                        4 => [
+                                            'type' => 'advanced_spacer',
+                                            'data' => [
+                                                'value' => [
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'height' => '30px',
+                                                'padding' => '   ',
+                                            ],
+                                            'children' => [
+                                            ],
+                                        ],
+                                        5 => [
+                                            'type' => 'advanced_divider',
+                                            'data' => [
+                                                'value' => [
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'align' => 'center',
+                                                'border-width' => '1px',
+                                                'border-style' => 'solid',
+                                                'border-color' => '#E2E3EC',
+                                                'padding' => '0px 0px 0px 0px',
+                                            ],
+                                            'children' => [
+                                            ],
+                                        ],
+                                        6 => [
+                                            'type' => 'advanced_text',
+                                            'data' => [
+                                                'value' => [
+                                                    'content' => 'No longer want to be Mail Mint friends?<br>&nbsp;<a href="{{link.preference}}" target="_blank" style="color: inherit; text-decoration: underline;" tabindex="-1">Email Preference</a>&nbsp; |&nbsp;&nbsp;<a href="{{link.unsubscribe}}" target="_blank" style="color: inherit; text-decoration: underline;" tabindex="-1">Unsubscribe</a><b><br></b>',
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'padding' => '30px 0px 24px 0px',
+                                                'align' => 'center',
+                                                'color' => '#878792',
+                                                'line-height' => '1.6',
+                                                'font-size' => '15px',
+                                                'font-family' => 'Arial',
+                                                'font-weight' => '400',
+                                            ],
+                                            'children' => [
+                                            ],
+                                        ],
+                                        7 => [
+                                            'type' => 'advanced_text',
+                                            'data' => [
+                                                'value' => [
+                                                    'content' => '© 2022 {{business.name}}, {{business.address}}',
+                                                ],
+                                            ],
+                                            'attributes' => [
+                                                'padding' => '0px 35px 0px 35px',
+                                                'align' => 'center',
+                                                'font-family' => 'Arial',
+                                                'font-size' => '14px',
+                                                'font-weight' => '400',
+                                                'line-height' => '1.7',
+                                                'letter-spacing' => 'normal',
+                                                'color' => 'rgba(135, 135, 146, 1)',
+                                            ],
+                                            'children' => [
+                                            ],
+                                        ],
+                                    ],
+                                ],
+                            ],
+                        ],
+                    ],
+                    'html_content'    => '',
+                    'thumbnail_image' => $image_path . '/thumbnails/limited-time-deal.jpeg',
+                ),
+                array(
+                    'id'              => 18,
+                    'is_pro'          => true,
+                    'title'           => 'Event Registration',
+                    'json_content'    => [],
+                    'html_content'    => '',
+                    'thumbnail_image' => $image_path . '/thumbnails/event-registration.jpeg',
+                ),
+                array(
+                    'id'              => 19,
+                    'is_pro'          => true,
+                    'title'           => 'Hotel Booking',
+                    'json_content'    => [],
+                    'html_content'    => '',
+                    'thumbnail_image' => $image_path . '/thumbnails/hotel-booking.jpeg',
+                ),
 			)
 		);
 	}

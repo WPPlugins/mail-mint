@@ -34,7 +34,71 @@ class Hooks {
 		add_action( 'add_meta_boxes', array( $this, 'add_custom_meta_box' ) );
 		add_action( 'edd_view_order_details_sidebar_before', array( $this, 'add_contact_details_for_edd' ) );
 		add_filter( 'mail_mint_free_active', array( $this, 'mail_mint_free_active' ) );
+		add_action( 'upgrader_process_complete', array( $this, 'remove_cache_from_mailmint' ), 10, 2 );
+		add_filter( 'plugin_row_meta', array( $this, 'mailmint_plugin_row_meta' ), 10, 2 );
 	}
+
+	/**
+	 * Adds custom row metadata for MailMint plugin.
+	 *
+	 * @param array  $links Array of existing row metadata links.
+	 * @param string $file  The plugin file path.
+	 *
+	 * @return array Modified array of row metadata links.
+	 *
+	 * @since 1.0.0
+	 */
+	public function mailmint_plugin_row_meta( $links, $file ) {
+		if ( 'mail-mint/mail-mint.php' === $file ) {
+			$row_meta = array(
+				'docs'           => '<a rel="noopener" href="https://getwpfunnels.com/docs/mail-mint/?utm_source=plugins-page-to-mm-doc-CTA&utm_medium=wp-plugins-page&utm_campaign=plugins-page-to-mm-doc&utm_id=plugins-page-to-mm-doc" style="color: #23c507;font-weight: 600;" aria-label="' . esc_attr( esc_html__( 'Documentation', 'mrm' ) ) . '" target="_blank">' . esc_html__( 'Docs & FAQs', 'mrm' ) . '</a>',
+				'developer_docs' => '<a rel="noopener" href="https://developers.getwpfunnels.com/?utm_source=plugins-page-to-mm-dev-doc-CTA&utm_medium=wp-plugins-page&utm_campaign=plugins-page-to-mm-dev-doc&utm_id=plugins-page-to-mm-dev-doc" style="color: #23c507;font-weight: 600;" aria-label="' . esc_attr( esc_html__( 'Developer Docs', 'mrm' ) ) . '" target="_blank">' . esc_html__( 'Developer Docs', 'mrm' ) . '</a>',
+			);
+			return array_merge( $links, $row_meta );
+		}
+		return (array) $links;
+	}
+
+
+	/**
+	 * Remove cache related to the MailMint plugin after it has been updated.
+	 *
+	 * @param object $upgrader_object The upgrader object responsible for the plugin update.
+	 * @param array  $hook_extra      Additional information about the hook/action being performed.
+	 *
+	 * @return void
+	 *
+	 * @see rocket_clean_files()  For cleaning files cache using the WP Rocket plugin.
+	 *                           Reference: https://docs.wp-rocket.me/article/91-rocketcleanfiles
+	 * @see \LiteSpeed\Purge::purge_all()  For purging LiteSpeed Cache programmatically.
+	 *                                     Reference: https://itchycode.com/purge-wordpress-litespeed-cache-programmatically-with-wordpress-schedule-event
+	 */
+	public function remove_cache_from_mailmint( $upgrader_object, $hook_extra ) {
+		$action = ! empty( $hook_extra['action'] ) ? $hook_extra['action'] : '';
+		$type   = ! empty( $hook_extra['type'] ) ? $hook_extra['type'] : '';
+
+		if ( 'update' !== $action || 'plugin' !== $type || empty( $upgrader_object->result ) || is_wp_error( $upgrader_object->result ) ) {
+			return;
+		}
+
+		$current_plugin_path_name = 'mail-mint/mail-mint.php';
+
+		if ( ! empty( $hook_extra['plugins'] ) && in_array( $current_plugin_path_name, $hook_extra['plugins'], true ) ) {
+			if ( function_exists( 'rocket_clean_files' ) ) {
+				// Clean the files cache using the WP Rocket plugin.
+				$file = admin_url( 'admin.php?page=mrm-admin' );
+				rocket_clean_files( $file );
+			}
+
+			if ( class_exists( '\LiteSpeed\Purge' ) ) {
+				// Purge LiteSpeed Cache programmatically.
+				\LiteSpeed\Purge::purge_all();
+			}
+		}
+	}
+
+
+
 
 	/**
 	 * Remove Hash from Sting.
@@ -168,25 +232,111 @@ class Hooks {
 	}
 
 	/**
-	 * Add custom meta box on order edit page
+	 * Adds a custom meta box based on the context.
 	 *
 	 * @return void
-	 * @since 1.0.0
+	 * @since 2.0.0
 	 */
 	public function add_custom_meta_box() {
 		// Load the global $post.
 		global $post;
+
 		if ( isset( $post->ID ) ) {
-			// Get the post ID and customer email.
+			/**
+			 * Retrieves the order ID from the global $post.
+			 *
+			 * @var int $order_id The order ID.
+			 */
 			$order_id = $post->ID;
-			$email    = MrmCommon::get_email_from_wc_order( $order_id );
-			// Contact availability check on Mail Mint.
+			$this->add_custom_meta_box_for_regular( $order_id );
+		} else {
+			$this->add_custom_meta_box_for_hpos();
+		}
+	}
+
+	/**
+	 * Adds a custom meta box for regular orders.
+	 *
+	 * @param int $order_id The order ID.
+	 * @return void
+	 *
+	 * @since 2.0.0
+	 */
+	public function add_custom_meta_box_for_regular( $order_id ) {
+		$this->add_custom_meta_box_for_wc( $order_id, 'shop_order', 'add_contact_details_for_regular_wc' );
+	}
+
+
+	/**
+	 * Adds a custom meta box for HPOS.
+	 *
+	 * @return void
+	 *
+	 * @since 2.0.0
+	 */
+	public function add_custom_meta_box_for_hpos() {
+		/**
+		 * Retrieves the sanitized GET and POST data.
+		 *
+		 * @var array $get_post The sanitized GET and POST data.
+		 */
+		$get_post = MrmCommon::get_sanitized_get_post();
+
+		/**
+		 * Retrieves the page ID from the sanitized GET and POST data.
+		 *
+		 * @var string $page_id The page ID.
+		 */
+		$page_id = isset( $get_post['get']['page'] ) ? $get_post['get']['page'] : '';
+
+		if ( isset( $get_post['get']['id'], $get_post['get']['page'], $get_post['get']['action'] ) && 'wc-orders' === $page_id ) {
+			/**
+			 * Retrieves the order ID from the sanitized GET data.
+			 *
+			 * @var int $order_id The order ID.
+			 */
+			$order_id = isset( $get_post['get']['id'] ) ? $get_post['get']['id'] : 0;
+
+			$this->add_custom_meta_box_for_wc( $order_id, 'woocommerce_page_wc-orders', 'add_contact_details_for_hpos_wc' );
+		}
+	}
+
+	/**
+	 * Adds a custom meta box for WooCommerce orders.
+	 *
+	 * @param int    $order_id   The order ID.
+	 * @param string $screen_id  The screen ID where the meta box should be displayed.
+	 * @param string $callback   The callback function to render the meta box content.
+	 * @return void
+	 * @since 2.0.0
+	 */
+	public function add_custom_meta_box_for_wc( $order_id, $screen_id, $callback ) {
+		if ( $order_id ) {
+			/**
+			 * Retrieves the email associated with the WooCommerce order.
+			 *
+			 * @var string $email The email address.
+			 */
+			$email = MrmCommon::get_email_from_wc_order( $order_id );
+
+			/**
+			 * Checks the contact availability on Mail Mint.
+			 *
+			 * @var bool $is_exist Whether the contact exists.
+			 */
 			$is_exist = ContactModel::is_contact_exist( $email );
+
 			if ( $is_exist ) {
-				add_meta_box( 'contact_details_meta_box', esc_html__( 'Contact Profile', 'mrm' ), array( $this, 'add_contact_details_for_wc' ), 'shop_order', 'side', 'core' );
+				/**
+				 * Adds a meta box for the contact details.
+				 *
+				 * @see $callback
+				 */
+				add_meta_box( 'contact_details_meta_box', esc_html__( 'Contact Profile', 'mrm' ), array( $this, $callback ), $screen_id, 'side', 'core' );
 			}
 		}
 	}
+
 
 
 	/**
@@ -219,19 +369,78 @@ class Hooks {
 	 *
 	 * @since 1.0.0
 	 */
-	public function add_contact_details_for_wc() {
+	public function add_contact_details_for_regular_wc() {
 		// Load the global $post.
 		global $post;
 
 		// Get the post ID and customer email.
 		$order_id = ! empty( $post->ID ) ? $post->ID : 0;
-		$email    = $order_id ? MrmCommon::get_email_from_wc_order( $order_id ) : null;
-		$contact  = $email ? ContactModel::get_instance()->contact_information_to_shop_order( $email, 'wc' ) : null;
-
-		if ( $contact ) {
-			$this->render_mail_mint_contact_details( $contact );
+		if ( $order_id ) {
+			$contact = $this->get_contact_information( $order_id );
+			if ( $contact ) {
+				$this->render_mail_mint_contact_details( $contact );
+			}
 		}
 	}
+
+	/**
+	 * Adds the contact details meta box for HPOS WooCommerce orders.
+	 *
+	 * @return void
+	 * @since 2.0.0
+	 */
+	public function add_contact_details_for_hpos_wc() {
+		/**
+		 * Retrieves the sanitized GET and POST data.
+		 *
+		 * @var array $get_post The sanitized GET and POST data.
+		 */
+		$get_post = MrmCommon::get_sanitized_get_post();
+
+		/**
+		 * Retrieves the page ID from the sanitized GET and POST data.
+		 *
+		 * @var string $page_id The page ID.
+		 */
+		$page_id = isset( $get_post['get']['page'] ) ? $get_post['get']['page'] : '';
+
+		if ( isset( $get_post['get']['id'], $get_post['get']['page'], $get_post['get']['action'] ) && 'wc-orders' === $page_id ) {
+			/**
+			 * Retrieves the order ID from the sanitized GET data.
+			 *
+			 * @var int $order_id The order ID.
+			 */
+			$order_id = !empty( $get_post['get']['id'] ) ? $get_post['get']['id'] : 0;
+
+			if ( $order_id ) {
+				$contact = $this->get_contact_information( $order_id );
+
+				if ( $contact ) {
+					$this->render_mail_mint_contact_details( $contact );
+				}
+			}
+		}
+	}
+
+	/**
+	 * Get contact information based on order ID.
+	 *
+	 * @param int $order_id The ID of the order.
+	 * @return array|null An array containing the contact information, or null if not found.
+	 * @since 2.0.0
+	 */
+	public function get_contact_information( $order_id ) {
+		$contact = array();
+		if ( $order_id ) {
+			$email = $order_id ? MrmCommon::get_email_from_wc_order( $order_id ) : null;
+			if ( $email ) {
+				$contact = $email ? ContactModel::get_instance()->contact_information_to_shop_order( $email, 'wc' ) : array();
+			}
+		}
+		return $contact;
+	}
+
+
 
 	/**
 	 * Free Plugin active.

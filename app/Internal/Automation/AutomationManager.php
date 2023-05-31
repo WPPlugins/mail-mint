@@ -98,7 +98,7 @@ class AutomationManager {
 		if ( $data && is_array( $data ) ) {
 			$prev_step = HelperFunctions::get_prev_step( $data['automation_id'], $data['step_id'] );
 
-			if ( $prev_step && isset( $prev_step['key'] ) && 'delay' === $prev_step['key'] ) {
+			if ( $prev_step && isset( $prev_step['key'] ) && ( 'delay' === $prev_step['key'] || 'specificTimeDelay' === $prev_step['key'] ) ) {
 				$data['step_id'] = $prev_step['step_id'];
 				$data['key']     = $prev_step['key'];
 			}

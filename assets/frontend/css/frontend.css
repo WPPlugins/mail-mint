@@ -673,6 +673,7 @@
 ---------------form animations------------------
 1. Fade In animation
 2. Slide In Up animation
+3. Pulse animation
 */
 @-webkit-keyframes mrmFadeIn {
   0% {
@@ -716,6 +717,34 @@
     opacity: 1;
   }
 }
+@-webkit-keyframes mrmPulse {
+  0% {
+    -webkit-transform: scaleX(1);
+    transform: scaleX(1);
+  }
+  50% {
+    -webkit-transform: scale3d(1.05, 1.05, 1.05);
+    transform: scale3d(1.05, 1.05, 1.05);
+  }
+  to {
+    -webkit-transform: scaleX(1);
+    transform: scaleX(1);
+  }
+}
+@keyframes mrmPulse {
+  0% {
+    -webkit-transform: scaleX(1);
+    transform: scaleX(1);
+  }
+  50% {
+    -webkit-transform: scale3d(1.05, 1.05, 1.05);
+    transform: scale3d(1.05, 1.05, 1.05);
+  }
+  to {
+    -webkit-transform: scaleX(1);
+    transform: scaleX(1);
+  }
+}
 .mintmrm .mrm-popup {
   position: fixed;
   top: 0;
@@ -756,6 +785,14 @@
 .mintmrm .mrm-popup.mrm-slide-in-up .mrm-form-wrapper-inner {
   -webkit-animation: mrmSlideInUp 0.5s ease 0.5s both;
   animation: mrmSlideInUp 0.5s ease 0.5s both;
+}
+.mintmrm .mrm-popup.mrm-pulse {
+  -webkit-animation: mrmFadeIn 0.3s ease 0.1s both;
+  animation: mrmFadeIn 0.3s ease 0.1s both;
+}
+.mintmrm .mrm-popup.mrm-pulse .mrm-form-wrapper-inner {
+  -webkit-animation: mrmPulse 0.4s ease-in-out 0.3s both;
+  animation: mrmPulse 0.4s ease-in-out 0.3s both;
 }
 @media only screen and (max-width: 575px) {
   .mintmrm .mrm-popup .mrm-form-overflow {
@@ -842,12 +879,6 @@
 }
 #mintmail_woocommerce_optin_consent_field label.woocommerce-form__label-for-checkbox .optional::before {
   display: none !important;
-}
-
-.mintmrm .mrm-form-wrapper .g-recaptcha {
-  transform:scale(0.77);
-  transform-origin:0 0;
-  margin-top : 12px;
 }
 
 /*# sourceMappingURL=frontend.css.map */

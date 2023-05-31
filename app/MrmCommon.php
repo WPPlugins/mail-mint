@@ -14,6 +14,7 @@ namespace MRM\Common;
 use Mint\MRM\Constants;
 use Mint\MRM\DataBase\Models\ContactGroupModel;
 use WC_Customer;
+use WC_Order;
 use WP_REST_Request;
 
 /**
@@ -288,7 +289,7 @@ class MrmCommon {
 			<p>Click <a href="http://{{subscribe_link}}" data-wplink-url-error="true">here</a> to confirm your subscription.</p>
 			<p>If you received this email by mistake, simply delete it. You won&#039;t receive any more emails from us unless you confirm your subscription.</p>
 			<p>Thank you,</p>
-            <p>If you no longer wish to receive these emails, please update your <a href="http://{{preference_link}}" target="_blank" rel="noopener">Preferences </a> or <a href="http://{{unsubscribe_link}}" target="_blank" rel="noopener">Unsubscribe</a> here. </p>',
+            <p>{{site_title}}</p>',
 			'confirmation_type' => 'redirect-page',
 			'page_id'           => self::get_page_id_by_slug( 'optin_confirmation' ),
 			'page_title'        => self::get_page_title_by_slug( 'optin_confirmation' ),
@@ -1191,5 +1192,31 @@ class MrmCommon {
 		$string = ucwords( $string ); // capitalize first letter of each word.
 		$string = str_replace( ' ', '', $string ); // remove spaces.
 		return $string;
+	}
+
+	/**
+	 * Retrieve the MailMint newsletter subscription from order meta data or post meta.
+	 *
+	 * @param WC_Order $order The WooCommerce order object.
+	 * @param string   $key   The meta key to search for.
+	 *
+	 * @return string The MailMint newsletter subscription value.
+	 */
+	public static function get_mailmint_newsletter_subscription_hpos( $order, $key ) {
+		$mrm_newsletter_subscription = '';
+		if ( $order ) {
+			$mrm_newsletter_subscription = get_post_meta( $order->get_id(), $key, true );
+
+			if ( !$mrm_newsletter_subscription ) {
+				$meta_data = $order->get_meta_data();
+				foreach ( $meta_data as $meta ) {
+					if ( $meta->key === $key ) {
+						$mrm_newsletter_subscription = $meta->value;
+						break;
+					}
+				}
+			}
+		}
+		return $mrm_newsletter_subscription;
 	}
 }

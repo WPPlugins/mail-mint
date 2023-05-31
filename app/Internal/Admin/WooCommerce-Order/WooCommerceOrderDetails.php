@@ -12,6 +12,7 @@
 namespace Mint\MRM\Internal\Admin;
 
 use Mint\Mrm\Internal\Traits\Singleton;
+use MRM\Common\MrmCommon;
 
 /**
  * [Manage WooCommerce order details]
@@ -48,15 +49,15 @@ class WooCommerceOrderDetails {
 	 * @since 1.0.0
 	 */
 	public function render_subscription_consent_message( \WC_Order $order ) {
-		$consent_message = get_post_meta( $order->get_id(), '_mrm_newsletter_subscription', true );
-		if ( 'Yes' === $consent_message ) :
+        $mrm_newsletter_subscription = MrmCommon::get_mailmint_newsletter_subscription_hpos($order, '_mrm_newsletter_subscription');
+		if ( 'Yes' === $mrm_newsletter_subscription ) :
 			?>
 			<p class="form-field form-field-wide">
                 <p class="form-field order_note">
                     <strong>
                     <?php esc_html_e( 'Newsletter subscription:', 'mrm' ); ?>
                     </strong>
-                    <?php echo esc_html( $consent_message ); ?>
+                    <?php echo esc_html( $mrm_newsletter_subscription ); ?>
 				</p>
 			</p>
 			<?php

@@ -1,11 +1,11 @@
 === Effortless Email Marketing Automation for Your Funnels - Mail Mint ===
 Contributors: coderexltd, getwpfunnels, coderexco
 Donate link: https://getwpfunnels.com/
-Tags: email marketing automation, email marketing, email campaigns, marketing funnels, marketing automation, lead form, email copywriting, chatgpt integration
+Tags: email marketing automation, email marketing, email campaigns, marketing funnels, marketing automation, lead form, WordPress email marketing, chatgpt integration
 Requires at least: 5.8
 Tested up to: 6.2
 Requires PHP: 7.4
-Stable tag:  1.3.0
+Stable tag:  1.4.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -63,11 +63,9 @@ You will get everything you need to collect leads and convert your prospects wit
 
 = 👉 Easy Contact Management =
 
-You may add or Import contacts easily and then organize them into lists, tags, or segments (Pro) in just a few clicks.
+You may add or import unlimited contacts easily and then organize them into lists, tags, or segments (Pro) in just a few clicks.
 
 Its clutter-free UI means you will be in control of how you want to manage your leads.
-
-== ✨ The best part is you can upload unlimited contacts in Mail Mint! ✨==
 
 You will easily be able to import contacts by
 
@@ -175,9 +173,11 @@ You can now use conditions in email automation. This means you can set up differ
 
 The two conditions that you can use in Email Automation currently are,
 
-✅ Email Open 
+✅ Email Open
 ✅ Email Click
-
+✅ Contact First Name
+✅ Contact Last Name
+✅ Segmentation by Lists and Tags
 
 = 👉 Custom Lead Form =
 Mail Mint has its own lead form builder so that you can collect targeted leads from anywhere on your websites.
@@ -541,6 +541,17 @@ Right now, we have integration with Gravity forms, and we are planning to integr
 
 == Changelog ==
 
+= 1.4.0 (2023-05-29) =
+* New: New Condition added to Automation - First Name, Last Name, and Segmentation [Pro]
+* New: New action added to Automation - "Set Specific Time Delay"
+* New: Compatibility with WooCommerce HPOS
+* New: Introduced 10 New Email Templates
+* Fix: When MailPoet was active, activating Mail Mint caused an auto redirection to MailPoet Dashboard
+* Fix: Mail Mint Conflict with Cache Plugins causing Blank Screen of Contact, Campaign, Automation Modules
+* Fix: Back Button Issue in Email Builder of Automation Module
+* Fix: Inconsistent change in Webhook Hash URL
+* Tweak: Removed Unsubscribe Link from Double Opt-In Email
+* Tweak: Removed Preference Link From Double Opt-In Email
 
 = 1.3.0 (2023-05-17) =
 - New: Action-Based Conditions in Email Automation (Pro)

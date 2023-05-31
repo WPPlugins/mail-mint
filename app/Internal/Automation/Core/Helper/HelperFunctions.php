@@ -143,6 +143,38 @@ class HelperFunctions { //phpcs:ignore
 	}
 
 	/**
+	 * Retrieve the automation steps to index for a given automation ID.
+	 *
+	 * @param int $automation_id The ID of the automation.
+	 * @return array An array of automation steps or an empty array if no steps found.
+	 * @since 1.3.1
+	 */
+	public static function get_automations_steps_to_index( $automation_id = '' ) {
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.NoCaching
+		global $wpdb;
+		$automation_step_table      = $wpdb->prefix . AutomationStepSchema::$table_name;
+		$automation_step_meta_table = $wpdb->prefix . AutomationStepMetaSchema::$table_name;
+		$results                    = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT *, step.id FROM $automation_step_table as step LEFT JOIN $automation_step_meta_table as meta ON step.id = meta.automation_step_id WHERE step.automation_id = %d",
+				$automation_id
+			),
+			ARRAY_A
+		);
+
+		if ( $results ) {
+			$formatted_steps = self::get_formatted_steps( $automation_id, $results );
+			if ( !empty( $formatted_steps ) ) {
+				return $formatted_steps;
+			}
+			return $results;
+		}
+		return array();
+	}
+
+	/**
 	 * Get conditional node analytics.
 	 *
 	 * @param array $condition_node_yes Get Node Yes step.
@@ -628,60 +660,104 @@ class HelperFunctions { //phpcs:ignore
 
 
 	/**
-	 * Count completed autoamtion.
+	 * Count the number of completed automations with a specific ID.
 	 *
-	 * @param int $id Automation ID.
+	 * This function retrieves the automation log entries associated with the provided ID and counts the number
+	 * of completed automations based on the log entries and automation steps.
+	 *
+	 * @param int $id The ID of the automation.
+	 * @return int The count of completed automations.
+	 * @since 1.0.0
 	 */
 	public static function count_completed_automation( $id ) {
 		global $wpdb;
 		$automation_log_table = $wpdb->prefix . AutomationLogSchema::$table_name;
-		$select_query     = $wpdb->get_results( $wpdb->prepare( "SELECT log.email, log.identifier as identifier FROM $automation_log_table AS log WHERE log.automation_id = %s GROUP BY log.identifier ORDER BY count DESC", $id ), ARRAY_A ); //  phpcs:ignore
-		$completed            = 0;
+
+		$select_query = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT log.email, log.identifier 
+				FROM $automation_log_table AS log 
+				WHERE log.automation_id = %s 
+				GROUP BY log.identifier",
+				$id
+			),
+			ARRAY_A
+		);
+
+		$completed = 0;
+
 		if ( is_array( $select_query ) ) {
-			foreach ( $select_query as $key =>$data ) {
-				if ( isset( $data['identifier'] ) ) {
-					$count_query     = $wpdb->get_results( $wpdb->prepare( "SELECT COUNT( log.id ) as count FROM $automation_log_table AS log WHERE log.automation_id = %s AND log.identifier = %s AND log.status = %s", $id, $data['identifier'], 'completed'), ARRAY_A ); //  phpcs:ignore
-					$steps       = self::get_all_automation_step_by_id( $id );
-					$steps_yes   = 0;
-					$steps_no    = 0;
-					foreach ( $steps as $step ) {
-						if ( 'logical' === $step['type'] && 'condition' === $step['key'] && isset( $step['next_step_id'] ) ) {
-							$condition_node = maybe_unserialize( $step['meta_value'] );
-							$steps_yes      = count( $condition_node['yes'] );
-							$steps_no       = count( $condition_node['no'] );
-						}
-					}
-					if ( is_array( $count_query ) && isset( $count_query[0]['count'] ) && is_array( $steps ) ) {
-						$total_steps_yes = count( $steps ) + $steps_yes;
-						$total_steps_no  = count( $steps ) + $steps_no;
-						if ( $count_query[0]['count'] == $total_steps_yes || $count_query[0]['count'] == $total_steps_no ) { //phpcs:ignore
-							$completed ++;
+			$identifier_list = array_column( $select_query, 'identifier' );
+
+			$steps     = self::get_automations_steps_to_index( $id );
+			$steps_yes = 0;
+			$steps_no  = 0;
+			foreach ( $steps as $step ) {
+				if ( 'logical' === $step['type'] && 'condition' === $step['key'] && isset( $step['next_step_id'] ) ) {
+					$condition_node = maybe_unserialize( $step['meta_value'] );
+					$steps_yes      = count( $condition_node['yes'] );
+					$steps_no       = count( $condition_node['no'] );
+				}
+			}
+
+			if ( !empty( $identifier_list ) ) {
+				$count_query = $wpdb->get_results(
+					$wpdb->prepare(
+						"SELECT log.identifier, COUNT(log.id) as count 
+						FROM $automation_log_table AS log 
+						WHERE log.automation_id = %s 
+						AND log.identifier IN (" . implode( ',', array_fill( 0, count( $identifier_list ), '%s' ) ) . ')
+						AND log.status = %s
+						GROUP BY log.identifier',
+						array_merge( array( $id ), $identifier_list, array( 'completed' ) )
+					),
+					ARRAY_A
+				);
+
+				if ( is_array( $count_query ) ) {
+					foreach ( $count_query as $data ) {
+						if ( isset( $data['identifier'] ) ) {
+							$total_steps_yes = count( $steps ) + $steps_yes;
+							$total_steps_no  = count( $steps ) + $steps_no;
+							if ( $data['count'] == $total_steps_yes || $data['count'] == $total_steps_no ) { //  phpcs:ignore
+								$completed++;
+							}
 						}
 					}
 				}
 			}
 		}
+
 		return $completed;
 	}
 
 
 	/**
-	 * Count total enterance
+	 * Count the total number of unique entrances for a specific automation.
 	 *
-	 * @param string $id Automation ID.
+	 * @param int $id The ID of the automation.
+	 *
+	 * @return int The total number of unique entrances.
+	 * @since 1.3.1
 	 */
 	public static function count_total_enterance( $id ) {
 		global $wpdb;
 		$automation_log_table = $wpdb->prefix . AutomationLogSchema::$table_name;
-		$select_query     = $wpdb->get_results( $wpdb->prepare( "SELECT COUNT( DISTINCT log.identifier) AS count FROM $automation_log_table AS log WHERE log.automation_id = %s GROUP BY log.email ORDER BY count DESC", $id ), ARRAY_A ); //  phpcs:ignore
-		$enterance            = 0;
-		if ( is_array( $select_query ) ) {
-			foreach ( $select_query as $key =>$data ) {
-				if ( isset( $data['count'] ) ) {
-					$enterance = $enterance + $data['count'];
-				}
-			}
-		}
+
+		$result = $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT SUM(sub.count) AS total_count 
+				FROM (
+					SELECT COUNT(DISTINCT log.identifier) AS count 
+					FROM $automation_log_table AS log 
+					WHERE log.automation_id = %s 
+					GROUP BY log.email
+				) AS sub",
+				$id
+			)
+		);
+
+		$enterance = $result ? intval( $result ) : 0;
 		return $enterance;
 	}
 
@@ -1671,7 +1747,7 @@ class HelperFunctions { //phpcs:ignore
 			if ( array_key_exists( $key, $item ) ) {
 				$format = 'n/j/Y, h:i:s A';
 				$date   = DateTime::createFromFormat( $format, $item[ $key ] );
-				if ( $date && $date->format( $format ) === $item[ $key ] ) {
+				if ( $date ) {
 					return $item[ $key ];
 				}
 				return null;

@@ -179,14 +179,21 @@ class AutomationController extends AdminBaseController {
 		if ( isset( $automations['data'] ) ) {
 			$automations['data'] = array_map(
 				function( $automation ) {
-					if ( isset( $automation['created_at'] ) ) {
-						$automation['created_ago'] = human_time_diff( strtotime( $automation['created_at'] ), current_time( 'timestamp' ) ); //phpcs:disable
+					if ( is_array( $automation ) && !empty( $automation ) ) {
+						$created_at    = isset( $automation['created_at'] ) ? $automation['created_at'] : '';
+						$automation_id = isset( $automation['id'] ) ? $automation['id'] : '';
+
+						$automation['created_ago'] = human_time_diff( strtotime( $created_at ), current_time( 'timestamp' ) ); //phpcs:disable
+						$automation['enterance']   = HelperFunctions::count_total_enterance( $automation_id );
+						$automation['completed']   = HelperFunctions::count_completed_automation( $automation_id );
+						$automation['processing']  = $automation['enterance'] - $automation['completed'];
 					}
 					return $automation;
 				},
 				$automations['data']
 			);
 		}
+
 		if ( isset( $automations ) ) {
 			return $this->get_success_response( __( 'Query Successfully', 'mrm' ), 200, $automations );
 		}

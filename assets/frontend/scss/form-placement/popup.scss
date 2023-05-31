@@ -31,7 +31,6 @@
         }
     }
 
-
     //--fade in animation--
     .mrm-popup.mrm-fade-in {
         -webkit-animation: mrmFadeIn 0.5s ease 1s both;
@@ -46,6 +45,16 @@
     .mrm-popup.mrm-slide-in-up .mrm-form-wrapper-inner {
         -webkit-animation: mrmSlideInUp 0.5s ease 0.5s both;
         animation: mrmSlideInUp 0.5s ease 0.5s both;
+    }
+
+    //-----pulse animaiton------
+    .mrm-popup.mrm-pulse {
+        -webkit-animation: mrmFadeIn 0.3s ease 0.1s both;
+        animation: mrmFadeIn 0.3s ease 0.1s both;
+    }
+    .mrm-popup.mrm-pulse .mrm-form-wrapper-inner {
+        -webkit-animation: mrmPulse 0.4s ease-in-out 0.3s both;
+        animation: mrmPulse 0.4s ease-in-out 0.3s both;
     }
 
 

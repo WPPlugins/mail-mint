@@ -61,20 +61,7 @@ class OptinConfirmation {
 		$get = isset( $get['get'] ) ? $get['get'] : array();
 
 		if ( isset( $get['mrm'] ) && isset( $get['route'] ) && 'confirmation' === $get['route'] ) {
-			$default = array(
-				'enable'            => true,
-				'email_subject'     => 'Confirm your subscription to {{site_title}}',
-				'email_body'        => '<p>Hello,</p>
-				<p>You&#039;ve received this message because you subscribed to {{site_title}}. Please confirm your subscription to receive emails from us:</p>
-				<p>Click <a href="http://{{subscribe_link}}" data-wplink-url-error="true">here</a> to confirm your subscription.</p>
-				<p>If you received this email by mistake, simply delete it. You won&#039;t receive any more emails from us unless you confirm your subscription.</p>
-				<p>Thank you,</p>
-                <p>If you no longer wish to receive these emails, please update your <a href="http://{{preference_link}}" target="_blank" rel="noopener">Preferences </a> or <a href="http://{{unsubscribe_link}}" target="_blank" rel="noopener">Unsubscribe</a> here. </p>',
-				'confirmation_type' => 'redirect-page',
-				'page_id'           => MrmCommon::get_page_id_by_slug( 'optin_confirmation' ),
-				'page_title'        => MrmCommon::get_page_title_by_slug( 'optin_confirmation' ),
-			);
-
+			$default           = MrmCommon::double_optin_default_configuration();
 			$settings          = get_option( '_mrm_optin_settings', $default );
 			$confirmation_type = isset( $settings['confirmation_type'] ) ? $settings['confirmation_type'] : '';
 			// Get contact information by unique hash.
