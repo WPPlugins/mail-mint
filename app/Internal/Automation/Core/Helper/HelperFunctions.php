@@ -1787,6 +1787,18 @@ class HelperFunctions { //phpcs:ignore
 		return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $step_table WHERE step_id = %s", array( $step_id ) ), ARRAY_A ); //phpcs:ignore
 	}
 
+    /**
+     * Extracts the first 130 characters from the given text.
+     *
+     * @param string $text The input text to extract from.
+     * @return string The extracted text.
+     * @since 1.4.1
+     */
+    public static function extract_text( $text ) {
+        $extracted_text = substr( $text, 0, 170 );
+        return $extracted_text;
+    }
+
 	/**
 	 * Clone an automation and update its name and status.
 	 *
@@ -1799,7 +1811,7 @@ class HelperFunctions { //phpcs:ignore
 	public static function clone_automation( $original_automation, $automation_id ) {
 		// Create a copy of the original automation and update its name and status.
 		$new_automation           = !empty( $original_automation['data'][0] ) ? $original_automation['data'][0] : array();
-		$new_automation['name']   = $new_automation['name'] . ' [Duplicate]';
+		$new_automation['name']   = self::extract_text( $new_automation['name'] ) . ' [Duplicate]';
 		$new_automation['status'] = 'draft';
 
 		// Remove the ID to allow a new one to be assigned when inserted into the database.

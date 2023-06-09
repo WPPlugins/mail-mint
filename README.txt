@@ -1,3 +1,4 @@
+
 === Effortless Email Marketing Automation for Your Funnels - Mail Mint ===
 Contributors: coderexltd, getwpfunnels, coderexco
 Donate link: https://getwpfunnels.com/
@@ -5,7 +6,7 @@ Tags: email marketing automation, email marketing, email campaigns, marketing fu
 Requires at least: 5.8
 Tested up to: 6.2
 Requires PHP: 7.4
-Stable tag:  1.4.0
+Stable tag:  1.4.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,8 +14,6 @@ License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Power up your funnels on WordPress with email marketing automation to get more leads & sales.
 
 == Description ==
-
-== 🎉🎉 Get 20% Off on Mail Mint - Celebrate WordPress' 20th Anniversary With Us! 🎉🎉 ==
 
 Power up your funnels on WordPress with email marketing automation to get more leads & sales.
 
@@ -112,11 +111,11 @@ Other than regular emails, you may also send or schedule email sequences with co
 This is especially effective when you want to run lead nurturing campaigns or well-planned promotional campaigns such as lunch campaigns, webinar funnels, lead conversion emails, upsell campaigns, etc.
 
 
-= ⭐  ChatGPT - OpenAI Integration [Pro] ⭐ =
+= ⭐  ChatGPT Integration [Pro] ⭐ =
 
 Now it will be easier for you to create targeted email campaigns for relevant clients. Your favorite email marketing automation tool Mail Mint is now integrated with ChatGPT - OpenAI to save you time and effort.
 
-ChatGPT - OpenAI with Mail Mint to help you create targeted and engaging email campaigns effortlessly.
+ChatGPT Integration with Mail Mint to help you create targeted and engaging email campaigns effortlessly.
 
 Now you can tailor your emails to each subscriber's preferences, ensuring higher engagement rates.
 
@@ -541,6 +540,14 @@ Right now, we have integration with Gravity forms, and we are planning to integr
 
 == Changelog ==
 
+= 1.4.1 (2023-06-01) =
+* New: New action added to Automation – “Create User” (Pro)
+* New: New action added to Automation – “Stop Automation ” (Pro)
+* New: Support for Product Block in Column Layout
+* Fix: Missing multiple column support for post block
+* Fix: Loading Issue in Schedule Button for Past Dates in Email Scheduling
+* Fix: Duplicate Tag Length limited to 150 Characters for Automations and Campaigns
+
 = 1.4.0 (2023-05-29) =
 * New: New Condition added to Automation - First Name, Last Name, and Segmentation [Pro]
 * New: New action added to Automation - "Set Specific Time Delay"
@@ -666,3 +673,6 @@ Right now, we have integration with Gravity forms, and we are planning to integr
 
 = 1.0.0 (2023-02-09) =
 * Initial Release
+apps-fileview.texmex_20230601.01_p0
+README.txt
+Displaying README.txt.
