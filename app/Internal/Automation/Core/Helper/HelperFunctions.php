@@ -327,12 +327,12 @@ class HelperFunctions { //phpcs:ignore
 	 * Get next step after logical step.
 	 *
 	 * @param int     $automation_id automation id.
-	 * @param string  $step_id step id.
 	 * @param boolean $maybe_matched rule match.
+	 * @param string  $step_id step id.
 	 *
 	 * @since 1.0.0
 	 */
-	public static function get_next_step_after_logical_step( $automation_id, $step_id = '', $maybe_matched ) { //phpcs:ignore
+	public static function get_next_step_after_logical_step( $automation_id, $maybe_matched, $step_id = '' ) {
 		if ( $automation_id ) {
 			global $wpdb;
 			if ( $step_id ) {

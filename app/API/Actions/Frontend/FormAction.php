@@ -161,34 +161,22 @@ class FormAction implements Action {
 		$contact     = new ContactData( $form_email, $parms );
 		$exist_email = ContactModel::is_contact_exist( $form_email );
 		if ( $exist_email ) {
-			$contact_id = ContactModel::get_id_by_email( $form_email );
-			do_action( 'mailmint_after_form_submit', $form_id, $contact_id, $contact );
-			$contact = ContactModel::get( $contact_id );
-
-			if ( $contact ) {
-				$groups_list = ContactGroupPivotModel::get_groups_to_contact( $contact_id );
-				$gids        = array();
-				foreach ( $groups_list as $list ) {
-					$gids[] = (array) $list;
-				}
-				$gids   = array_column( $gids, 'group_id' );
-				$result = array_diff( $ids, $gids );
-				if ( !empty( $result ) ) {
-					ContactGroupModel::set_tags_to_contact( $ids, $contact_id );
-					ContactGroupModel::set_lists_to_contact( $ids, $contact_id );
-					$response['status'] = 'success';
-					echo wp_json_encode( $response, true );
-					die();
-				} else {
-					$response['status']  = 'success';
-					$response['message'] = 'You are already in the desired list.';
-					return $response;
-				}
-			}
+			$this->process_form_submission_for_existing_contact( $contact, $form_email, $form_id, $form_data, $ids );
+			$response['status'] = 'success';
+			return $response;
 		}
 		do_action( 'mailmint_before_form_submit', $form_id, $contact );
 		$contact_id = ContactModel::insert( $contact );
 		if ( $contact_id ) {
+			/**
+			 * Fires after a form submission in the MailMint plugin.
+			 *
+			 * @param int    $form_id    The ID of the submitted form.
+			 * @param int    $contact_id The ID of the contact associated with the form submission.
+			 * @param object $contact    The contact object containing information about the submitted form.
+			 *
+			 * @since 1.5.0
+			 */
 			do_action( 'mailmint_after_form_submit', $form_id, $contact_id, $contact );
 			/**
 			 * Send Double Optin Email
@@ -223,4 +211,67 @@ class FormAction implements Action {
 		}
 		return $response;
 	}
+
+	/**
+	 * Process form submission.
+	 *
+	 * @param string $contact The contact from the submitted form.
+	 * @param string $form_email The email from the submitted form.
+	 * @param int    $form_id The ID of the submitted form.
+	 * @param array  $form_data The data submitted in the form.
+	 * @param array  $ids The array of IDs associated with the contact.
+	 * @return void
+	 * @since 1.5.0
+	 */
+	private function process_form_submission_for_existing_contact( $contact, $form_email, $form_id, $form_data, $ids ) {
+		$contact_id = ContactModel::get_id_by_email( $form_email );
+		do_action( 'mailmint_after_form_submit', $form_id, $contact_id, $contact );
+		$contact_data = ContactModel::get( $contact_id );
+
+		if ( $contact_data ) {
+			$this->update_contact_data( $contact_data, $contact_id, $form_data, $form_id, $ids );
+		}
+	}
+
+	/**
+	 * Update contact data.
+	 *
+	 * @param array $contact_data The ID of the contact to update.
+	 * @param int   $contact_id The ID of the contact to update.
+	 * @param array $form_data The data submitted in the form.
+	 * @param int   $form_id The ID of the submitted form.
+	 * @param array $ids The array of IDs associated with the contact.
+	 * @return void
+	 * @since 1.5.0
+	 */
+	private function update_contact_data( $contact_data, $contact_id, $form_data, $form_id, $ids ) {
+		$groups_list = ContactGroupPivotModel::get_groups_to_contact( $contact_id );
+		$gids        = array();
+		foreach ( $groups_list as $list ) {
+			$gids[] = (array) $list;
+		}
+		$gids         = array_column( $gids, 'group_id' );
+		$_removed_ids = array();
+		foreach ( $gids as $_id ) {
+			if ( !in_array( $_id, $ids, true ) ) {
+				$_removed_ids[] = $_id;
+			}
+		}
+		if ( !empty( $_removed_ids ) ) {
+			ContactGroupPivotModel::delete_groups_to_contact( $contact_id, $_removed_ids );
+		}
+		$first_name          = !empty( $contact_data['first_name'] ) ? $contact_data['first_name'] : '';
+		$last_name           = !empty( $contact_data['last_name'] ) ? $contact_data['last_name'] : '';
+		$meta_fields         = !empty( $contact_data['meta_fields'] ) ? $contact_data['meta_fields'] : array();
+		$args['first_name']  = !empty( $form_data['first_name'] ) ? $form_data['first_name'] : $first_name;
+		$args['last_name']   = !empty( $form_data['last_name'] ) ? $form_data['last_name'] : $last_name;
+		$args['source']      = 'Form-' . $form_id;
+		$args['status']      = MRMCommon::is_double_optin_enable() ? 'pending' : 'subscribed';
+		$args['meta_fields'] = !empty( $form_data['meta_fields'] ) ? $form_data['meta_fields'] : $meta_fields;
+		ContactModel::update( $args, $contact_id );
+		ContactModel::update_meta_fields( $contact_id, $args['meta_fields'] );
+		ContactGroupModel::set_tags_to_contact( $ids, $contact_id );
+		ContactGroupModel::set_lists_to_contact( $ids, $contact_id );
+	}
+
 }

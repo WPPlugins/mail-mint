@@ -1,4 +1,3 @@
-
 === Effortless Email Marketing Automation for Your Funnels - Mail Mint ===
 Contributors: coderexltd, getwpfunnels, coderexco
 Donate link: https://getwpfunnels.com/
@@ -6,7 +5,7 @@ Tags: email marketing automation, email marketing, email campaigns, marketing fu
 Requires at least: 5.8
 Tested up to: 6.2
 Requires PHP: 7.4
-Stable tag:  1.4.1
+Stable tag:  1.4.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -540,6 +539,10 @@ Right now, we have integration with Gravity forms, and we are planning to integr
 
 == Changelog ==
 
+= 1.4.2 (2023-14-01) =
+* Fix: PHP Warning issue in Mail Mint
+* Fix: If an existing contact submits another form then the existing data does not get updated.
+
 = 1.4.1 (2023-06-01) =
 * New: New action added to Automation – “Create User” (Pro)
 * New: New action added to Automation – “Stop Automation ” (Pro)
@@ -673,6 +676,3 @@ Right now, we have integration with Gravity forms, and we are planning to integr
 
 = 1.0.0 (2023-02-09) =
 * Initial Release
-apps-fileview.texmex_20230601.01_p0
-README.txt
-Displaying README.txt.
