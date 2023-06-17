@@ -1,11 +1,11 @@
 === Effortless Email Marketing Automation for Your Funnels - Mail Mint ===
 Contributors: coderexltd, getwpfunnels, coderexco
 Donate link: https://getwpfunnels.com/
-Tags: email marketing automation, email marketing, email campaigns, marketing funnels, marketing automation, lead form, WordPress email marketing, chatgpt integration
+Tags: email marketing automation, email marketing, email campaigns, marketing funnels, marketing automation, lead form, WordPress email marketing, chatgpt integration, woocommerce automation
 Requires at least: 5.8
 Tested up to: 6.2
 Requires PHP: 7.4
-Stable tag:  1.4.2
+Stable tag:  1.4.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,14 +21,15 @@ Mail Mint helps you optimize your marketing campaigns using a simple tool that i
 It is specially built for marketers and funnel creators like you to use email marketing automation easily in a clutter-free UI and increase your conversions.
 
 
-| <a href="https://getwpfunnels.com/docs/mail-mint/" target="_blank">Documentation</a> | <a href="https://www.facebook.com/groups/wpfunnels/" target="_blank">Join our Facebook Community</a> |
+👉<a href="https://getwpfunnels.com/docs/mail-mint/" target="_blank"> Documentation </a>
+👉 <a href="https://www.facebook.com/groups/wpfunnels/" target="_blank">Join our Facebook Community</a>
 
 
 [youtube https://youtu.be/Tja09ULY19g]
 
 == ⭐ Special Integration With The WPFunnels Visual Canvas ⭐ ==
 
-We've just launched an integration for Mail Mint with WPFunnels to let you plan and create email marketing automation for your funnels on the same visual canvas.
+Special integration of Mail Mint and WPFunnels will let you plan and create email marketing automation for your funnels on the same visual canvas.
 
 This means you can plan & design your sales funnel journey and set up email automation flows on a single visual platform!
 
@@ -38,13 +39,14 @@ This means you can plan & design your sales funnel journey and set up email auto
 == Why Use Mail Mint? ==
 Email marketing is still the best way to get more leads and drive more sales. However, when creating marketing funnels, you have to go back and forth between multiple tools to run successful campaigns.
 
-You collect leads with one tool, plan the funnel journey in another, create your funnel pages with another, and then run email automation in yet another tool. So, just to create a single campaign, you have to learn and spend time with so many tools.
+You collect leads with one tool, plan the funnel journey in another, create your funnel pages with another, and then run email automation in yet another tool.
+So, just to create a single campaign, you have to learn and spend time with so many tools.
 
-With Mail Mint, you longer need to go back and forth with multiple tools.
+**With Mail Mint, you longer need to go back and forth with multiple tools.**
 
 For starters, the plugin has its own lead form builder, which will allow you to collect leads from anywhere on your website. You can then segment your leads and organize them to run targeted email campaigns.
 
-Moreover, it has direct integration with WordPress, WooCommerce (Pro), and Easy Digital Downloads (Pro) for contact management and automation workflows.
+Moreover, it has direct integration with **WordPress**, **WooCommerce (Pro)**, and **Easy Digital Downloads (Pro)** for contact management and automation workflows.
 
 You can easily plan and run automation flows in the same tool while also running email campaigns and sequences based on your marketing needs.
 
@@ -67,12 +69,12 @@ Its clutter-free UI means you will be in control of how you want to manage your 
 
 You will easily be able to import contacts by
 
-* Using a CSV file
-* Pasting contact data
-* WordPress users as contacts
-* WooCommerce customers (Pro)
-* Easy Digital Downloads customers (Pro)
-* Mailchimp Contact Import
+✅ Using a CSV file
+✅ Pasting contact data
+✅ WordPress users as contacts
+✅ WooCommerce customers (Pro)
+✅ Easy Digital Downloads customers (Pro)
+✅ Mailchimp Contact Import
 
 Or you may choose to add contacts manually.
 
@@ -102,7 +104,7 @@ The email builder includes the following blocks
 
 And you will also get complete layout and style control for the whole email body.
 
->Don't want to use a drag-and-drop email builder? No problem! Mail Mint has Text Editor that lets you design emails in the way you like.
+Don't want to use a drag-and-drop email builder? No problem! Mail Mint has Text Editor that lets you design emails in the way you like.
 
 = 👉 Strategic Email Sequences (Pro) =
 Other than regular emails, you may also send or schedule email sequences with controlled delays between each email.
@@ -114,7 +116,7 @@ This is especially effective when you want to run lead nurturing campaigns or we
 
 Now it will be easier for you to create targeted email campaigns for relevant clients. Your favorite email marketing automation tool Mail Mint is now integrated with ChatGPT - OpenAI to save you time and effort.
 
-ChatGPT Integration with Mail Mint to help you create targeted and engaging email campaigns effortlessly.
+**ChatGPT - OpenAI Integration** with Mail Mint to help you create targeted and engaging email campaigns effortlessly.
 
 Now you can tailor your emails to each subscriber's preferences, ensuring higher engagement rates.
 
@@ -148,7 +150,7 @@ Following are the triggers you can use to enter users into the workflow:
 * New User Registration - _When a new user registers to your site, they will enter the workflow._
 - User Login - _A user will enter the workflow when they log in._
 
-**WooCommerce Triggers (Pro)**
+**WooCommerce Automation Triggers (Pro)**
 
 * First Order In Store - _If a customer places his first-ever order, they’ll enter the workflow._
 * New Order Placed - _Any orders placed, the associated customer will enter the automation flow._
@@ -331,11 +333,11 @@ Check out the amazing features you get with Mail Mint to boost your lead generat
 * Mail Mint Trigger: Tag(s) Assigned
 * WordPress Trigger: New User Registration
 * WordPress Trigger: User Login
-* WooCommerce Trigger: First Order In Store (Pro)
-* WooCommerce Trigger: New Order Placed (Pro)
-* Woocommerce Trigger - Specific Product Purchased (Pro)
-* WooCommerce Trigger: Target Order Status (Pro)
-* WooCommerce Trigger: Order Failed (Pro)
+* WooCommerce Automation Trigger: First Order In Store (Pro)
+* WooCommerce Automation Trigger: New Order Placed (Pro)
+* Woocommerce Automation Trigger - Specific Product Purchased (Pro)
+* WooCommerce Automation Trigger: Target Order Status (Pro)
+* WooCommerce Automation Trigger: Order Failed (Pro)
 * Gravity Forms Trigger: Form Submitted (Pro)
 * Gravity Forms Trigger: Confirmation Email Sent (Pro)
 * Gravity Forms Trigger: Confirmation Email Failed (Pro)
@@ -539,7 +541,10 @@ Right now, we have integration with Gravity forms, and we are planning to integr
 
 == Changelog ==
 
-= 1.4.2 (2023-14-01) =
+= 1.4.3 (2023-06-17) =
+* Fix: Issue with the email open rate in contact details
+
+= 1.4.2 (2023-06-14) =
 * Fix: PHP Warning issue in Mail Mint
 * Fix: If an existing contact submits another form then the existing data does not get updated.
 

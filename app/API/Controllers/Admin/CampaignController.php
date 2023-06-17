@@ -461,7 +461,7 @@ class CampaignController extends AdminBaseController {
 		$time_format           = get_option( 'time_format' );
 		$campaign['scheduled_at'] = $time->format( $date_format . ' ' . $time_format );
 		// Prepare campaign data for response.
-		$campaign['meta']['recipients'] = maybe_unserialize( $campaign['meta_value'] );
+		$campaign['meta']['recipients'] = !empty( $campaign['meta_value'] ) ? maybe_unserialize( $campaign['meta_value'] ) : [];
 		unset( $campaign['meta_key'] );
 		unset( $campaign['meta_value'] );
 		// Verify saved campaigns selected group ids if they still exist.
