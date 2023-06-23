@@ -5,7 +5,7 @@ Tags: email marketing automation, email marketing, email campaigns, marketing fu
 Requires at least: 5.8
 Tested up to: 6.2
 Requires PHP: 7.4
-Stable tag:  1.4.4
+Stable tag:  1.4.5
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -541,6 +541,9 @@ Right now, we have integration with Gravity forms, and we are planning to integr
 
 == Changelog ==
 
+= 1.4.5 (2023-06-23) =
+* Fix: Design issue in contact fields
+
 = 1.4.4 (2023-06-23) =
 * New: Map the mint custom field in Form Builder with existing contact fields
 * New: Theme compatibility with unsubscribe page, confirmation page, and preference page to design better
@@ -549,11 +552,11 @@ Right now, we have integration with Gravity forms, and we are planning to integr
 * Fix: Loading issue with form re-submission
 * Fix: Jetpack Compatibility with Mail Mint
 * Fix: Export to HTML & MJML functionality
-* Enhancement: Update CSV Import Function to Handle Semicolon Delimiter
-* Enhancement: Email Preview Introduced in Campaign
-* Enhancement: Theme Compatibility with Forms
-* Enhancement: Allow Modification of Existing Field Names
-* Enhancement: Option to enable/disable multiple entries in Automation upon multiple form submission
+* Improvement: Update CSV Import Function to Handle Semicolon Delimiter
+* Improvement: Email Preview Introduced in Campaign
+* Improvement: Theme Compatibility with Forms
+* Improvement: Allow Modification of Existing Field Names
+* Improvement: Option to enable/disable multiple entries in Automation upon multiple form submission
 
 = 1.4.3 (2023-06-17) =
 * Fix: Issue with the email open rate in contact details
@@ -579,8 +582,8 @@ Right now, we have integration with Gravity forms, and we are planning to integr
 * Fix: Mail Mint Conflict with Cache Plugins causing Blank Screen of Contact, Campaign, Automation Modules
 * Fix: Back Button Issue in Email Builder of Automation Module
 * Fix: Inconsistent change in Webhook Hash URL
-* Enhancement: Removed Unsubscribe Link from Double Opt-In Email
-* Enhancement: Removed Preference Link From Double Opt-In Email
+* Improvement: Removed Unsubscribe Link from Double Opt-In Email
+* Improvement: Removed Preference Link From Double Opt-In Email
 
 = 1.3.0 (2023-05-17) =
 - New: Action-Based Conditions in Email Automation (Pro)
@@ -623,7 +626,7 @@ Right now, we have integration with Gravity forms, and we are planning to integr
 * New: reCAPTCHA Support On Custom Lead Form
 
 = 1.1.2 (2023-03-28) =
-* Enhancement: Compatibility with WP version 6.2
+* Improvement: Compatibility with WP version 6.2
 
 = 1.1.1 (2023-03-28) =
 * New: Custom Field In Dynamic Segmentation (Pro)
@@ -638,14 +641,14 @@ Right now, we have integration with Gravity forms, and we are planning to integr
 * Fix: Contact filters were not showing when refreshed
 * Fix: "+Add List" Button loading issue in individual contact
 * Fix: "+Add Tag" Button loading issue in individual contact
-* Enhancement: Default Dashboard Analytics filter changed to "All"
+* Improvement: Default Dashboard Analytics filter changed to "All"
 
 = 1.0.9 (2023-03-09) =
 
 * New: Post Block In Drag & Drop Email Builder
 * New: Product Block In Drag & Drop Email Builder
 * Fix: Blank Email Sent From Automation
-* Enhancement: Custom Contact Field Is Shown While Importing CSV File
+* Improvement: Custom Contact Field Is Shown While Importing CSV File
 
 
 = 1.0.8 (2023-03-01) =
@@ -653,7 +656,7 @@ Right now, we have integration with Gravity forms, and we are planning to integr
 * New: Automation Recipe for WordPress, WooCommerce (Pro) & EDD (Pro)
 * Fix: Form Field showing Form ID on frontend
 * Fix: Hidden checkbox in checkout
-* Enhancement: Step Validation Message For Automation Triggers
+* Improvement: Step Validation Message For Automation Triggers
 
 = 1.0.7 (2023-02-23) =
 * Fix: Issue with Email builder dynamic tag overflow in text block.
@@ -667,7 +670,7 @@ Right now, we have integration with Gravity forms, and we are planning to integr
 * New: Placeholder for Email Builder.
 * New: Option to Delete Plugin Database.
 * Fix: Issue with Hero section in Preview image.
-* Enhancement: Placeholder removed for Classic Editor.
+* Improvement: Placeholder removed for Classic Editor.
 
 = 1.0.4 (2023-02-15) =
 * New: Contact revenue summary in EDD order detail page.
@@ -683,14 +686,14 @@ Right now, we have integration with Gravity forms, and we are planning to integr
 * New: Classic Editor support for email builder.
 * New: Appsero integration.
 * New: 3 New Email Templates.
-* Enhancement: Add nonce on a form submission from frontend
+* Improvement: Add nonce on a form submission from frontend
 * Fix: Issue with Preference and Unsubscribe links on campaigns
 
 
 = 1.0.1 (2023-02-10) =
 * New: Automation Action - "Add to List".
 * New: Automation Action - "Assign Tag".
-* Enhancement: PIPE support on dynamic tags for test emails.
+* Improvement: PIPE support on dynamic tags for test emails.
 * Fix: Issue with deleting the draft campaign.
 
 = 1.0.0 (2023-02-09) =
