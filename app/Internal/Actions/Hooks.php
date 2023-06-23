@@ -36,6 +36,7 @@ class Hooks {
 		add_filter( 'mail_mint_free_active', array( $this, 'mail_mint_free_active' ) );
 		add_action( 'upgrader_process_complete', array( $this, 'remove_cache_from_mailmint' ), 10, 2 );
 		add_filter( 'plugin_row_meta', array( $this, 'mailmint_plugin_row_meta' ), 10, 2 );
+		add_action( 'admin_footer', array( $this, 'remove_jetpack_note_from_mail_mint' ) );
 	}
 
 	/**
@@ -692,5 +693,30 @@ class Hooks {
 		<?php
 		echo ob_get_clean();
 	}
+
+	/**
+	 * Removes the Jetpack note from the Mail Mint top-level page in the admin area.
+	 *
+	 * This function checks if the current admin screen is the top-level page with the slug 'mrm-admin'.
+	 * If it is, it removes the element with the ID 'wp-admin-bar-notes' from the WordPress admin bar.
+	 *
+	 * @since 1.4.5
+	 */
+	public function remove_jetpack_note_from_mail_mint() {
+		$current = get_current_screen();
+		if ( isset( $current->base ) && ( 'toplevel_page_mrm-admin' === $current->base || 'mail-mint_page_mint-mail-automation-editor' === $current->base ) ) {
+			?>
+			<script>
+				document.addEventListener('DOMContentLoaded', () => {
+					let notes = document.getElementById('wp-admin-bar-notes');
+					if(notes){
+						notes.remove()
+					}
+				});
+			</script>
+			<?php
+		}
+	}
+
 
 }

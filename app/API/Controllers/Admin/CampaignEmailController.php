@@ -267,6 +267,12 @@ class CampaignEmailController extends AdminBaseController {
 		$params = MrmCommon::get_api_params_values( $request );
 
 		$receivers  = ! empty( $params[ 'json_data' ][ 'to' ] ) ? $params[ 'json_data' ][ 'to' ] : '';
+		if ( empty( $receivers ) ){
+			return array(
+				'status'  => 'error',
+				'message' => __( 'A test email address is required', 'mrm' )
+			);
+		}
 		$receivers  = explode( ',', $receivers );
 		$from       = ! empty( $params[ 'json_data' ][ 'from' ] ) ? $params[ 'json_data' ][ 'from' ] : '';
 		$from_name  = ! empty( $params[ 'json_data' ][ 'sender_name' ] ) ? $params[ 'json_data' ][ 'sender_name' ] : '';
@@ -301,8 +307,8 @@ class CampaignEmailController extends AdminBaseController {
 
 		if ( count( $false_emails ) ){
 			$response = array(
-				'status'  => 'success',
-				'message' => 'A test email has been sent successfully but some emails are wrong - ' . implode( ", ", $false_emails )
+				'status'  => 'error',
+				'message' => __( 'A test email has been sent successfully but some emails are wrong - ', 'mrm' ) . implode( ", ", $false_emails )
 			);
 		}
 		

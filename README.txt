@@ -5,7 +5,7 @@ Tags: email marketing automation, email marketing, email campaigns, marketing fu
 Requires at least: 5.8
 Tested up to: 6.2
 Requires PHP: 7.4
-Stable tag:  1.4.3
+Stable tag:  1.4.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -106,6 +106,13 @@ And you will also get complete layout and style control for the whole email body
 
 Don't want to use a drag-and-drop email builder? No problem! Mail Mint has Text Editor that lets you design emails in the way you like.
 
+= 👉 Dynamic Lead Segmentation (Pro) =
+You will be able to prepare targeted lead segments so that you may run personalized email campaigns and get higher conversions.
+
+When managing contacts, you can create dynamic segments based on any contact data and intuitive conditions such as "Contact name contains", "Country is", etc.
+
+This will help you identify the right lead list to run your next email marketing campaign and drive greater results.
+
 = 👉 Strategic Email Sequences (Pro) =
 Other than regular emails, you may also send or schedule email sequences with controlled delays between each email.
 
@@ -187,13 +194,6 @@ But it's not just a simple opt-in form. You will be able to create lead forms to
 You will have full control over the design, and you will get to control where you want to display your forms.
 
 It's super convenient to collect more leads without relying on multiple tools.
-
-= 👉 Dynamic Segmentation (Pro) =
-You will be able to prepare targetted lead segments so that you may run personalized email campaigns and get higher conversions.
-
-When managing contacts, you can create dynamic segments based on any contact data and intuitive conditions such as "Contact name contains", "Country is", etc.
-
-This will help you identify the right lead list to run your next email marketing campaign and drive greater results.
 
 = 👉 Real-time Analytics =
 For every activity you have within Mail Mint, you will get real-time analytics so that you can make data-driven decisions and optimize your campaigns.
@@ -541,6 +541,20 @@ Right now, we have integration with Gravity forms, and we are planning to integr
 
 == Changelog ==
 
+= 1.4.4 (2023-06-23) =
+* New: Map the mint custom field in Form Builder with existing contact fields
+* New: Theme compatibility with unsubscribe page, confirmation page, and preference page to design better
+* New: New Form widget introduced - Country
+* New: Expand Form Builder Templates to Include Regular Forms
+* Fix: Loading issue with form re-submission
+* Fix: Jetpack Compatibility with Mail Mint
+* Fix: Export to HTML & MJML functionality
+* Enhancement: Update CSV Import Function to Handle Semicolon Delimiter
+* Enhancement: Email Preview Introduced in Campaign
+* Enhancement: Theme Compatibility with Forms
+* Enhancement: Allow Modification of Existing Field Names
+* Enhancement: Option to enable/disable multiple entries in Automation upon multiple form submission
+
 = 1.4.3 (2023-06-17) =
 * Fix: Issue with the email open rate in contact details
 
@@ -565,8 +579,8 @@ Right now, we have integration with Gravity forms, and we are planning to integr
 * Fix: Mail Mint Conflict with Cache Plugins causing Blank Screen of Contact, Campaign, Automation Modules
 * Fix: Back Button Issue in Email Builder of Automation Module
 * Fix: Inconsistent change in Webhook Hash URL
-* Tweak: Removed Unsubscribe Link from Double Opt-In Email
-* Tweak: Removed Preference Link From Double Opt-In Email
+* Enhancement: Removed Unsubscribe Link from Double Opt-In Email
+* Enhancement: Removed Preference Link From Double Opt-In Email
 
 = 1.3.0 (2023-05-17) =
 - New: Action-Based Conditions in Email Automation (Pro)
@@ -653,7 +667,7 @@ Right now, we have integration with Gravity forms, and we are planning to integr
 * New: Placeholder for Email Builder.
 * New: Option to Delete Plugin Database.
 * Fix: Issue with Hero section in Preview image.
-* Tweak: Placeholder removed for Classic Editor.
+* Enhancement: Placeholder removed for Classic Editor.
 
 = 1.0.4 (2023-02-15) =
 * New: Contact revenue summary in EDD order detail page.
@@ -676,7 +690,7 @@ Right now, we have integration with Gravity forms, and we are planning to integr
 = 1.0.1 (2023-02-10) =
 * New: Automation Action - "Add to List".
 * New: Automation Action - "Assign Tag".
-* Tweak: PIPE support on dynamic tags for test emails.
+* Enhancement: PIPE support on dynamic tags for test emails.
 * Fix: Issue with deleting the draft campaign.
 
 = 1.0.0 (2023-02-09) =

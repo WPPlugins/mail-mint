@@ -9,6 +9,8 @@
  * @subpackage Mrm/includes
  */
 
+use MRM\Common\MrmCommon;
+
 /**
  * Fired during plugin activation.
  *
@@ -17,7 +19,7 @@
  * @since      1.0.0
  * @package    Mrm
  * @subpackage Mrm/includes
- * @author     RexTheme <support@rextheme.com>
+ * @author     RexTheme <support@getwpfunnels.com>
  */
 class MrmActivator {
 
@@ -267,9 +269,11 @@ class MrmActivator {
 				}
 				if ( 'preference_page' === get_post_field( 'post_name', $post_id ) ) {
 					update_post_meta( $post_id, '_wp_page_template', 'template-preference-page.php' );
+					MrmCommon::default_preferance_setting( $post_id );
 				}
 				if ( 'unsubscribe_confirmation' === get_post_field( 'post_name', $post_id ) ) {
 					update_post_meta( $post_id, '_wp_page_template', 'template-unsubscribe-page.php' );
+					MrmCommon::default_unsubscribe_setting( $post_id );
 				}
 			}
 		}

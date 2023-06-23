@@ -2038,6 +2038,70 @@ class HelperFunctions { //phpcs:ignore
 		return $step_data;
 	}
 
+    /**
+     * Checks if an automation is active based on its ID.
+     *
+     * @param int $automation_id The ID of the automation.
+     *
+     * @return bool True if the automation is active, false otherwise.
+     * @since 1.4.5
+     */
+    public static function is_automation_active( $automation_id ) {
+		if ( !$automation_id ) {
+            return false;
+		}
+        global $wpdb;
+        $automation_table = $wpdb->prefix . AutomationSchema::$table_name;
+        $results          = $wpdb->get_row( $wpdb->prepare( "SELECT id FROM $automation_table WHERE id = %d and status = %s", $automation_id, 'active' ), ARRAY_A ); //phpcs:ignore
+		if ( !empty( $results['id'] ) ) {
+			return true;
+		}
+        return false;
+    }
+
+    /**
+     * Checks if a step exists in an automation based on the automation ID and step ID.
+     *
+     * @param int    $automation_id The ID of the automation.
+     * @param string $step_id       The ID of the step.
+     *
+     * @return bool True if the step exists in the automation, false otherwise.
+     * @since 1.4.5
+     */
+    public static function step_exist_in_automation( $automation_id, $step_id ) {
+        if ( !$automation_id || !$step_id ) {
+            return false;
+        }
+        global $wpdb;
+        $automation_step_table = $wpdb->prefix . AutomationStepSchema::$table_name;
+        $results               = $wpdb->get_row( $wpdb->prepare( "SELECT id FROM $automation_step_table as step WHERE step.automation_id = %d and step.step_id = %s", $automation_id, $step_id ), ARRAY_A ); //phpcs:ignore
+        if ( !empty( $results['id'] ) ) {
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * Checks if a step exists in an active automation based on the automation ID and step ID.
+     *
+     * @param int    $automation_id The ID of the automation.
+     * @param string $step_id       The ID of the step.
+     *
+     * @return bool True if the step exists in an active automation, false otherwise.
+     * @since 1.4.5
+     */
+    public static function step_exist_with_active_automation( $automation_id, $step_id ) {
+        if ( !$automation_id || !$step_id ) {
+            return false;
+        }
+        $automation_active = self::is_automation_active( $automation_id );
+        $step_id_exist     = self::step_exist_in_automation( $automation_id, $step_id );
+        if ( $step_id_exist && $automation_active ) {
+            return true;
+        }
+        return false;
+    }
+
 }
 
 

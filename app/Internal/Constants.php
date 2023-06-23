@@ -3,7 +3,7 @@
  * Mail Mint
  *
  * @author [MRM Team]
- * @email [support@rextheme.com]
+ * @email [support@getwpfunnels.com]
  * @create date 2022-08-09 11:03:17
  * @modify date 2022-08-09 11:03:17
  * @package /app
@@ -50,6 +50,26 @@ class Constants {
 	 * @var string[]
 	 */
 	public static $contact_list_columns = array(
+		array(
+			'id'    => 'first_name',
+			'value' => 'First Name',
+		),
+		array(
+			'id'    => 'last_name',
+			'value' => 'Last Name',
+		),
+		array(
+			'id'    => 'lists',
+			'value' => 'Lists',
+		),
+		array(
+			'id'    => 'tags',
+			'value' => 'Tags',
+		),
+		array(
+			'id'    => 'statuses',
+			'value' => 'Status',
+		),
 		array(
 			'id'    => 'last_activity',
 			'value' => 'Last Activity',
@@ -3262,4 +3282,86 @@ class Constants {
 			),
 		);
 	}
+
+	/**
+	 * Get the Contact data array.
+	 *
+	 * @return array The form data array.
+	 * @since 1.4.3
+	 */
+	public static function get_exsiting_fields_array(): array {
+		$exsiting_fields = array(
+			array(
+				'label' => __( 'Gender', 'mrm' ),
+				'type'  => 'text',
+				'value' => 'gender',
+			),
+			array(
+				'label' => __( 'Phone Number', 'mrm' ),
+				'type'  => 'tel',
+				'value' => 'phone_number',
+			),
+			array(
+				'label' => __( 'Date of Birth', 'mrm' ),
+				'type'  => 'date',
+				'value' => 'date_of_birth',
+			),
+			array(
+				'label' => __( 'Address Line 1', 'mrm' ),
+				'type'  => 'text',
+				'value' => 'address_line_1',
+			),
+			array(
+				'label' => __( 'Address Line 2', 'mrm' ),
+				'type'  => 'text',
+				'value' => 'address_line_2',
+			),
+			array(
+				'label' => __( 'City', 'mrm' ),
+				'type'  => 'text',
+				'value' => 'city',
+			),
+			array(
+				'label' => __( 'Postal', 'mrm' ),
+				'type'  => 'text',
+				'value' => 'postal',
+			),
+			array(
+				'label' => __( 'Country', 'mrm' ),
+				'type'  => 'text',
+				'value' => 'country',
+			),
+			array(
+				'label' => __( 'State', 'mrm' ),
+				'type'  => 'text',
+				'value' => 'state',
+			),
+			array(
+				'label' => __( 'Timezone', 'mrm' ),
+				'type'  => 'text',
+				'value' => 'timezone',
+			),
+			array(
+				'label' => __( 'Company', 'mrm' ),
+				'type'  => 'text',
+				'value' => 'company',
+			),
+			array(
+				'label' => __( 'Designation', 'mrm' ),
+				'type'  => 'text',
+				'value' => 'designation',
+			),
+		);
+		/**
+		 * Apply filters to an existing field.
+		 *
+		 * Applies filters hooked into the 'mailmint_existing_field' hook to the provided $existing_fields value.
+		 *
+		 * @param array $existing_fields The value or variable to be filtered.
+		 * @return array The filtered value after all filters have been applied.
+		 * @
+		 */
+		return apply_filters( 'mailmint_existing_field', $exsiting_fields );
+	}
+
 }

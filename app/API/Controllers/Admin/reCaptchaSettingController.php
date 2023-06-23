@@ -74,12 +74,10 @@ class reCaptchaSettingController extends SettingBaseController {
 			}
 
             if ( 'v2_visible' == $api_version && empty( $v2_site_key ) ) {
-                error_log(print_r($api_version, 1));
 				return $this->get_error_response( __( 'reCAPTCHA site key is empty', 'mrm' ) );
 			}
 
             if ( 'v2_visible' == $api_version && empty( $v2_secret_key ) ) {
-                error_log(print_r($api_version, 1));
 				return $this->get_error_response( __( 'reCAPTCHA secret key is empty', 'mrm' ) );
 			}
 

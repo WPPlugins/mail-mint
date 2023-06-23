@@ -3,7 +3,7 @@
   * Mail Mint 
   * 
   * @author [MRM Team] 
-  * @email [support@rextheme.com] 
+  * @email [support@getwpfunnels.com] 
   * @package /app/API/Actions/Admin 
   */ 
 

@@ -7,6 +7,7 @@ jQuery(document).ready(function ($) {
         e.preventDefault();
         $(this).find(".response").html("");
         $(this).find(".mrm-submit-button").addClass("show-loader");
+        $(this).find(".mrm-submit-button").attr('disabled','disabled');
         let that = this;
         var data = new FormData();
         data.append( "post_data", $(that).serialize() );
@@ -24,6 +25,7 @@ jQuery(document).ready(function ($) {
             .then(function(res){ return res.json(); })
             .then(function(response){
                 $(that).find(".mrm-submit-button").removeClass("show-loader");
+                $(that).find(".mrm-submit-button").removeAttr('disabled');
                 if (response.status === "success") {
                     $(".response").addClass("mintmrm-success");
                     $(that).find(".mrm-submit-button").removeClass("show-loader");
@@ -62,6 +64,7 @@ jQuery(document).ready(function ($) {
                 } else if (response.status == "failed") {
                     $(that).find(".response").addClass("mintmrm-error");
                     $(that).find(".response").html(response.message);
+                    $(that).find(".mrm-submit-button").removeAttr('disabled');
                 }
 
             })
@@ -96,6 +99,7 @@ jQuery(document).ready(function ($) {
                 } else if (response.status == "failed") {
                     jQuery(".response").addClass("mintmrm-error");
                     jQuery(".response").html(response.message);
+                    $(".mrm-pref-submit-button").removeClass("show-loader");
                 }
             })
     });

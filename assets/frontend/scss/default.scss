@@ -15,31 +15,19 @@
         }
     }
 
-    .mrm-form-wrapper {
-        box-sizing: border-box;
-        
-        * {
-            box-sizing: border-box;
+    .mrm-form-group {
+        margin: 0;
+
+        &.alignment-center {
+            margin-left: auto;
+            margin-right: auto;
         }
-        .required-mark {
-            font-weight: 600;
-            color: #dd1212;
+        &.alignment-right {
+            margin-left: auto;
+            margin-right: 0;
         }
 
-        .mrm-form-group {
-            margin: 0;
-            
-            &.alignment-center {
-                margin-left: auto;
-                margin-right: auto;
-            }
-            &.alignment-right {
-                margin-left: auto;
-                margin-right: 0;
-            }
-        }
-
-        label, 
+        label,
         .label {
             font-style: normal;
             font-weight: 500;
@@ -50,10 +38,10 @@
             display: block;
         }
 
-        input[type=date], 
-        input[type=email], 
-        input[type=text], 
-        textarea, 
+        input[type=date],
+        input[type=email],
+        input[type=text],
+        textarea,
         select {
             font-size: 14px;
             line-height: 1.3;
@@ -75,6 +63,18 @@
                 color: #7a8b9a;
                 box-shadow: none;
             }
+        }
+    }
+
+    .mrm-form-wrapper {
+        box-sizing: border-box;
+        
+        * {
+            box-sizing: border-box;
+        }
+        .required-mark {
+            font-weight: 600;
+            color: #dd1212;
         }
 
         .mintmrm-btn {
@@ -98,7 +98,7 @@
                 background-color: #4C25A5;
                 color: #fff;
             }
-            
+
         }
 
         //----checkbox style----
@@ -344,185 +344,37 @@
 }
 
 //-------plugin page template's style------
+
+.mintmrm-container {
+    max-width: 1230px;
+    padding: 0 15px;
+    margin: 0 auto;
+    //min-height: 62vh;
+    //display: flex;
+    //flex-flow: column;
+    //align-items: center;
+    //justify-content: center;
+
+    .response {
+        font-size: 15px;
+        font-weight: 500;
+
+        &.mintmrm-success {
+            color: #24c329;
+        }
+
+        &.mintmrm-error {
+            color: #cd2653;
+        }
+    }
+}
+
 .mintmrm-page-template-main {
     padding: 50px 0;
+}
 
-    .mrm-preferance-form-wrapper {
-        width: 100%;
-    }
-
-    .mintmrm-container {
-        max-width: 1230px;
-        padding: 0 15px;
-        margin: 0 auto;
-        min-height: 62vh;
-        display: flex;
-        flex-flow: column;
-        align-items: center;
-        justify-content: center;
-
-        .response {
-            font-size: 15px;
-            font-weight: 500;
-
-            &.mintmrm-success {
-                color: #24c329;
-            }
-            
-            &.mintmrm-error {
-                color: #cd2653;
-            }
-        }
-    }
-
-    a,
-    svg path,
-    button[type="submit"],
-    input[type="button"],
-    input[type="submit"],
-    .mintmrm-btn,
-    .transition-3ms {
-        transition: all 0.3s ease;
-    }
-
-    .mrm-form-group {
-        margin-bottom: 15px;
-
-        label,
-        .label {
-            font-style: normal;
-            font-weight: 500;
-            font-size: 14px;
-            line-height: 1.3;
-            color: #344054;
-            display: block;
-        }
-
-        //---input field style---
-        input[type="date"],
-        input[type="search"],
-        input[type="url"],
-        input[type="tel"],
-        input[type="number"],
-        input[type="password"],
-        input[type="email"],
-        input[type="text"],
-        textarea,
-        select {
-            font-size: 14px;
-            line-height: 1.3;
-            color: #7a8b9a;
-            padding: 12px 15px;
-            width: 100%;
-            border-radius: 6px;
-            display: block;
-            border: 1px solid #ebedf0;
-
-            &::placeholder {
-                color: #a4a8b5;
-            }
-
-            &::-webkit-input-placeholder,
-            &::-moz-placeholder,
-            &:-ms-input-placeholder {
-                color: #a4a8b5;
-            }
-
-            &:focus {
-                outline: none;
-                box-shadow: none;
-                border-color: $primary-color;
-            }
-
-            &:hover {
-                color: #7a8b9a;
-            }
-
-            &[readonly] {
-                cursor: not-allowed;
-                background-color: #eee;
-            }
-        }
-
-        textarea {
-            resize: none;
-            padding: 11px 15px;
-        }
-
-        select {
-            max-width: inherit;
-        }
-
-
-        //---button style---
-        input[type="submit"],
-        button[type="submit"],
-        .mintmrm-btn {
-            display: inline-block;
-            border: 1px solid transparent;
-            color: #fff;
-            font-style: normal;
-            font-weight: 600;
-            font-size: 14px;
-            line-height: 17px;
-            letter-spacing: -0.01em;
-            padding: 11px 15px;
-            cursor: pointer;
-            text-align: center;
-            border-radius: 6px;
-            text-transform: capitalize;
-            background-color: $primary-color;
-            text-decoration: none;
-
-            &:hover {
-                background-color: $secondary-color;
-                color: #fff;
-            }
-
-            &.outline {
-                background-color: transparent;
-                color: #3c3f47;
-                border-color: #e4e6eb;
-
-                &:hover {
-                    background-color: $primary-color;
-                    border-color: $primary-color;
-                    color: #fff;
-                }
-            }
-
-            &:disabled {
-                opacity: 0.7;
-                background: #c1bbbb;
-                cursor: not-allowed;
-                color: #474747;
-            }
-
-            &.show-loader {
-                .mintmrm-loader {
-                    display: inline-block;
-                }
-            }
-
-            .mintmrm-loader {
-                position: relative;
-                top: 2px;
-            }
-
-            &.show-loader {
-                .mintmrm-loader {
-                    display: inline-block;
-                }
-            }
-        }
-
-    }
-
-    .mrm-checkbox-group {
-        margin-bottom: 6px;
-
-        &:last-child {
-            margin-bottom: 0;
-        }
+.mrm-preferance-form-wrapper {
+    .mrm-block-label {
+        display: block
     }
 }

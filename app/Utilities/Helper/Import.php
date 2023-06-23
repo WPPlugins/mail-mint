@@ -5,7 +5,7 @@
  * @package Mint\MRM\Utilites\Helper
  * @namespace Mint\MRM\Utilites\Helper
  * @author [MRM Team]
- * @email [support@rextheme.com]
+ * @email [support@getwpfunnels.com]
  * @create date 2022-08-09 11:03:17
  * @modify date 2022-08-09 11:03:17
  */
@@ -24,12 +24,12 @@ use stdClass;
 class Import {
 
 	/**
-	 * Create import from CSV file
+	 * Creates a CSV file from the uploaded file and returns the import metadata.
 	 *
-	 * @param array|object $file File array/object.
-	 * @param string       $delimiter CSV delimiter.
+	 * @param array  $file       The uploaded file information.
+	 * @param string $delimiter  Optional. The delimiter to use for CSV parsing. Default is ','.
 	 *
-	 * @return array
+	 * @return array|string      The import metadata array on success, or an error message on failure.
 	 * @since 1.0.0
 	 */
 	public static function create_csv_from_import( $file, $delimiter = ',' ) {
@@ -38,9 +38,11 @@ class Import {
 			'delimiter'   => $delimiter,
 		);
 
-		/**
-		 * CSV file import directory
-		 */
+		if ( ! is_array( $file ) || ! isset( $file['name'], $file['tmp_name'] ) ) {
+			return $import_meta;
+		}
+
+		// CSV file import directory.
 		if ( ! file_exists( MRM_IMPORT_DIR . '/' ) ) {
 			wp_mkdir_p( MRM_IMPORT_DIR );
 		}
@@ -48,9 +50,7 @@ class Import {
 		$file_name = isset( $file[ 'name' ] ) ? $file[ 'name' ] : '';
 		$tmp_name  = isset( $file[ 'tmp_name' ] ) ? $file[ 'tmp_name' ] : '';
 
-		/**
-		 * Move the file to the directory
-		 */
+		// Move the file to the directory.
 		$new_file_name = md5( wp_rand() . time() ) . '-' . $file_name;
 		$new_file      = MRM_IMPORT_DIR . '/' . $new_file_name;
 		$move_new_file = @move_uploaded_file( $tmp_name, $new_file ); //phpcs:ignore
@@ -66,15 +66,16 @@ class Import {
 	}
 
 	/**
-	 * Create import from CSV file
+	 * Validates the fields in the CSV file to check if any of them contain email addresses.
 	 *
-	 * @param array|object $file File array/object.
+	 * @param string $file       The path to the CSV file.
+	 * @param string $delimiter  The delimiter used in the CSV file.
 	 *
-	 * @return bool
+	 * @return bool              True if any field contains an email address, false otherwise.
 	 * @since 1.0.0
 	 */
-	public static function field_validation( $file ) {
-		$array = self::create_array_from_csv( $file );
+	public static function field_validation( $file, $delimiter ) {
+		$array = self::create_array_from_csv( $file, $delimiter );
 
 		$data = array_slice( $array, 1 );
 		$flag = 0;
@@ -102,12 +103,13 @@ class Import {
 	 * Create array by reading the CSV.
 	 *
 	 * @param string $file file.
+	 * @param string $delimiter  The delimiter used in the CSV file.
 	 *
 	 * @return array
 	 * @since 1.0.0
 	 * @throws Exception    $e Throws an exception if the action could not be saved.
 	 */
-	public static function create_array_from_csv( $file ) {
+	public static function create_array_from_csv( $file, $delimiter ) {
 		if ( isset( $file ) ) {
 			$file = MRM_IMPORT_DIR . '/' . $file;
 		}
@@ -119,7 +121,7 @@ class Import {
 
 		$file = fopen( $file, 'r' ); //  phpcs:ignore
 
-		while ( ( $data = fgetcsv( $file ) ) !== false ) { //  phpcs:ignore
+		while ( false !== ( $data = fgetcsv( $file, 0, $delimiter ) ) ) { //  phpcs:ignore
 			$array[] = $data;
 		}
 
@@ -152,11 +154,9 @@ class Import {
 			$headers[ 0 ] = self::remove_utf8_bom( $headers[ 0 ] );
 		}
 
-		/**
-		 * Get existing contact fields
-		 */
-		$contact_attrs  = Constants::$contacts_attrs;
-		$contacts_attrs = apply_filters( 'mint_contacts_attrs', $contact_attrs );
+		// Get contact general fields.
+		$contacts_attrs = self::get_contact_general_fields();
+		$contacts_attrs = apply_filters( 'mint_contacts_attrs', $contacts_attrs );
 
 		return array(
 			'headers' => $headers,
@@ -164,6 +164,29 @@ class Import {
 		);
 	}
 
+	/**
+	 * Retrieves the contact general fields.
+	 * Retrieves the contact general fields from the primary contact fields option and prepares them for display.
+	 *
+	 * @return array An array of contact general fields.
+	 * @since 1.5.0
+	 */
+	public static function get_contact_general_fields() {
+		$fields = get_option( 'mint_contact_primary_fields', Constants::$primary_contact_fields );
+		$fields = array_merge( ...array_values( $fields ) );
+
+		$contact_attrs = array_map(
+			function( $field ) {
+				return array(
+					'name' => $field['meta']['label'],
+					'slug' => $field['slug'],
+				);
+			},
+			$fields
+		);
+
+		return $contact_attrs;
+	}
 
 	/**
 	 * Remove UTF8_bom
@@ -205,19 +228,23 @@ class Import {
 
 
 	/**
-	 * Import WP users information from users and users metadata table
+	 * Retrieve WordPress users based on specified roles.
 	 *
-	 * @param array $roles WP user roles.
+	 * @param array $roles   Optional. An array of role names to filter the users by. Default empty array.
+	 * @param int   $number  Optional. The maximum number of users to retrieve. Default 5.
+	 * @param int   $offset  Optional. The number of users to offset the result by. Default 0.
+	 * @return array An array of user objects with additional 'usermeta' property containing user meta data.
 	 *
-	 * @return array
 	 * @since 1.0.0
 	 */
-	public static function get_wp_users( $roles = array() ) {
+	public static function get_wp_users( $roles = array(), $number = 5, $offset = 0 ) {
 		$users = get_users(
 			array(
 				'role__in' => $roles,
 				'orderby'  => 'ID',
 				'order'    => 'ASC',
+				'offset'   => $offset,
+				'number'   => $number,
 			)
 		);
 
@@ -374,11 +401,13 @@ class Import {
 	 * Creating batch for contact import
 	 *
 	 * @param string $file Imported CSV file.
+	 * @param string $delimiter  The delimiter used in the CSV file.
+	 *
 	 * @return array
 	 * @throws Exception $e Throws an exception if the action could not be saved.
 	 * @since 1.0.1
 	 */
-	public static function csv_batch_creator( $file ) {
+	public static function csv_batch_creator( $file, $delimiter ) {
 		if ( isset( $file ) ) {
 			$file = MRM_IMPORT_DIR . '/' . $file;
 		}
@@ -390,7 +419,7 @@ class Import {
 
 		$file = fopen( $file, 'r' ); //  phpcs:ignore
 
-		while ( ( $data = fgetcsv( $file ) ) !== false ) { //  phpcs:ignore
+		while ( ( false !== $data = fgetcsv( $file, 0, $delimiter ) ) ) { //  phpcs:ignore
 			$array[] = $data;
 		}
 

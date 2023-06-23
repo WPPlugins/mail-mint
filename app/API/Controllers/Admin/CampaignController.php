@@ -609,4 +609,22 @@ class CampaignController extends AdminBaseController {
 
 		return $this->get_success_response( __( 'Subscriber list count successfully fetched.', 'mrm' ), 200, $subscribers );
 	}
+
+    /**
+     * Get subscriber count by list/tag ids
+     *
+     * @param WP_REST_Request $request WP_REST_Request.
+     * @return array|\WP_Error|\WP_HTTP_Response|WP_REST_Response
+     * @since 1.4.3
+     */
+    public function hide_smtp_notice( WP_REST_Request $request )
+    {
+        $params      = MrmCommon::get_api_params_values( $request );
+        if( !empty( $params['remove_smtp_notice'] ) ){
+            $notice = $params['remove_smtp_notice'];
+            update_option('mint_notice_update',$notice);
+            return $this->get_success_response( __( 'Notice updated successfully', 'mrm' ), 201 );
+        }
+        return $this->get_error_response( __( 'Failed to update notice status', 'mrm' ), 400 );
+    }
 }

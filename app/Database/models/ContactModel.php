@@ -5,7 +5,7 @@
  * @package Mint\MRM\DataBase\Models
  * @namespace Mint\MRM\DataBase\Models
  * @author [MRM Team]
- * @email [support@rextheme.com]
+ * @email [support@getwpfunnels.com]
  * @create date 2022-08-09 11:03:17
  * @modify date 2022-08-09 11:03:17
  */
@@ -130,7 +130,8 @@ class ContactModel {
 			$args[ 'last_opened' ],
 			$args[ 'total_sent' ],
 			$args[ 'total_opened' ],
-			$args[ '_locale' ]
+			$args[ '_locale' ],
+			$args[ 'general_fields' ]
 		);
 
 		try {

@@ -3,7 +3,7 @@
  * Mail Mint
  *
  * @author [MRM Team]
- * @email [support@rextheme.com]
+ * @email [support@getwpfunnels.com]
  * @create date 2022-08-09 11:03:17
  * @modify date 2022-08-09 11:03:17
  * @package /app/Internal/Shortcodes
@@ -102,34 +102,28 @@ class PreferencePage {
 		$hash                  = '';
 		$param                 = MrmCommon::get_sanitized_get_post();
 		$get                   = isset( $param['get'] ) ? $param['get'] : array();
-		if ( isset( $get['route'] ) && isset( $get['mrm'] ) && isset( $get['hash'] ) ) { //phpcs:ignore
-			if ( $get['route'] == 'mrm-preference' && $get['mrm'] && ! empty( $get['hash'] ) ) { //phpcs:ignore
-				$settings              = get_option( '_mrm_general_preference' ); //phpcs:ignore
-				if ( isset( $settings['enable'] ) && $settings['enable'] ) {
-					$settings              = get_option( '_mrm_general_preference' ); //phpcs:ignore
-					$hash                  = isset( $get['hash'] ) ? $get['hash'] : ''; //phpcs:ignore
+        $settings              = get_option( '_mrm_general_preference' ); //phpcs:ignore
+		if ( !empty( $settings['enable'] ) ) {
+            $hash       = isset( $get['hash'] ) ? $get['hash'] : ''; //phpcs:ignore
+			$preference = isset( $settings['preference'] ) ? $settings['preference'] : ''; //phpcs:ignore
 
-					if ( isset( $settings['enable'] ) && $settings['enable'] ) {
-						switch ( $settings['preference'] ) {
-							case 'no-contact-manage':
-								$get_no_contact_manage = $this->no_contact_manage( $settings, $hash );
-								break;
-							case 'contact-manage-following':
-								$get_assign_list = $this->contact_manage_following( $settings, $hash );
-								break;
-							case 'contact-manage':
-								$get_all_manage = $this->contact_manage( $settings, $hash );
-								break;
-							default:
-								$get_no_contact_manage = $this->no_contact_manage( $settings, $hash );
-						}
-					}
-				}
+			switch ( $preference ) {
+				case 'no-contact-manage':
+					$get_no_contact_manage = $this->no_contact_manage( $settings, $hash );
+					break;
+				case 'contact-manage-following':
+					$get_assign_list = $this->contact_manage_following( $settings, $hash );
+					break;
+				case 'contact-manage':
+					$get_all_manage = $this->contact_manage( $settings, $hash );
+					break;
+				default:
+					$get_no_contact_manage = $this->no_contact_manage( $settings, $hash );
 			}
 		}
 		ob_start();
 		?>
-		<div class="mrm-preferance-form-wrapper">
+		<div class="mrm-preferance-form-wrapper <?php echo esc_html( $this->attributes['class'] ); ?>">
 			<form method="post" id="mrm-preference-form">
 				<input type="hidden" name="contact_hash" value="<?php echo esc_attr( $hash ); ?>">
 				<?php
@@ -154,7 +148,7 @@ class PreferencePage {
 	public function no_contact_manage( $settings, $hash ) {
 		$html   = '';
 		$fields = isset( $settings['primary_fields'] ) ? $settings['primary_fields'] : array();
-		if ( ! empty( $fields ) && '' !== $hash ) {
+		if ( ! empty( $fields ) ) {
 			$is_true = false;
 			foreach ( $fields as $field ) {
 				if ( !empty( $field ) ) {
@@ -187,7 +181,7 @@ class PreferencePage {
 	public function contact_manage_following( $settings, $hash ) {
 		$primary_fields = isset( $settings['primary_fields'] ) ? $settings['primary_fields'] : array();
 		$fields         = isset( $settings['lists'] ) ? $settings['lists'] : array();
-		if ( ! empty( $fields ) && '' !== $hash ) {
+		if ( ! empty( $fields ) ) {
 			$html      = '';
 			$html_list = '';
 			$html     .= $this->form_group_primary_filed( $primary_fields, $hash, $html );
@@ -215,23 +209,21 @@ class PreferencePage {
 	 */
 	public function contact_manage( $settings, $hash ) {
 		$primary_fields = isset( $settings['primary_fields'] ) ? $settings['primary_fields'] : array();
-		if ( '' !== $hash ) {
-			$html      = '';
-			$html_list = '';
-			$html     .= $this->form_group_primary_filed( $primary_fields, $hash, $html );
+		$html           = '';
+		$html_list      = '';
+		$html          .= $this->form_group_primary_filed( $primary_fields, $hash, $html );
 
-			$html .= $this->contact_all_list( $hash, $html_list );
-			$html .= '
-				<div class="mrm-form-group">
-					<button type="submit" class="mrm-pref-submit-button">
-						Submit 
-						<span class="mintmrm-loader">
-					</button>
-				</div>
-			</div>';
+		$html .= $this->contact_all_list( $hash, $html_list );
+		$html .= '
+            <div class="mrm-form-group">
+                <button type="submit" class="mrm-pref-submit-button">
+                    Submit 
+                    <span class="mintmrm-loader">
+                </button>
+            </div>
+        </div>';
 
-			return $html;
-		}
+		return $html;
 	}
 	/**
 	 * Render Primery Fields
@@ -259,19 +251,19 @@ class PreferencePage {
 			if ( $field ) {
 				if ( 'first_name' === $key ) {
 					$html .= '<div class="mrm-form-group">
-                                <label for="">First Name</label>
+                                <label class="mrm-block-label" for="">First Name</label>
                                 <input type="text" name="first_name" value="' . $first_name . '">
                               </div>';
 				}
 				if ( 'last_name' === $key ) {
 					$html .= '<div class="mrm-form-group">
-                                    <label for="">Last Name</label>
+                                    <label class="mrm-block-label" for="">Last Name</label>
                                     <input type="text" name="last_name" value="' . $last_name . '">
                             </div>';
 				}
 				if ( 'status' === $key ) {
 					$html .= '<div class="mrm-form-group">
-                                    <label for="">Status</label>
+                                    <label class="mrm-block-label" for="">Status</label>
                                     <select name="status" id="">';
 					foreach ( $status_array as $value ) {
 						$selected = $status === $value['value'] ? 'selected' : '';
@@ -319,6 +311,7 @@ class PreferencePage {
 	 */
 	public function contact_assign_list( $fields, $hash, $html ) {
 		$get_assign_list = $this->get_contact_assign_lists( $hash );
+		$html           .= ' <div class="mrm-form-group"><label class="mrm-block-label">' . esc_html( __( 'Your List', 'mrm' ) ) . '</label></div>';
 		foreach ( $fields as $field ) {
 			$checked = $this->is_checked_list( $field['id'], $get_assign_list ) ? 'checked' : '';
 			$html   .= '
@@ -428,7 +421,8 @@ class PreferencePage {
 				'class' => array(),
 			),
 			'label'  => array(
-				'for' => array(),
+				'for'   => array(),
+				'class' => array(),
 			),
 			'select' => array(
 				'name' => array(),

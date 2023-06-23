@@ -118,10 +118,11 @@ class FormAction implements Action {
 		 * After form submit
 		 * get status and check this will done after submit form
 		 */
-		$get_setting  = FormModel::get_meta( $form_id );
-		$form_setting = isset( $get_setting['meta_fields']['settings'] ) ? $get_setting['meta_fields']['settings'] : array();
-		$form_setting = $form_setting && is_string( $form_setting ) ? json_decode( $form_setting ) : array();
-		$show_always  = isset( $form_setting->settings->extras->show_always ) ? $form_setting->settings->extras->show_always : true;
+		$get_setting    = FormModel::get_meta( $form_id );
+		$form_setting   = isset( $get_setting['meta_fields']['settings'] ) ? $get_setting['meta_fields']['settings'] : array();
+		$form_setting   = $form_setting && is_string( $form_setting ) ? json_decode( $form_setting ) : array();
+		$show_always    = isset( $form_setting->settings->extras->show_always ) ? $form_setting->settings->extras->show_always : true;
+		$allow_multiple = isset( $form_setting->settings->extras->allow_automation_multiple ) ? $form_setting->settings->extras->allow_automation_multiple : true;
 		if ( !$show_always ) {
 			$cookie_time  = !empty( $form_setting->settings->extras->cookies_timer ) ? $form_setting->settings->extras->cookies_timer : 7;
 			$time         = time() +60 *60 *24 *$cookie_time;
@@ -161,7 +162,7 @@ class FormAction implements Action {
 		$contact     = new ContactData( $form_email, $parms );
 		$exist_email = ContactModel::is_contact_exist( $form_email );
 		if ( $exist_email ) {
-			$this->process_form_submission_for_existing_contact( $contact, $form_email, $form_id, $form_data, $ids );
+			$this->process_form_submission_for_existing_contact( $contact, $form_email, $form_id, $form_data, $ids, $allow_multiple );
 			$response['status'] = 'success';
 			return $response;
 		}
@@ -220,12 +221,24 @@ class FormAction implements Action {
 	 * @param int    $form_id The ID of the submitted form.
 	 * @param array  $form_data The data submitted in the form.
 	 * @param array  $ids The array of IDs associated with the contact.
+	 * @param array  $allow_multiple The array of IDs associated with the contact.
 	 * @return void
 	 * @since 1.5.0
 	 */
-	private function process_form_submission_for_existing_contact( $contact, $form_email, $form_id, $form_data, $ids ) {
+	private function process_form_submission_for_existing_contact( $contact, $form_email, $form_id, $form_data, $ids, $allow_multiple ) {
 		$contact_id = ContactModel::get_id_by_email( $form_email );
-		do_action( 'mailmint_after_form_submit', $form_id, $contact_id, $contact );
+		if ( $allow_multiple ) {
+			/**
+			 * Fires after a form submission in the MailMint plugin.
+			 *
+			 * @param int    $form_id    The ID of the submitted form.
+			 * @param int    $contact_id The ID of the contact associated with the form submission.
+			 * @param object $contact    The contact object containing information about the submitted form.
+			 *
+			 * @since 1.5.0
+			 */
+			do_action( 'mailmint_after_form_submit', $form_id, $contact_id, $contact );
+		}
 		$contact_data = ContactModel::get( $contact_id );
 
 		if ( $contact_data ) {
@@ -262,14 +275,15 @@ class FormAction implements Action {
 		}
 		$first_name          = !empty( $contact_data['first_name'] ) ? $contact_data['first_name'] : '';
 		$last_name           = !empty( $contact_data['last_name'] ) ? $contact_data['last_name'] : '';
+		$status              = !empty( $contact_data['status'] ) ? $contact_data['status'] : '';
 		$meta_fields         = !empty( $contact_data['meta_fields'] ) ? $contact_data['meta_fields'] : array();
 		$args['first_name']  = !empty( $form_data['first_name'] ) ? $form_data['first_name'] : $first_name;
 		$args['last_name']   = !empty( $form_data['last_name'] ) ? $form_data['last_name'] : $last_name;
 		$args['source']      = 'Form-' . $form_id;
-		$args['status']      = MRMCommon::is_double_optin_enable() ? 'pending' : 'subscribed';
+		$args['status']      = $status;
 		$args['meta_fields'] = !empty( $form_data['meta_fields'] ) ? $form_data['meta_fields'] : $meta_fields;
 		ContactModel::update( $args, $contact_id );
-		ContactModel::update_meta_fields( $contact_id, $args['meta_fields'] );
+		ContactModel::update_meta_fields( $contact_id, $args );
 		ContactGroupModel::set_tags_to_contact( $ids, $contact_id );
 		ContactGroupModel::set_lists_to_contact( $ids, $contact_id );
 	}

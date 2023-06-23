@@ -206,7 +206,7 @@ class ContactController extends AdminBaseController {
 			$contact [ 'last_opened' ]   = ! empty( $message_stat[ 'last_opened' ] ) ? $message_stat[ 'last_opened' ] : '';
 			$contact [ 'open_rate' ]     = ! empty( $message_stat[ 'open_percentage' ] ) ? $message_stat[ 'open_percentage' ] : '';
 			$contact [ 'click_rate' ]    = ! empty( $message_stat[ 'click_percentage' ] ) ? $message_stat[ 'click_percentage' ] : '';
-
+            $contact['general_fields']   = Contact::get_contact_primary_fields();
 			$is_wc_active = MrmCommon::is_wc_active();
 
 			if ( $is_wc_active ){
@@ -523,26 +523,28 @@ class ContactController extends AdminBaseController {
 
 			$this->import_file_location = isset( $import_res['file'] ) ? $import_res['file'] : '';
 
-			$options = Import::prepare_mapping_options_from_csv( $this->import_file_location, $import_res['delimiter'] );
+            $delimiter     = isset( $import_res['delimiter']  ) ? $import_res['delimiter'] : ',';
+            $new_file_name = isset( $import_res['new_file_name']  ) ? $import_res['new_file_name'] : '';
+
+			$options = Import::prepare_mapping_options_from_csv( $this->import_file_location, $delimiter );
 
 			if ( isset( $options['headers'] ) && empty( $options['headers'] ) ) {
 				return $this->get_success_response( __( 'File is incompatible.', 'mrm' ), 400 );
 			}
 
-			$file = isset( $import_res['new_file_name'] ) ? $import_res['new_file_name'] : '';
+			$fieldValidation = Import::field_validation( $new_file_name, $delimiter );
 
-			$fieldValidation = Import::field_validation( $file );
 			if ( ! $fieldValidation ) {
 				return $this->get_success_response( __( 'Please upload a valid CSV first', 'mrm' ) );
 			}
-			$batch_array = Import::csv_batch_creator( $file );
+			$batch_array = Import::csv_batch_creator( $new_file_name, $delimiter );
 
-			wp_delete_file( $file );
+			wp_delete_file( $new_file_name );
 
 			$result = array(
 				'headers' => $options['headers'],
 				'fields'  => isset( $options['fields'] ) ? $options['fields'] : '',
-				'file'    => isset( $import_res['new_file_name'] ) ? $import_res['new_file_name'] : '',
+				'file'    => $new_file_name,
 			);
 
 			$result = array_merge( $result, $batch_array );
@@ -566,21 +568,23 @@ class ContactController extends AdminBaseController {
 		try {
 			// Get parameters.
 			$params = MrmCommon::get_api_params_values( $request );
-			$raw    = isset( $params['raw'] ) ? $params['raw'] : '';
+			$raw    = isset( $params['raw'] ) ? $params['raw'] : array();
 
-			if ( empty( $raw ) ) {
-				return $this->get_success_response( __( 'Please paste some data in the textarea.', 'mrm' ) );
+            if ( empty( $raw ) ) {
+				return $this->get_success_response( __( 'Please paste some data in the textarea.', 'mrm' ), 400 );
 			}
-			// check for least number of characters.
-			if ( strlen( $raw ) < 5 ) {
-				throw new Exception( 'Data is insufficient. Please enter at least 5 characters.' );
+
+            $delimiter = isset( $params['delimiter'] ) && ! empty( $params['delimiter'] ) ? $params['delimiter'] : 'comma';
+            if ( 'comma' === $delimiter ) {
+				$delimiter = ',';
+			} else {
+				$delimiter = ';';
 			}
+
 			$array = preg_split( "/\r\n|\n|\r/", $raw );
 			if ( count( $array ) > 1 ) {
 				$array[0] = trim( $array[0] ); // trim whitespaces for first line.
-				$headers  = explode( ',', $array[0] );
-			} else {
-				throw new Exception( 'Make sure the data contains comma seperated values with a valid header and has at least one row of data.' );
+				$headers  = explode( $delimiter, $array[0] );
 			}
 
 			$arr = array_slice( $array, 1 );
@@ -588,7 +592,7 @@ class ContactController extends AdminBaseController {
 			$flag = 0;
 
 			foreach ( $arr as $row ){
-				$row = str_getcsv( $row, ",", '"');
+				$row = str_getcsv( $row, $delimiter, '"');
 				foreach ( $row as $index ){
 					$index = trim($index);
 					if ( is_email( $index ) ){
@@ -601,7 +605,7 @@ class ContactController extends AdminBaseController {
 				}
 			}
 			if ( ! $flag ){
-				return $this->get_success_response( __( 'Data is not valid', 'mrm' ) );
+				return $this->get_success_response( __( 'Data does not contain valid delimiter', 'mrm' ), 400 );
 			}
 
 			$per_batch   = 500;
@@ -617,13 +621,14 @@ class ContactController extends AdminBaseController {
             /**
             * Get existing contact fields
             */
-            $contact_attrs  = Constants::$contacts_attrs;
-            $contacts_attrs = apply_filters( 'mint_contacts_attrs', $contact_attrs );
+            $contacts_attrs = Import::get_contact_general_fields();
+            $contacts_attrs = apply_filters( 'mint_contacts_attrs', $contacts_attrs );
 
 			$result = array(
-				'raw'     => $arr, // need to send the data back to the user for using in actual importing.
-				'headers' => $headers,
-				'fields'  => $contacts_attrs,
+				'raw'       => $arr, // need to send the data back to the user for using in actual importing.
+				'headers'   => $headers,
+				'fields'    => $contacts_attrs,
+                'delimiter' => $delimiter
 			);
 
 			$result = array_merge($result, $batch_array);
@@ -719,7 +724,8 @@ class ContactController extends AdminBaseController {
             $lists_arr[] = ['name' => $list->name, 'id' => $list->id];
         });
 
-        $contacts_attrs = apply_filters( 'mint_contacts_attrs', Constants::$contacts_attrs );
+        $contacts_attrs = Import::get_contact_general_fields();
+        $contacts_attrs = apply_filters( 'mint_contacts_attrs', $contacts_attrs );
         
         return $this->get_success_response(
             __( 'List retrieved successfully', 'mrm' ),
@@ -885,9 +891,10 @@ class ContactController extends AdminBaseController {
                 throw new Exception( __( 'Please map at least one field to desired field.', 'mrm' ) );
             }
 
-            $mappings = isset( $params['map'] ) ? $params['map'] : array();
-            $raw      = isset( $params['raw'] ) ? $params['raw'] : '';
-            $header   = isset( $params['headers'] ) ? $params['headers'] : array();
+            $mappings  = isset( $params['map'] ) ? $params['map'] : array();
+            $raw       = isset( $params['raw'] ) ? $params['raw'] : '';
+            $header    = isset( $params['headers'] ) ? $params['headers'] : array();
+            $delimiter = isset( $params['delimiter'] ) ? $params['delimiter'] : ',';
 
             if ( empty( $raw ) || ! is_array( $raw ) || count( $raw ) < 1 ) {
                 throw new Exception( __( 'The data is invalid.', 'mrm' ) );
@@ -900,7 +907,7 @@ class ContactController extends AdminBaseController {
                 if ( isset( $raw[ $i ] ) ) {
                     $row = trim( $raw[ $i ] );
                 }
-                $row_array = explode( ',', $row );
+                $row_array = explode( $delimiter, $row );
                 // check if header and the current row has same length otherwise skip to the next iteration.
                 if ( count( $header ) !== count( $row_array ) ) {
                     $skipped++;
@@ -1140,42 +1147,66 @@ class ContactController extends AdminBaseController {
         // Get values from API.
         $params = MrmCommon::get_api_params_values( $request );
 
-        try {
-            if ( isset( $params['roles'] ) && empty( $params['roles'] ) ) {
-                return $this->get_success_response( __( 'Roles attribute is required.', 'mrm' ), 200 );
-            }
-
-            $wp_users = Import::get_wp_users( $params['roles'] );
-
-            $contacts = array_map(
-                function( $wp_user ) {
-                    $user_data = $wp_user->data;
-
-                    if ( isset( $user_data ) ) {
-                        $user_metadata   = $user_data->usermeta;
-                        $email           = $user_data->user_email;
-                        $id              = $user_data->ID;
-                        $user_registered = $user_data->user_registered;
-                        $user_pass       = $user_data->user_pass;
-                        $user_login      = $user_data->user_login;
-                    }
-                    return array_merge(
-                        array(
-                            'user_email'      => $email,
-                            'id'              => $id,
-                            'user_registered' => $user_registered,
-                            'user_pass'       => $user_pass,
-                            'user_login'      => $user_login,
-                        ),
-                        $user_metadata
-                    );
-                },
-                $wp_users
-            );
-            return $this->get_success_response( __( 'Import has been successful', 'mrm' ), 201, $contacts );
-        } catch ( Exception $e ) {
-            return $this->get_success_response( __( 'Import has not been successful', 'mrm' ), 200 );
+        if ( empty( $params['roles'] ) ) {
+            return $this->get_success_response( __( 'Roles attribute is required.', 'mrm' ), 200 );
         }
+
+        $wp_users = Import::get_wp_users( $params['roles'], 5 );
+
+        $contacts = array_map(
+            function( $wp_user ) {
+                $user_data = $wp_user->data;
+
+                if ( isset( $user_data ) ) {
+                    $user_metadata   = $user_data->usermeta;
+                    $email           = $user_data->user_email;
+                    $id              = $user_data->ID;
+                    $user_registered = $user_data->user_registered;
+                    $user_pass       = $user_data->user_pass;
+                    $user_login      = $user_data->user_login;
+                }
+                return array_merge(
+                    array(
+                        'user_email'      => $email,
+                        'id'              => $id,
+                        'user_registered' => $user_registered,
+                        'user_pass'       => $user_pass,
+                        'user_login'      => $user_login,
+                    ),
+                    $user_metadata
+                );
+            },
+            $wp_users
+        );
+
+        $count_users = count_users();
+        $total_users = 0;
+        $roles       = isset( $params['roles'] ) ? $params['roles'] : array();
+
+        if( in_array( 'all_roles', $roles ) ) {
+            $total_users = isset( $count_users['total_users'] ) ? $count_users['total_users'] : 0;
+        }else{
+            $avail_roles    = isset( $count_users['avail_roles'] ) ? $count_users['avail_roles'] : array();
+            $filtered_roles = array_intersect_key($avail_roles, array_flip($roles));
+            $total_users    = array_sum($filtered_roles);
+        }
+
+        /**
+         * Get the import batch limit per operation.
+         *
+         * @param int $per_batch The default import batch limit per operation.
+         * @return int The modified import batch limit per operation.
+         * 
+         * @since 1.5.0
+         */
+        $per_batch = apply_filters( 'mint_import_batch_limit', 500 );
+
+        return $this->get_success_response( __( 'Import has been successful', 'mrm' ), 200, array(
+            'contacts'       => $contacts,
+            'total_batch'    => ceil( $total_users / (int) $per_batch ),
+            'total'          => $total_users,
+            'roles'          => $roles
+        ) );
     }
 
 
@@ -1195,90 +1226,106 @@ class ContactController extends AdminBaseController {
         // Get values from API.
         $params = MrmCommon::get_api_params_values( $request );
         $params = $this->get_contact_status( $params );
-        $contacts = isset( $params['contacts'] ) ? $params['contacts'] : array();
+
+        /**
+         * Get the import batch limit per operation.
+         *
+         * @param int $per_batch The default import batch limit per operation.
+         * @return int The modified import batch limit per operation.
+         * 
+         * @since 1.5.0
+         */
+        $per_batch = apply_filters( 'mint_import_batch_limit', 500 );
+
+        $wp_users = Import::get_wp_users($params['roles'], $per_batch, $params['offset']);
 
         if ( isset( $params['automation_control'] ) &&  $params['automation_control'] ){
             add_filter( 'mint_automation_trigger_control_on_import', '__return_true');
         }
 
-        try {
-            foreach ( $contacts as $contact ) {
-                $contact       = new ContactData(
-                    $contact['user_email'],
-                    array(
-                        'first_name' => $contact['first_name'],
-                        'last_name'  => $contact['last_name'],
-                        'status'     => $params['status'],
-                        'source'     => 'WordPress',
-                        'created_by' => $params['created_by'],
-                        'wp_user_id' => $contact['id'],
-                    )
-                );
+        if( !is_array( $wp_users ) && empty( $wp_users ) ){
+            return $this->get_error_response( __( 'Import contact has not been successful', 'mrm' ), 400 );
+        }
+        
+        foreach ( $wp_users as $wp_user ) {
 
-                $contact_email = trim( $contact->get_email() );
-                if ( $contact_email && is_email( $contact_email ) ) {
-                    $is_exists = ContactModel::is_contact_exist( $contact_email );
+            $wp_user_data = $wp_user->data;
+            $wp_user_meta = $wp_user_data->usermeta;
 
-                    if ( ! $is_exists ) {
-                        $contact_id = ContactModel::insert( $contact );
-                        $status     = isset( $params['status'] ) ? $params['status'] : 'pending';
-
-                        if ( 'pending' === $status ) {
-                            MessageController::get_instance()->send_double_opt_in( $contact_id );
-                        }
-
-                        if ( isset( $params['tags'] ) ) {
-                            ContactGroupModel::set_tags_to_contact( $params['tags'], $contact_id );
-                        }
-
-                        if ( isset( $params['lists'] ) ) {
-                            ContactGroupModel::set_lists_to_contact( $params['lists'], $contact_id );
-                        }
-                        $imported++;
-                    } else {
-						if (isset( $params['skip_existing'] ) && $params['skip_existing']){
-							$skipped++;
-							$total_count++;
-							continue;
-						}
-                        $contact_id     = ContactModel::get_id_by_email( $contact_email );
-                        $contact_args   = array (
-                            'status'     => $params['status'],
-                        );
-                        $contact_update = ContactModel::update( $contact_args, $contact_id );
-
-                        if ( isset( $params['status'] ) && 'pending' === $params['status'] && isset( $params['optin_confirmation'] ) && $params['optin_confirmation'] ) {
-                            MessageController::get_instance()->send_double_opt_in( $contact_id );
-                        }
-
-                        if ( isset( $params['tags'] ) ) {
-                            ContactGroupModel::set_tags_to_contact( $params['tags'], $contact_id );
-                        }
-
-                        if ( isset( $params['lists'] ) ) {
-                            ContactGroupModel::set_lists_to_contact( $params['lists'], $contact_id );
-                        }
-                        ++$exists;
-                    }
-                } else {
-                    ++$skipped;
-                }
-                ++$total_count;
-            }
-            /**
-             * Prepare data for success response.
-             */
-            $result = array(
-                'imported'          => $imported,
-                'total'             => $total_count,
-                'skipped'           => $skipped,
-                'existing_contacts' => $exists,
+            $contact       = new ContactData(
+                $wp_user_data->user_email,
+                array(
+                    'first_name' => isset( $wp_user_meta['first_name'] ) ? $wp_user_meta['first_name'] : '',
+                    'last_name'  => isset( $wp_user_meta['last_name'] ) ? $wp_user_meta['last_name'] : '',
+                    'status'     => isset( $params['status'] ) ? $params['status'] : '',
+                    'source'     => 'WordPress',
+                    'created_by' => isset( $params['created_by'] ) ? $params['created_by'] : '',
+                    'wp_user_id' => $wp_user_data->ID,
+                )
             );
 
-            return $this->get_success_response( __( 'Import contact has been successful', 'mrm' ), 201, $result );
-        } catch ( \Throwable $th ) {
-            return $this->get_error_response( __( 'Import contact has not been successful', 'mrm' ), 200 );
+            $contact_email = trim( $contact->get_email() );
+            if ( $contact_email && is_email( $contact_email ) ) {
+                $is_exists = ContactModel::is_contact_exist( $contact_email );
+
+                if ( ! $is_exists ) {
+                    $contact_id = ContactModel::insert( $contact );
+                    $status     = isset( $params['status'] ) ? $params['status'] : 'pending';
+
+                    if ( 'pending' === $status ) {
+                        MessageController::get_instance()->send_double_opt_in( $contact_id );
+                    }
+
+                    if ( isset( $params['tags'] ) ) {
+                        ContactGroupModel::set_tags_to_contact( $params['tags'], $contact_id );
+                    }
+
+                    if ( isset( $params['lists'] ) ) {
+                        ContactGroupModel::set_lists_to_contact( $params['lists'], $contact_id );
+                    }
+                    $imported++;
+                } else {
+                    if (isset( $params['skip_existing'] ) && $params['skip_existing']){
+                        $skipped++;
+                        $total_count++;
+                        continue;
+                    }
+                    $contact_id     = ContactModel::get_id_by_email( $contact_email );
+                    $contact_args   = array (
+                        'status'     => $params['status'],
+                    );
+                    $contact_update = ContactModel::update( $contact_args, $contact_id );
+
+                    if ( isset( $params['status'] ) && 'pending' === $params['status'] && isset( $params['optin_confirmation'] ) && $params['optin_confirmation'] ) {
+                        MessageController::get_instance()->send_double_opt_in( $contact_id );
+                    }
+
+                    if ( isset( $params['tags'] ) ) {
+                        ContactGroupModel::set_tags_to_contact( $params['tags'], $contact_id );
+                    }
+
+                    if ( isset( $params['lists'] ) ) {
+                        ContactGroupModel::set_lists_to_contact( $params['lists'], $contact_id );
+                    }
+                    ++$exists;
+                }
+            } else {
+                ++$skipped;
+            }
+            ++$total_count;
         }
+        
+        // Prepare data for success response.
+        $result = array(
+            'imported'          => $imported,
+            'total'             => count( $wp_users ),
+            'skipped'           => $skipped,
+            'existing_contacts' => $exists,
+            'offset'            => $params['offset'] + (int) $per_batch,
+            'should_process'    => count($wp_users) ? 1 : 0
+        );
+
+        return $this->get_success_response( __( 'Import contact has been successful', 'mrm' ), 200, $result );
     }
 
 
@@ -1634,47 +1681,111 @@ class ContactController extends AdminBaseController {
         return ContactModel::get_instance()->get_total_count( $request );
     }
 
-
     /**
-     * Return columns array for contact index page
+     * Retrieves the columns for the contact details page.
+     * 
+     * Retrieves the columns to be displayed on the contact details page, including basic fields,
+     * other fields, custom fields, and default columns. The retrieved columns are merged with
+     * stored columns retrieved from the database.
      *
-     * @return WP_REST_Response
+     * @return WP_REST_Response The response containing the columns data.
      * @since 1.0.0
      */
     public function get_columns() {
-        $columns = InternalConstants::$contact_list_columns;
+        $basic_fields   = MrmCommon::retrieve_contact_fields( 'basic' );
+        $other_fields   = MrmCommon::retrieve_contact_fields( 'other' );
+        $custom_fields  = CustomFieldModel::get_all();
+        $stored_columns = MrmCommon::retrieve_stored_columns();
 
-        $custom_fields      = CustomFieldModel::get_all();
-        $custom_fields_data = isset( $custom_fields['data'] ) ? $custom_fields['data'] : array();
-        
-        $fields             = array_map(
-            function( $custom_field ) {
-                $meta = maybe_unserialize( $custom_field['meta'] );
-                return array(
-                    'id'    => $custom_field['slug'],
-                    'value' => isset( $meta['label'] ) ? $meta['label'] : '',
-                );
-            },
-            $custom_fields_data
+        $list_columns = array_merge(
+            $this->get_merged_columns($basic_fields, $other_fields),
+            $this->get_custom_fields($custom_fields),
+            $this->get_default_columns()
         );
 
-        $list_columns = array_merge( $columns, $fields );
-
-		$contact_columns = get_option( 'mrm_contact_columns' );
-        $stored_columns  = maybe_unserialize( $contact_columns );
-
-		if ( false === $stored_columns ) {
-            $stored_columns = array();
-        }
-
-		$columns_data = array(
-			'list_columns'   => $list_columns,
-			'stored_columns' => $stored_columns
-		);
-
-        return $this->get_success_response( __( 'Query Successfull', 'mrm' ), 200, $columns_data );
+        $columns_data = array(
+            'list_columns' => $list_columns,
+            'stored_columns' => $stored_columns
+        );
+    
+        return $this->get_success_response(__('Query Successful', 'mrm'), 200, $columns_data);
     }
-
+    
+    /**
+     * Retrieves the merged columns from the basic fields and other fields.
+     * 
+     * Merges the basic fields and other fields and maps them to the required format
+     * for the merged columns. Each field is represented as an array with 'id' and 'value' keys.
+     * 
+     * @param mixed $basic_fields The basic fields.
+     * @param mixed $other_fields The other fields.
+     * 
+     * @return array The merged columns.
+     * @since 1.5.0
+     */
+    private function get_merged_columns($basic_fields, $other_fields) {
+        $fields = array_merge($basic_fields, $other_fields);
+    
+        return array_map(function ($field) {
+            return array(
+                'id'    => isset( $field['slug'] ) ? $field['slug'] : '',
+                'value' => isset( $field['meta']['label'] ) ? $field['meta']['label'] : ''
+            );
+        }, $fields);
+    }
+    
+    /**
+     * Retrieves the custom fields data in the required format.
+     * 
+     * Retrieves the custom fields data and maps them to the required format
+     * for the custom fields. Each field is represented as an array with 'id' and 'value' keys.
+     * 
+     * @param mixed $custom_fields The custom fields data.
+     * 
+     * @return array The custom fields in the required format.
+     * @since 1.5.0
+     */
+    private function get_custom_fields($custom_fields) {
+        $custom_fields_data = isset($custom_fields['data']) ? $custom_fields['data'] : array();
+    
+        return array_map(function ($custom_field) {
+            $meta = maybe_unserialize($custom_field['meta']);
+            return array(
+                'id'    => isset( $custom_field['slug'] ) ? $custom_field['slug'] : '',
+                'value' => isset($meta['label']) ? $meta['label'] : '',
+            );
+        }, $custom_fields_data);
+    }
+    
+    /**
+     * Retrieves the default columns for contact details.
+     * 
+     * Retrieves an array of default columns for contact details. Each column is represented
+     * as an array with 'id' and 'value' keys.
+     * 
+     * @return array The default columns for contact details.
+     * @since 1.5.0
+     */
+    private function get_default_columns() {
+        return array(
+            array(
+                'id' => 'lists',
+                'value' => 'Lists',
+            ),
+            array(
+                'id' => 'tags',
+                'value' => 'Tags',
+            ),
+            array(
+                'id' => 'statuses',
+                'value' => 'Status',
+            ),
+            array(
+                'id' => 'addresses',
+                'value' => 'Address',
+            )
+        );
+    }
 
     /**
      * Save column hide/show information on wp_options table

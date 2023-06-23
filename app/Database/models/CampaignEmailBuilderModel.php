@@ -5,7 +5,7 @@
  * @package Mint\MRM\DataBase\Models
  * @namespace Mint\MRM\DataBase\Models
  * @author [MRM Team]
- * @email [support@rextheme.com]
+ * @email [support@getwpfunnels.com]
  * @create date 2022-08-09 11:03:17
  * @modify date 2022-08-09 11:03:17
  */
@@ -108,7 +108,7 @@ class CampaignEmailBuilderModel {
 		global $wpdb;
 		$email_builder_table = $wpdb->prefix . CampaignEmailBuilderSchema::$table_name;
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$select_query = $wpdb->prepare( "SELECT id, email_id, editor_type, json_data FROM $email_builder_table WHERE email_id=%s", $id );
+		$select_query = $wpdb->prepare( "SELECT id, email_id, editor_type, json_data, email_body FROM $email_builder_table WHERE email_id=%s", $id );
 		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$email = $wpdb->get_row( $select_query, ARRAY_A ); // db call ok. ; no-cache ok.
 

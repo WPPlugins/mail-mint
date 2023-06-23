@@ -3,7 +3,7 @@
  * Mail Mint
  *
  * @author [MRM Team]
- * @email [support@rextheme.com]
+ * @email [support@getwpfunnels.com]
  * @create date 2022-08-09 11:03:17
  * @modify date 2022-08-09 11:03:17
  * @package /app
@@ -13,6 +13,7 @@ namespace MRM\Common;
 
 use Mint\MRM\Constants;
 use Mint\MRM\DataBase\Models\ContactGroupModel;
+use Mint\MRM\Utilites\Helper\Import;
 use WC_Customer;
 use WC_Order;
 use WP_REST_Request;
@@ -1149,8 +1150,8 @@ class MrmCommon {
 		/**
 		 * Get existing contact fields
 		 */
-		$contact_attrs = Constants::$contacts_attrs;
-		return apply_filters( 'mint_contacts_attrs', $contact_attrs );
+		$contacts_attrs = Import::get_contact_general_fields();
+		return apply_filters( 'mint_contacts_attrs', $contacts_attrs );
 	}
 
 	/**
@@ -1218,5 +1219,179 @@ class MrmCommon {
 			}
 		}
 		return $mrm_newsletter_subscription;
+	}
+
+	/**
+	 * Sets the default preference settings for a preference page.
+	 *
+	 * @param int $preference_page_id The ID of the preference page.
+	 *  @return bool Whether the option update was successful or not.
+	 * @since 1.4.3
+	 */
+	public static function default_preferance_setting( $preference_page_id ) {
+		$preferance_setting = array(
+			'enable'                => 1,
+			'preference'            => 'no-contact-manage',
+			'preference_page_id'    => $preference_page_id,
+			'lists'                 => array(),
+			'primary_fields'        => array(
+				'first_name' => 1,
+				'last_name'  => 1,
+				'status'     => 1,
+			),
+			'preference_page_title' => 'Mint Mail Preference',
+		);
+
+		return update_option( '_mrm_general_preference', $preferance_setting );
+	}
+	/**
+	 * Sets the default unsubscribe settings for a confirmation page.
+	 *
+	 * @param int $page_id The ID of the confirmation page.
+	 * @return bool Whether the option update was successful or not.
+	 * @since 1.4.3
+	 */
+	public static function default_unsubscribe_setting( $page_id ) {
+		$confirmation_data = array(
+			'confirmation_page_id'    => $page_id,
+			'confirmation_page_title' => 'Mint Mail Unsubscribe Confirmation',
+		);
+
+		return update_option( '_mrm_general_unsubscriber_settings', $confirmation_data );
+	}
+
+	/**
+	 * Finds the active SMTP plugin from the list of plugins.
+	 *
+	 * @return array|null The active plugin array or null if no active plugin is found.
+	 * @since 1.4.3
+	 */
+	public static function find_active_smtp_plugin() {
+		$plugins        = Constants::get_smtp_plugin_list();
+		$active_plugins = array();
+		if ( empty( $plugins ) || !is_array( $plugins ) ) {
+			return array(
+				'status' => 'failed',
+			);
+		}
+		foreach ( $plugins as $plugin ) {
+			if ( isset( $plugin['slug'] ) && is_plugin_active( $plugin['slug'] ) ) {
+				$active_plugins[] = $plugin;
+			} elseif ( isset( $plugin['class'] ) && class_exists( $plugin['class'] ) ) {
+				$active_plugins[] = $plugin;
+			} elseif ( isset( $plugin['function'] ) && function_exists( $plugin['function'] ) ) {
+				$active_plugins[] = $plugin;
+			}
+		}
+		$get_notice = get_option( 'mint_notice_update', false );
+		if ( empty( $active_plugins ) && !$get_notice ) {
+			return array(
+				'status'  => 'success',
+				'message' => __( 'You do not have any SMTP setup on your website.Please note that your website is using the default WP sending service, which is not recommended for sending promotional emails.', 'mrm' ),
+			);
+		}
+		return array(
+			'status' => 'failed',
+		);
+	}
+
+	/**
+	 * Summary: Retrieves the contact fields based on the specified type.
+	 *
+	 * Description: Retrieves the contact fields either for a specific type or all types from the options or default values.
+	 *
+	 * @access public
+	 *
+	 * @param string $type Optional. Specifies the type of contact fields to retrieve. Default empty.
+	 *                    Accepts a string representing the type of contact fields.
+	 *
+	 * @return array Returns an array of the contact fields based on the specified type. If no type is provided,
+	 *               returns all contact fields.
+	 * @since 1.5.0
+	 */
+	public static function retrieve_contact_fields( $type = '' ) {
+		$fields = get_option( 'mint_contact_primary_fields', Constants::$primary_contact_fields );
+		return isset( $fields[ $type ] ) ? $fields[ $type ] : $fields;
+	}
+
+	/**
+	 * Summary: Retrieves the stored contact columns.
+	 *
+	 * Description: Retrieves the stored contact columns from the options or default values and unserializes them.
+	 *
+	 * @access public
+	 *
+	 * @return array Returns an array of the stored contact columns.
+	 * @since 1.5.0
+	 */
+	public static function retrieve_stored_columns() {
+		$stored_columns = maybe_unserialize(
+			get_option(
+				'mrm_contact_columns',
+				array(
+					array(
+						'id'    => 'first_name',
+						'value' => 'First Name',
+					),
+					array(
+						'id'    => 'last_name',
+						'value' => 'Last Name',
+					),
+					array(
+						'id'    => 'lists',
+						'value' => 'Lists',
+					),
+					array(
+						'id'    => 'tags',
+						'value' => 'Tags',
+					),
+					array(
+						'id'    => 'statuses',
+						'value' => 'Status',
+					),
+				)
+			)
+		);
+		return $stored_columns;
+	}
+
+	/**
+	 * Retrieves the general contact fields.
+	 *
+	 * Retrieves the general contact fields from the options or default values and formats them into an array.
+	 *
+	 * @access public
+	 *
+	 * @return array Returns an array of the general contact fields.
+	 * @since 1.0.0
+	 */
+	public static function get_contact_general_fields() {
+		$fields                      = self::retrieve_contact_fields();
+		$fields                      = array_reduce( $fields, 'array_merge', array() );
+		$segment_primary_field_slugs = array(
+			'first_name',
+			'last_name',
+			'email',
+			'country',
+			'state',
+			'city',
+			'company',
+			'designation',
+			'address_line_1',
+			'address_line_2',
+		);
+		$primary_fields              = array();
+
+		$segment_primary_field_slugs = array_flip( $segment_primary_field_slugs );
+
+		foreach ( $fields as $item ) {
+			$slug  = !empty( $item['slug'] ) ? $item['slug'] : '';
+			$title = !empty( $item['meta']['label'] ) ? $item['meta']['label'] : '';
+			if ( isset( $segment_primary_field_slugs[ $slug ] ) ) {
+				$primary_fields[ $slug ] = $title;
+			}
+		}
+
+		return $primary_fields;
 	}
 }

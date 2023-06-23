@@ -63,11 +63,14 @@ class AutomationController extends AdminBaseController {
 	public function create_or_update( WP_REST_Request $request ) {
 		$params           = MrmCommon::get_api_params_values( $request );
 		$get_at_most_date = isset( $params['atMostDate'] ) ? $params['atMostDate'] : '';
+		$stat             = !empty( $params['showAnalyticsStat'] ) ? $params['showAnalyticsStat'] : false;
 		unset( $params['atMostDate'] );
+		unset( $params['showAnalyticsStat'] );
 		try {
 			$automation_id = AutomationModel::get_instance()->create_or_update( $params );
 			if ( $automation_id ) {
 				HelperFunctions::update_automation_meta( $automation_id, 'source', 'mint' );
+				HelperFunctions::update_automation_meta( $automation_id, 'enable_stats', $stat );
 
 				HelperFunctions::update_automation_meta( $automation_id, '_at_most_date', maybe_serialize( $get_at_most_date ) );
 
@@ -214,11 +217,15 @@ class AutomationController extends AdminBaseController {
 		if( !empty( $params['id'] ) ){
 			$automations        = AutomationModel::get_single( $params['id'] );
             $automation_meta    = HelperFunctions::get_automation_meta( $params['id'], '_at_most_date' );
+            $get_stat_meta    = HelperFunctions::get_automation_meta( $params['id'], 'enable_stats' );
 			// Prepare human_time_diff for every Automation.
 			if ( isset( $automations['data'] ) ) {
                 if( isset( $automation_meta[0] ) && isset( $automation_meta[0]['meta_key'] ) && '_at_most_date' === $automation_meta[0]['meta_key'] && !empty($automation_meta[0]['meta_value'] )){
                     $value = maybe_unserialize( $automation_meta[0]['meta_value'] );
                     $automations['data'][0]['atMostDate'] = $value;
+                } if( isset( $get_stat_meta[0]['meta_key'] ) && 'enable_stats' === $get_stat_meta[0]['meta_key'] && !empty($get_stat_meta[0]['meta_value'] )){
+                    $value =  $get_stat_meta[0]['meta_value'];
+                    $automations['data'][0]['showAnalyticsStat'] = $value;
                 }
 				$automations['data'] = array_map(
 					function( $automation ) {
@@ -230,9 +237,8 @@ class AutomationController extends AdminBaseController {
 					$automations['data']
 				);
 			}
-
 			if ( isset( $automations ) ) {
-				return $this->get_success_response( __( 'Query Successfull', 'mrm' ), 200, $automations );
+				return $this->get_success_response( __( 'Query Successful', 'mrm' ), 200, $automations );
 			}
 		}
 		return $this->get_error_response( 'Failed to Get Data', 400 );

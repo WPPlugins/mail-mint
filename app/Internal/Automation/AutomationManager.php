@@ -95,7 +95,11 @@ class AutomationManager {
 	 * @since 1.0.0
 	 */
 	public function process_automation_after_double_optin( $data ) {
-		if ( $data && is_array( $data ) ) {
+		if ( $data && is_array( $data ) && isset( $data['automation_id'], $data['step_id'] ) ) {
+			$is_active = HelperFunctions::step_exist_with_active_automation( $data['automation_id'], $data['step_id'] );
+			if ( !$is_active ) {
+				return;
+			}
 			$prev_step = HelperFunctions::get_prev_step( $data['automation_id'], $data['step_id'] );
 
 			if ( $prev_step && isset( $prev_step['key'] ) && ( 'delay' === $prev_step['key'] || 'specificTimeDelay' === $prev_step['key'] ) ) {
@@ -122,7 +126,11 @@ class AutomationManager {
 	 * @param array $data Get All data .
 	 */
 	public function process_automation_data( $data ) {
-		if ( $data && is_array( $data ) ) {
+		if ( $data && is_array( $data ) && isset( $data['automation_id'], $data['step_id'] ) ) {
+			$is_active = HelperFunctions::step_exist_with_active_automation( $data['automation_id'], $data['step_id'] );
+			if ( !$is_active ) {
+				return;
+			}
 			$step_data = array(
 				'step_id'       => $data['step_id'],
 				'automation_id' => $data['automation_id'],
@@ -271,7 +279,11 @@ class AutomationManager {
 	 * @since 1.2.6
 	 */
 	public function process_automation_after_email_click( $data ) {
-		if ( $data && is_array( $data ) ) {
+		if ( $data && is_array( $data ) && isset( $data['automation_id'], $data['step_id'] ) ) {
+			$is_active = HelperFunctions::step_exist_with_active_automation( $data['automation_id'], $data['step_id'] );
+			if ( !$is_active ) {
+				return;
+			}
 			$step_data = array(
 				'step_id'       => $data['step_id'],
 				'automation_id' => $data['automation_id'],

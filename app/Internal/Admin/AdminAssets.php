@@ -3,7 +3,7 @@
  * Mail Mint
  *
  * @author [MRM Team]
- * @email [support@rextheme.com]
+ * @email [support@getwpfunnels.com]
  * @create date 2022-08-09 11:03:17
  * @modify date 2022-08-09 11:03:17
  * @package /app/Internal/Admin
@@ -235,7 +235,6 @@ class AdminAssets {
 			        'business_social_settings'       => get_option( '_mrm_business_social_info_setting', array( 'socialMedia' => array() ) ),
 			        'date_format'                    => get_option( 'date_format', 'F j, Y' ),
 			        'local_time'                     => date_i18n( 'Y-m-d H:i:s' ),
-			        'mint_mail_home_url'             => home_url(),
 			        'site_url'                       => site_url(),
 			        'currency_format'                => $wc_active ? html_entity_decode( get_woocommerce_currency_symbol() ) : '',
 			        'is_mailmint_pro_active'         => MrmCommon::is_mailmint_pro_active(),
@@ -246,6 +245,9 @@ class AdminAssets {
                     'open_ai_key'                    => get_option( '_mint_open_ai_key','' ),
                     'is_jetform_active'              => HelperFunctions::is_jetform_active(),
                     'recaptcha_settings'             => get_option( '_mint_recaptcha_settings', $recaptcha_default ),
+                    'smtp_warring'                   => MrmCommon::find_active_smtp_plugin(),
+                    'exist_contact_field'            => Constants::get_exsiting_fields_array(),
+                    'contact_general_fields'         => MrmCommon::get_contact_general_fields()
 		        )
 	        );
         }
@@ -296,7 +298,9 @@ class AdminAssets {
                     'is_jetform_active'              => HelperFunctions::is_jetform_active(),
                     'get_jetform_forms'              => HelperFunctions::get_jetform_forms(),
                     'is_fluentform_active'           => HelperFunctions::is_fluentform_active(),
-                    'get_fluentform_forms'           => HelperFunctions::get_fluentform_forms()
+                    'get_fluentform_forms'           => HelperFunctions::get_fluentform_forms(),
+                    'smtp_warring'                   => MrmCommon::find_active_smtp_plugin(),
+                    'contact_general_fields'         => MrmCommon::get_contact_general_fields()
 		        )
 	        );
         }

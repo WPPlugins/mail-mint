@@ -3,7 +3,7 @@
  * Mail Mint
  *
  * @author [MRM Team]
- * @email [support@rextheme.com]
+ * @email [support@getwpfunnels.com]
  * @create date 2022-11-26 03:36:00
  * @modify date 2022-11-26 03:36:00
  * @package /app/API/Routes

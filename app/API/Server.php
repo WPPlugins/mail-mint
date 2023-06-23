@@ -103,6 +103,7 @@ class Server {
 			'analytics'       => 'AnalyticsRoute',
 			'wp-apis'         => 'WPRoute',
 			'email-builder'   => 'EmailBuilderRoute',
+			'general-fields'  => 'GeneralFieldRoute',
 		);
 		$frontend_routes = array(
 			'form'       => 'FormRoute',

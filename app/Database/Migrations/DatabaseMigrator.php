@@ -5,7 +5,7 @@
  * @package Mint\MRM\DataBase\Migration
  * @namespace Mint\MRM\DataBase\Migration
  * @author [MRM Team]
- * @email [support@rextheme.com]
+ * @email [support@getwpfunnels.com]
  */
 
 namespace Mint\MRM\DataBase\Migration;

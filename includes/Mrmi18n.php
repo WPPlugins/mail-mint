@@ -21,7 +21,7 @@
  * @since      1.0.0
  * @package    Mrm
  * @subpackage Mrm/includes
- * @author     RexTheme <support@rextheme.com>
+ * @author     RexTheme <support@getwpfunnels.com>
  */
 class Mrmi18n { //phpcs:ignore
 

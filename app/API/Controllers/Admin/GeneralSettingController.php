@@ -86,39 +86,7 @@ class GeneralSettingController extends SettingBaseController {
 		}
 		$settings[ 'footer_watermark' ] = get_option( '_mrm_general_footer_watermark', 'yes' );
 		$settings = is_array( $settings ) && ! empty( $settings ) ? $settings : array();
-		if ( isset( $settings['unsubscriber_settings'] ) ) {
-			if ( isset( $settings['unsubscriber_settings']['page_id'] ) ) {
-				$page_id        = $settings['unsubscriber_settings']['page_id'];
-				$get_page_title = get_the_title( $page_id );
-				$settings['unsubscriber_settings']['page_title'] = $get_page_title;
-			}
-			if ( isset( $settings['unsubscriber_settings']['confirmation_page_id'] ) ) {
-				$confirmation_page_id = $settings['unsubscriber_settings']['confirmation_page_id'];
-				$page_title           = get_the_title( $confirmation_page_id );
-				$settings['unsubscriber_settings']['confirmation_page_title'] = $page_title;
-			}
-			else{
-				$confirmation_page_id                              = MrmCommon::get_mint_page_id( 'unsubscribe_confirmation' );
-				$confirmation_page_title                           = get_the_title( $confirmation_page_id );
-				$settings['unsubscriber_settings']['confirmation_page_title'] = $confirmation_page_title;
-				$settings['unsubscriber_settings']['confirmation_page_id']    = $confirmation_page_id;
-			}
-		}
-		if ( isset( $settings['preference'] ) ) {
-			if ( isset( $settings['preference']['preference_page_id'] ) ) {
-				$preference_page_id                              = $settings['preference']['preference_page_id'];
-				$preferance_page_title                           = get_the_title( $preference_page_id );
-				$settings['preference']['preference_page_title'] = $preferance_page_title;
-			}else{
-				$preference_page_id                              = MrmCommon::get_mint_page_id( 'preference_page' );
-				$preferance_page_title                           = get_the_title( $preference_page_id );
-				$settings['preference']['preference_page_title'] = $preferance_page_title;
-			}
-		}
 		$settings = $this->assign_tag_tag_list_exist( $settings );
-		foreach ( $settings as $key => $value ) {
-			update_option( '_mrm_general_' . $key, $value );
-		}
 		return $this->get_success_response_data( $settings );
 	}
 

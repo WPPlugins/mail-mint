@@ -3,7 +3,7 @@
  * Mail Mint
  *
  * @author [MRM Team]
- * @email [support@rextheme.com]
+ * @email [support@getwpfunnels.com]
  * @create date 2022-08-09 11:03:17
  * @modify date 2022-08-09 11:03:17
  * @package /app/Internal/FomrBuilder
@@ -67,6 +67,7 @@ class FormBuilderHelper {
 
 		$settings = $this->get_block_editor_settings();
 		wp_add_inline_script( $script_handle, 'window.getmrmsetting = ' . wp_json_encode( $settings ) . ';' );
+		wp_add_inline_script( $script_handle, 'window.mint_general_fields = ' . wp_json_encode( MrmCommon::get_contact_general_fields() ) . ';' );
 
 		wp_add_inline_script(
 			'wp-blocks',
@@ -103,6 +104,7 @@ class FormBuilderHelper {
 			'mrmformfield/first-name-block',
 			'mrmformfield/last-name-block',
 			'mrmformfield/mrm-button-block',
+			'mrmformfield/country-block',
 		);
 
 		$allowed_blocks = apply_filters( 'mailmint_add_form_builder_blocks_support', $allowed_blocks_for_editor );

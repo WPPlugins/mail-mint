@@ -5,13 +5,14 @@
  * @package Mint\MRM\Utilites\Helper
  * @namespace Mint\MRM\Utilites\Helper
  * @author [MRM Team]
- * @email [support@rextheme.com]
+ * @email [support@getwpfunnels.com]
  * @create date 2022-08-09 11:03:17
  * @modify date 2022-08-09 11:03:17
  */
 
 namespace Mint\MRM\Utilites\Helper;
 
+use Mint\MRM\Constants;
 use Mint\MRM\DataBase\Tables\ContactMetaSchema;
 use Mint\MRM\DataBase\Tables\ContactSchema;
 
@@ -83,5 +84,15 @@ class Contact {
 			),
 			esc_url( 'https://www.gravatar.com/avatar/' . md5( $email ) )
 		);
+	}
+
+	/**
+	 * Retrieves the primary contact fields from the WordPress options or returns the default fields.
+	 *
+	 * @return array An array of primary contact fields.
+	 * @since 1.5.0
+	 */
+	public static function get_contact_primary_fields() {
+		return get_option( 'mint_contact_primary_fields', Constants::$primary_contact_fields );
 	}
 }

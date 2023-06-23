@@ -3,7 +3,7 @@
  * Mail Mint
  *
  * @author [MRM Team]
- * @email [support@rextheme.com]
+ * @email [support@getwpfunnels.com]
  * @create date 2022-08-09 11:03:17
  * @modify date 2022-08-09 11:03:17
  * @package /app/API/Routes
@@ -229,6 +229,26 @@ class CampaignRoute {
 					'callback'            => array(
 						$this->controller,
 						'rest_campaign_duplicate_callback',
+					),
+					'permission_callback' => array(
+						$this->controller,
+						'rest_permissions_check',
+					),
+				),
+
+			)
+		);
+
+		// Campaign Notice remove endpoint
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/hide-smtp-notice/',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array(
+						$this->controller,
+						'hide_smtp_notice',
 					),
 					'permission_callback' => array(
 						$this->controller,

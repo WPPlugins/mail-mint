@@ -3,7 +3,7 @@
  * Mail Mint
  *
  * @author [MRM Team]
- * @email [support@rextheme.com]
+ * @email [support@getwpfunnels.com]
  * @create date 2022-08-09 11:03:17
  * @modify date 2022-08-09 11:03:17
  * @package /app/Internal/Shortcodes
@@ -62,7 +62,8 @@ class OptinConfirmation {
 	protected function parse_attributes( $attributes ) {
 		$attributes = shortcode_atts(
 			array(
-				'text' => 'Subscription Confirmed. Thank you.',
+				'text'  => __( 'Subscription Confirmed. Thank you.', 'mrm' ),
+				'class' => '',
 			),
 			$attributes
 		);
@@ -90,7 +91,7 @@ class OptinConfirmation {
 	 */
 	public function get_content() {
 		ob_start();?>
-		<div class="optin-confirmation-shortcode">
+		<div class="optin-confirmation-shortcode <?php echo esc_html( $this->attributes['class'] ); ?>">
 			<?php echo esc_html( $this->attributes['text'] ); ?>
 		</div>
 		<?php

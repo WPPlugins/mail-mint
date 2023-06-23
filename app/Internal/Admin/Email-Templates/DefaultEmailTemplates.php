@@ -3,7 +3,7 @@
  * Mail Mint
  *
  * @author [MRM Team]
- * @email [support@rextheme.com]
+ * @email [support@getwpfunnels.com]
  * @create date 2022-08-09 11:03:17
  * @modify date 2022-08-09 11:03:17
  * @package /app/Internal/Admin/EmailTemplates
@@ -197,7 +197,7 @@ class DefaultEmailTemplates {
 															'type' => 'advanced_text',
 															'data' => [
 																'value' => [
-																	'content' => 'Jack Shaw,',
+																	'content' => 'John Doe,',
 																],
 															],
 															'attributes' => [
@@ -217,7 +217,7 @@ class DefaultEmailTemplates {
 															'type' => 'advanced_text',
 															'data' => [
 																'value' => [
-																	'content' => 'Thank you signing up with Voice! Please confirm your email address by clicking the link below',
+																	'content' => 'Thank you for signing up with Voice! Please confirm your email address by clicking the link below',
 																],
 															],
 															'attributes' => [
@@ -397,7 +397,7 @@ class DefaultEmailTemplates {
 						],
 					],
 					'html_content'    => '',
-					'thumbnail_image' => $image_path . '/thumbnails/email-confirmation.png',
+					'thumbnail_image' => $image_path . '/thumbnails/email-confirmation-image.jpeg',
 				),
 				array(
 					'id'              => 2,
@@ -521,7 +521,7 @@ class DefaultEmailTemplates {
 													'type' => 'text',
 													'data' => [
 														'value' => [
-															'content' => 'Not to worry, Let’s you a new password',
+															'content' => "No Worries. Let's reset your password right away!",
 														],
 													],
 													'attributes' => [
@@ -548,7 +548,7 @@ class DefaultEmailTemplates {
 													'type' => 'advanced_button',
 													'data' => [
 														'value' => [
-															'content' => 'Reseat Password',
+															'content' => 'Reset Password',
 														],
 													],
 													'attributes' => [
@@ -1131,7 +1131,7 @@ class DefaultEmailTemplates {
 													'type' => 'text',
 													'data' => [
 														'value' => [
-															'content' => 'Hi there, we noticed that you were browsing our site but that you haven’t checket out yet. Please feel to contact our Customer Service team if you have any questions',
+															'content' => "Hi there, we noticed you were browsing our site but haven't checked out yet.<div><br><div><span style=\"word-spacing: normal;\">Feel free to contact us if you have any questions about our products</span></div></div>",
 														],
 													],
 													'attributes' => [
@@ -1257,7 +1257,7 @@ class DefaultEmailTemplates {
 															'type' => 'advanced_text',
 															'data' => [
 																'value' => [
-																	'content' => 'Multicoloured Shawl',
+																	'content' => 'Multicolored Shawl',
 																],
 															],
 															'attributes' => [
@@ -1618,7 +1618,7 @@ class DefaultEmailTemplates {
 															'type' => 'advanced_text',
 															'data' => [
 																'value' => [
-																	'content' => 'Hi Aaron Mathieu,&nbsp;👋',
+																	'content' => 'Hi Jhon Doe,&nbsp;👋',
 																],
 															],
 															'attributes' => [
@@ -1658,7 +1658,7 @@ class DefaultEmailTemplates {
 															'type' => 'advanced_button',
 															'data' => [
 																'value' => [
-																	'content' => 'View your oder on speed.co',
+																	'content' => 'View your order on speed.co',
 																],
 															],
 															'attributes' => [
@@ -1798,7 +1798,7 @@ class DefaultEmailTemplates {
 						],
 					],
 					'html_content'    => '',
-					'thumbnail_image' => $image_path . '/thumbnails/order-received.png',
+					'thumbnail_image' => $image_path . '/thumbnails/order-received.jpeg',
 				),
 				array(
 					'id'              => 8,
@@ -1987,7 +1987,7 @@ class DefaultEmailTemplates {
 															'type' => 'advanced_text',
 															'data' => [
 																'value' => [
-																	'content' => 'Tips for getting Started',
+																	'content' => 'Tips for Getting Started',
 																],
 															],
 															'attributes' => [
@@ -2089,7 +2089,7 @@ class DefaultEmailTemplates {
 															'type' => 'advanced_text',
 															'data' => [
 																'value' => [
-																	'content' => 'Boom is made for teams.<a href="#" target="_blank" style="text-decoration: underline;"><font color="#0064ff"> Invite people</font></a> for work and communicate with',
+																	'content' => 'Boom is made for teams. <a href="#" target="_blank" style="text-decoration: underline;"><font color="#0064ff">Invite people</font></a> to work and communicate effortlessly.',
 																],
 															],
 															'attributes' => [
@@ -2225,7 +2225,7 @@ class DefaultEmailTemplates {
 															'type' => 'advanced_text',
 															'data' => [
 																'value' => [
-																	'content' => '<a href="#" target="_blank" style="color: inherit; text-decoration: underline;"><font color="#0064ff">Keep work in channels</font>.</a> space for everything related to project or team.',
+																	'content' => '<a href="#" target="_blank" style="color: inherit; text-decoration: underline;"><font color="#0064ff">Keep work in channels</font>.</a> space for everything related to the project or team.',
 																],
 															],
 															'attributes' => [
@@ -2361,7 +2361,7 @@ class DefaultEmailTemplates {
 															'type' => 'advanced_text',
 															'data' => [
 																'value' => [
-																	'content' => 'For the best experience with Boom, <a href="#" target="_blank" style="text-decoration: underline;"><font color="#0064ff">download our apps</font></a> for desktop.',
+																	'content' => 'For the best experience with Boom, <a href="#" target="_blank" style="text-decoration: underline;"><font color="#0064ff">download our apps</font></a> for desktops.',
 																],
 															],
 															'attributes' => [
@@ -2712,7 +2712,7 @@ class DefaultEmailTemplates {
 													'type' => 'advanced_text',
 													'data' => [
 														'value' => [
-															'content' => 'Something awesome in your future Which free prize could come with your first Mail Mint? There’s only one way to find out',
+															'content' => "Exciting giveaway alert!&nbsp;<span style=\"word-spacing: normal;\">Get ready for a chance to\nwin our exclusive skincare products.</span><div><span style=\"word-spacing: normal;\">&nbsp;</span><div><span style=\"word-spacing: normal;\">Stay tuned for our email with all the details.&nbsp;</span></div><div><span style=\"word-spacing: normal;\"><br></span></div><div><span style=\"word-spacing: normal;\">&nbsp;Don't miss out!</span></div></div>",
 														],
 													],
 													'attributes' => [
@@ -3109,7 +3109,7 @@ class DefaultEmailTemplates {
                                                             'type' => 'advanced_text',
                                                             'data' => [
                                                                 'value' => [
-                                                                    'content' => 'It\'s that time of year again - Black Friday! We\'re excited to announce our amazing deals that you won\'t want to miss out on.&nbsp;<div><br><div>&nbsp;Starting this Friday, November 26th, we\'re offering discounts of up to 50% off on select products. From electronics to clothing, there\'s something for everyone on your list. Plus, we\'re offering free shipping on all orders over $50!&nbsp;</div><div><br></div><div>&nbsp;Hurry, these deals won\'t last long. Don\'t wait until it\'s too late to get your holiday shopping done.</div></div>',
+                                                                    'content' => 'It\'s that time of year again - Black Friday! We\'re excited to announce our amazing deals that you won\'t want to miss out on.&nbsp;<div><br><div>Starting this Friday, November 26th, we\'re offering discounts of up to 50% off on select products. From electronics to clothing, there\'s something for everyone on your list. Plus, we\'re offering free shipping on all orders over $50!&nbsp;</div><div><br></div><div>&nbsp;Hurry, these deals won\'t last long. Don\'t wait until it\'s too late to get your holiday shopping done.</div></div>',
                                                                 ],
                                                             ],
                                                             'attributes' => [
@@ -3422,7 +3422,7 @@ class DefaultEmailTemplates {
                                                     'type' => 'text',
                                                     'data' => [
                                                         'value' => [
-                                                            'content' => 'Shop our jeans pant and top for ladies because is a gift they will cheer about the holiday season. Order by 10/16 to get in time for the holidays',
+                                                            'content' => "No Worries! We have got you covered with our ladies' jeans, pants,\nand tops - the perfect gift for the holiday season that they'll surely\nlove!&nbsp;<div><br><div>&nbsp;Order by 10/16 to ensure delivery in time for the holidays.\n\f</div></div>",
                                                         ],
                                                     ],
                                                     'attributes' => [
@@ -3548,7 +3548,7 @@ class DefaultEmailTemplates {
                                                             'type' => 'advanced_button',
                                                             'data' => [
                                                                 'value' => [
-                                                                    'content' => 'GET YOUR GIFT CAR',
+                                                                    'content' => 'GET YOUR GIFT CARD',
                                                                 ],
                                                             ],
                                                             'attributes' => [
@@ -3839,7 +3839,7 @@ class DefaultEmailTemplates {
                     'title'           => 'Post Purchase Follow Up',
                     'json_content'    => [],
                     'html_content'    => '',
-                    'thumbnail_image' => $image_path . '/thumbnails/recent-purchase.jpg',
+                    'thumbnail_image' => $image_path . '/thumbnails/recent-purchase.jpeg',
                 ),
 
                 array(
@@ -4357,7 +4357,7 @@ class DefaultEmailTemplates {
                                                             'type' => 'advanced_text',
                                                             'data' => [
                                                                 'value' => [
-                                                                    'content' => 'Hi Aaron Mathieu,',
+                                                                    'content' => 'Hi Jhon Doe,',
                                                                 ],
                                                             ],
                                                             'attributes' => [
@@ -4739,7 +4739,7 @@ class DefaultEmailTemplates {
                                                             'type' => 'advanced_text',
                                                             'data' => [
                                                                 'value' => [
-                                                                    'content' => 'Here\'s an exclusive limited time deal that you don\'t want to miss!&nbsp;<div>For a limited period only, take advantage of our products at a huge 50% discount!&nbsp;</div><div>Seize the opportunity, this deal won\'t be there forever</div>',
+                                                                    'content' => 'Here\'s an exclusive limited-time deal that you don\'t want to miss!&nbsp;<div>For a limited period only, take advantage of our products at a huge 50% discount!&nbsp;</div><div>Seize the opportunity, this deal won\'t be there forever.</div>',
                                                                 ],
                                                             ],
                                                             'attributes' => [
