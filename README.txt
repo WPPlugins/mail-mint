@@ -5,7 +5,7 @@ Tags: email marketing automation, email marketing, email campaigns, marketing fu
 Requires at least: 5.8
 Tested up to: 6.2
 Requires PHP: 7.4
-Stable tag:  1.4.5
+Stable tag:  1.4.6
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -106,13 +106,6 @@ And you will also get complete layout and style control for the whole email body
 
 Don't want to use a drag-and-drop email builder? No problem! Mail Mint has Text Editor that lets you design emails in the way you like.
 
-= 👉 Dynamic Lead Segmentation (Pro) =
-You will be able to prepare targeted lead segments so that you may run personalized email campaigns and get higher conversions.
-
-When managing contacts, you can create dynamic segments based on any contact data and intuitive conditions such as "Contact name contains", "Country is", etc.
-
-This will help you identify the right lead list to run your next email marketing campaign and drive greater results.
-
 = 👉 Strategic Email Sequences (Pro) =
 Other than regular emails, you may also send or schedule email sequences with controlled delays between each email.
 
@@ -127,21 +120,18 @@ Now it will be easier for you to create targeted email campaigns for relevant cl
 
 Now you can tailor your emails to each subscriber's preferences, ensuring higher engagement rates.
 
-= 👉Ready Automation Recipes =
-
-You can easily use Automation Recipes - ready automation workflows to speed up your marketing effort.
-
-You won’t need to spend extra time planning an entire automation workflow. You can Simply choose a suitable automation recipe and import it with one click.
-
-It will not only save you time but also will help you set up your whole marketing automation flows within just a few minutes.
-
 
 = 👉 Simplified Automation Flows =
-One of the best aspects of Mail Mint is the ability to visually set up automation flows.
+One of the best aspects of Mail Mint is the ability to visually set up automation flows 
 
-You will be able to trigger meaningful automation workflows based on specific actions or events to save time and increase efficiency.
+You can either  
 
-Whether it is to create the onboarding process, run drip campaigns, or organize necessary automation flows to manage leads, the Mail Mint automation helps you set it up without any complications.
+* Use Pre-built Automation Recipes, or 
+* Build Automation Workflow from scratch
+
+If you want to use a pre-built automation workflow, simply choose a suitable automation recipe and import it with just one click. 
+
+Or you can trigger meaningful automation workflows based on specific actions or events to save time and increase efficiency.
 
 Following are the triggers you can use to enter users into the workflow:
 
@@ -175,6 +165,8 @@ Once the automation is triggered, you can create a complete workflow using the f
 * Remove From List(s) (Pro)
 * Send Email Sequence (Pro)
 
+Whether it is to create the *onboarding process*, run *drip campaigns*, or organize necessary automation flows to *manage leads*, Mail Mint automation helps you set it up without any complications.
+
 = 👉 Conditions In Email Automation =
 You can now use conditions in email automation. This means you can set up different conditions based on whether your different user actions.
 
@@ -185,6 +177,13 @@ The two conditions that you can use in Email Automation currently are,
 ✅ Contact First Name
 ✅ Contact Last Name
 ✅ Segmentation by Lists and Tags
+
+= 👉 Dynamic Lead Segmentation (Pro) =
+You will be able to prepare targeted lead segments so that you may run personalized email campaigns and get higher conversions.
+
+When managing contacts, you can create dynamic segments based on any contact data and intuitive conditions such as "Contact name contains", "Country is", etc.
+
+This will help you identify the right lead list to run your next email marketing campaign and drive greater results.
 
 = 👉 Custom Lead Form =
 Mail Mint has its own lead form builder so that you can collect targeted leads from anywhere on your websites.
@@ -540,6 +539,9 @@ Right now, we have integration with Gravity forms, and we are planning to integr
 10. Visual Automation Workflow
 
 == Changelog ==
+
+= 1.4.6 (2023-06-23) =
+* Fix: Fix php error
 
 = 1.4.5 (2023-06-23) =
 * Fix: Design issue in contact fields

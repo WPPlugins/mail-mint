@@ -102,7 +102,7 @@ class ComposerStaticInit4d1bfbaa0bd46b2ca7686f3f3dfcdc91
         'Mint\\MRM\\Admin\\API\\Controllers\\FieldGroupController' => __DIR__ . '/../..' . '/app/API/Controllers/Admin/FieldGroupController.php',
         'Mint\\MRM\\Admin\\API\\Controllers\\FormController' => __DIR__ . '/../..' . '/app/API/Controllers/Admin/FormController.php',
         'Mint\\MRM\\Admin\\API\\Controllers\\GeneralController' => __DIR__ . '/../..' . '/app/API/Controllers/Admin/GeneralController.php',
-        'Mint\\MRM\\Admin\\API\\Controllers\\GeneralFieldController' => __DIR__ . '/../..' . '/app/API/Controllers/Admin/ GeneralFieldController.php',
+        'Mint\\MRM\\Admin\\API\\Controllers\\GeneralFieldController' => __DIR__ . '/../..' . '/app/API/Controllers/Admin/GeneralFieldController.php',
         'Mint\\MRM\\Admin\\API\\Controllers\\GeneralSettingController' => __DIR__ . '/../..' . '/app/API/Controllers/Admin/GeneralSettingController.php',
         'Mint\\MRM\\Admin\\API\\Controllers\\ListController' => __DIR__ . '/../..' . '/app/API/Controllers/Admin/ListController.php',
         'Mint\\MRM\\Admin\\API\\Controllers\\MessageController' => __DIR__ . '/../..' . '/app/API/Controllers/Admin/MessageController.php',

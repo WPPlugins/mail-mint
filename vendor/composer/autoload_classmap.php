@@ -78,7 +78,7 @@ return array(
     'Mint\\MRM\\Admin\\API\\Controllers\\FieldGroupController' => $baseDir . '/app/API/Controllers/Admin/FieldGroupController.php',
     'Mint\\MRM\\Admin\\API\\Controllers\\FormController' => $baseDir . '/app/API/Controllers/Admin/FormController.php',
     'Mint\\MRM\\Admin\\API\\Controllers\\GeneralController' => $baseDir . '/app/API/Controllers/Admin/GeneralController.php',
-    'Mint\\MRM\\Admin\\API\\Controllers\\GeneralFieldController' => $baseDir . '/app/API/Controllers/Admin/ GeneralFieldController.php',
+    'Mint\\MRM\\Admin\\API\\Controllers\\GeneralFieldController' => $baseDir . '/app/API/Controllers/Admin/GeneralFieldController.php',
     'Mint\\MRM\\Admin\\API\\Controllers\\GeneralSettingController' => $baseDir . '/app/API/Controllers/Admin/GeneralSettingController.php',
     'Mint\\MRM\\Admin\\API\\Controllers\\ListController' => $baseDir . '/app/API/Controllers/Admin/ListController.php',
     'Mint\\MRM\\Admin\\API\\Controllers\\MessageController' => $baseDir . '/app/API/Controllers/Admin/MessageController.php',
