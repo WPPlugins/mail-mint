@@ -5,7 +5,7 @@ Tags: email marketing automation, email marketing, email campaigns, marketing fu
 Requires at least: 5.8
 Tested up to: 6.2
 Requires PHP: 7.4
-Stable tag:  1.4.6
+Stable tag:  1.4.7
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -122,14 +122,14 @@ Now you can tailor your emails to each subscriber's preferences, ensuring higher
 
 
 = 👉 Simplified Automation Flows =
-One of the best aspects of Mail Mint is the ability to visually set up automation flows 
+One of the best aspects of Mail Mint is the ability to visually set up automation flows
 
-You can either  
+You can either
 
-* Use Pre-built Automation Recipes, or 
+* Use Pre-built Automation Recipes, or
 * Build Automation Workflow from scratch
 
-If you want to use a pre-built automation workflow, simply choose a suitable automation recipe and import it with just one click. 
+If you want to use a pre-built automation workflow, simply choose a suitable automation recipe and import it with just one click.
 
 Or you can trigger meaningful automation workflows based on specific actions or events to save time and increase efficiency.
 
@@ -539,6 +539,11 @@ Right now, we have integration with Gravity forms, and we are planning to integr
 10. Visual Automation Workflow
 
 == Changelog ==
+
+= 1.4.7 (2023-07-06) =
+* Fix: Email subject and preview text less than 190 contains
+* FIx: Send email setting design issue
+
 
 = 1.4.6 (2023-06-23) =
 * Fix: Fix php error

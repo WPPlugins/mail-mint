@@ -91,15 +91,15 @@ class CampaignController extends AdminBaseController {
 				}
 				if ( ! is_email( $sender_email ) ) {
 					/* translators: %d email index */
-					return $this->get_error_response( sprintf( __( 'Sender Email Address is not valid on email %d', 'mrm' ), ( $index + 1 ) ), 203 );
+					return $this->get_error_response( sprintf( __( 'Sender Email Address is not valid on email %d.', 'mrm' ), ( $index + 1 ) ), 203 );
 				}
 
-				if ( strlen( $email_subject ) > 200 ) {
-					return $this->get_error_response( sprintf( __( 'Email subject character limit exceeded 200 characters on email %d', 'mrm' ), ( $index + 1 ) ), 200 );
+				if ( strlen( $email_subject ) > 190 ) {
+					return $this->get_error_response( sprintf( __( 'Email subject character limit exceeded 190 characters on email %d.', 'mrm' ), ( $index + 1 ) ), 200 );
 				}
 
-				if ( strlen( $email_preview_text ) > 200 ) {
-					return $this->get_error_response( sprintf( __( 'Email preview text character limit exceeded 200 characters on email %d', 'mrm' ), ( $index + 1 ) ), 200 );
+				if ( strlen( $email_preview_text ) > 190 ) {
+					return $this->get_error_response( sprintf( __( 'Email preview text character limit exceeded 190 characters on email %d.', 'mrm' ), ( $index + 1 ) ), 200 );
 				}
 			}
 		}
