@@ -84,7 +84,6 @@
   cursor: pointer;
   text-align: center;
   border-radius: 6px;
-  text-transform: capitalize;
   background-color: #573BFF;
   min-height: 44px;
 }
@@ -119,7 +118,6 @@
   position: relative;
   padding-left: 29px;
   display: inline-block;
-  text-transform: capitalize;
   cursor: pointer;
 }
 .mintmrm .mrm-form-wrapper .mintmrm-checkbox label:before {
@@ -184,7 +182,6 @@
   position: relative;
   padding-left: 29px;
   display: inline-block;
-  text-transform: capitalize;
   cursor: pointer;
 }
 .mintmrm .mrm-form-wrapper .mintmrm-radiobtn label::before {

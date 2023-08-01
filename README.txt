@@ -1,11 +1,11 @@
 === Effortless Email Marketing Automation for Your Funnels - Mail Mint ===
 Contributors: coderexltd, getwpfunnels, coderexco
 Donate link: https://getwpfunnels.com/
-Tags: email marketing automation, email marketing, email campaigns, marketing funnels, marketing automation, lead form, WordPress email marketing, chatgpt integration, woocommerce automation
+Tags: email, email automation, newsletter, email marketing automation, marketing automation, email campaigns, marketing funnels, lead form, Wordpress email marketing, woocommerce automation
 Requires at least: 5.8
 Tested up to: 6.2
 Requires PHP: 7.4
-Stable tag:  1.4.7
+Stable tag:  1.4.8
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -122,9 +122,9 @@ Now you can tailor your emails to each subscriber's preferences, ensuring higher
 
 
 = 👉 Simplified Automation Flows =
-One of the best aspects of Mail Mint is the ability to visually set up automation flows
+One of the best aspects of Mail Mint is the ability to visually set up automation flows.
 
-You can either
+You can either,
 
 * Use Pre-built Automation Recipes, or
 * Build Automation Workflow from scratch
@@ -132,6 +132,8 @@ You can either
 If you want to use a pre-built automation workflow, simply choose a suitable automation recipe and import it with just one click.
 
 Or you can trigger meaningful automation workflows based on specific actions or events to save time and increase efficiency.
+
+[youtube https://youtu.be/3uCibk4eg_k]
 
 Following are the triggers you can use to enter users into the workflow:
 
@@ -167,7 +169,7 @@ Once the automation is triggered, you can create a complete workflow using the f
 
 Whether it is to create the *onboarding process*, run *drip campaigns*, or organize necessary automation flows to *manage leads*, Mail Mint automation helps you set it up without any complications.
 
-= 👉 Conditions In Email Automation =
+= 👉 Conditions In Email Automation (Pro)=
 You can now use conditions in email automation. This means you can set up different conditions based on whether your different user actions.
 
 The two conditions that you can use in Email Automation currently are,
@@ -199,7 +201,7 @@ For every activity you have within Mail Mint, you will get real-time analytics s
 
 You will get an overview of leads growth rate, email campaign success, automation activity, and form entries. Plus, you will get more specific details (Pro) such as click rate, device usage, activity distribution based on time, etc.
 
-= 👉 Advanced Integrations =
+= 👉 Advanced Integrations (Pro) =
 Mail Mint has direct integration with **WordPress**, **WooCommerce**, and **Easy Digital Downloads** so that you can import users & customers into contacts in just a few clicks and set up automation flows to carry out all the default or custom email campaigns that you want to run for your online business.
 
 It also has integration with
@@ -525,6 +527,10 @@ Yes, you may use any customer's data in your email body (such as name, company n
 = 15. Do you have integration with any form builder? =
 Right now, we have integration with Gravity forms, and we are planning to integrate with more very soon.
 
+
+= 16. How can I report security bugs? =
+You can report security bugs through the Patchstack Vulnerability Disclosure Program. The Patchstack team help validate, triage and handle any security vulnerabilities. [Report a security vulnerability.](https://patchstack.com/database/vdp/mail-mint)
+
 == Screenshots ==
 
 1. Mail Mint Dashboard for Email Marketing Automation
@@ -540,9 +546,14 @@ Right now, we have integration with Gravity forms, and we are planning to integr
 
 == Changelog ==
 
+= 1.4.8 (2023-07-11) =
+* Fix: Additional CSS class name support in the Form Builder
+* Fix: Letter case convert issue in the Lead Form Checkbox Field
+* Fix: Added red asterisk when the "Mark as Required" option in Forms is selected
+
 = 1.4.7 (2023-07-06) =
 * Fix: Email subject and preview text less than 190 contains
-* FIx: Send email setting design issue
+* Fix: Send email setting design issue
 
 
 = 1.4.6 (2023-06-23) =
