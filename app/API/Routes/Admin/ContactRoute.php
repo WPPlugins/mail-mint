@@ -261,54 +261,6 @@ class ContactRoute {
 		);
 
 		/**
-		 * Contact import mailchimp send attrs endpoint
-		 *
-		 * @return void
-		 * @since 1.0.0
-		*/
-		register_rest_route(
-			$this->namespace,
-			'/' . $this->rest_base . '/import/mailchimp/attrs',
-			array(
-				array(
-					'methods'             => \WP_REST_Server::CREATABLE,
-					'callback'            => array(
-						$this->controller,
-						'import_contacts_mailchimp_get_attrs',
-					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
-				),
-			)
-		);
-
-		/**
-		 * Contact import mailchimp get members endpoint
-		 *
-		 * @return void
-		 * @since 1.0.0
-		*/
-		register_rest_route(
-			$this->namespace,
-			'/' . $this->rest_base . '/import/mailchimp/members',
-			array(
-				array(
-					'methods'             => \WP_REST_Server::CREATABLE,
-					'callback'            => array(
-						$this->controller,
-						'get_all_mailchimp_members_of_list',
-					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
-				),
-			)
-		);
-
-		/**
 		 * Get WordPress users roles
 		 *
 		 * @return void
@@ -405,6 +357,30 @@ class ContactRoute {
 		);
 
 		/**
+		 * Customers count endpoint for WooCommerce
+		 *
+		 * @return void
+		 * @since 1.4.9
+		*/
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/import/wc',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::READABLE,
+					'callback'            => array(
+						$this->controller,
+						'get_native_wc_customers',
+					),
+					'permission_callback' => array(
+						$this->controller,
+						'rest_permissions_check',
+					),
+				),
+			)
+		);
+
+		/**
 		 * Contact import endpoint for EDD customers
 		 *
 		 * @return void
@@ -469,55 +445,6 @@ class ContactRoute {
 					'callback'            => array(
 						$this->controller,
 						'import_contacts_raw',
-					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
-				),
-			)
-		);
-
-		/**
-		 * Contact import endpoint
-		 * This endpoint saves the raw data to database with correct mappings
-		 *
-		 * @return void
-		 * @since 1.0.0
-		*/
-		register_rest_route(
-			$this->namespace,
-			'/' . $this->rest_base . '/import/mailchimp',
-			array(
-				array(
-					'methods'             => \WP_REST_Server::CREATABLE,
-					'callback'            => array(
-						$this->controller,
-						'import_contacts_mailchimp',
-					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
-				),
-			)
-		);
-
-		/**
-		 * Contact export  endpoint
-		 *
-		 * @return void
-		 * @since 1.0.0
-		*/
-		register_rest_route(
-			$this->namespace,
-			'/' . $this->rest_base . '/export/',
-			array(
-				array(
-					'methods'             => \WP_REST_Server::CREATABLE,
-					'callback'            => array(
-						$this->controller,
-						'export_contacts',
 					),
 					'permission_callback' => array(
 						$this->controller,
@@ -643,6 +570,25 @@ class ContactRoute {
 						$this->controller,
 						'rest_permissions_check',
 					),
+				),
+			)
+		);
+
+		/**
+		 * Contact import endpoint
+		 * This endpoint saves the raw data to database with correct mappings
+		 *
+		 * @return void
+		 * @since 1.0.0
+		*/
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/import/mailchimp',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::CREATABLE,
+					'callback'            => array( $this->controller, 'import_contacts_mailchimp' ),
+					'permission_callback' => array( $this->controller, 'rest_permissions_check' ),
 				),
 			)
 		);

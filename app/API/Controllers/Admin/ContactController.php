@@ -640,105 +640,6 @@ class ContactController extends AdminBaseController {
 	}
 
 	/**
-	 * Get all members of a list from Mailchimp
-	 * 
-	 * @param WP_REST_Request $request Request object used to generate the response.
-	 * @return array
-	 * 
-	 * @since 1.0.0
-	 */
-	public function get_all_mailchimp_members_of_list ( WP_REST_Request $request ){
-		// Get parameters.
-        $params    = MrmCommon::get_api_params_values( $request );
-
-        $list_id = isset( $params['list_id'] ) ? $params[ 'list_id' ] : '';
-        $key     = isset( $params['key'] ) ? $params['key'] : '';
-
-        $response = Import::get_mailchimp_response( $key, "lists/{$list_id}/members" );
-        $all_contacts = $response->members;
-        $batch_size   = 100;
-
-        // Define a recursive function to fetch the members in batches.
-        $fetch_members = function ( $offset ) use ( &$fetch_members, $key, $list_id, $batch_size, &$all_contacts ) {
-            $response = Import::get_mailchimp_response( $key, "lists/{$list_id}/members", $offset );
-
-            // Add the members to the array.
-            array_push( $all_contacts, ...$response->members );
-
-            // If there are more members to fetch, call the function again with an updated offset.
-            if ( $response->total_items > ( $offset + $batch_size ) ) {
-                $fetch_members( $offset + $batch_size );
-            }
-        };
-
-        // Call the recursive function with an initial offset of 0.
-        $total_contacts = count($all_contacts);
-
-        $headers      = [];
-        $response     = Import::get_mailchimp_response( $key, "lists/{$list_id}/merge-fields" );
-        $merge_fields = $response->merge_fields;
-
-        array_walk($merge_fields, function($merge_field) use (&$headers) {
-            $headers[] = $merge_field->tag;
-        });
-
-        return array (
-            'all_data'    => $all_contacts,
-            'total'       => count($all_contacts),
-            'total_batch' => ceil( $total_contacts / $batch_size ),
-            'per_batch'   => $batch_size,
-            'headers'     => array_merge( array( 
-                                'email_address',
-                                'addr1',
-                                'addr2',
-                                'city',
-                                'state', 
-                                'zip',
-                                'country') ,
-                                $headers
-                            )
-        );
-	}
-
-	/**
-	 * Parse api key from user and send the lists, headers, fields to the user
-	 *
-	 * @param WP_REST_Request $request Request object used to generate the response.
-	 * @throws Exception    $e Throws an exception if the action could not be saved.
-	 * @return WP_REST_Response
-	 * @since 1.0.0
-	 */
-	public function import_contacts_mailchimp_get_attrs( WP_REST_Request $request ) {
-		// Get parameters.
-        $key = isset( MrmCommon::get_api_params_values( $request )['key'] ) ? MrmCommon::get_api_params_values( $request )['key'] : '';
-
-        $response = Import::get_mailchimp_response( $key, 'lists' );
-        
-        if( property_exists($response, 'status') && 401 == $response->status ){
-            return $this->get_success_response( __( $response->detail , 'mrm' ), 401 );
-        }
-        $lists = isset ( $response ) ? $response->lists : '';
-
-        $lists_arr = [];
-        array_walk($lists, function($list) use (&$lists_arr) {
-            $lists_arr[] = ['name' => $list->name, 'id' => $list->id];
-        });
-
-        $contacts_attrs = Import::get_contact_general_fields();
-        $contacts_attrs = apply_filters( 'mint_contacts_attrs', $contacts_attrs );
-        
-        return $this->get_success_response(
-            __( 'List retrieved successfully', 'mrm' ),
-            200,
-            array(
-                'mailchimp_lists' => $lists_arr,
-                'headers'         => array(),
-                'fields'          => $contacts_attrs,
-            )
-        );
-	}
-
-	/**
 	 * Prepare contact object from the uploaded CSV
 	 * Inseret contcts data into database
 	 *
@@ -761,7 +662,7 @@ class ContactController extends AdminBaseController {
 
 		try {
 			if ( isset( $params ) && empty( $params['map'] ) ) {
-				throw new Exception( __( 'Map attribute is required.', 'mrm' ) );
+                return $this->get_success_response( __( 'Please map at least one field for importing.', 'mrm' ), 400 );
 			}
 
 			$mappings = isset( $params['map'] ) ? $params['map'] : array();
@@ -1004,123 +905,6 @@ class ContactController extends AdminBaseController {
     }
 
     /**
-     * Prepare contact object from the uploaded CSV
-     * Inseret contcts data into database
-     *
-     * @param WP_REST_Request $request Request object used to generate the response.
-     * @throws Exception    $e Throws an exception if the action could not be saved.
-     * @return WP_REST_Response
-     * @since 1.0.0
-     */
-    public function import_contacts_mailchimp( WP_REST_Request $request ) {
-		$imported    = 0;
-        $skipped     = 0;
-        $exists      = 0;
-        $total_count = 0;
-
-        // Get values from API.
-        $params = MrmCommon::get_api_params_values( $request );
-
-		if ( isset( $params['automation_control'] ) &&  $params['automation_control'] ){
-            add_filter( 'mint_automation_trigger_control_on_import', '__return_true');
-        }
-
-        try {
-            if ( isset( $params['map'] ) && empty( $params['map'] ) ) {
-                throw new Exception( __( 'Please map at least one field for importing', 'mrm' ) );
-            }
-
-			$mappings = isset( $params['map'] ) ? $params['map'] : array();
-            $headers = isset ( $params['headers'] ) ? $params['headers'] : [];
-            $data    = isset ( $params['data'] ) ? $params['data'] : [];
-
-			foreach ($data as $row){
-				$status       = isset( $params['status'] ) ? $params['status'] : '';
-                $created_by   = isset( $params['created_by'] ) ? $params['created_by'] : '';
-
-				$contact_args = array(
-                    'status'      => $status,
-                    'source'      => 'Mailchimp',
-                    'meta_fields' => array(),
-                    'created_by'  => $created_by,
-                );
-
-				foreach ( $mappings as $map ){
-					$target = isset( $map['target'] ) ? $map['target'] : '';
-                	$source = isset( $map['source'] ) ? $map['source'] : '';
-
-					if ( in_array( $target, array( 'email' ), true ) ) {
-                        $contact_args[ $target ] = $row[ $source ];
-                    } else if ( in_array( $target, array( 'first_name', 'last_name' ), true ) )  {
-                        $contact_args[ $target ] = $row[ 'merge_fields' ][ $source ];
-                    } else if ( in_array( $source, array( 'addr1', 'addr2', 'city', 'state', 'zip', 'country' ), true ) )  {
-						$contact_args[ 'meta_fields' ][ $target ] = isset( $row[ 'merge_fields' ][ 'ADDRESS' ][ $source ] ) ? $row[ 'merge_fields' ][ 'ADDRESS' ][ $source ] : '';
-					} else {
-						$contact_args[ 'meta_fields' ][ $target ] = $row[ 'merge_fields' ][ $source ];
-					}
-				}
-
-                if ( ! array_key_exists( 'email', $contact_args ) ) {
-                    return $this->get_error_response( __( 'The email field is required.', 'mrm' ), 400 );
-                }
-                $contact_email = trim( $contact_args['email'] );
-                if ( $contact_email && is_email( $contact_email ) ) {
-                    $is_exists = ContactModel::is_contact_exist( $contact_email );
-                    if ( ! $is_exists ) {
-                        $contact_args = $this->get_contact_status( $contact_args );
-                        $contact      = new ContactData( $contact_email, $contact_args );
-                        $contact_id   = ContactModel::insert( $contact );
-
-                        if ( isset( $contact_args['status'] ) && 'pending' === $contact_args['status'] ) {
-                            MessageController::get_instance()->send_double_opt_in( $contact_id );
-                        }
-                        if ( isset( $params['tags'] ) ) {
-                            ContactGroupModel::set_tags_to_contact( $params['tags'], $contact_id );
-                        }
-
-                        if ( isset( $params['lists'] ) ) {
-                            ContactGroupModel::set_lists_to_contact( $params['lists'], $contact_id );
-                        }
-                        $imported++;
-                    } else {
-                        $contact_args   = $this->get_contact_status( $contact_args );
-                        $contact_id     = ContactModel::get_id_by_email( $contact_email );
-                        $contact_update = ContactModel::update( $contact_args, $contact_id );
-
-                        if ( isset( $contact_args['status'] ) && 'pending' === $contact_args['status'] && isset( $params['optin_confirmation'] ) && $params['optin_confirmation'] ) {
-                            MessageController::get_instance()->send_double_opt_in( $contact_id );
-                        }
-
-                        if ( isset( $params['tags'] ) ) {
-                            ContactGroupModel::set_tags_to_contact( $params['tags'], $contact_id );
-                        }
-
-                        if ( isset( $params['lists'] ) ) {
-                            ContactGroupModel::set_lists_to_contact( $params['lists'], $contact_id );
-                        }
-                        $exists++;
-                    }
-                } else {
-                    $skipped++;
-                }
-                $total_count++;
-            }
-
-            $result = array(
-                'total'             => $total_count,
-                'skipped'           => $skipped,
-                'existing_contacts' => $exists,
-                'imported'          => $imported,
-            );
-
-            return $this->get_success_response( __( 'Import contact from mailchimp has been successful', 'mrm' ), 200, $result );
-        } catch ( Exception $e ) {
-            return $this->get_error_response( __( 'Import contact from mailchimp has not been successful', 'mrm' ), 400 );
-        }
-    }
-
-
-    /**
      * Get all roles from the WordPress core
      *
      * @return WP_REST_Response
@@ -1148,7 +932,7 @@ class ContactController extends AdminBaseController {
         $params = MrmCommon::get_api_params_values( $request );
 
         if ( empty( $params['roles'] ) ) {
-            return $this->get_success_response( __( 'Roles attribute is required.', 'mrm' ), 200 );
+            return $this->get_success_response( __( 'Roles attribute is required.', 'mrm' ), 201 );
         }
 
         $wp_users = Import::get_wp_users( $params['roles'], 5 );
@@ -1314,7 +1098,6 @@ class ContactController extends AdminBaseController {
             }
             ++$total_count;
         }
-        
         // Prepare data for success response.
         $result = array(
             'imported'          => $imported,
@@ -1322,7 +1105,6 @@ class ContactController extends AdminBaseController {
             'skipped'           => $skipped,
             'existing_contacts' => $exists,
             'offset'            => $params['offset'] + (int) $per_batch,
-            'should_process'    => count($wp_users) ? 1 : 0
         );
 
         return $this->get_success_response( __( 'Import contact has been successful', 'mrm' ), 200, $result );
@@ -1346,18 +1128,27 @@ class ContactController extends AdminBaseController {
         // Get values from API.
         $params = MrmCommon::get_api_params_values( $request );
 
+        /**
+         * Get the import batch limit per operation.
+         *
+         * @param int $per_batch The default import batch limit per operation.
+         * @return int The modified import batch limit per operation.
+         * 
+         * @since 1.5.0
+         */
+        $per_batch = apply_filters( 'mint_import_batch_limit', 500 );
+
         if ( isset( $params['automation_control'] ) &&  $params['automation_control'] ){
             add_filter( 'mint_automation_trigger_control_on_import', '__return_true');
         }
 
         try {
             if ( isset( $params['map'] ) && empty( $params['map'] ) ) {
-                throw new Exception( __( 'Please map at least one field to desired field.', 'mrm' ) );
+                return $this->get_success_response( __( 'Please map at least one field for importing.', 'mrm' ), 400 );
             }
             $mappings = isset( $params['map'] ) ? $params['map'] : array();
 
             $wc_customers = Import::get_wc_customers($params['offset']);
-
             foreach ( $wc_customers as $wc_customer ) {
                 if ( isset( $wc_customer ) ) {
                     $contact_email = $wc_customer['Email'];
@@ -1435,7 +1226,6 @@ class ContactController extends AdminBaseController {
                 }
                 $total_count ++;
             }
-            
             /**
              * Prepare data for success response.
              */
@@ -1444,13 +1234,184 @@ class ContactController extends AdminBaseController {
                 'total'             => count( $wc_customers ),
                 'skipped'           => $skipped,
                 'existing_contacts' => $exists_count,
-                'offset'            => $params['offset'] + 100,
-                'should_process'  => count($wc_customers) ? 1 : 0
+                'offset'            => $params['offset'] + (int) $per_batch,
             );
 
             return $this->get_success_response( __( 'Import has been successful', 'mrm' ), 200, $result );
         } catch ( Exception $e ) {
             return $this->get_success_response( __( 'Import has not been successful', 'mrm' ), 400 );
+        }
+    }
+
+    /**
+     * Summary: Retrieves native WooCommerce customers.
+     * Description: Retrieves the native WooCommerce customers by retrieving the total number of orders.
+     *
+     * @access public
+     * 
+     * @return WP_REST_Response Returns a REST response containing the total batch count of orders.
+     * @since 1.4.9
+     */
+    public function get_native_wc_customers() {
+        $total_orders = wc_get_orders(
+            array(
+				'return'       => 'ids',
+				'type'         => 'shop_order',
+                'limit'        => -1,
+				'parent'       => 0,
+				'date_created' => '<' . time(),
+			)
+        );
+        /**
+         * Get the import batch limit per operation.
+         *
+         * @param int $per_batch The default import batch limit per operation.
+         * @return int The modified import batch limit per operation.
+         * 
+         * @since 1.4.9
+         */
+        $per_batch = apply_filters( 'mint_import_batch_limit', 500 );
+
+        return $this->get_success_response( __( 'Total orders has been retrieved successfully.', 'mrm' ), 200, array(
+            'total_batch' => ceil( count( $total_orders ) / (int) $per_batch ),
+        ) );
+    }
+
+    /**
+     * Prepare contact object from the uploaded CSV
+     * Inseret contcts data into database
+     *
+     * @param WP_REST_Request $request Request object used to generate the response.
+     * @throws Exception    $e Throws an exception if the action could not be saved.
+     * @return WP_REST_Response
+     * @since 1.0.0
+     */
+    public function import_contacts_mailchimp( WP_REST_Request $request ) {
+        $imported    = 0;
+        $skipped     = 0;
+        $exists      = 0;
+        $total_count = 0;
+
+        // Get values from API.
+        $params = MrmCommon::get_api_params_values( $request );
+
+		if ( isset( $params['automation_control'] ) &&  $params['automation_control'] ){
+            add_filter( 'mint_automation_trigger_control_on_import', '__return_true');
+        }
+
+        try {
+            if ( isset( $params['map'] ) && empty( $params['map'] ) ) {
+                return $this->get_success_response( __( 'Please map at least one field for importing.', 'mrm' ), 400 );
+            }
+
+            $list_id = isset( $params['list_id'] ) ? $params[ 'list_id' ] : '';
+            // Check if list ID is empty.
+            if( empty( $list_id ) ){
+                return $this->get_success_response( __( 'Your API key may be invalid, or you\'ve attempted to access the wrong datacenter.', 'mrm' ), 400 );
+            }
+
+            $key = isset( $params['key'] ) ? $params['key'] : '';
+            // Check if list ID is empty.
+            if( empty( $key ) ){
+                return $this->get_success_response( __( 'Your API key may be invalid, or you\'ve attempted to access the wrong datacenter.', 'mrm' ), 400 );
+            }
+
+            $response = Import::get_mailchimp_response( $key, "lists/{$list_id}/members", $params['offset'] );
+            $members  = isset( $response['members'] ) ? $response['members'] : array();
+
+            if( empty($members) ){
+                $result = array(
+                    'total'             => 0,
+                    'skipped'           => 0,
+                    'existing_contacts' => 0,
+                    'imported'          => 0,
+                );
+    
+                return $this->get_success_response( __( 'Import contact from mailchimp has been successful', 'mrm' ), 200, $result );
+            }
+
+			foreach ($members as $row){
+				$status       = isset( $params['status'] ) ? $params['status'] : '';
+                $created_by   = isset( $params['created_by'] ) ? $params['created_by'] : '';
+
+				$contact_args = array(
+                    'status'      => $status,
+                    'source'      => 'Mailchimp',
+                    'meta_fields' => array(),
+                    'created_by'  => $created_by,
+                );
+
+				foreach ( $params['map'] as $map ){
+					$target = isset( $map['target'] ) ? $map['target'] : '';
+                	$source = isset( $map['source'] ) ? $map['source'] : '';
+
+					if ( in_array( $target, array( 'email' ), true ) ) {
+                        $contact_args[ $target ] = $row[ $source ];
+                    } else if ( in_array( $target, array( 'first_name', 'last_name' ), true ) )  {
+                        $contact_args[ $target ] = $row[ 'merge_fields' ][ $source ];
+                    } else if ( in_array( $source, array( 'addr1', 'addr2', 'city', 'state', 'zip', 'country' ), true ) )  {
+						$contact_args[ 'meta_fields' ][ $target ] = isset( $row[ 'merge_fields' ][ 'ADDRESS' ][ $source ] ) ? $row[ 'merge_fields' ][ 'ADDRESS' ][ $source ] : '';
+					} else {
+						$contact_args[ 'meta_fields' ][ $target ] = $row[ 'merge_fields' ][ $source ];
+					}
+				}
+
+                if ( ! array_key_exists( 'email', $contact_args ) ) {
+                    return $this->get_success_response( __( 'The email field is required.', 'mrm' ), 400 );
+                }
+                $contact_email = trim( $contact_args['email'] );
+                if ( $contact_email && is_email( $contact_email ) ) {
+                    $is_exists = ContactModel::is_contact_exist( $contact_email );
+                    if ( ! $is_exists ) {
+                        $contact_args = $this->get_contact_status( $contact_args );
+                        $contact      = new ContactData( $contact_email, $contact_args );
+                        $contact_id   = ContactModel::insert( $contact );
+
+                        if ( isset( $contact_args['status'] ) && 'pending' === $contact_args['status'] ) {
+                            MessageController::get_instance()->send_double_opt_in( $contact_id );
+                        }
+                        if ( isset( $params['tags'] ) ) {
+                            ContactGroupModel::set_tags_to_contact( $params['tags'], $contact_id );
+                        }
+
+                        if ( isset( $params['lists'] ) ) {
+                            ContactGroupModel::set_lists_to_contact( $params['lists'], $contact_id );
+                        }
+                        $imported++;
+                    } else {
+                        $contact_args   = $this->get_contact_status( $contact_args );
+                        $contact_id     = ContactModel::get_id_by_email( $contact_email );
+                        $contact_update = ContactModel::update( $contact_args, $contact_id );
+
+                        if ( isset( $contact_args['status'] ) && 'pending' === $contact_args['status'] && isset( $params['optin_confirmation'] ) && $params['optin_confirmation'] ) {
+                            MessageController::get_instance()->send_double_opt_in( $contact_id );
+                        }
+
+                        if ( isset( $params['tags'] ) ) {
+                            ContactGroupModel::set_tags_to_contact( $params['tags'], $contact_id );
+                        }
+
+                        if ( isset( $params['lists'] ) ) {
+                            ContactGroupModel::set_lists_to_contact( $params['lists'], $contact_id );
+                        }
+                        $exists++;
+                    }
+                } else {
+                    $skipped++;
+                }
+                $total_count++;
+            }
+
+            $result = array(
+                'total'             => $total_count,
+                'skipped'           => $skipped,
+                'existing_contacts' => $exists,
+                'imported'          => $imported,
+            );
+
+            return $this->get_success_response( __( 'Import contact from mailchimp has been successful', 'mrm' ), 200, $result );
+        } catch ( Exception $e ) {
+            return $this->get_error_response( __( 'Import contact from mailchimp has not been successful', 'mrm' ), 400 );
         }
     }
 
@@ -1471,13 +1432,23 @@ class ContactController extends AdminBaseController {
         // Get values from API.
         $params = MrmCommon::get_api_params_values( $request );
 
+        /**
+         * Get the import batch limit per operation.
+         *
+         * @param int $per_batch The default import batch limit per operation.
+         * @return int The modified import batch limit per operation.
+         * 
+         * @since 1.4.9
+         */
+        $per_batch = apply_filters( 'mint_import_batch_limit', 500 );
+
         if ( isset( $params['automation_control'] ) &&  $params['automation_control'] ){
             add_filter( 'mint_automation_trigger_control_on_import', '__return_true');
         }
 
         try {
             if ( isset( $params['map'] ) && empty( $params['map'] ) ) {
-                throw new Exception( __( 'Please map at least one field to desired field.', 'mrm' ) );
+                return $this->get_success_response( __( 'Please map at least one field for importing.', 'mrm' ), 400 );
             }
             $mappings = isset( $params['map'] ) ? $params['map'] : array();
 
@@ -1568,6 +1539,7 @@ class ContactController extends AdminBaseController {
                 'total'             => $total_count,
                 'skipped'           => $skipped,
                 'existing_contacts' => $exists_count,
+                'offset'            => $params['offset'] + (int) $per_batch,
             );
 
             return $this->get_success_response( __( 'Import has been successful', 'mrm' ), 200, $result );
@@ -1783,7 +1755,11 @@ class ContactController extends AdminBaseController {
             array(
                 'id' => 'addresses',
                 'value' => 'Address',
-            )
+            ),
+            array(
+                'id' => 'sources',
+                'value' => 'Source',
+            ),
         );
     }
 

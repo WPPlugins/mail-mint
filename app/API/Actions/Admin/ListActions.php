@@ -88,7 +88,7 @@ class ListActions implements Action {
 	public function get_all( $params ) {
 
 		$page     = isset( $params['page'] ) ? absint( $params['page'] ) : 1;
-		$per_page = isset( $params['per-page'] ) ? absint( $params['per-page'] ) : 25;
+		$per_page = isset( $params['per-page'] ) ? absint( $params['per-page'] ) : 0;
 		$offset   = ( $page - 1 ) * $per_page;
 
 		$order_by   = isset( $params['order-by'] ) ? strtolower( $params['order-by'] ) : 'id';

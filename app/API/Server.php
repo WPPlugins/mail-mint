@@ -104,6 +104,7 @@ class Server {
 			'wp-apis'         => 'WPRoute',
 			'email-builder'   => 'EmailBuilderRoute',
 			'general-fields'  => 'GeneralFieldRoute',
+			'contact-import'  => 'ContactImportRoute',
 		);
 		$frontend_routes = array(
 			'form'       => 'FormRoute',

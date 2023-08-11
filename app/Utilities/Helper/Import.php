@@ -275,7 +275,7 @@ class Import {
 		$all_order_ids = wc_get_orders(
 			array(
 				'return'       => 'ids',
-				'limit'        => 100,
+				'limit'        => 500,
 				'offset'       => $offset,
 				'type'         => 'shop_order',
 				'parent'       => 0,
@@ -440,33 +440,39 @@ class Import {
 	}
 
 	/**
-	 * Preapre the response based on the Mailchimp API endpoint
+	 * Summary: Retrieves MailChimp response.
+	 * Description: Retrieves the MailChimp response based on the provided API key, endpoint, and offset.
 	 *
-	 * @param string $api_key Mailchimp API key.
-	 * @param string $endpoint Mailchimp API endpoint.
-	 * @param int    $offset Mailchimp API endpoint offset size.
+	 * @access public
 	 *
-	 * @return object
+	 * @param string $api_key The MailChimp API key.
+	 * @param string $endpoint The MailChimp API endpoint.
+	 * @param int    $offset Optional. The offset value for pagination. Default is 0.
+	 *
+	 * @return array Returns the MailChimp response or an error array.
 	 * @since 1.0.9
 	 */
 	public static function get_mailchimp_response( string $api_key, string $endpoint, int $offset = 0 ) {
-		$key   = ( preg_match( '/[a-zA-Z0-9]{32}-[a-zA-Z0-9]{2,4}$/', $api_key ) ) ? $api_key : false;
-		$error = new stdClass();
+		$key = ( preg_match( '/[a-zA-Z0-9]{32}-[a-zA-Z0-9]{2,4}$/', $api_key ) ) ? $api_key : false;
 		if ( empty( $key ) ) {
-			$error->status = 401;
-			$error->detail = 'Your API key may be invalid, or you\'ve attempted to access the wrong datacenter.';
+			$error = array(
+				'status'  => 401,
+				'message' => 'Your API key may be invalid, or you\'ve attempted to access the wrong datacenter.',
+			);
 			return $error;
 		}
 
 		$key_array = explode( '-', $key );
 
-		if ( count( $key_array ) > 1 ) {
-			$key_server = $key_array[1];
-		} else {
-			$error->status = 401;
-			$error->detail = 'Your API key may be invalid, or you\'ve attempted to access the wrong datacenter.';
+		if ( count( $key_array ) <= 1 ) {
+			$error = array(
+				'status'  => 401,
+				'message' => 'Your API key may be invalid, or you\'ve attempted to access the wrong datacenter.',
+			);
 			return $error;
 		}
+
+		$key_server = $key_array[1];
 
 		$url = sprintf( 'https://user:%s@%s.api.mailchimp.com/3.0/', $key, $key_server );
 
@@ -480,7 +486,7 @@ class Import {
 		$args = array(
 			'headers' => array(
 				'Content-Type' => 'application/json',
-				'X-Api-Key'    => 'apikey12345',
+				'X-Api-Key'    => $api_key,
 			),
 		);
 
@@ -488,13 +494,44 @@ class Import {
 			esc_url_raw( $url ),
 			$args
 		);
+
 		if ( ( !is_wp_error( $response ) ) && ( 200 === wp_remote_retrieve_response_code( $response ) ) ) {
-				return json_decode( $response['body'] );
+			return json_decode( wp_remote_retrieve_body( $response ), true );
 		}
 
-		$error->status = 401;
-		$error->detail = 'Your API key may be invalid, or you\'ve attempted to access the wrong datacenter.';
+		$error = array(
+			'status' => 401,
+			'detail' => 'Your API key may be invalid, or you\'ve attempted to access the wrong datacenter.',
+		);
 		return $error;
 	}
 
+	/**
+	 * Summary: Formats MailChimp lists.
+	 *
+	 * Description: Formats the MailChimp lists into a specific format containing name, ID, and member count.
+	 *
+	 * @access public
+	 *
+	 * @param array $lists The MailChimp lists array.
+	 * @return array Returns the formatted MailChimp lists array.
+	 * @since 1.4.9
+	 */
+	public static function get_format_mailchimp_lists( $lists ) {
+		if ( empty( $lists ) || ! is_array( $lists ) ) {
+			return array();
+		}
+
+		$formatted_lists = array();
+
+		foreach ( $lists as $list ) {
+			$formatted_lists[] = array(
+				'name'         => isset( $list['name'] ) ? $list['name'] : '',
+				'id'           => isset( $list['id'] ) ? $list['id'] : '',
+				'member_count' => isset( $list['stats']['member_count'] ) ? $list['stats']['member_count'] : 0,
+			);
+		}
+
+		return $formatted_lists;
+	}
 }

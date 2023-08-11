@@ -1,0 +1,110 @@
+<?php
+/**
+ * Mail Mint
+ *
+ * @author [MRM Team]
+ * @email [support@getwpfunnels.com]
+ * @create date 2022-08-09 11:03:17
+ * @modify date 2022-08-09 11:03:17
+ * @package /app/API/Routes
+ */
+
+namespace Mint\MRM\Admin\API\Routes;
+
+use Mint\MRM\Admin\API\Controllers\ContactImportController;
+use WP_REST_Server;
+
+/**
+ * [Handle contact import related API callbacks]
+ *
+ * @desc Handle contact import related API callbacks
+ * @package /app/API/Routes
+ * @since 1.4.9
+ */
+class ContactImportRoute extends AdminRoute {
+
+	/**
+	 * Route base.
+	 *
+	 * @var string
+	 * @since 1.4.9
+	 */
+	protected $rest_base = 'contacts/import';
+
+	/**
+	 * ContactImportController class object
+	 *
+	 * @var ContactImportController
+	 */
+	protected $controller;
+
+	/**
+	 * Initialize responsible controller for this route
+	 */
+	public function __construct() {
+		$this->controller = new ContactImportController();
+	}
+
+	/**
+	 * Register API endpoints routes for contact import
+	 *
+	 * @return void
+	 * @since 1.4.9
+	 */
+	public function register_routes() {
+		/**
+		 * Contact import mailchimp send attrs endpoint
+		 *
+		 * @return void
+		 * @since 1.4.9
+		*/
+		register_rest_route(
+			$this->namespace,
+			$this->rest_base . '/mailchimp/attrs',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this->controller, 'get_mailchimp_lists_attributes' ),
+					'permission_callback' => array( $this->controller, 'rest_permissions_check' ),
+				),
+			)
+		);
+
+		/**
+		 * Contact import mailchimp get members endpoint
+		 *
+		 * @return void
+		 * @since 1.4.9
+		*/
+		register_rest_route(
+			$this->namespace,
+			$this->rest_base . '/mailchimp/members',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this->controller, 'handle_mailchimp_member_headers' ),
+					'permission_callback' => array( $this->controller, 'rest_permissions_check' ),
+				),
+			)
+		);
+
+		/**
+		 * Customers count endpoint for EDD
+		 *
+		 * @return void
+		 * @since 1.4.9
+		*/
+		register_rest_route(
+			$this->namespace,
+			$this->rest_base . '/total/edd',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this->controller, 'get_edd_contacts_total' ),
+					'permission_callback' => array( $this->controller, 'rest_permissions_check' ),
+				),
+			)
+		);
+	}
+
+}

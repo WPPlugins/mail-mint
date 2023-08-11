@@ -1,11 +1,11 @@
 === Effortless Email Marketing Automation for Your Funnels - Mail Mint ===
 Contributors: coderexltd, getwpfunnels, coderexco
 Donate link: https://getwpfunnels.com/
-Tags: email, email automation, newsletter, email marketing automation, marketing automation, email campaigns, marketing funnels, lead form, Wordpress email marketing, woocommerce automation
+Tags: email, email automation, newsletter, email marketing automation, marketing automation, email campaigns, marketing funnels, lead form, Wordpress email marketing, WooCommerce automation
 Requires at least: 5.8
 Tested up to: 6.2
 Requires PHP: 7.4
-Stable tag:  1.4.8
+Stable tag:  1.4.9
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -56,12 +56,12 @@ You can plan and craft complete funnel journeys, including funnel pages and emai
 
 This means if you have both Mail Mint Pro and WPFunnels Pro, you can create your funnels in one place without losing track of your funnel journey.
 
-And eventually, launch successful funnel campaigns with strategic email campaigns faster and get more results.
+And eventually, launch successful sales or lead funnels with strategic email campaigns faster and get more results.
 
 == Everything You Need To Make Email Marketing Automation Effortless ==
 You will get everything you need to collect leads and convert your prospects without losing focus.
 
-= 👉 Easy Contact Management =
+**👉 Easy Contact Management**
 
 You may add or import unlimited contacts easily and then organize them into lists, tags, or segments (Pro) in just a few clicks.
 
@@ -81,7 +81,8 @@ Or you may choose to add contacts manually.
 And then, you can edit any contact details, assign or change new tags and lists, update subscription status, check contact activity, and many more.
 
 
-= 👉 Advanced Email Builder =
+**👉 Advanced Email Builder**
+
 When running email campaigns, you will be able to experience one of the best email builders you have used till now.
 
 Mail Mint comes with an advanced email builder that lets you design stunning emails using drag and drop blocks and full control over design so that you can stand out.
@@ -106,22 +107,22 @@ And you will also get complete layout and style control for the whole email body
 
 Don't want to use a drag-and-drop email builder? No problem! Mail Mint has Text Editor that lets you design emails in the way you like.
 
-= 👉 Strategic Email Sequences (Pro) =
+**👉 Strategic Email Sequences (Pro)**
+
 Other than regular emails, you may also send or schedule email sequences with controlled delays between each email.
 
-This is especially effective when you want to run lead nurturing campaigns or well-planned promotional campaigns such as lunch campaigns, webinar funnels, lead conversion emails, upsell campaigns, etc.
+This is especially effective when you want to run lead nurturing campaigns or well-planned promotional email marketing campaigns such as lunch campaigns, webinar funnels, lead conversion emails, upsell campaigns, etc.
 
+**⭐  ChatGPT Integration [Pro] ⭐**
 
-= ⭐  ChatGPT Integration [Pro] ⭐ =
+Now it will be easier for you to create targeted email campaigns for relevant clients. Your favorite email marketing tool Mail Mint is now integrated with ChatGPT - OpenAI to save you time and effort.
 
-Now it will be easier for you to create targeted email campaigns for relevant clients. Your favorite email marketing automation tool Mail Mint is now integrated with ChatGPT - OpenAI to save you time and effort.
-
-**ChatGPT - OpenAI Integration** with Mail Mint to help you create targeted and engaging email campaigns effortlessly.
+*ChatGPT - OpenAI Integration* with Mail Mint to help you create targeted and engaging email campaigns effortlessly.
 
 Now you can tailor your emails to each subscriber's preferences, ensuring higher engagement rates.
 
 
-= 👉 Simplified Automation Flows =
+**👉 Simplified Automation Flows**
 One of the best aspects of Mail Mint is the ability to visually set up automation flows.
 
 You can either,
@@ -137,19 +138,19 @@ Or you can trigger meaningful automation workflows based on specific actions or 
 
 Following are the triggers you can use to enter users into the workflow:
 
-**Basic Triggers**
+= Basic Triggers =
 
 * Form Submitted - _Choose a Mail Mint form so that whoever submits that form, they’ll enter the workflow._
 * Added To List (Pro) - _When a contact is newly added to a list, they’ll enter this automation flow._
 * Tag Assigned (Pro)  - _If you assign a new tag to a contact, this automation will be triggered._
 
 
-**WordPress Triggers**
+= WordPress Triggers =
 
 * New User Registration - _When a new user registers to your site, they will enter the workflow._
 - User Login - _A user will enter the workflow when they log in._
 
-**WooCommerce Automation Triggers (Pro)**
+= WooCommerce Automation Triggers (Pro) =
 
 * First Order In Store - _If a customer places his first-ever order, they’ll enter the workflow._
 * New Order Placed - _Any orders placed, the associated customer will enter the automation flow._
@@ -169,7 +170,8 @@ Once the automation is triggered, you can create a complete workflow using the f
 
 Whether it is to create the *onboarding process*, run *drip campaigns*, or organize necessary automation flows to *manage leads*, Mail Mint automation helps you set it up without any complications.
 
-= 👉 Conditions In Email Automation (Pro)=
+**👉 Conditions In Email Automation (Pro)**
+
 You can now use conditions in email automation. This means you can set up different conditions based on whether your different user actions.
 
 The two conditions that you can use in Email Automation currently are,
@@ -180,43 +182,52 @@ The two conditions that you can use in Email Automation currently are,
 ✅ Contact Last Name
 ✅ Segmentation by Lists and Tags
 
-= 👉 Dynamic Lead Segmentation (Pro) =
+**👉 Dynamic Lead Segmentation (Pro)**
+
 You will be able to prepare targeted lead segments so that you may run personalized email campaigns and get higher conversions.
 
 When managing contacts, you can create dynamic segments based on any contact data and intuitive conditions such as "Contact name contains", "Country is", etc.
 
 This will help you identify the right lead list to run your next email marketing campaign and drive greater results.
 
-= 👉 Custom Lead Form =
+**👉 Custom Lead Form**
+
 Mail Mint has its own lead form builder so that you can collect targeted leads from anywhere on your websites.
 
-But it's not just a simple opt-in form. You will be able to create lead forms to embed on a page or use as pop-ups, fly-ins, or top/bottom bars anywhere on your site.
+But it's not just a simple opt-in form. You can embed forms on a page or use as: 
+
+* Pop up forms
+* Fly in forms
+* fixed top/bottom form bars anywhere on your site.
 
 You will have full control over the design, and you will get to control where you want to display your forms.
 
 It's super convenient to collect more leads without relying on multiple tools.
 
-= 👉 Real-time Analytics =
+**👉 Real-time Analytics**
+
 For every activity you have within Mail Mint, you will get real-time analytics so that you can make data-driven decisions and optimize your campaigns.
 
 You will get an overview of leads growth rate, email campaign success, automation activity, and form entries. Plus, you will get more specific details (Pro) such as click rate, device usage, activity distribution based on time, etc.
 
-= 👉 Advanced Integrations (Pro) =
+**👉 Advanced Integrations (Pro)**
+
 Mail Mint has direct integration with **WordPress**, **WooCommerce**, and **Easy Digital Downloads** so that you can import users & customers into contacts in just a few clicks and set up automation flows to carry out all the default or custom email campaigns that you want to run for your online business.
 
 It also has integration with
-1. **Gravity Forms** [Pro]
-2. **Elementor Forms** [Pro]
-3. **JetFormBuilder** [Pro]
-4. **Elementor Forms** [Pro]
-5. **Fluent Forms** [Pro]
+1. *Gravity Forms* [Pro]
+2. *Elementor Forms* [Pro]
+3. *JetFormBuilder* [Pro]
+4. *Elementor Forms* [Pro]
+5. *Fluent Forms* [Pro]
 
 So once your potential leads submit data, the information will be added to Mail Mint for you to be able to trigger automation workflows.
 
 This will make it easy for you to start using Mail Mint without any barriers.
 
 
-= 👉 Power Up Your Online Course Management With Tutor LMS =
+**👉 Power Up Your Online Course Management With Tutor LMS**
+
 Manage your online courses more easily with Tutor LMS and automate the process of following up with your students. Get meaningful automation triggers based on students' actions to save time in course management.
 Here are the automation triggers for Tutor LMS,
 
@@ -374,11 +385,11 @@ Check out the amazing features you get with Mail Mint to boost your lead generat
 = WooCommerce Integration (Pro) =
 
 * Import WooCommerce customers as contacts
-* Trigger automation on users' first order in store
-* Trigger automation on any new order placed
-* Trigger automation on changing order to a target status
-* Trigger automation when an order is failed
-* Option to remove contact upon customer deletion
+* Trigger automation on users' first order in WooCommerce store
+* Trigger automation on any new order placed in WooCommerce store
+* Trigger automation on WooCommerce order status
+* Trigger automation when WooCommerce order is failed
+* Option to remove contact upon deleting a WooCommerce customer
 
 = Gravity Forms Integration (Pro) =
 * Trigger automation after a specific form is submitted
@@ -410,8 +421,8 @@ Check out the amazing features you get with Mail Mint to boost your lead generat
 == Upcoming Features ==
 
 * Abandoned Cart Recovery Automation
-* Export Contacts
 * MailPoet Contact Import
+* RTL Support
 
 == Join Our Facebook Community ==
 
@@ -469,7 +480,7 @@ Mail Mint comes with everything you need to optimize your next marketing funnel 
 - Elementor Forms Integration (Pro)
 - WPFunnels Integration (Pro)
 - TutorLMS Integration
-- Webhook
+- Webhooks
 
 = 3. How is Mail Mint unique? =
 Mail Mint follows the goal of making it easy for funnel creators to use email marketing automation without any complications.
@@ -545,6 +556,14 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 10. Visual Automation Workflow
 
 == Changelog ==
+
+= 1.4.9 (2023-08-02) =
+* Fix: Mail Mint popup issue in responsiveness
+* Fix: Contact import limit issue from MailChimp
+* Fix: The Phone Number field in the Form Builder was not taking data
+* Fix: Custom field mapping in Form
+* Fix: The list was not displaying more than 25
+* New: Contact export [Pro]
 
 = 1.4.8 (2023-07-11) =
 * Fix: Additional CSS class name support in the Form Builder

@@ -124,8 +124,9 @@ class ContactGroupModel {
 			$query .= "{$search_terms} ";
 			$query .= 'group by g.id, g.title, g.data, g.created_at ';
 			$query .= $wpdb->prepare( sprintf( 'order by %s %s ', $order_by, $order_type ) ); //phpcs:ignore
-			$query .= $wpdb->prepare( 'limit %d, %d', $offset, $limit );
-
+			if ( 0 !== $limit ) {
+				$query .= $wpdb->prepare( 'limit %d, %d', $offset, $limit );
+			}
 			$query_results = $wpdb->get_results( $query, ARRAY_A ); //phpcs:ignore
 
 			$query  = 'SELECT COUNT(*) as total FROM ( ';
@@ -139,7 +140,10 @@ class ContactGroupModel {
 
 			$count_result = $wpdb->get_var( $query ); //phpcs:ignore
 			$count        = (int) $count_result;
-			$total_pages  = ceil( $count / $limit );
+			$total_pages  = 0;
+			if ( 0 !== $limit ) {
+				$total_pages = ceil( $count / $limit );
+			}
 
 			return array(
 				'data'        => $query_results,
@@ -556,5 +560,23 @@ class ContactGroupModel {
 		}
 
 		return $contact;
+	}
+
+	/**
+	 * Summary: Retrieves contact groups for contact export.
+	 * Description: Retrieves contact groups of the specified type (segments or any other) for contact export.
+	 *
+	 * @access public
+	 *
+	 * @param string $type The type of contact groups to retrieve. Default is 'segments'.
+	 * @return array Returns an array containing contact groups with 'id' and 'title' fields.
+	 *
+	 * @since 1.5.0
+	 */
+	public static function get_groups_to_contact_export( $type = 'segments' ) {
+		global $wpdb;
+		$group_table = $wpdb->prefix . ContactGroupSchema::$table_name;
+
+		return $wpdb->get_results( $wpdb->prepare( "SELECT id, title FROM {$group_table} WHERE type = %s", array( $type ) ), ARRAY_A ); // phpcs:ignore.
 	}
 }

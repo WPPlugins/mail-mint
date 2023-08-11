@@ -13,14 +13,12 @@
                 right: inherit;
                 left: -12px;
                 background: #fff;
-                // background: #4cd79d;
             }
         }
 
         .mrm-form-overflow {
-            // max-height: 410px;
             overflow: auto;
-            // padding: 15px;
+            max-height: calc(100vh - 20px);
         }
     }
 
