@@ -12,6 +12,7 @@
 namespace Mint\MRM\Internal\Admin\Page;
 
 use Mint\Mrm\Internal\Traits\Singleton;
+use MRM\Common\MrmCommon;
 
 /**
  * [Register plugin menus]
@@ -119,6 +120,21 @@ class HomeScreen {
 				'load_wrapper',
 			)
 		);
+
+		if( MrmCommon::is_wc_active() ){
+			add_submenu_page(
+				self::MENU_SLUG,
+				__( 'Abandoned Cart', 'mrm' ),
+				__( 'Abandoned Cart', 'mrm' ),
+				'manage_options',
+				'mrm-admin#/abandoned-cart/',
+				array(
+					$this,
+					'load_wrapper',
+				)
+			);
+		}
+		
 		add_submenu_page(
 			self::MENU_SLUG,
 			__( 'Settings', 'mrm' ),

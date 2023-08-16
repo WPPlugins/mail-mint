@@ -14,6 +14,7 @@ namespace Mint\MRM\DataBase\Models;
 
 use MailMint\App\Helper;
 use Mint\MRM\DataBase\Tables\CampaignEmailBuilderSchema;
+use Mint\MRM\DataBase\Tables\CustomFieldSchema;
 use Mint\MRM\DataBase\Tables\EmailSchema;
 use Mint\MRM\DataBase\Tables\CampaignSchema;
 use Mint\Mrm\Internal\Traits\Singleton;
@@ -68,6 +69,7 @@ class CampaignModel {
 	public static function insert( $args ) {
 		global $wpdb;
 		$campaign_table = $wpdb->prefix . CampaignSchema::$campaign_table;
+		unset( $args['rest_route'] );
 		unset( $args['recipients'] );
 		unset( $args['emails'] );
 		unset( $args['_locale'] );
@@ -155,6 +157,7 @@ class CampaignModel {
 
 		$args['updated_at'] = current_time( 'mysql' );
 		unset( $args['campaign_id'] );
+		unset( $args['rest_route'] );
 		unset( $args['recipients'] );
 		unset( $args['emails'] );
 		unset( $args['totalRecipients'] );
@@ -950,9 +953,21 @@ class CampaignModel {
 		$address_1   = isset( $contact['meta_fields']['address_line_1'] ) ? $contact['meta_fields']['address_line_1'] : '';
 		$address_2   = isset( $contact['meta_fields']['address_line_2'] ) ? $contact['meta_fields']['address_line_2'] : '';
 		$hash        = isset( $contact['hash'] ) ? $contact['hash'] : '#';
-		$data        = Helper::replace_placeholder_email_subject_preview( $data, $first_name, $last_name, $email, $city, $state, $country, $company, $designation );
-		$data        = Helper::replace_placeholder_email_body( $data, $first_name, $last_name, $email, $address_1, $address_2, $company, $designation );
+		$meta_fields = !empty( $contact['meta_fields'] ) ? $contact['meta_fields'] : array();
+		$data        = Helper::replace_placeholder_email_subject_preview( $data, $first_name, $last_name, $email, $city, $state, $country, $company, $designation, $meta_fields );
+		$data        = Helper::replace_placeholder_email_body( $data, $first_name, $last_name, $email, $address_1, $address_2, $company, $designation, $meta_fields );
 		$data        = Helper::replace_placeholder_business_setting( $data, $hash );
+		/**
+		 * Summary: Applies the 'mint_test_email_preview' filter to the provided data.
+		 *
+		 * Description: The 'mint_test_email_preview' filter allows modifying or manipulating the data before it is used or displayed.
+		 *
+		 * @param string mixed $data The data to be filtered.
+		 *
+		 * @return mixed The filtered data.
+		 * @since 1.5.0
+		 */
+		$data = apply_filters( 'mint_test_email_preview', $data );
 		return $data;
 	}
 
@@ -1109,6 +1124,33 @@ class CampaignModel {
 		MrmCommon::delete_as_actions( $campaign_send_email_group );
 	}
 
+	/**
+	 * Retrieves all custom fields.
+	 *
+	 * This function retrieves all custom fields and returns an array of field slugs.
+	 *
+	 * @access public
+	 *
+	 * @return array Returns an array containing custom field slugs.
+	 * @since 1.5.1
+	 */
+	public static function get_all_customfield() {
+		global $wpdb;
+		$fields_table = $wpdb->prefix . CustomFieldSchema::$table_name;
 
-
+		// Return field froups for list view.
+        // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$select_query = $wpdb->prepare( "SELECT slug FROM $fields_table WHERE type = 'text' OR type = 'textArea'  ORDER BY  %s  ", 'DESC' );
+        // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        // phpcs:disable WordPress.DB.PreparedSQL.NotPrepared
+		$results = $wpdb->get_results( $select_query, ARRAY_A ); // db call ok. ; no-cache ok.
+        // phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
+		$formate_slug = array_map(
+			function ( $item ) {
+				return $item['slug'];
+			},
+			$results
+		);
+		return $formate_slug;
+	}
 }

@@ -213,24 +213,38 @@ class ContactRoute {
 		);
 
 		/**
-		 * Contact import csv send attrs endpoint
+		 * Remove tag(s), list(s) from multiple contacts
 		 *
 		 * @return void
-		 * @since 1.0.0
+		 * @since 1.5.1
 		*/
 		register_rest_route(
 			$this->namespace,
-			'/' . $this->rest_base . '/import/csv/attrs',
+			'/' . $this->rest_base . '/groups/remove',
 			array(
 				array(
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => array(
 						$this->controller,
-						'import_contacts_get_attrs',
+						'remove_groups_from_multiple_contacts',
 					),
 					'permission_callback' => array(
 						$this->controller,
 						'rest_permissions_check',
+					),
+					'args'                => array(
+						'tags' => array(
+							'type'     => 'array',
+							'required' => false,
+						),
+						'lists' => array(
+							'type'    => 'array',
+							'required' => false,
+						),
+						'contact_ids' => array(
+							'type'     => 'array',
+							'required' => true,
+						),
 					),
 				),
 			)
@@ -589,6 +603,70 @@ class ContactRoute {
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => array( $this->controller, 'import_contacts_mailchimp' ),
 					'permission_callback' => array( $this->controller, 'rest_permissions_check' ),
+				),
+			)
+		);
+
+		/**
+		 * Send double optin message to multiple contacts
+		 *
+		 * @return void
+		 * @since 1.5.1
+		*/
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/send-double-optin',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::CREATABLE,
+					'callback'            => array(
+						$this->controller,
+						'send_double_optin_to_multiple_contacts',
+					),
+					'permission_callback' => array(
+						$this->controller,
+						'rest_permissions_check',
+					),
+					'args'                => array(
+						'contact_ids' => array(
+							'type'     => 'array',
+							'required' => true,
+						),
+					),
+				),
+			)
+		);
+
+		/**
+		 * Change status for multiple contacts
+		 *
+		 * @return void
+		 * @since 1.5.1
+		*/
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/change-status',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::CREATABLE,
+					'callback'            => array(
+						$this->controller,
+						'change_status_to_multiple_contacts',
+					),
+					'permission_callback' => array(
+						$this->controller,
+						'rest_permissions_check',
+					),
+					'args'                => array(
+						'contact_ids' => array(
+							'type'     => 'array',
+							'required' => true,
+						),
+						'status' => array(
+							'type'     => 'string',
+							'required' => true,
+						),
+					),
 				),
 			)
 		);

@@ -1,11 +1,11 @@
 === Effortless Email Marketing Automation for Your Funnels - Mail Mint ===
 Contributors: coderexltd, getwpfunnels, coderexco
 Donate link: https://getwpfunnels.com/
-Tags: email, email automation, newsletter, email marketing automation, marketing automation, email campaigns, marketing funnels, lead form, Wordpress email marketing, WooCommerce automation
+Tags: email, email automation, newsletter, email marketing automation, marketing automation, email campaigns, marketing funnels, lead form, woocommerce automation, woocommerce abandoned cart
 Requires at least: 5.8
-Tested up to: 6.2
+Tested up to: 6.3
 Requires PHP: 7.4
-Stable tag:  1.4.9
+Stable tag:  1.5.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -26,6 +26,19 @@ It is specially built for marketers and funnel creators like you to use email ma
 
 
 [youtube https://youtu.be/Tja09ULY19g]
+
+==⭐ Just Out! Abandoned Cart Recovery for WooCommerce [Pro] ⭐==
+Mail Mint has just released WooCommerce abandoned cart recovery feature to help you recover your lost sales.
+
+It will easily track the customers who added products to their carts but didn't go through the checkout process. 🛒
+
+ You can send personalized email campaigns to abandoned customers to bring them back to complete the purchase process.
+
+Easily Automate the whole process with advanced abandoned cart automation triggers,
+
+✅ *Cart Abandoned [Trigger the automation for all products or a single one]*
+✅ *Cart Lost*
+✅ *Cart Recovered*
 
 == ⭐ Special Integration With The WPFunnels Visual Canvas ⭐ ==
 
@@ -111,7 +124,7 @@ Don't want to use a drag-and-drop email builder? No problem! Mail Mint has Text 
 
 Other than regular emails, you may also send or schedule email sequences with controlled delays between each email.
 
-This is especially effective when you want to run lead nurturing campaigns or well-planned promotional email marketing campaigns such as lunch campaigns, webinar funnels, lead conversion emails, upsell campaigns, etc.
+This is especially effective when you want to run lead nurturing campaigns or well-planned promotional email marketing campaigns such as newsletters, launch campaigns, webinar funnels, lead conversion emails, upsell campaigns, etc.
 
 **⭐  ChatGPT Integration [Pro] ⭐**
 
@@ -123,6 +136,7 @@ Now you can tailor your emails to each subscriber's preferences, ensuring higher
 
 
 **👉 Simplified Automation Flows**
+
 One of the best aspects of Mail Mint is the ability to visually set up automation flows.
 
 You can either,
@@ -192,9 +206,9 @@ This will help you identify the right lead list to run your next email marketing
 
 **👉 Custom Lead Form**
 
-Mail Mint has its own lead form builder so that you can collect targeted leads from anywhere on your websites.
+Mail Mint has its own lead form builder so that you can collect targeted leads from anywhere on your websites. You can easily collect necessary information from your leads and send targeted newsletters.
 
-But it's not just a simple opt-in form. You can embed forms on a page or use as: 
+But it's not just a simple opt-in form. You can embed forms on a page or use as:
 
 * Pop up forms
 * Fly in forms
@@ -224,7 +238,6 @@ It also has integration with
 So once your potential leads submit data, the information will be added to Mail Mint for you to be able to trigger automation workflows.
 
 This will make it easy for you to start using Mail Mint without any barriers.
-
 
 **👉 Power Up Your Online Course Management With Tutor LMS**
 
@@ -385,11 +398,12 @@ Check out the amazing features you get with Mail Mint to boost your lead generat
 = WooCommerce Integration (Pro) =
 
 * Import WooCommerce customers as contacts
-* Trigger automation on users' first order in WooCommerce store
-* Trigger automation on any new order placed in WooCommerce store
-* Trigger automation on WooCommerce order status
-* Trigger automation when WooCommerce order is failed
-* Option to remove contact upon deleting a WooCommerce customer
+* Trigger automation on users' first order in store
+* Trigger automation on any new order placed in store
+* Trigger automation on changing order to a target status
+* Trigger automation when order is failed
+* Option to remove contact upon customer deletion
+
 
 = Gravity Forms Integration (Pro) =
 * Trigger automation after a specific form is submitted
@@ -556,6 +570,39 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 10. Visual Automation Workflow
 
 == Changelog ==
+
+= 1.5.0 (2023-08-16) =
+
+* New: Abandoned Cart Recovery Feature [Pro]
+* New: Export email template as MJML, JSON, HTML, and Image from email builder
+* New: Import email template as MJML, JSON in email builder
+* New: Add 'Remove from tags' bulk action on the contacts listing module
+* New: Add 'Remove from lists' bulk action on the contacts listing module
+* New: Add 'Send Double Optin To Pending Contacts' bulk action on the contacts listing module
+* New: Bulk select contacts to change the subscription status
+* New: Bulk contact deletion
+* New: Mapping Subscription Status from CSV Upload
+* New: Implement RTL support in Contact Module
+* New: Implement RTL support in Dashboard Page
+* New: Implement RTL support in Licence Page
+* Improvement: Whole name display after hovering over the list name
+* Improvement: Drop down List/Tag display assigned to a contact
+* Improvement: Classic Editor email preview option
+* Improvement: Group Export and Import Options in Email Builder Dropdown
+* Improvement: Mobile responsive pre-built email template
+* Improvement: Email Builder Blocks style control issues
+* Fix: Hexadecimal code input issue in Email Builder color picker
+* Fix: Issue with Selecting Wrapper when padding is set to 0px
+* Fix: "Invalid Content" Validation Issue in MJML Source Section
+* Fix: Contact details were not showing after clicking on Form Entries
+* Fix: All contact selection wasn't working in the filtered list or tags
+* Fix: Re-subscription upon submitting the form
+* Fix: Issue Importing templates in ‘Forms’
+* Fix: Confirmation Messages get hidden behind the Settings Tab
+* Fix: Resolve PHP deprecation warnings
+* Fix: Issue with Text block bar responsiveness
+* Fix: Contact selection issue when status was filtered
+* Fix: Showing More than 10 in Pagination.
 
 = 1.4.9 (2023-08-02) =
 * Fix: Mail Mint popup issue in responsiveness

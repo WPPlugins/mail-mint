@@ -12,6 +12,9 @@
 
 namespace MailMint\App;
 
+use MailMintPro\Mint\Internal\AbandonedCart\Helper\Common;
+use MailMintPro\Mint\Internal\AbandonedCart\Helper\Model;
+use Mint\MRM\DataBase\Models\CampaignModel;
 use Mint\MRM\DataBase\Models\ContactModel;
 use Mint\MRM\Utilites\Helper\Contact;
 use MRM\Common\MrmCommon;
@@ -130,6 +133,7 @@ class Helper {
 		$designation     = '';
 		$address_1       = '';
 		$address_2       = '';
+		$meta_fields     = array();
 		if ( $exist_email ) {
 			$contact_data    = ContactModel::get_contact_by_email( $email_data );
 			$contact_id      = $contact_data['id'];
@@ -147,10 +151,11 @@ class Helper {
 			$contact_hash    = isset( $contact['hash'] ) ? $contact['hash'] : '#';
 			$unsubscribe_url = self::get_unsubscribed_url( $hash );
 			$preference_url  = self::get_preferance_url( $contact_hash );
+			$meta_fields     = !empty( $contact['meta_fields'] ) ? $contact['meta_fields'] : array();
 		}
 		$data = self::helper_for_replace_business_setting_data( $data, $business_settings, $unsubscribe_url, $preference_url );
-		$data = self::replace_placeholder_email_subject_preview( $data, $first_name, $last_name, $email, $city, $state, $country, $company, $designation );
-		$data = self::replace_placeholder_email_body( $data, $first_name, $last_name, $email, $address_1, $address_2, $company, $designation );
+		$data = self::replace_placeholder_email_subject_preview( $data, $first_name, $last_name, $email, $city, $state, $country, $company, $designation, $meta_fields );
+		$data = self::replace_placeholder_email_body( $data, $first_name, $last_name, $email, $address_1, $address_2, $company, $designation, $meta_fields );
 		return $data;
 	}
 
@@ -205,9 +210,10 @@ class Helper {
 	 * @param string $country Recipient Country Name.
 	 * @param string $company Recipient company Name.
 	 * @param string $designation Recipient Description Name.
+	 * @param array  $custom_fields Contact custom fields.
 	 * @return array|string|string[]
 	 */
-	public static function replace_placeholder_email_subject_preview( $data, $first_name, $last_name, $email, $city, $state, $country, $company, $designation ) {
+	public static function replace_placeholder_email_subject_preview( $data, $first_name, $last_name, $email, $city, $state, $country, $company, $designation, $custom_fields ) {
 		$data = self::replace_pipe_data( 'first_name', $data, $first_name );
 		$data = str_replace( '{{first_name}}', $first_name, $data );
 
@@ -231,6 +237,9 @@ class Helper {
 
 		$data = self::replace_pipe_data( 'designation', $data, $designation );
 		$data = str_replace( '{{designation}}', $designation, $data );
+
+		$data = self::replace_custom_fields( $data, $custom_fields );
+
 		return $data;
 	}
 
@@ -246,7 +255,6 @@ class Helper {
 		preg_match( '/{{' . $placeholder . '\|(.*?)}}/', $data, $_matches );
 		$pipe_match = isset( $_matches[1] ) ? $_matches[1] : '';
 		$value      = '{{' . $placeholder . '|' . $pipe_match . '}}';
-
 		if ( '' === $name ) {
 			$data = str_replace( $value, 'fallback' === $pipe_match ? '' : $pipe_match, $data );
 		} else {
@@ -280,9 +288,11 @@ class Helper {
 	 * @param string $address_2 Recipient company Name.
 	 * @param string $company Recipient State Name.
 	 * @param string $designation Recipient Description Name.
+	 * @param array  $custom_fields Contact custom fields.
+	 *
 	 * @return array|string|string[]
 	 */
-	public static function replace_placeholder_email_body( $data, $first_name, $last_name, $email, $address_1, $address_2, $company, $designation ) {
+	public static function replace_placeholder_email_body( $data, $first_name, $last_name, $email, $address_1, $address_2, $company, $designation, $custom_fields ) {
 		$data = self::replace_pipe_data( 'contact.email', $data, $email );
 		$data = str_replace( '{{contact.email}}', $email, $data );
 
@@ -304,8 +314,37 @@ class Helper {
 		$data = self::replace_pipe_data( 'contact.address_2', $data, $address_2 );
 		$data = str_replace( '{{contact.address_2}}', $address_2, $data );
 
+		$data = self::replace_custom_fields( $data, $custom_fields );
+
 		return $data;
 	}
+
+	/**
+	 * Replaces custom fields in the given data.
+	 *
+	 * This function replaces custom fields in the provided data by their corresponding values.
+	 *
+	 * @access public
+	 *
+	 * @param string $data         The data to replace custom fields in.
+	 * @param array  $custom_fields An array containing custom field values.
+	 * @return string The data with custom fields replaced by their values.
+	 * @since 1.5.1
+	 */
+	public static function replace_custom_fields( $data, $custom_fields ) {
+		$fields = CampaignModel::get_all_customfield();
+		foreach ( $fields as $key => $field ) {
+			if ( isset( $custom_fields[ $field ] ) ) {
+				$data = self::replace_pipe_data( 'custom.' . $field . '', $data, $custom_fields[ $field ] );
+				$data = str_replace( '{{custom.' . $field . '}}', $custom_fields[ $field ], $data );
+			} else {
+				$data = self::replace_pipe_data( 'custom.' . $field . '', $data, '' );
+				$data = str_replace( '{{custom.' . $field . '}}', '', $data );
+			}
+		}
+		return $data;
+	}
+
 	/**
 	 * Replace placeholder for Business Setting.
 	 *

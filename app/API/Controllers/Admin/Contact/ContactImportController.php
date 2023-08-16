@@ -13,6 +13,7 @@ namespace Mint\MRM\Admin\API\Controllers;
 
 use Mint\MRM\Admin\API\Controllers\AdminBaseController;
 use Mint\MRM\API\Actions\ContactImportActionCreator;
+use Mint\MRM\Utilites\Helper\Import;
 use MRM\Common\MrmCommon;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -26,6 +27,38 @@ use WP_REST_Response;
  * @since 1.4.9
  */
 class ContactImportController extends AdminBaseController {
+
+    /**
+	 * The ContactImportActionCreator instance used to create ContactImportAction objects.
+	 *
+	 * @var ContactImportActionCreator
+	 * @access protected
+	 * @since 1.5.1
+	 */
+	protected $creator;
+
+	/**
+	 * The ContactImportAction instance used for performing contact import actions.
+	 *
+	 * @var ContactImportAction
+	 * @access protected
+	 * @since 1.5.0
+	 */
+	protected $action;
+
+	/**
+	 * ContactImportController constructor.
+	 *
+	 * This constructor initializes the ContactImportActionCreator and ContactImportAction objects,
+	 * making them accessible within the class for further use.
+	 *
+	 * @access public
+	 * @since 1.5.0
+	 */
+	public function __construct() {
+		$this->creator = new ContactImportActionCreator();
+		$this->action  = $this->creator->makeAction();
+	}
 
     /**
 	 * Summary: Retrieves attributes for MailChimp lists.
@@ -43,9 +76,7 @@ class ContactImportController extends AdminBaseController {
 		// Get API key from the request object.
         $key = isset( MrmCommon::get_api_params_values( $request )['key'] ) ? MrmCommon::get_api_params_values( $request )['key'] : '';
 
-        $creator  = new ContactImportActionCreator();
-		$action   = $creator->makeAction();
-        $response = $action->fetch_mailchimp_lists_and_contact_attributes( $key );
+        $response = $this->action->fetch_mailchimp_lists_and_contact_attributes( $key );
 
         if( isset($response['status']) && 401 == $response['status'] ){
             return new WP_REST_Response([
@@ -77,9 +108,7 @@ class ContactImportController extends AdminBaseController {
         $params  = MrmCommon::get_api_params_values( $request );
         $params  = filter_var_array( $params );
 
-        $creator  = new ContactImportActionCreator();
-		$action   = $creator->makeAction();
-        $response = $action->get_mailchimp_member_headers( $params );
+        $response = $this->action->get_mailchimp_member_headers( $params );
 
         if( empty( $response ) ) {
             return new WP_REST_Response([
@@ -124,4 +153,33 @@ class ContactImportController extends AdminBaseController {
             'total_batch' => ceil( $total / (int) $per_batch )
         ) );
     }
+
+    /**
+     * Validates and imports contact attributes using WP_REST_Request.
+     *
+     * This function validates and imports contact attributes based on the provided WP_REST_Request object.
+     * 
+     * @access public
+     *
+     * @param WP_REST_Request $request The WP_REST_Request object.
+     * @return WP_REST_Response The WP_REST_Response containing the import process response.
+     * @since 1.5.1
+     */
+	public function validate_and_import_contact_attributes( WP_REST_Request $request ) {
+        // Define the required parameters for the import process.
+        $required_params = array('delimiter');
+
+        // Check if all required parameters are present in the request.
+        foreach ( $required_params as $param ) {
+            if ( !$request->has_param($param) ) {
+                return $this->get_error_response( __( "Required parameter '$param' is missing.", 'mrm' ), 400 );
+            }
+        }
+
+		// Get values from the API request.
+		$params   = MrmCommon::prepare_request_params( $request );
+		$response = $this->action->process_contact_attribute_import( $params );
+        // Return a WP_REST_Response containing the import process response.
+        return new WP_REST_Response( $response );
+	}
 }

@@ -10,11 +10,8 @@
 namespace MintMail\App\Internal\Automation\Action;
 
 use MailMint\App\Helper;
-use Error;
 use Mint\MRM\DataBase\Models\CampaignEmailBuilderModel;
-use Mint\MRM\DataBase\Models\ContactModel;
 use Mint\MRM\DataBase\Models\EmailModel;
-use MintMail\App\Internal\Automation\Automation_Connector;
 use Mint\Mrm\Internal\Traits\Singleton;
 use Mint\MRM\Utilites\Helper\Email;
 use MintMail\App\Internal\Automation\Action\AbstractAutomationAction;
@@ -123,6 +120,20 @@ class SendMail extends AbstractAutomationAction {
 				$email_data['body'] = $email_data['body'] . $image_url;
 				$email_data['body'] = Helper::replace_url( $email_data['body'], $rand_hash );
 				$email_data['body'] = Helper::replace_placeholder( $business_settings, $email_data['body'], $email_data['receiver_email'], $rand_hash );
+
+				/**
+				 * Summary: Applies the 'mint_replace_abandoned_carts_placeholder' filter to replace abandoned carts placeholders in the email body.
+				 *
+				 * Description: This code section applies the 'mint_replace_abandoned_carts_placeholder' filter hook to the email body.
+				 * The filter allows for customization of the replacement of abandoned carts placeholders with actual values in the email body.
+				 *
+				 * @param string $email_data['body'] The email body to be filtered.
+				 * @param array  $data            An array containing data to be passed to the filter hook.
+				 *
+				 * @return string The filtered email body with replaced abandoned carts placeholders.
+				 * @since 1.5.0
+				 */
+				$email_data['body'] = apply_filters( 'mint_automation_email_body', $email_data['body'], $data );
 				$is_sent            = $this->send_message( $email_data );
 				$contact_id         = HelperFunctions::get_contact_id_by_broadcast_table( $data['data']['user_email'] );
 				$payload            = array(

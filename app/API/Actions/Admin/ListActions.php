@@ -119,9 +119,10 @@ class ListActions implements Action {
 				$groups['data']
 			);
 		}
+		
 		// Count contacts groups.
 		$groups['count_groups'] = array(
-			'lists'    => absint( $groups['total_count'] ),
+			'lists'    => ContactGroupModel::get_groups_count( 'lists' ),
 			'tags'     => ContactGroupModel::get_groups_count( 'tags' ),
 			'contacts' => ContactModel::get_contacts_count(),
 			'segments' => ContactGroupModel::get_groups_count( 'segments' ),

@@ -273,9 +273,16 @@ class FormAction implements Action {
 		if ( !empty( $_removed_ids ) ) {
 			ContactGroupPivotModel::delete_groups_to_contact( $contact_id, $_removed_ids );
 		}
-		$first_name          = !empty( $contact_data['first_name'] ) ? $contact_data['first_name'] : '';
-		$last_name           = !empty( $contact_data['last_name'] ) ? $contact_data['last_name'] : '';
-		$status              = !empty( $contact_data['status'] ) ? $contact_data['status'] : '';
+		$first_name = !empty( $contact_data['first_name'] ) ? $contact_data['first_name'] : '';
+		$last_name  = !empty( $contact_data['last_name'] ) ? $contact_data['last_name'] : '';
+		$status     = !empty( $contact_data['status'] ) ? $contact_data['status'] : '';
+		if ( 'unsubscribed' === $status ) {
+			$status = MRMCommon::is_double_optin_enable() ? 'pending' : 'subscribed';
+			/**
+			 * Send Double Optin Email
+			 */
+			MessageController::get_instance()->send_double_opt_in( $contact_id );
+		}
 		$meta_fields         = !empty( $contact_data['meta_fields'] ) ? $contact_data['meta_fields'] : array();
 		$args['first_name']  = !empty( $form_data['first_name'] ) ? $form_data['first_name'] : $first_name;
 		$args['last_name']   = !empty( $form_data['last_name'] ) ? $form_data['last_name'] : $last_name;

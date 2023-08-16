@@ -16,6 +16,7 @@ use EDD\Database\Queries\Customer;
 use EDD_Customer;
 use Exception;
 use Mint\MRM\Constants;
+use MRM\Common\MrmCommon;
 use stdClass;
 
 /**
@@ -33,13 +34,11 @@ class Import {
 	 * @since 1.0.0
 	 */
 	public static function create_csv_from_import( $file, $delimiter = ',' ) {
-		$import_meta = array(
-			'import_type' => 'csv',
-			'delimiter'   => $delimiter,
-		);
-
 		if ( ! is_array( $file ) || ! isset( $file['name'], $file['tmp_name'] ) ) {
-			return $import_meta;
+			return array(
+				'import_type' => 'csv',
+				'delimiter'   => $delimiter,
+			);
 		}
 
 		// CSV file import directory.
@@ -55,47 +54,37 @@ class Import {
 		$new_file      = MRM_IMPORT_DIR . '/' . $new_file_name;
 		$move_new_file = @move_uploaded_file( $tmp_name, $new_file ); //phpcs:ignore
 
-		if ( false === $move_new_file ) {
-			return __( 'Unable to upload CSV file', 'mrm' );
-		}
-
-		$import_meta[ 'file' ]          = $new_file;
-		$import_meta[ 'new_file_name' ] = $new_file_name;
-
-		return $import_meta;
+		return array(
+			'import_type'   => 'csv',
+			'delimiter'     => $delimiter,
+			'file'          => $new_file,
+			'new_file_name' => $new_file_name,
+		);
 	}
 
 	/**
-	 * Validates the fields in the CSV file to check if any of them contain email addresses.
+	 * Validate the fields in a row array.
 	 *
-	 * @param string $file       The path to the CSV file.
-	 * @param string $delimiter  The delimiter used in the CSV file.
+	 * This function checks if any of the fields in the row array is a valid email.
 	 *
-	 * @return bool              True if any field contains an email address, false otherwise.
-	 * @since 1.0.0
+	 * @access public
+	 *
+	 * @param array $row_array The array of rows.
+	 * @return bool True if a valid email is found, false otherwise.
+	 * @since 1.5.1
 	 */
-	public static function field_validation( $file, $delimiter ) {
-		$array = self::create_array_from_csv( $file, $delimiter );
-
-		$data = array_slice( $array, 1 );
-		$flag = 0;
+	public static function field_validation( $row_array ) {
+		$data = array_slice( $row_array, 1 );
 
 		foreach ( $data as $row ) {
 			foreach ( $row as $index ) {
 				$index = trim( $index );
 				if ( is_email( $index ) ) {
-					$flag = 1;
-					break;
+					// Found a valid email, no need to continue searching.
+					return true;
 				}
 			}
-			if ( $flag ) {
-				break;
-			}
 		}
-		if ( $flag ) {
-			return true;
-		}
-
 		return false;
 	}
 
@@ -155,8 +144,12 @@ class Import {
 		}
 
 		// Get contact general fields.
-		$contacts_attrs = self::get_contact_general_fields();
-		$contacts_attrs = apply_filters( 'mint_contacts_attrs', $contacts_attrs );
+		$contacts_attrs   = self::get_contact_general_fields();
+		$contacts_attrs   = apply_filters( 'mint_contacts_attrs', $contacts_attrs );
+		$contacts_attrs[] = array(
+			'name' => 'Status',
+			'slug' => 'status',
+		);
 
 		return array(
 			'headers' => $headers,
@@ -533,5 +526,35 @@ class Import {
 		}
 
 		return $formatted_lists;
+	}
+
+	/**
+	 * Validate the uploaded CSV file.
+	 *
+	 * This function checks whether the uploaded file is a valid CSV file.
+	 *
+	 * @access public
+	 *
+	 * @param array $file The file information array.
+	 * @return bool True if the file is a valid CSV, false otherwise.
+	 * @since 1.5.1
+	 */
+	public static function csv_file_upload_validation( $file ) {
+		// Get allowed CSV mime types from MrmCommon class.
+		$csv_mimes = MrmCommon::csv_mimes();
+
+		// Get file type and temporary name from the file array.
+		$file_type     = isset( $file['type'] ) ? $file['type'] : '';
+		$file_tmp_name = isset( $file['tmp_name'] ) ? $file['tmp_name'] : '';
+
+		// CSV file upload validation.
+		if ( empty( $file ) ||
+			! is_array( $file ) ||
+			! is_uploaded_file( $file_tmp_name ) ||
+			! in_array( $file_type, $csv_mimes, true )
+			) {
+				return false;
+		}
+		return true;
 	}
 }

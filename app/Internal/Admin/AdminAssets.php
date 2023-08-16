@@ -11,6 +11,7 @@
 
 namespace Mint\MRM\Internal\Admin;
 
+use MailMintPro\Mint\Internal\AbandonedCart\Helper\Common;
 use Mint\MRM\DataBase\Models\ContactGroupModel;
 use Mint\MRM\Internal\Constants;
 use Mint\Mrm\Internal\Traits\Singleton;
@@ -195,7 +196,7 @@ class AdminAssets {
 	    );
 
         $recaptcha_default = MrmCommon::recaptcha_default_configuration();
-
+        $wc_active         = MrmCommon::is_wc_active();
         if ( 'toplevel_page_mrm-admin' === $hook ) {
 
             // Broadcasts.
@@ -207,10 +208,8 @@ class AdminAssets {
 
             wp_enqueue_style( 'mint-mail-css' );
             wp_enqueue_style( 'mint-mail-email-editor' );
-
             wp_enqueue_script( 'mail-mint-js' );
 
-            $wc_active       = MrmCommon::is_wc_active();
 	        wp_localize_script(
 		        'mail-mint-js',
 		        'MRM_Vars',
@@ -247,7 +246,9 @@ class AdminAssets {
                     'recaptcha_settings'             => get_option( '_mint_recaptcha_settings', $recaptcha_default ),
                     'smtp_warring'                   => MrmCommon::find_active_smtp_plugin(),
                     'exist_contact_field'            => Constants::get_exsiting_fields_array(),
-                    'contact_general_fields'         => MrmCommon::get_contact_general_fields()
+                    'contact_general_fields'         => MrmCommon::get_contact_general_fields(),
+                    'contact_custom_fields'          => MrmCommon::get_contact_custom_fields(),
+                    'cart_settings'                  => $wc_active && MrmCommon::is_mailmint_pro_active() && MrmCommon::is_mailmint_pro_version_compatible( '1.5.0' ) ? Common::get_abandoned_cart_settings() : array()
 		        )
 	        );
         }
@@ -300,7 +301,9 @@ class AdminAssets {
                     'is_fluentform_active'           => HelperFunctions::is_fluentform_active(),
                     'get_fluentform_forms'           => HelperFunctions::get_fluentform_forms(),
                     'smtp_warring'                   => MrmCommon::find_active_smtp_plugin(),
-                    'contact_general_fields'         => MrmCommon::get_contact_general_fields()
+                    'contact_general_fields'         => MrmCommon::get_contact_general_fields(),
+                    'contact_custom_fields'          => MrmCommon::get_contact_custom_fields(),
+                    'cart_settings'                  => $wc_active && MrmCommon::is_mailmint_pro_active() && MrmCommon::is_mailmint_pro_version_compatible( '1.5.0' ) ? Common::get_abandoned_cart_settings() : array()
 		        )
 	        );
         }

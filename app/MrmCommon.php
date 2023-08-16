@@ -13,6 +13,7 @@ namespace MRM\Common;
 
 use Mint\MRM\Constants;
 use Mint\MRM\DataBase\Models\ContactGroupModel;
+use Mint\MRM\DataBase\Models\CustomFieldModel;
 use Mint\MRM\Utilites\Helper\Import;
 use WC_Customer;
 use WC_Order;
@@ -59,6 +60,42 @@ class MrmCommon {
 		return array();
 	}
 
+	/**
+	 * Prepares and returns request parameters from a WP_REST_Request object.
+	 *
+	 * This function prepares and returns an array of request parameters from the provided WP_REST_Request object.
+	 *
+	 * @access public
+	 *
+	 * @param WP_REST_Request $request The WP_REST_Request object.
+	 * @return array An array containing the request parameters.
+	 * @since 1.5.1
+	 */
+	public static function prepare_request_params( WP_REST_Request $request ) {
+		if ( $request->sanitize_params() ) {
+			$params = array();
+
+			$method = $request->get_method();
+
+			if ( 'GET' === $method ) {
+				$params = $request->get_query_params();
+			} elseif ( 'POST' === $method ) {
+				$body_params = $request->get_body_params();
+				$file_params = $request->get_file_params();
+				$json_params = $request->get_json_params();
+
+				$params = array_merge(
+					$body_params ? $body_params : array(),
+					$file_params ? $file_params : array(),
+					$json_params ? $json_params : array()
+				);
+			}
+
+			return $params;
+		}
+
+		return array();
+	}
 
 	/**
 	 * Return created by or author id
@@ -75,14 +112,27 @@ class MrmCommon {
 
 
 	/**
-	 * Get the possible csv mimes.
+	 * Get the list of CSV mime types.
 	 *
-	 * @return array
-	 * @since 1.0.0
+	 * This function returns an array of mime types that are associated with CSV files.
+	 *
+	 * @access public
+	 *
+	 * @return array An array of CSV mime types.
+	 * @since 1.5.1
 	 */
 	public static function csv_mimes() {
+		/**
+		 * Apply a filter to customize the supported CSV mime types.
+		 *
+		 * This function applies the 'mint_csv_mimes' filter hook, allowing other parts of the code
+		 * to modify the array of CSV mime types before it is used to determine valid CSV file types.
+		 *
+		 * @return array An array containing various CSV mime types that are recognized as valid.
+		 * @since 1.5.1
+		 */
 		return apply_filters(
-			'mrm_csv_mimes',
+			'mint_csv_mimes',
 			array(
 				'text/csv',
 				'text/plain',
@@ -122,13 +172,13 @@ class MrmCommon {
 	 */
 	public static function get_sanitized_get_post( $data = array() ) {
 		if ( is_array( $data ) && ! empty( $data ) ) {
-			return filter_var_array( $data, FILTER_SANITIZE_STRING ); //phpcs:ignore
+            return filter_var_array( $data, FILTER_SANITIZE_SPECIAL_CHARS ); //phpcs:ignore
 		}
 		return array(
-			'get'     => filter_input_array( INPUT_GET, FILTER_SANITIZE_STRING ), //phpcs:ignore
-			'post'    => filter_input_array( INPUT_POST, FILTER_SANITIZE_STRING ), //phpcs:ignore
-			'cookie'  => filter_input_array( INPUT_COOKIE, FILTER_SANITIZE_STRING ), //phpcs:ignore
-			'server'  => filter_input_array( INPUT_SERVER, FILTER_SANITIZE_STRING ), //phpcs:ignore
+            'get'     => filter_input_array( INPUT_GET, FILTER_SANITIZE_SPECIAL_CHARS ), //phpcs:ignore
+            'post'    => filter_input_array( INPUT_POST, FILTER_SANITIZE_SPECIAL_CHARS ), //phpcs:ignore
+            'cookie'  => filter_input_array( INPUT_COOKIE, FILTER_SANITIZE_SPECIAL_CHARS ), //phpcs:ignore
+            'server'  => filter_input_array( INPUT_SERVER, FILTER_SANITIZE_SPECIAL_CHARS ), //phpcs:ignore
 		);
 	}
 
@@ -847,10 +897,11 @@ class MrmCommon {
 		$timezone    = wp_timezone();
 		$date_format = get_option( 'date_format' );
 		$time_format = get_option( 'time_format' );
-
 		if ( array_key_exists( $date_time, $campaign ) ) {
-			$time = new \DateTimeImmutable( $campaign[ $date_time ], $timezone );
-			return $time->format( $date_format . ' ' . $time_format );
+			if ( isset( $campaign[ $date_time ] ) ) {
+				$time = new \DateTimeImmutable( $campaign[ $date_time ], $timezone );
+				return $time->format( $date_format . ' ' . $time_format );
+			}
 		}
 		return '';
 	}
@@ -1393,5 +1444,51 @@ class MrmCommon {
 		}
 
 		return $primary_fields;
+	}
+
+	/**
+	 * Retrieves custom fields for contacts.
+	 *
+	 * This function retrieves the custom fields associated with contacts and returns them in an array.
+	 *
+	 * @access public
+	 *
+	 * @return array Returns an array containing custom field values and labels for contacts.
+	 * @since 1.5.1
+	 */
+	public static function get_contact_custom_fields() {
+		// Get the custom fields associated with contacts.
+		$customer_fields = CustomFieldModel::get_custom_fields_to_segment();
+		$new_fields      = array();
+
+		// Iterate through each custom field and extract relevant information.
+		foreach ( $customer_fields as $customer_field ) {
+			$meta  = isset( $customer_field['meta'] ) ? maybe_unserialize( $customer_field['meta'] ) : array();
+			$type  = isset( $customer_field['type'] ) ? $customer_field['type'] : '';
+			$label = isset( $meta['label'] ) ? $meta['label'] : '';
+			$value = isset( $customer_field['value'] ) ? $customer_field['value'] : '';
+
+			// Check if the field type is 'text' or 'textArea'.
+			if ( in_array( $type, array( 'text', 'textArea' ), true ) ) {
+				$new_fields[ $value ] = $label;
+			}
+		}
+		return $new_fields;
+	}
+
+	/**
+	 * Summary: Checks if the MailMint Pro version is compatible.
+	 *
+	 * Description: Checks if the installed MailMint Pro version is compatible with the specified version.
+	 *
+	 * @access public
+	 *
+	 * @param string $version The version to compare against.
+	 *
+	 * @return bool Returns true if the MailMint Pro version is compatible, false otherwise.
+	 * @since 1.5.0
+	 */
+	public static function is_mailmint_pro_version_compatible( $version ) {
+		return defined( 'MAIL_MINT_PRO_VERSION' ) && version_compare( MAIL_MINT_PRO_VERSION, $version, '>=' );
 	}
 }

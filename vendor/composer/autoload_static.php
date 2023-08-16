@@ -230,6 +230,7 @@ class ComposerStaticInit4d1bfbaa0bd46b2ca7686f3f3dfcdc91
         'Mint\\MRM\\Internal\\ShortCode\\ShortCode' => __DIR__ . '/../..' . '/app/Internal/Shortcodes/Shortcode.php',
         'Mint\\MRM\\Internal\\ShortCode\\UnsubscribeConfirmation' => __DIR__ . '/../..' . '/app/Internal/Shortcodes/UnsubscribeConfirmation.php',
         'Mint\\MRM\\Internal\\Templates\\TemplateHandler' => __DIR__ . '/../..' . '/app/Internal/Templates/TemplateHandler.php',
+        'Mint\\MRM\\Scheduler\\AbstractActionScheduler' => __DIR__ . '/../..' . '/app/Scheduler/AbstractActionScheduler.php',
         'Mint\\MRM\\Utilites\\Helper\\AnimatedGif' => __DIR__ . '/../..' . '/app/Utilities/Helper/GIFEncoder.php',
         'Mint\\MRM\\Utilites\\Helper\\Contact' => __DIR__ . '/../..' . '/app/Utilities/Helper/Contact.php',
         'Mint\\MRM\\Utilites\\Helper\\Email' => __DIR__ . '/../..' . '/app/Utilities/Helper/Email.php',

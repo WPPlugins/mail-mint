@@ -206,6 +206,7 @@ return array(
     'Mint\\MRM\\Internal\\ShortCode\\ShortCode' => $baseDir . '/app/Internal/Shortcodes/Shortcode.php',
     'Mint\\MRM\\Internal\\ShortCode\\UnsubscribeConfirmation' => $baseDir . '/app/Internal/Shortcodes/UnsubscribeConfirmation.php',
     'Mint\\MRM\\Internal\\Templates\\TemplateHandler' => $baseDir . '/app/Internal/Templates/TemplateHandler.php',
+    'Mint\\MRM\\Scheduler\\AbstractActionScheduler' => $baseDir . '/app/Scheduler/AbstractActionScheduler.php',
     'Mint\\MRM\\Utilites\\Helper\\AnimatedGif' => $baseDir . '/app/Utilities/Helper/GIFEncoder.php',
     'Mint\\MRM\\Utilites\\Helper\\Contact' => $baseDir . '/app/Utilities/Helper/Contact.php',
     'Mint\\MRM\\Utilites\\Helper\\Email' => $baseDir . '/app/Utilities/Helper/Email.php',

@@ -7,6 +7,7 @@
 
 namespace MintMail\App\Internal\Automation;
 
+use MailMintPro\Mint\Internal\AbandonedCart\Helper\Model;
 use Mint\Mrm\Internal\Traits\Singleton;
 use MintMail\App\Internal\Automation\Action\AutomationAction;
 /**
@@ -40,6 +41,17 @@ class AutomationManager {
 			if ( is_array( $automations ) && !empty( $automations ) ) {
 				foreach ( $automations as $automation ) {
 					if ( isset( $automation['id'] ) ) {
+						$maybe_run = true;
+
+						if ( isset( $data['trigger_name'] ) && 'wc_abandoned_cart' === $data['trigger_name'] ) {
+							// Trigger the 'mint_abandoned_cart_updated_after_automation_trigger' filter and pass the $data and $automation parameters.
+							$maybe_run = apply_filters( 'mint_abandoned_cart_updated_after_automation_trigger', $data, $automation );
+						}
+
+						if ( !$maybe_run ) {
+							continue;
+						}
+
 						$step_data = HelperFunctions::get_next_step( $automation['id'] );
 						if ( is_array( $step_data ) ) {
 							if ( isset( $step_data['step_type'], $step_data['step_id'] ) && 'trigger' === $step_data['step_type'] ) {
@@ -114,7 +126,10 @@ class AutomationManager {
 				'data'          => $data['data'],
 				'double_optin'  => 'yes',
 			);
-			$key       = $data['key'];
+			if ( isset( $data['delay_time'] ) || !empty( $data['delay_time'] ) ) {
+				$step_data['delay_time'] = $data['delay_time'];
+			}
+			$key = $data['key'];
 			$this->action_process( $step_data, $key );
 		}
 	}
@@ -126,6 +141,16 @@ class AutomationManager {
 	 * @param array $data Get All data .
 	 */
 	public function process_automation_data( $data ) {
+		/**
+		 * Applies filters before processing an automation step.
+		 *
+		 * This function applies filters to the provided data before processing it
+		 * in an automation step. The filters are hooked to the 'mailmint_before_automation_step_process' action.
+		 *
+		 * @param mixed $data The data to be processed in the automation step.
+		 * @return mixed The filtered data after applying the filters.
+		 */
+		$data = apply_filters( 'mailmint_before_automation_step_process', $data );
 		if ( $data && is_array( $data ) && isset( $data['automation_id'], $data['step_id'] ) ) {
 			$is_active = HelperFunctions::step_exist_with_active_automation( $data['automation_id'], $data['step_id'] );
 			if ( !$is_active ) {
@@ -140,6 +165,9 @@ class AutomationManager {
 			$key       = $data['key'];
 			if ( isset( $data['double_optin'] ) ) {
 				$step_data['double_optin'] = $data['double_optin'];
+			}
+			if ( isset( $data['abandoned_id'] ) ) {
+				$step_data['abandoned_id'] = $data['abandoned_id'];
 			}
 			$this->action_process( $step_data, $key );
 		}
@@ -177,6 +205,7 @@ class AutomationManager {
 			);
 			$automation_log = HelperFunctions::get_automaiton_log_data_by_email( $contact_email, $status );
 			if ( is_array( $automation_log ) && !empty( $automation_log ) ) {
+				$delay_time = 0;
 				foreach ( $automation_log as $log ) {
 					if ( !empty( $log['automation_id'] ) && !empty( $log['step_id'] ) ) {
 						$step_id       = $log['step_id'];
@@ -194,6 +223,18 @@ class AutomationManager {
 								),
 
 							);
+							$prev_step = HelperFunctions::get_prev_step( $data['automation_id'], $data['step_id'] );
+
+							if ( $prev_step && isset( $prev_step['key'] ) && ( 'delay' === $prev_step['key'] ) ) {
+								$step_data      = HelperFunctions::get_step_data( $prev_step['automation_id'], $prev_step['step_id'] );
+								$delay_settings = isset( $step_data['settings']['delay_settings'] ) ? $step_data['settings']['delay_settings'] : array();
+								$time           = $this->calculate_seconds( $delay_settings );
+								if ( !$this->validate_delay( $time ) ) {
+									$time = 0;
+								}
+								$delay_time         = $delay_time + $time;
+								$data['delay_time'] = $delay_time;
+							}
 							do_action( MINT_AUTOMATION_AFTER_DOUBLE_OPTIN, $data );
 						}
 					}
@@ -341,5 +382,47 @@ class AutomationManager {
 				}
 			}
 		}
+	}
+
+	/**
+	 * Calculate delay time and convert it into second
+	 *
+	 * @param array $data get Data .
+	 *
+	 * @return int
+	 */
+	private function calculate_seconds( $data ) {
+		$type  = isset( $data['unit'] ) ? strtoupper( $data['unit'] ) : 'MINUTES';
+		$delay = isset( $data['delay'] ) ? $data['delay'] : 1;
+		switch ( $type ) {
+			case 'MINUTES':
+				return $delay * MINUTE_IN_SECONDS;
+			case 'HOURS':
+				return $delay * HOUR_IN_SECONDS;
+			case 'DAYS':
+				return $delay * DAY_IN_SECONDS;
+			case 'WEEKS':
+				return $delay * WEEK_IN_SECONDS;
+			default:
+				return 0;
+		}
+	}
+
+
+	/**
+	 * Validate delay time
+	 *
+	 * @param array $seconds Set in seconds.
+	 *
+	 * @return bool
+	 */
+	private function validate_delay( $seconds ) {
+		if ( $seconds <= 0 ) {
+			return false;
+		}
+		if ( $seconds > 2 * YEAR_IN_SECONDS ) {
+			return false;
+		}
+		return true;
 	}
 }

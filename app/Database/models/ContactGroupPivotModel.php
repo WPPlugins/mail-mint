@@ -221,4 +221,42 @@ class ContactGroupPivotModel {
 			return false;
 		}
 	}
+
+	/**
+	 * Removes specified groups from multiple contacts.
+	 *
+	 * This function removes the specified groups from multiple contacts based on the provided group IDs and contact IDs.
+	 *
+	 * @param array $items       An array containing group information with IDs to be removed.
+	 * @param array $contact_ids An array containing contact IDs from which groups will be removed.
+	 *
+	 * @access public
+	 *
+	 * @return bool Returns true if the removal is successful, otherwise false.
+	 * @since 1.5.1
+	 */
+	public static function remove_groups_from_contacts( $items, $contact_ids ) {
+		// Check if either items or contact IDs are empty.
+		if ( empty( $items ) || empty( $contact_ids ) ) {
+			return false;
+		}
+
+		global $wpdb;
+		$pivot_table = $wpdb->prefix . ContactGroupPivotSchema::$table_name;
+		// Iterate through each item (group) to be removed.
+		foreach ( $items as $item ) {
+			$group_id = $item['id'];
+
+			foreach ( $contact_ids as $contact_id ) {
+				// Construct the SQL query to delete the group relationship.
+				$sql = $wpdb->prepare(
+					"DELETE FROM {$pivot_table} WHERE group_id = %d AND contact_id = %d", //phpcs:ignore
+					$group_id,
+					$contact_id
+				);
+				$wpdb->query( $sql ); //phpcs:ignore
+			}
+		}
+		return true;
+	}
 }

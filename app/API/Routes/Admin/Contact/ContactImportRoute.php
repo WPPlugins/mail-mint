@@ -105,6 +105,32 @@ class ContactImportRoute extends AdminRoute {
 				),
 			)
 		);
+
+		/**
+		 * Contact import csv send attrs endpoint
+		 *
+		 * @return void
+		 * @since 1.5.1
+		*/
+		register_rest_route(
+			$this->namespace,
+			$this->rest_base . '/csv/attrs',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this->controller, 'validate_and_import_contact_attributes' ),
+					'permission_callback' => array( $this->controller, 'rest_permissions_check' ),
+					'args'                => array(
+						'delimiter' => array(
+							'description' 		=> __( 'The delimiter used to separate values in the CSV file being imported.', 'mrm' ),
+							'required'    		=> true,
+							'type'              => 'string',
+							'sanitize_callback' => 'sanitize_text_field',
+						),
+					),
+				),
+			)
+		);
 	}
 
 }

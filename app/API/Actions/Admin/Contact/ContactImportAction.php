@@ -110,4 +110,82 @@ class ContactImportAction implements Action {
         );
 	}
 
+    /**
+     * Process contact attribute import using provided parameters.
+     *
+     * This function processes the contact attribute import based on the provided parameters.
+     * 
+     * @access public
+     *
+     * @param array $params The parameters containing CSV file and delimiter information.
+     * @return array The array containing the import process result.
+     * @since 1.5.1
+     */
+    public function process_contact_attribute_import( $params ) {
+        // Check if the CSV file is provided in the parameters.
+        $file = isset( $params['csv'] ) ? $params['csv'] : '';
+		
+        // Validate the uploaded CSV file.
+        $response = Import::csv_file_upload_validation( $file );
+
+        if( !$response ){
+            return array(
+                'status'  => 'failed',
+                'message' => __('Please upload a valid CSV first.', 'mrm')
+            );
+        }
+
+        $delimiter = isset( $params['delimiter'] ) && 'comma' === $params['delimiter'] ? ',' : ';';
+
+        // Create a CSV from the imported file using the specified delimiter.
+        $import_res = Import::create_csv_from_import( $file, $delimiter );
+        if ( ! is_array( $import_res ) ) {
+            return array(
+                'status'  => 'failed',
+                'message' => __('Unable to upload CSV file.', 'mrm')
+            );
+        }
+
+        // Get the imported file location and new file name.
+        $file_location = isset( $import_res['file'] ) ? $import_res['file'] : '';
+        $new_file_name = isset( $import_res['new_file_name']  ) ? $import_res['new_file_name'] : '';
+
+        $options = Import::prepare_mapping_options_from_csv( $file_location, $delimiter );
+
+        if ( isset( $options['headers'] ) && empty( $options['headers'] ) ) {
+            return array(
+                'status'  => 'failed',
+                'message' => __('Please upload a properly formatted CSV file.', 'mrm')
+            );
+        }
+
+        $row_array       = Import::create_array_from_csv( $new_file_name, $delimiter );
+        $fieldValidation = Import::field_validation( $row_array );
+
+        if ( ! $fieldValidation ) {
+            return array(
+                'status'  => 'failed',
+                'message' => __('Please upload a valid CSV first.', 'mrm')
+            );
+        }
+        // Create batches for CSV processing.
+        $batch_array = Import::csv_batch_creator( $new_file_name, $delimiter );
+
+        wp_delete_file( $new_file_name );
+
+        // Prepare the result with headers, fields, and batch information.
+        $result = array(
+            'headers' => $options['headers'],
+            'fields'  => isset( $options['fields'] ) ? $options['fields'] : '',
+            'file'    => $new_file_name,
+        );
+
+        // Merge the result with batch information and return the response.
+        $result = array_merge( $result, $batch_array );
+        return array(
+            'status'  => 'success',
+            'data'    => $result,
+            'message' => __('File has been uploaded successfully.', 'mrm')
+        );
+    }
 }

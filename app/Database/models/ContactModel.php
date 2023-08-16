@@ -553,7 +553,14 @@ class ContactModel {
                 LIMIT $offset, $limit"
 			);
 
-			$query_results = $wpdb->get_results( $select_query ); // db call ok. ; no-cache ok.
+			$query_results = $wpdb->get_results( $select_query, ARRAY_A ); // db call ok. ; no-cache ok.
+			$results       = array();
+
+			foreach ( $query_results as $query_result ) {
+				$q_id      = isset( $query_result['id'] ) ? $query_result['id'] : '';
+				$new_meta  = self::get_meta( $q_id );
+				$results[] = array_merge( $query_result, $new_meta );
+			}
 
 			$count_query = $wpdb->prepare(
 				"SELECT COUNT(*) AS total FROM $contact_table
@@ -576,7 +583,7 @@ class ContactModel {
 			$total_pages = ceil( $count / $limit );
 
 			$data = array(
-				'data'        => json_decode( wp_json_encode( $query_results ), true ),
+				'data'        => json_decode( wp_json_encode( $results ), true ),
 				'total_pages' => $total_pages,
 				'count'       => $count,
 			);
@@ -684,6 +691,28 @@ class ContactModel {
 		global $wpdb;
 		$table_name = $wpdb->prefix . ContactSchema::$table_name;
 		return absint( $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM $table_name WHERE status= %s", array( $status ) ) ) ); // db call ok. ; no-cache ok.
+	}
+
+	/**
+	 * Return total number of contacts based on status
+	 *
+	 * @return array
+	 * @since 1.4.10
+	 */
+	public static function get_contact_total() {
+		global $wpdb;
+		$table_name = $wpdb->prefix . ContactSchema::$table_name;
+        $get_total = $wpdb->get_row(  //phpcs:ignore
+			$wpdb->prepare(
+				'SELECT
+            COUNT(CASE WHEN status = %s THEN 1 END) AS subscribed,
+            COUNT(CASE WHEN status = %s THEN 1 END) AS pending,
+            COUNT(CASE WHEN status = %s THEN 1 END) AS unsubscribed
+        FROM %1s', array( 'subscribed', 'pending', 'unsubscribed', $table_name )), ARRAY_A);  //phpcs:ignore
+		if ( !empty( $get_total ) ) {
+			return $get_total;
+		}
+		return array();
 	}
 
 
@@ -918,5 +947,28 @@ class ContactModel {
 			return FormModel::update_meta_fields( $form_id, $args );
 		}
 		return false;
+	}
+
+	/**
+	 * Updates the status of multiple contacts.
+	 *
+	 * This function updates the status of the specified contacts with the provided status.
+	 *
+	 * @access public
+	 *
+	 * @param array  $contact_ids An array containing the IDs of the contacts to update.
+	 * @param string $status      The status to set for the contacts.
+	 *
+	 * @return int|false The number of rows affected by the update operation or false on failure.
+	 * @since 1.5.1
+	 */
+	public static function update_contact_status( $contact_ids, $status ) {
+		global $wpdb;
+		$contacts_table = $wpdb->prefix . ContactSchema::$table_name;
+
+		// Convert the IDs array into a comma-separated string.
+		$ids_str      = implode( ',', $contact_ids );
+		$update_query = $wpdb->prepare( "UPDATE {$contacts_table} SET status = %s WHERE id IN ($ids_str)", $status ); //phpcs:ignore
+		return $wpdb->query( $update_query ); //phpcs:ignore
 	}
 }

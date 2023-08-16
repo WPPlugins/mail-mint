@@ -107,7 +107,7 @@ class DefaultEmailTemplates {
 												'background-color' => '#fff',
 												'background-position' => 'center center',
 												'mode' => 'fluid-height',
-												'padding' => '50px 90px 50px 90px',
+												'padding' => '50px 20px 50px 20px',
 												'vertical-align' => 'top',
 												'background-url' => '',
 												'background-width' => '',
@@ -141,7 +141,7 @@ class DefaultEmailTemplates {
 														'align' => 'center',
 														'color' => '#0E1D3F',
 														'font-size' => '40px',
-														'line-height' => '1',
+														'line-height' => '1.2',
 														'font-weight' => '800',
 														'font-family' => 'Lato',
 													],
@@ -172,7 +172,7 @@ class DefaultEmailTemplates {
 											],
 											'attributes' => [
 												'background-color' => '#0E1D3F',
-												'padding' => '40px 60px 40px 60px',
+												'padding' => '40px 20px 40px 20px',
 												'background-repeat' => 'repeat',
 												'background-size' => 'auto',
 												'background-position' => 'top center',
@@ -478,7 +478,7 @@ class DefaultEmailTemplates {
 												'background-color' => '#fff',
 												'background-position' => 'center center',
 												'mode' => 'fluid-height',
-												'padding' => '36px 70px 40px 70px',
+												'padding' => '36px 20px 40px 20px',
 												'vertical-align' => 'top',
 												'background-url' => '',
 											],
@@ -492,6 +492,7 @@ class DefaultEmailTemplates {
 													'attributes' => [
 														'align' => 'center',
 														'height' => 'auto',
+														'width' => '441px',
 														'padding' => '0px 0px 0px 0px',
 														'src' => $image_path . 'password.png',
 													],
@@ -559,7 +560,7 @@ class DefaultEmailTemplates {
 														'font-weight' => '600',
 														'font-style' => 'normal',
 														'border-radius' => '100px',
-														'padding' => '38px 25px 0px 25px',
+														'padding' => '38px 0px 0px 0px',
 														'inner-padding' => '17px 30px 17px 30px',
 														'font-size' => '15px',
 														'line-height' => '1.2',
@@ -1103,7 +1104,7 @@ class DefaultEmailTemplates {
 												'background-color' => '#74CAE3',
 												'background-position' => 'center center',
 												'mode' => 'fluid-height',
-												'padding' => '48px 80px 48px 80px',
+												'padding' => '48px 20px 48px 20px',
 												'vertical-align' => 'top',
 												'background-url' => '',
 											],
@@ -1140,7 +1141,7 @@ class DefaultEmailTemplates {
 														'color' => '#0E1D3F',
 														'font-weight' => '400',
 														'border-radius' => '3px',
-														'padding' => '0px 0px 0px 0px',
+														'padding' => '0px 20px 0px 20px',
 														'inner-padding' => '10px 25px 10px 25px',
 														'line-height' => '1.75',
 														'target' => '_blank',
@@ -1168,7 +1169,7 @@ class DefaultEmailTemplates {
 														'font-size' => '15px',
 														'font-weight' => '700',
 														'border-radius' => '100px',
-														'padding' => '25px 0px 0px ',
+														'padding' => '25px 0px 0px 0px',
 														'inner-padding' => '17px 35px 17px 35px',
 														'line-height' => '1',
 														'target' => '_blank',
@@ -1233,7 +1234,7 @@ class DefaultEmailTemplates {
 															'attributes' => [
 																'align' => 'center',
 																'height' => 'auto',
-																'padding' => '0px 30px 0px 0px',
+																'padding' => '0px 0px 0px 0px',
 																'src' => $image_path . 'eugen-left.png',
 															],
 															'children' => [
@@ -1245,7 +1246,7 @@ class DefaultEmailTemplates {
 													'type' => 'advanced_column',
 													'attributes' => [
 														'width' => '50%',
-														'padding' => '40px 0px 40px 0px',
+														'padding' => '40px 0px 40px 20px',
 														'vertical-align' => 'middle',
 													],
 													'data' => [
@@ -1517,7 +1518,7 @@ class DefaultEmailTemplates {
 												'background-color' => '#74CAE3',
 												'background-position' => 'center center',
 												'mode' => 'fluid-height',
-												'padding' => '80px 90px 80px 90px',
+												'padding' => '80px 30px 80px 30px',
 												'vertical-align' => 'top',
 												'background-url' => $image_path . 'thank-you-bg.png',
 												'background-width' => '',
@@ -1535,7 +1536,7 @@ class DefaultEmailTemplates {
 														'align' => 'center',
 														'color' => '#ffff',
 														'font-size' => '40px',
-														'line-height' => '1',
+														'line-height' => '1.2',
 														'font-weight' => '800',
 														'font-family' => 'Lato',
 													],
@@ -1593,7 +1594,7 @@ class DefaultEmailTemplates {
 											],
 											'attributes' => [
 												'background-color' => '#ffffff',
-												'padding' => '40px 40px 40px 40px',
+												'padding' => '40px 30px 40px 30px',
 												'background-repeat' => 'repeat',
 												'background-size' => 'auto',
 												'background-position' => 'top center',
@@ -1642,7 +1643,7 @@ class DefaultEmailTemplates {
 																],
 															],
 															'attributes' => [
-																'padding' => '6px 150px 0 0',
+																'padding' => '6px 0px 0 0',
 																'align' => 'left',
 																'font-family' => 'Lato',
 																'font-size' => '16px',
@@ -1871,7 +1872,7 @@ class DefaultEmailTemplates {
 												'background-color' => '#fff',
 												'background-position' => 'center center',
 												'mode' => 'fluid-height',
-												'padding' => '40px 70px 45px 70px',
+												'padding' => '40px 30px 45px 30px',
 												'vertical-align' => 'top',
 												'background-url' => '',
 											],
@@ -1991,7 +1992,7 @@ class DefaultEmailTemplates {
 																],
 															],
 															'attributes' => [
-																'padding' => '10px 25px 10px 25px',
+																'padding' => '10px 0px 10px 0px',
 																'align' => 'center',
 																'font-family' => 'Arial',
 																'font-size' => '26px',
@@ -2016,7 +2017,7 @@ class DefaultEmailTemplates {
 											],
 											'attributes' => [
 												'background-color' => '#ffffff',
-												'padding' => '0px 40px 40px 40px',
+												'padding' => '0px 20px 40px 20px',
 												'background-repeat' => 'repeat',
 												'background-size' => 'auto',
 												'background-position' => 'top center',
@@ -2030,6 +2031,7 @@ class DefaultEmailTemplates {
 													'attributes' => [
 														'width' => '20%',
 														'padding' => '0px 0px 0px 0px',
+														'vertical-align' => 'middle',
 													],
 													'data' => [
 														'value' => [
@@ -2047,7 +2049,7 @@ class DefaultEmailTemplates {
 																'height' => 'auto',
 																'padding' => '0px 0px 0px 0px',
 																'src' => $image_path . 'invite.png',
-																'width' => '100%',
+																'width' => '70px',
 															],
 															'children' => [
 															],
@@ -2058,7 +2060,8 @@ class DefaultEmailTemplates {
 													'type' => 'advanced_column',
 													'attributes' => [
 														'width' => '80%',
-														'padding' => '0px 0px 0px 0px',
+														'padding' => '10px 0px 0px 0px',
+														'vertical-align' => 'middle',
 													],
 													'data' => [
 														'value' => [
@@ -2152,7 +2155,7 @@ class DefaultEmailTemplates {
 											],
 											'attributes' => [
 												'background-color' => '#ffffff',
-												'padding' => '40px 40px 40px 40px',
+												'padding' => '40px 20px 40px 20px',
 												'background-repeat' => 'repeat',
 												'background-size' => 'auto',
 												'background-position' => 'top center',
@@ -2166,6 +2169,7 @@ class DefaultEmailTemplates {
 													'attributes' => [
 														'width' => '20%',
 														'padding' => '0px 0px 0px 0px',
+														'vertical-align' => 'middle',
 													],
 													'data' => [
 														'value' => [
@@ -2183,7 +2187,7 @@ class DefaultEmailTemplates {
 																'height' => 'auto',
 																'padding' => '0px 0px 0px 0px',
 																'src' => $image_path . 'corona.png',
-																'width' => '100%',
+																'width' => '70px',
 															],
 															'children' => [
 															],
@@ -2194,7 +2198,8 @@ class DefaultEmailTemplates {
 													'type' => 'advanced_column',
 													'attributes' => [
 														'width' => '80%',
-														'padding' => '0px 0px 0px 0px',
+														'padding' => '10px 0px 0px 0px',
+														'vertical-align' => 'middle',
 													],
 													'data' => [
 														'value' => [
@@ -2288,7 +2293,7 @@ class DefaultEmailTemplates {
 											],
 											'attributes' => [
 												'background-color' => '#ffffff',
-												'padding' => '40px 60px 50px 40px',
+												'padding' => '40px 20px 50px 20px',
 												'background-repeat' => 'repeat',
 												'background-size' => 'auto',
 												'background-position' => 'top center',
@@ -2302,6 +2307,7 @@ class DefaultEmailTemplates {
 													'attributes' => [
 														'width' => '20%',
 														'padding' => '0px 0px 0px 0px',
+														'vertical-align' => 'middle',
 													],
 													'data' => [
 														'value' => [
@@ -2319,7 +2325,7 @@ class DefaultEmailTemplates {
 																'height' => 'auto',
 																'padding' => '0px 0px 0px 0px',
 																'src' => $image_path . 'download.png',
-																'width' => '100%',
+																'width' => '70px',
 															],
 															'children' => [
 															],
@@ -2330,7 +2336,8 @@ class DefaultEmailTemplates {
 													'type' => 'advanced_column',
 													'attributes' => [
 														'width' => '80%',
-														'padding' => '0px 0px 0px 0px',
+														'padding' => '10px 0px 0px 0px',
+														'vertical-align' => 'middle',
 													],
 													'data' => [
 														'value' => [
@@ -2430,7 +2437,7 @@ class DefaultEmailTemplates {
 																'font-weight' => '600',
 																'font-style' => 'normal',
 																'border-radius' => '100px',
-																'padding' => '0px 25px 40px 25px',
+																'padding' => '0px 0px 40px 0px',
 																'inner-padding' => '17px 30px 17px 30px',
 																'font-size' => '15px',
 																'line-height' => '1.2',
@@ -2452,7 +2459,7 @@ class DefaultEmailTemplates {
 																],
 															],
 															'attributes' => [
-																'padding' => '0px 45px 10px 45px',
+																'padding' => '0px 30px 10px 30px',
 																'align' => 'center',
 																'font-family' => 'Arial',
 																'font-size' => '16px',
@@ -2684,7 +2691,7 @@ class DefaultEmailTemplates {
 												'background-color' => '#D6CE72',
 												'background-position' => 'center center',
 												'mode' => 'fluid-height',
-												'padding' => '50px 100px 60px 100px',
+												'padding' => '50px 20px 60px 20px',
 												'vertical-align' => 'top',
 												'background-url' => '',
 											],
@@ -2700,7 +2707,7 @@ class DefaultEmailTemplates {
 														'padding' => '0px 0px 20px 0px',
 														'align' => 'center',
 														'color' => 'rgba(14, 29, 63, 1)',
-														'font-size' => '60px',
+														'font-size' => '45px',
 														'line-height' => '1',
 														'font-weight' => '600',
 														'font-family' => 'Lato',

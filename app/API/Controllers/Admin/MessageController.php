@@ -299,6 +299,10 @@ class MessageController extends AdminBaseController {
 			return $this->get_error_response( __( 'Contact Already Subscribed', 'mrm' ), 400 );
 		}
 
+		if ( 'unsubscribed' === $status ) {
+			return $this->get_error_response( __( 'Unsubscribed contacts will not receive the double optin email.', 'mrm' ), 400 );
+		}
+
         $get_preference_url = MrmCommon::get_default_preference_page_id_title();
 
 		// Get double opt-in settings.

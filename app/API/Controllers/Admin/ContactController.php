@@ -20,6 +20,7 @@ use Mint\MRM\DataStores\ContactData;
 use MRM\Common\MrmCommon;
 use Mint\MRM\Constants;
 use Mint\MRM\DataBase\Models\ContactGroupModel;
+use Mint\MRM\DataBase\Models\ContactGroupPivotModel;
 use Mint\MRM\DataBase\Models\CustomFieldModel;
 use Mint\MRM\DataBase\Models\FormModel;
 use Mint\MRM\Internal\Constants as InternalConstants;
@@ -39,23 +40,6 @@ use Mint\MRM\Utilites\Helper\Import;
 class ContactController extends AdminBaseController {
 
 	use Singleton;
-
-
-	/**
-	 * CSV data override to this file
-	 *
-	 * @var string
-	 * @since 1.0.0
-	 */
-	private $import_file_location;
-
-	/**
-	 * Export data override to this file
-	 *
-	 * @var string
-	 * @since 1.0.0
-	 */
-	private $export_file_location = __DIR__ . '/../../../../../uploads/contacts.csv';
 
 	/**
 	 * Contact object arguments
@@ -258,10 +242,11 @@ class ContactController extends AdminBaseController {
 			'segments' => ContactGroupModel::get_groups_count( 'segments' ),
 			'contacts' => absint( $contacts['total_count'] ),
 		);
+        $total_contact = ContactModel::get_contact_total();
 
-		$subscriber_count  = ContactModel::get_contacts_status_count( 'subscribed' );
-		$unsubcriber_count = ContactModel::get_contacts_status_count( 'unsubscribed' );
-		$pending_count     = ContactModel::get_contacts_status_count( 'pending' );
+		$subscriber_count  = !empty($total_contact['subscribed']) ? $total_contact['subscribed'] : 0 ;
+		$unsubcriber_count = !empty($total_contact['subscribed']) ? $total_contact['unsubscribed'] : 0;
+		$pending_count     = !empty($total_contact['subscribed']) ? $total_contact['pending'] : 0 ;
 	    $total_status      = $subscriber_count + $unsubcriber_count + $pending_count;
 
 		// Count contacts based on status.
@@ -417,144 +402,59 @@ class ContactController extends AdminBaseController {
 		}
 
 		if ( $success && $is_list && $is_tag ) {
-			return $this->get_success_response( __( 'Tag and List has been added Successfully', 'mrm' ), 201 );
+			return $this->get_success_response( __( 'Tag and List has been added successfully.', 'mrm' ), 201 );
 		} elseif ( $success && $is_tag ) {
-			return $this->get_success_response( __( 'Tag has been added Successfully', 'mrm' ), 201 );
+			return $this->get_success_response( __( 'Tag has been added successfully.', 'mrm' ), 201 );
 		} elseif ( $success && $is_list ) {
-			return $this->get_success_response( __( 'List has been added Successfully', 'mrm' ), 201 );
+			return $this->get_success_response( __( 'List has been added successfully.', 'mrm' ), 201 );
 		}
 		return $this->get_error_response( __( 'Select an item first', 'mrm' ), 400 );
 	}
 
+    /**
+     * Removes tags or lists from multiple contacts.
+     *
+     * This function removes tags or lists from multiple contacts based on the provided API parameters.
+     *
+     * @param WP_REST_Request $request The REST request object containing the API parameters.
+     * @return WP_REST_Response Returns a REST response indicating the result of the operation.
+     * @access public
+     * @since 1.5.1
+     */
+    public function remove_groups_from_multiple_contacts( WP_REST_Request $request ) {
+        $required_params = array('contact_ids');
 
-	/**
-	 * Export contacts controller
-	 *
-	 * @param WP_REST_Request $request Request object used to generate the response.
-	 * @return WP_REST_Response
-	 * @throws Exception    $e Throws an exception if the action could not be saved.
-	 * @since 1.0.0
-	 */
-	public function export_contacts( WP_REST_Request $request ) {
-		try {
-			$body        = $request->get_json_params();
-			$export_json = json_decode( wp_json_encode( $body['export'] ), true );
-			if ( ! isset( $body ) && empty( $body['export'] ) ) {
-				throw new Exception( __( 'Export Array with necessary field names is required.', 'mrm' ) );
-			}
-			if ( file_exists( $this->export_file_location ) ) {
-				unlink( $this->export_file_location );
-			}
-			$csv_writer = Writer::createFromPath( $this->export_file_location, 'w+' );
-			// write csv header.
-			$csv_writer->insertOne( $export_json );
-			$page  = 1;
-			$limit = 25;
-			do {
-				$offset                  = ( $page - 1 ) * $limit;
-				$data                    = ContactModel::get_all( $offset, $limit );
-				$total_pages             = $data['total_pages'];
-				$contacts_batch_array    = $data['data'];
-				$contacts_batch_filtered = array_map(
-					function( $record ) use ( $export_json ) {
-						$filtered = array();
-						foreach ( $record as $key => $value ) {
-							if ( in_array( $key, $export_json, true ) ) {
-								$filtered[ $key ] = $value;
-							}
-						}
-						return $filtered;
-					},
-					$contacts_batch_array
-				);
-				$csv_writer->insertAll( $contacts_batch_filtered );
-			} while ( $page++ <= $total_pages );
-		} catch ( Exception $e ) {
-			return $this->get_error_response( __( 'Failed to Export Contacts', 'mrm' ), 400 );
-		}
-		return $this->get_success_response( __( 'Export Successful', 'mrm' ), 200 );
-	}
+        foreach ( $required_params as $param ) {
+            if ( !$request->has_param($param) ) {
+                return $this->get_error_response( __( "Required parameter '$param' is missing.", 'mrm' ), 400 );
+            }
+        }
+        // Get values from API parameters.
+		$params = MrmCommon::get_api_params_values( $request );
 
+        // Check if tags and contact IDs are provided, or lists and contact IDs are provided.
+        $has_tags  = isset( $params['tags'] ) && isset( $params['contact_ids'] );
+        $has_lists = isset( $params['lists'] ) && isset( $params['contact_ids'] );
 
-	/**
-	 * Saves the uploaded import file in filesystem
-	 * sends both csv file attrs and system contacts attrs as an array to user
-	 *
-	 * @param WP_REST_Request $request Request object used to generate the response.
-	 * @return WP_REST_Response
-	 * @since 1.0.0
-	 */
-	public function import_contacts_get_attrs( WP_REST_Request $request ) {
-		// Get values from API.
-		$params          = MrmCommon::get_api_params_values( $request );
-		$params['files'] = $request->get_file_params();
-
-		$files = isset( $params['files'] ) ? $params['files'] : '';
-
-		$csv_mimes = MrmCommon::csv_mimes();
-
-		$file_csv_type     = isset( $files['csv']['type'] ) ? $files['csv']['type'] : '';
-		$file_csv_tmp_name = isset( $files['csv']['tmp_name'] ) ? $files['csv']['tmp_name'] : '';
-		$files_csv         = isset( $files['csv'] ) ? $files['csv'] : '';
-
-
-		// CSV file upload validation.
-		if ( empty( $files ) ||
-			! is_array( $files_csv ) ||
-			! is_uploaded_file( $file_csv_tmp_name ) ||
-			! in_array( $file_csv_type, $csv_mimes, true )
-			) {
-			return $this->get_success_response( __( 'Please upload a CSV first', 'mrm' ) );
-		}
-
-		try {
-			$delimiter = isset( $params['delimiter'] ) && ! empty( $params['delimiter'] ) ? $params['delimiter'] : 'comma';
-
-			if ( 'comma' === $delimiter ) {
-				$delimiter = ',';
-			} else {
-				$delimiter = ';';
-			}
-
-			$import_res = Import::create_csv_from_import( $files_csv, $delimiter );
-			if ( ! is_array( $import_res ) ) {
-				return $this->get_error_response( is_string( $import_res ) ? $import_res : __( 'Unknown error occurred', 'mrm' ), null, 500 );
-			}
-
-			$this->import_file_location = isset( $import_res['file'] ) ? $import_res['file'] : '';
-
-            $delimiter     = isset( $import_res['delimiter']  ) ? $import_res['delimiter'] : ',';
-            $new_file_name = isset( $import_res['new_file_name']  ) ? $import_res['new_file_name'] : '';
-
-			$options = Import::prepare_mapping_options_from_csv( $this->import_file_location, $delimiter );
-
-			if ( isset( $options['headers'] ) && empty( $options['headers'] ) ) {
-				return $this->get_success_response( __( 'File is incompatible.', 'mrm' ), 400 );
-			}
-
-			$fieldValidation = Import::field_validation( $new_file_name, $delimiter );
-
-			if ( ! $fieldValidation ) {
-				return $this->get_success_response( __( 'Please upload a valid CSV first', 'mrm' ) );
-			}
-			$batch_array = Import::csv_batch_creator( $new_file_name, $delimiter );
-
-			wp_delete_file( $new_file_name );
-
-			$result = array(
-				'headers' => $options['headers'],
-				'fields'  => isset( $options['fields'] ) ? $options['fields'] : '',
-				'file'    => $new_file_name,
-			);
-
-			$result = array_merge( $result, $batch_array );
-
-			return $this->get_success_response( __( 'File has been uploaded successfully.', 'mrm' ), 200, $result );
-		} catch ( Exception $e ) {
-			return $this->get_success_response( __( 'File has not been uploaded.', 'mrm' ), 400 );
-		}
-	}
-
+        // If either tags or lists are provided, proceed.
+        if ( $has_tags || $has_lists ) {
+            $groups = $has_tags ? $params['tags'] : $params['lists'];
+            $result = ContactGroupPivotModel::remove_groups_from_contacts( $groups, $params['contact_ids'] );
+    
+            // If removal was successful, return appropriate success response.
+            if ( $result ) {
+                if ( $has_tags && $has_lists ) {
+                    return $this->get_success_response( __( 'Tag and List have been removed successfully.', 'mrm' ), 201 );
+                } elseif ( $has_tags ) {
+                    return $this->get_success_response( __( 'Tag has been removed successfully', 'mrm' ), 201 );
+                } elseif ( $has_lists ) {
+                    return $this->get_success_response( __( 'List has been removed successfully', 'mrm' ), 201 );
+                }
+            }
+        }
+    
+        return $this->get_error_response( __( 'Please select an item first.', 'mrm' ), 400 );
+    }
 	
 	/**
 	 * Parse raw textarea data input and send the headers back to the user
@@ -655,7 +555,6 @@ class ContactController extends AdminBaseController {
 		$imported    = 0;
 		// Get values from API.
 		$params = MrmCommon::get_api_params_values( $request );
-
 		if ( isset( $params['automation_control'] ) &&  $params['automation_control'] ){
 			add_filter( 'mint_automation_trigger_control_on_import', '__return_true');
 		}
@@ -695,7 +594,7 @@ class ContactController extends AdminBaseController {
                     $target = isset( $map['target'] ) ? $map['target'] : '';
                     $source = isset( $map['source'] ) ? $map['source'] : '';
 
-                    if ( in_array( $target, array( 'first_name', 'last_name', 'email' ), true ) ) {
+                    if ( in_array( $target, array( 'first_name', 'last_name', 'email', 'status' ), true ) ) {
                         $contact_args[ $target ] = $csv_contact[ $source ];
                     } else {
                         $contact_args['meta_fields'][ $target ] = $csv_contact[ $source ];
@@ -1603,9 +1502,11 @@ class ContactController extends AdminBaseController {
 
         $contacts = ContactModel::get_filtered_contacts( $status_arr, $tags_ids, $lists_ids, $per_page, $offset, $search );
 
-		$subscriber_count  = ContactModel::get_contacts_status_count( 'subscribed' );
-		$unsubcriber_count = ContactModel::get_contacts_status_count( 'unsubscribed' );
-		$pending_count     = ContactModel::get_contacts_status_count( 'pending' );
+        $total_contact = ContactModel::get_contact_total();
+
+        $subscriber_count  = !empty($total_contact['subscribed']) ? $total_contact['subscribed'] : 0 ;
+        $unsubcriber_count = !empty($total_contact['unsubscribed']) ? $total_contact['unsubscribed'] : 0;
+        $pending_count     = !empty($total_contact['pending']) ? $total_contact['pending'] : 0 ;
 	    $total_status      = $subscriber_count + $unsubcriber_count + $pending_count;
 
 		// Count contacts based on status.
@@ -1808,9 +1709,88 @@ class ContactController extends AdminBaseController {
 
         if( ! $is_enable &&  empty( $params[ 'status' ][ 0 ] ) ) {
             $params['status'] = 'subscribed';
+        } elseif( !is_array( $params['status'] ) ) {
+            $params['status'] = isset( $params[ 'status' ] ) && in_array( $params[ 'status' ], array( 'subscribed', 'unsubscribed', 'pending' ), true ) ? $params[ 'status' ] : 'pending';
         } else {
             $params['status'] = isset( $params[ 'status' ][ 0 ] ) && ! empty( $params[ 'status' ][ 0 ] ) ? $params[ 'status' ][ 0 ] : 'pending';
         }
         return $params;
+    }
+
+    /**
+     * Sends a double opt-in message to multiple contacts.
+     *
+     * This function sends a double opt-in message to the selected contacts based on the provided contact IDs.
+     *
+     * @access public
+     * 
+     * @param WP_REST_Request $request The REST request object containing the API parameters.
+     * @return WP_REST_Response Returns a REST response indicating the success or failure of the operation.
+     * @since 1.5.1
+     */
+    public function send_double_optin_to_multiple_contacts( WP_REST_Request $request ) {
+        $required_params = array('contact_ids');
+
+        foreach ( $required_params as $param ) {
+            if ( !$request->has_param($param) ) {
+                return $this->get_error_response( __( "Required parameter '$param' is missing.", 'mrm' ), 400 );
+            }
+        }
+        // Get API parameters from the request object.
+		$params = MrmCommon::get_api_params_values( $request );
+        $params = filter_var_array( $params );
+
+        $contact_ids = isset( $params['contact_ids'] ) ? $params['contact_ids'] : array();
+
+        // Check if contact IDs are empty.
+        if ( empty( $contact_ids ) ) {
+            return $this->get_error_response( __( 'Please select an item first.', 'mrm' ), 400 );
+        }
+
+        // Iterate through each contact ID and send a double optin message.
+        foreach ($contact_ids as $contact_id) {
+            MessageController::get_instance()->send_double_opt_in( $contact_id );
+        }
+        return $this->get_success_response( __( 'Double optin have been successfully dispatched to the chosen contacts.', 'mrm' ), 201 );
+    }
+
+    /**
+     * Changes the status of multiple contacts.
+     *
+     * This function changes the status of the specified contacts to the provided status.
+     * 
+     * @access public
+     *
+     * @param WP_REST_Request $request The REST request object containing the API parameters.
+     * @return WP_REST_Response Returns a REST response indicating the success or failure of the operation.
+     * @since 1.5.1
+     */
+    public function change_status_to_multiple_contacts( WP_REST_Request $request ) {
+        // Check if all required parameters are present in the request.
+        $required_params = array('contact_ids');
+        foreach ( $required_params as $param ) {
+            if ( !$request->has_param($param) ) {
+                return $this->get_error_response( __( "Required parameter '$param' is missing.", 'mrm' ), 400 );
+            }
+        }
+        // Get API parameters from the request object.
+		$params = MrmCommon::get_api_params_values( $request );
+        $params = filter_var_array( $params );
+
+        // Extract contact IDs and status from the filtered parameters.
+        $contact_ids = isset( $params['contact_ids'] ) ? $params['contact_ids'] : array();
+        $status      = isset( $params['status'] ) ? $params['status'] : 'pending';
+
+        // Check if contact IDs are empty.
+        if ( empty( $contact_ids ) ) {
+            return $this->get_error_response( __( 'Please select an item first.', 'mrm' ), 400 );
+        }
+
+        $response = ContactModel::update_contact_status( $contact_ids, $status );
+
+        if( $response ) {
+            return $this->get_success_response( __( 'Status have been successfully changed to the chosen contacts.', 'mrm' ), 201 );
+        }
+        return $this->get_error_response( __( 'Please select an item first.', 'mrm' ), 400 );
     }
 }

@@ -78,6 +78,9 @@ class Delay extends AbstractAutomationAction {
 			if ( $maybe_run ) {
 				$delay_settings = isset( $step_data['settings']['delay_settings'] ) ? $step_data['settings']['delay_settings'] : array();
 				$time           = $this->calculate_seconds( $delay_settings );
+				if ( isset( $data['delay_time'] ) || !empty( $data['delay_time'] ) ) {
+					$time = $data['delay_time'];
+				}
 				if ( !$this->validate_delay( $time ) ) {
 					$time = 0;
 				}
