@@ -172,13 +172,13 @@ class MrmCommon {
 	 */
 	public static function get_sanitized_get_post( $data = array() ) {
 		if ( is_array( $data ) && ! empty( $data ) ) {
-            return filter_var_array( $data, FILTER_SANITIZE_SPECIAL_CHARS ); //phpcs:ignore
+            return filter_var_array( $data, FILTER_SANITIZE_STRING ); //phpcs:ignore
 		}
 		return array(
-            'get'     => filter_input_array( INPUT_GET, FILTER_SANITIZE_SPECIAL_CHARS ), //phpcs:ignore
-            'post'    => filter_input_array( INPUT_POST, FILTER_SANITIZE_SPECIAL_CHARS ), //phpcs:ignore
-            'cookie'  => filter_input_array( INPUT_COOKIE, FILTER_SANITIZE_SPECIAL_CHARS ), //phpcs:ignore
-            'server'  => filter_input_array( INPUT_SERVER, FILTER_SANITIZE_SPECIAL_CHARS ), //phpcs:ignore
+            'get'     => filter_input_array( INPUT_GET, FILTER_SANITIZE_STRING ), //phpcs:ignore
+            'post'    => filter_input_array( INPUT_POST, FILTER_SANITIZE_STRING ), //phpcs:ignore
+            'cookie'  => filter_input_array( INPUT_COOKIE, FILTER_SANITIZE_STRING ), //phpcs:ignore
+            'server'  => filter_input_array( INPUT_SERVER, FILTER_SANITIZE_STRING ), //phpcs:ignore
 		);
 	}
 

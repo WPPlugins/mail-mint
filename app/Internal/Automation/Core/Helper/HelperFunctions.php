@@ -1402,13 +1402,7 @@ class HelperFunctions { //phpcs:ignore
 		if ( isset( $contact['status'] ) && 'subscribed' === $contact['status'] ) {
 			return true;
 		}
-
-		if ( function_exists( 'email_exists' ) ) {
-			$is_exist = email_exists( $email );
-			if ( $is_exist ) {
-				return true;
-			}
-		}
+		return false;
 	}
 
 	/**
