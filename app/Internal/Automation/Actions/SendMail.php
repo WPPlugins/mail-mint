@@ -71,6 +71,7 @@ class SendMail extends AbstractAutomationAction {
 			// Prepare replay to information.
 			$reply_name  = isset( $global_email_settings['reply_name'] ) ? $global_email_settings['reply_name'] : '';
 			$reply_email = isset( $global_email_settings['reply_email'] ) ? $global_email_settings['reply_email'] : '';
+			$user_email  = !empty( $data['data']['user_email'] ) ? $data['data']['user_email'] : '';
 
 			$step_data   = HelperFunctions::get_step_data( $data['automation_id'], $data['step_id'] );
 			$log_payload = array(
@@ -78,7 +79,7 @@ class SendMail extends AbstractAutomationAction {
 				'step_id'       => $data['step_id'],
 				'status'        => 'hold',
 				'identifier'    => $data['identifier'],
-				'email'         => !empty( $data['data']['user_email'] ) ? $data['data']['user_email'] : '',
+				'email'         => $user_email,
 			);
 			HelperFunctions::update_log( $log_payload );
 			if ( !empty( $step_data['settings']['message_data'] ) && HelperFunctions::maybe_user( $data['data']['user_email'] ) ) {
@@ -86,6 +87,7 @@ class SendMail extends AbstractAutomationAction {
 					'MIME-Version: 1.0',
 					'Content-type: text/html;charset=UTF-8',
 				);
+				$rand_hash   = MrmCommon::get_rand_email_hash( $data['data']['user_email'], $data['automation_id'] );
 				$sender_name = isset( $step_data['settings']['message_data']['sender_name'] ) ? $step_data['settings']['message_data']['sender_name'] : '';
 				$from        = 'From: ' . $sender_name;
 				$headers[]   = $from . ' <' . $step_data['settings']['message_data']['sender_email'] . '>';
@@ -97,17 +99,17 @@ class SendMail extends AbstractAutomationAction {
 				} elseif ( $reply_email ) {
 					$headers[] = $reply_email;
 				}
-
+				$preview   = Helper::replace_placeholder( $business_settings, $preview, $user_email, $rand_hash );
 				$headers[] = 'X-PreHeader: ' . $preview;
 
-				$email_data         = array(
-					'receiver_email' => !empty( $data['data']['user_email'] ) ? $data['data']['user_email'] : '',
+				$email_data  = array(
+					'receiver_email' => $user_email,
 					'subject'        => !empty( $step_data['settings']['message_data']['subject'] ) ? $step_data['settings']['message_data']['subject'] : 'Welcome to Mint email',
 					'body'           => !empty( $step_data['settings']['message_data']['body'] ) ? $step_data['settings']['message_data']['body'] : '',
 					'header'         => $headers,
 				);
-				$domain_link        = get_site_url();
-				$rand_hash          = MrmCommon::get_rand_email_hash( $data['data']['user_email'], $data['automation_id'] );
+				$domain_link = get_site_url();
+
 				$track_url          = add_query_arg(
 					array(
 						'mint'  => 1,
@@ -118,8 +120,19 @@ class SendMail extends AbstractAutomationAction {
 				);
 				$image_url          = "<img width='1' height='1' src= $track_url />";
 				$email_data['body'] = $email_data['body'] . $image_url;
-				$email_data['body'] = Helper::replace_url( $email_data['body'], $rand_hash );
-				$email_data['body'] = Helper::replace_placeholder( $business_settings, $email_data['body'], $email_data['receiver_email'], $rand_hash );
+
+				$pre_header            = '<div class="preheader" style="display:none;font-size:1px;color:#ffffff;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">' . $preview . '</div>';
+				$email_data['subject'] = Helper::replace_placeholder( $business_settings, $email_data['subject'], $email_data['receiver_email'], $rand_hash );
+				$email_data['body']    = Helper::replace_url( $email_data['body'], $rand_hash );
+				$email_data['body']    = Helper::replace_placeholder( $business_settings, $email_data['body'], $email_data['receiver_email'], $rand_hash );
+
+				if ( strpos( $email_data['body'], '</body>' ) ) {
+					$pattern            = '/<body(.*?)>(.*?)<\/body>/is';
+					$replacement        = '<body$1>' . $pre_header . '$2</body>';
+					$email_data['body'] = preg_replace( $pattern, $replacement, $email_data['body'] );
+				} else {
+					$email_data['body'] = $pre_header . ' ' . $email_data['body'];
+				}
 
 				/**
 				 * Summary: Applies the 'mint_replace_abandoned_carts_placeholder' filter to replace abandoned carts placeholders in the email body.
@@ -141,7 +154,7 @@ class SendMail extends AbstractAutomationAction {
 					'step_id'       => $data['step_id'],
 					'email_id'      => $data['step_id'],
 					'email_type'    => __( 'automation', 'mrm' ),
-					'email_address' => !empty( $data['data']['user_email'] ) ? $data['data']['user_email'] : '',
+					'email_address' => $user_email,
 					'contact_id'    => $contact_id,
 					'email_hash'    => $rand_hash,
 					'email_subject' => !empty( $step_data['settings']['message_data']['subject'] ) ? $step_data['settings']['message_data']['subject'] : 'Welcome to Mint email',
@@ -156,7 +169,7 @@ class SendMail extends AbstractAutomationAction {
 						'step_id'       => $data['step_id'],
 						'status'        => 'completed',
 						'identifier'    => $data['identifier'],
-						'email'         => !empty( $data['data']['user_email'] ) ? $data['data']['user_email'] : '',
+						'email'         => $user_email,
 					);
 					HelperFunctions::update_log( $log_payload );
 				} else {
@@ -166,7 +179,7 @@ class SendMail extends AbstractAutomationAction {
 						'step_id'       => $data['step_id'],
 						'identifier'    => $data['identifier'],
 						'status'        => 'fail',
-						'email'         => !empty( $data['data']['user_email'] ) ? $data['data']['user_email'] : '',
+						'email'         => $user_email,
 					);
 					HelperFunctions::update_log( $log_payload );
 				}

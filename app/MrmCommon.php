@@ -335,6 +335,7 @@ class MrmCommon {
 		return array(
 			'enable'            => true,
 			'email_subject'     => 'Confirm your subscription to {{site_title}}',
+			'preview_text'      => 'Confirm your subscription to {{site_title}} for exclusive updates and offers.',
 			'email_body'        => '<p>Hello,</p>
 			<p>You&#039;ve received this message because you subscribed to {{site_title}}. Please confirm your subscription to receive emails from us:</p>
 			<p>Click <a href="http://{{subscribe_link}}" data-wplink-url-error="true">here</a> to confirm your subscription.</p>

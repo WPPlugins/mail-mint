@@ -97,6 +97,9 @@ class OptinSettingController extends SettingBaseController {
 	public function get( WP_REST_Request $request ) {
 		$default  = MrmCommon::double_optin_default_configuration();
 		$settings = get_option( $this->option_key, $default );
+        if( !isset($settings['preview_text']) ){
+            $settings['preview_text'] = 'Confirm your subscription to {{site_title}} for exclusive updates and offers.';
+        }
 		$settings = is_array( $settings ) && ! empty( $settings ) ? $settings : $default;
 		return $this->get_success_response_data( $settings );
 	}

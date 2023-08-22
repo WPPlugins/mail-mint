@@ -333,6 +333,9 @@ class MessageController extends AdminBaseController {
 			$subject       = isset( $settings['email_subject'] ) ? $settings['email_subject'] : '';
 			$subject       = str_replace( '{{site_title}}', $site_title, $subject );
 
+			$preview = isset( $settings['preview_text'] ) ? $settings['preview_text'] : '';
+			$preview = str_replace( '{{site_title}}', $site_title, $preview );
+
 			// Prepare email body.
 			$email_body = isset( $settings['email_body'] ) ? $settings['email_body'] : '';
 			$email_body = str_replace( 'http://', '', $email_body );
@@ -347,9 +350,10 @@ class MessageController extends AdminBaseController {
 			$protocol        = strpos( strtolower( $server ), 'https' ) === false ? 'http' : 'https';
 			$domain_link     = !empty( $sanitize_server['HTTP_HOST'] ) ? $protocol . '://' . $sanitize_server['HTTP_HOST'] : '';
 
-			$body = Email::get_mail_template( $email_body, $domain_link, $hash );
+			$body = Email::get_mail_template( $email_body, $domain_link, $hash, $preview );
 
-			$headers = Email::get_mail_header();
+			$headers   = Email::get_mail_header();
+			$headers[] = 'X-PreHeader: ' . $preview;
 
 			try {
 				return wp_mail( $to, $subject, $body, $headers );

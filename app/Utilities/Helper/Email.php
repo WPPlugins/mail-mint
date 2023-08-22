@@ -134,8 +134,11 @@ class Email {
 	 * @param string $email_body email body.
 	 * @param string $domain_link domain link.
 	 * @param string $hash contact hash key.
+	 * @param string $preview_text email preview text.
+	 *
+	 * @since 1.0.0
 	 */
-	public static function get_mail_template( $email_body = '', $domain_link = '', $hash = '' ) {
+	public static function get_mail_template( $email_body = '', $domain_link = '', $hash = '', $preview_text = '' ) {
 		$is_watermark = apply_filters( 'mail_mint_remove_email_footer_watermark', true );
 
 		$watermark_text = '';
@@ -480,7 +483,7 @@ class Email {
         </style>
       </head>
       <body>
-        <span class="preheader">This is preheader text. Some clients will show this text as a preview.</span>
+      <div class="preheader" style="display:none;font-size:1px;color:#ffffff;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">' . $preview_text . '</div>
         <table role="presentation" border="0" cellpadding="0" cellspacing="0" class="body">
           <tr>
             <td>&nbsp;</td>

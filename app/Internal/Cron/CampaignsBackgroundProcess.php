@@ -166,7 +166,19 @@ class CampaignsBackgroundProcess {
 		$email_id    = ! empty( $args[ 'email_id' ] ) ? $args[ 'email_id' ] : 0;
 		$batch       = ! empty( $args[ 'batch' ] ) ? $args[ 'batch' ] : 1;
 
-		$recipient_emails = $campaign_id ? $this->get_recipient_emails( $campaign_id, $email_id ) : array();
+		/**
+		 * Retrieves the batch limit for sending emails from a filter.on.
+		 *
+		 * This function retrieves the batch limit for sending emails from the
+		 * 'mailmint_send_email_batch_limit' filter. If the filter is not applied or
+		 * returns an invalid value, the default value of 20 is used.
+		 *
+		 * @return int The batch limit for sending emails.
+		 *
+		 * @since 1.5.2
+		 */
+		$per_batch        = apply_filters( 'mailmint_send_email_batch_limit', 20 );
+		$recipient_emails = $campaign_id ? $this->get_recipient_emails( $campaign_id, $email_id, $per_batch ) : array();
 
 		if ( is_array( $recipient_emails ) && ! empty( $recipient_emails ) ) {
 			$sent_email_ids   = array();

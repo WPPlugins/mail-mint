@@ -131,6 +131,32 @@ class ContactImportRoute extends AdminRoute {
 				),
 			)
 		);
+
+		/**
+		 * Register a REST route for importing raw contact attributes data.
+		 *
+		 * @return void
+		 * @since 1.5.2
+		*/
+		register_rest_route(
+			$this->namespace,
+			$this->rest_base . '/raw/attrs',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this->controller, 'import_contacts_raw_get_attrs' ),
+					'permission_callback' => array( $this->controller, 'rest_permissions_check' ),
+					'args'                => array(
+						'delimiter' => array(
+							'description' 		=> __( 'The delimiter used to separate values in the data being imported.', 'mrm' ),
+							'required'    		=> true,
+							'type'              => 'string',
+							'sanitize_callback' => 'sanitize_text_field',
+						),
+					),
+				),
+			)
+		);
 	}
 
 }

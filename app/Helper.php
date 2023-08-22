@@ -106,7 +106,6 @@ class Helper {
 		} elseif ( !empty( $sanitize_server['REMOTE_ADDR'] ) ) {
 			$ip = $sanitize_server['REMOTE_ADDR'];
 		}
-
 		return $ip;
 	}
 
@@ -170,17 +169,18 @@ class Helper {
 	public static function replace_business_settings_placeholder( $business_settings, $data ) {
 		$preference_url  = '#';
 		$unsubscribe_url = '#';
-
-		$image   = self::replace_image_tag_with_placeholder( $business_settings );
-		$address = MrmCommon::business_address_formate_for_email( $business_settings );
-		$data    = str_replace( '{{link.unsubscribe}}', $unsubscribe_url, $data );
-		$data    = str_replace( '{{link.preference}}', $preference_url, $data );
-		$data    = str_replace( '{{business.name}}', $business_settings[ 'business_name' ], $data );
-		$data    = str_replace( '{{business.address}}', $address, $data );
-		$data    = str_replace( '{{business.logo_url}}', $image, $data );
-		$data    = str_replace( '{{business.phone}}', $business_settings[ 'phone' ], $data );
-		$data    = str_replace( '{{site.url}}', site_url(), $data );
-		$data    = str_replace( '{{site.title}}', get_bloginfo(), $data );
+		$business_name   = !empty( $business_settings[ 'business_name' ] ) ? $business_settings[ 'business_name' ] : '';
+		$phone           = !empty( $business_settings[ 'phone' ] ) ? $business_settings[ 'phone' ] : '';
+		$image           = self::replace_image_tag_with_placeholder( $business_settings );
+		$address         = MrmCommon::business_address_formate_for_email( $business_settings );
+		$data            = str_replace( '{{link.unsubscribe}}', $unsubscribe_url, $data );
+		$data            = str_replace( '{{link.preference}}', $preference_url, $data );
+		$data            = str_replace( '{{business.name}}', $business_name, $data );
+		$data            = str_replace( '{{business.address}}', $address, $data );
+		$data            = str_replace( '{{business.logo_url}}', $image, $data );
+		$data            = str_replace( '{{business.phone}}', $phone, $data );
+		$data            = str_replace( '{{site.url}}', site_url(), $data );
+		$data            = str_replace( '{{site.title}}', get_bloginfo(), $data );
 		return $data;
 	}
 
@@ -190,7 +190,7 @@ class Helper {
 	 * @param array $data get data.
 	 * @return mixed
 	 */
-	private static function replace_image_tag_with_placeholder( $data ) {
+	public static function replace_image_tag_with_placeholder( $data ) {
 		$image = '';
 		if ( isset( $data[ 'logo_url' ] ) && !empty( $data[ 'logo_url' ] ) ) {
 			$image = '<img style="width:120px; height:120px; margin:auto" src="' . $data[ 'logo_url' ] . '">';

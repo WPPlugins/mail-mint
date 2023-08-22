@@ -182,4 +182,33 @@ class ContactImportController extends AdminBaseController {
         // Return a WP_REST_Response containing the import process response.
         return new WP_REST_Response( $response );
 	}
+
+    /**
+     * Import raw contact attributes data via REST endpoint.
+     *
+     * This function handles the import of raw contact attributes data through a custom REST endpoint.
+     * 
+     * @access public
+     *
+     * @param WP_REST_Request $request The REST request object.
+     * @return WP_REST_Response The REST response containing the import process response.
+     * @since 1.5.2
+     */
+	public function import_contacts_raw_get_attrs( WP_REST_Request $request ) {
+        // Define the required parameters for the import process.
+        $required_params = array('delimiter', 'raw');
+
+        // Check if all required parameters are present in the request.
+        foreach ( $required_params as $param ) {
+            if ( !$request->has_param($param) ) {
+                return $this->get_error_response( __( "Required parameter '$param' is missing.", 'mrm' ), 400 );
+            }
+        }
+
+        // Get values from the API request.
+        $params   = MrmCommon::prepare_request_params( $request );
+        $response = $this->action->process_imported_raw_data( $params );
+        // Return a WP_REST_Response containing the import process response.
+        return new WP_REST_Response( $response );
+	}
 }

@@ -188,4 +188,83 @@ class ContactImportAction implements Action {
             'message' => __('File has been uploaded successfully.', 'mrm')
         );
     }
+
+    /**
+     * Process raw contact attributes data for import.
+     *
+     * This function processes the raw contact attributes data for import, including parsing,
+     * validation, and preparing data for the import operation.
+     * 
+     * @access public
+     *
+     * @param array $params The parameters containing raw data and delimiter.
+     *
+     * @return array The response indicating the success or failure of the processing,
+     * along with relevant data and messages.
+     * @since 1.5.2
+     */
+    public function process_imported_raw_data( $params ) {
+        $raw = isset( $params['raw'] ) ? $params['raw'] : array();
+        if ( empty( $raw ) ) {
+            return array(
+                'status'  => 'failed',
+                'message' => __('Please enter data into the textarea for processing.', 'mrm')
+            );
+        }
+
+        $delimiter = isset( $params['delimiter'] ) && 'comma' === $params['delimiter'] ? ',' : ';';
+
+        // Parse the raw data into headers and content.
+        $parsed_array = Import::parse_raw_data($raw, $delimiter);
+
+        $headers = isset( $parsed_array['headers'] ) ? $parsed_array['headers'] : array();
+        $content = isset( $parsed_array['content'] ) ? $parsed_array['content'] : array();
+
+        // Validate the raw data fields against the selected delimiter format.
+        $flag = Import::validate_raw_data_format( $content, $delimiter );
+        if ( ! $flag ){
+            return array(
+                'status'  => 'failed',
+                'message' => __('The data provided does not match the selected delimiter format.', 'mrm')
+            );
+        }
+        
+        /**
+         * Get the import batch limit per operation.
+         *
+         * @param int $per_batch The default import batch limit per operation.
+         * @return int The modified import batch limit per operation.
+         * 
+         * @since 1.5.1
+         */
+        $per_batch   = apply_filters( 'mint_import_batch_limit', 500 );
+        $total_batch = ceil( count( $content ) / $per_batch );
+        $offset      = 0;
+
+        $batch_array = array(
+            'total_batch' => $total_batch,
+            'offset'      => $offset,
+            'per_batch'   => $per_batch,
+        );
+
+        // Get existing contact fields.
+        $contacts_attrs = Import::get_contact_general_fields();
+        $contacts_attrs = apply_filters( 'mint_contacts_attrs', $contacts_attrs );
+
+        // Prepare the result array.
+        $result = array(
+            'raw'       => $content,
+            'headers'   => $headers,
+            'fields'    => $contacts_attrs,
+            'delimiter' => $delimiter
+        );
+
+        $result = array_merge($result, $batch_array);
+
+        return array(
+            'status'  => 'success',
+            'data'    => $result,
+            'message' => __('Data has been successfully uploaded and processed.', 'mrm')
+        );
+	}
 }

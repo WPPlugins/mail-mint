@@ -344,18 +344,45 @@ class AutomationLogModel {
 	 */
 	public static function get_automation_performance_analytics( $id, $filter ) {
 		try {
-			$performance_data = HelperFunctions::count_performance_data( $id, $filter );
+			$performance_data  = HelperFunctions::count_performance_data( $id, $filter );
+			$performance_array = array();
 
-			foreach ( $performance_data as $key =>$data ) {
-				$performance_data[ $key ]['open_rate']  = ( $data['total_sent'] ) ? ( $data['total_open'] / $data['total_sent'] ) * 100 : 0;
-				$performance_data[ $key ]['click_rate'] = ( $data['total_sent'] ) ? ( $data['total_click'] / $data['total_sent'] ) * 100 : 0;
+			if ( 'weekly' === $filter ) {
+				$week_start_end = get_weekstartend( current_time( 'mysql' ) );
+				$start_of_week  = date_i18n( 'Y-m-d', $week_start_end['start'] );
 
-				$date                                  = date_create( $key );
-				$performance_data[ $key ]['bar_title'] = date_format( $date, 'l' );
+				$week_days = array();
+				$interval  = 0;
+				while ( $interval < 7 ) {
+					$label               = gmdate( 'M j', strtotime( $start_of_week . '+' . $interval . 'day' ) );
+					$week_days[ $label ] = 0;
+					$interval++;
+				}
+
+				$performance_array = self::process_date_based_array( $week_days, $performance_data );
+			} else {
+				$current_datetime    = current_datetime();
+				$current_month       = date_format( $current_datetime, 'n' );
+				$current_month_label = date_format( $current_datetime, 'M' );
+
+				if ( 2 === (int) $current_month ) {
+					$days = 28;
+				} elseif ( 8 === (int) $current_month || ( 0 !== (int) $current_month % 2 && 9 > (int) $current_month ) || ( 0 === (int) $current_month % 2 && 9 < (int) $current_month ) ) {
+					$days = 31;
+				} else {
+					$days = 30;
+				}
+
+				$monthly_days = array();
+
+				for ( $day = 1; $day <= $days; $day++ ) {
+					$monthly_days[ $current_month_label . ' ' . $day ] = 0;
+				}
+
+				$performance_array = self::process_date_based_array( $monthly_days, $performance_data );
 			}
-
 			$response = array(
-				'performance' => $performance_data,
+				'performance' => $performance_array,
 			);
 
 			// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
@@ -365,6 +392,59 @@ class AutomationLogModel {
 		} catch ( \Exception $e ) {
 			return null;
 		}
+	}
+
+	/**
+	 * Process an associative array based on date data to create a performance array.
+	 *
+	 * This function processes the given associative array of date-based data and creates a performance array.
+	 * It matches the provided bar titles with corresponding dates in the performance data array and calculates
+	 * various performance metrics like total_sent, total_open, total_click, open_rate, and click_rate.
+	 *
+	 * @param array $date_array       An associative array containing bar titles as keys.
+	 * @param array $performance_data An associative array containing performance data with dates as keys.
+	 * @return array An array containing calculated performance metrics for each bar title.
+	 * @since 1.0.0
+	 */
+	public static function process_date_based_array( $date_array, $performance_data ) {
+		$performance_array = array();
+
+		foreach ( $date_array as $bar_title => $value ) {
+			$matched_date = array_search(
+				$bar_title,
+				array_map(
+					function ( $date ) use ( $bar_title ) {
+						return gmdate( 'M d', strtotime( $date ) );
+					},
+					array_keys( $performance_data )
+				),
+				true
+			);
+
+			if ( false !== $matched_date ) {
+				// Get the original date.
+				$original_date                   = array_keys( $performance_data )[ $matched_date ];
+				$performance_array[ $bar_title ] = array(
+					'total_sent'  => $performance_data[ $original_date ]['total_sent'],
+					'total_open'  => $performance_data[ $original_date ]['total_open'],
+					'total_click' => $performance_data[ $original_date ]['total_click'],
+					'open_rate'   => $performance_data[ $original_date ]['total_sent'] > 0 ? ( $performance_data[ $original_date ]['total_open'] / $performance_data[ $original_date ]['total_sent'] ) * 100 : 0,
+					'click_rate'  => $performance_data[ $original_date ]['total_sent'] > 0 ? ( $performance_data[ $original_date ]['total_click'] / $performance_data[ $original_date ]['total_sent'] ) * 100 : 0,
+					'bar_title'   => $bar_title,
+				);
+			} else {
+				$performance_array[ $bar_title ] = array(
+					'total_sent'  => 0,
+					'total_open'  => 0,
+					'total_click' => 0,
+					'open_rate'   => 0,
+					'click_rate'  => 0,
+					'bar_title'   => $bar_title,
+				);
+			}
+		}
+
+		return $performance_array;
 	}
 
 	/**

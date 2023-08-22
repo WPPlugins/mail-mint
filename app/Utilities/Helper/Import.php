@@ -557,4 +557,70 @@ class Import {
 		}
 		return true;
 	}
+
+	/**
+	 * Parse raw data into headers and content using a specified delimiter.
+	 *
+	 * This function splits the provided raw data into headers and content using the given delimiter.
+	 *
+	 * @access public
+	 *
+	 * @param string $raw The raw data to be parsed.
+	 * @param string $delimiter The delimiter used to separate values in the raw data.
+	 *
+	 * @return array An array containing headers as the first element and content as the second element.
+	 *
+	 * @since 1.5.2
+	 */
+	public static function parse_raw_data( $raw, $delimiter ) {
+		$lines = preg_split( "/\r\n|\n|\r/", $raw );
+
+		$parsed_data = array(
+			'headers' => array(),
+			'content' => array(),
+		);
+
+		if ( count( $lines ) > 1 ) {
+			// Trim whitespace from the first line.
+			$first_line             = trim( $lines[0] );
+			$parsed_data['headers'] = explode( $delimiter, $first_line );
+		}
+
+		$parsed_data['content'] = array_slice( $lines, 1 );
+
+		return $parsed_data;
+	}
+
+	/**
+	 * Validate raw data for the presence of valid email addresses.
+	 *
+	 * This function checks if the provided raw data contains valid email addresses.
+	 *
+	 * @access public
+	 *
+	 * @param array  $content   An array containing rows of raw data to be validated.
+	 * @param string $delimiter The delimiter used to separate values in the raw data.
+	 *
+	 * @return bool True if valid email addresses are found, false otherwise.
+	 *
+	 * @since 1.5.2
+	 */
+	public static function validate_raw_data_format( $content, $delimiter ) {
+		$flag = false;
+
+		foreach ( $content as $row ) {
+			$row = str_getcsv( $row, $delimiter, '"' );
+			foreach ( $row as $index ) {
+				$index = trim( $index );
+				if ( is_email( $index ) ) {
+					$flag = true;
+					break;
+				}
+			}
+			if ( $flag ) {
+				break;
+			}
+		}
+		return $flag;
+	}
 }

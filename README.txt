@@ -1,11 +1,11 @@
-=== Effortless Email Marketing Automation for Your Funnels - Mail Mint ===
+=== Email Marketing and Automation for WordPress & WooCommerce – Mail Mint ===
 Contributors: coderexltd, getwpfunnels, coderexco
 Donate link: https://getwpfunnels.com/
 Tags: email, email automation, newsletter, email marketing automation, marketing automation, email campaigns, marketing funnels, lead form, woocommerce automation, woocommerce abandoned cart
 Requires at least: 5.8
 Tested up to: 6.3
 Requires PHP: 7.4
-Stable tag:  1.5.1
+Stable tag:  1.5.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -85,8 +85,8 @@ You will easily be able to import contacts by
 ✅ Using a CSV file
 ✅ Pasting contact data
 ✅ WordPress users as contacts
-✅ WooCommerce customers (Pro)
-✅ Easy Digital Downloads customers (Pro)
+✅ WooCommerce customers
+✅ Easy Digital Downloads customers
 ✅ Mailchimp Contact Import
 
 Or you may choose to add contacts manually.
@@ -176,11 +176,13 @@ Once the automation is triggered, you can create a complete workflow using the f
 
 * Send An Email
 * Set Time Delay
-* Assign Tag(s) (Pro)
-* Add To List(s) (Pro)
+* Assign Tag(s)
+* Add To List(s)
 * Remove Tag(s) (Pro)
 * Remove From List(s) (Pro)
 * Send Email Sequence (Pro)
+* Stop Automation (Pro)
+* Outgoing Webhook (Pro)
 
 Whether it is to create the *onboarding process*, run *drip campaigns*, or organize necessary automation flows to *manage leads*, Mail Mint automation helps you set it up without any complications.
 
@@ -188,7 +190,7 @@ Whether it is to create the *onboarding process*, run *drip campaigns*, or organ
 
 You can now use conditions in email automation. This means you can set up different conditions based on whether your different user actions.
 
-The two conditions that you can use in Email Automation currently are,
+The conditions that you can use in Email Automation currently are,
 
 ✅ Email Open
 ✅ Email Click
@@ -232,8 +234,7 @@ It also has integration with
 1. *Gravity Forms* [Pro]
 2. *Elementor Forms* [Pro]
 3. *JetFormBuilder* [Pro]
-4. *Elementor Forms* [Pro]
-5. *Fluent Forms* [Pro]
+4. *Fluent Forms* [Pro]
 
 So once your potential leads submit data, the information will be added to Mail Mint for you to be able to trigger automation workflows.
 
@@ -434,9 +435,9 @@ Check out the amazing features you get with Mail Mint to boost your lead generat
 
 == Upcoming Features ==
 
-* Abandoned Cart Recovery Automation
 * MailPoet Contact Import
 * RTL Support
+* Translation Support
 
 == Join Our Facebook Community ==
 
@@ -472,7 +473,7 @@ ii. You may create a custom form within Mail Mint to collect data from prospects
 
 iii. The plugin comes with an advanced email builder where you may design your email body using drag-and-drop blocks and full control over the design.
 
-iv. You may run regular email campaigns or email sequences with strategic intervals in a simplified UI.
+iv. You may run regular email marketing campaigns or email sequences with strategic intervals in a simplified UI.
 
 v. Creating automation workflows is no longer a complicated task. You may set up triggers and define the automation journey on a user-friendly canvas without spending hours going through the plugin documentation.
 
@@ -499,14 +500,14 @@ Mail Mint comes with everything you need to optimize your next marketing funnel 
 = 3. How is Mail Mint unique? =
 Mail Mint follows the goal of making it easy for funnel creators to use email marketing automation without any complications.
 
-The whole plugin UI is built to ensure you do not lose focus when carrying out any activity, such as managing leads, preparing email campaigns, or setting up automation workflows.
+The whole plugin UI is built to ensure you do not lose focus when carrying out any activity, such as managing leads, preparing email marketing campaigns, or setting up automation workflows.
 
 Plus, it has a special integration with WPFunnels where you can plan the funnel pages and automation flows in a single visual canvas.
 
 = 4. How does Mail Mint compare to other similar solutions? =
 Even though it is quite a new plugin, Mail Mint has every feature you need to collect and manage leads, run email campaigns, and set up automation flows.
 
-When comparing it to other tools, we respect all the great tools out there. However, when using Mail Mint, you will notice that it eliminates the cluttered nature, which most email automation tools have, and doesn’t require much documentation to be able to use the tool right from the start.
+When comparing it to other tools, we respect all the great tools out there. However, when using Mail Mint, you will notice that it eliminates the cluttered nature, which most email marketing and automation tools have, and doesn’t require much documentation to be able to use the tool right from the start.
 
 The main focus here is the ease of use. Of course, you will find similar features in most email marketing automation tools. But what Mail Mint does is, makes the whole process more clear and more concise.
 
@@ -554,7 +555,7 @@ Right now, we have integration with Gravity forms, and we are planning to integr
 
 
 = 16. How can I report security bugs? =
-You can report security bugs through the Patchstack Vulnerability Disclosure Program. The Patchstack team help validate, triage and handle any security vulnerabilities. [Report a security vulnerability.](https://patchstack.com/database/vdp/mail-mint)
+You can report security bugs through the Patchstack Vulnerability Disclosure Program. The Patchstack team helps validate, triage, and handle any security vulnerabilities. [Report a security vulnerability.](https://patchstack.com/database/vdp/mail-mint)
 
 == Screenshots ==
 
@@ -572,9 +573,22 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 == Changelog ==
 
 
+= 1.5.2 (2023-08-22) =
+* Improvement: OpenAI Secret Key hidden
+* Improvement: Irrelevant Email Templates removal
+* New: Edit the preview text in Double Opt-In Email
+* New: Placeholders in Email Subject & Preview text in Automation
+* Fix: Automation analytics showing conflicting data for monthly and weekly metrics
+* Fix: Search Functionality issue in Contact Form
+* Fix: Automation index page search was not working after filtering
+* Fix: All List or All Tag selection was not working in Forms
+* Fix: Double Optin Email for Automation was not being sent if it was enabled
+* Fix: Couldn't add recipients after suspending email campaign
+* Fix: Link not working on the Email builder
+
 = 1.5.1 (2023-08-17) =
-* Fix: Twice email send in Automation.
-* Fix: Analytics page when use placeholder in preview and subject in campaign.
+* Fix: Email was being sent twice in Automation in some use cases
+* Fix: Error in Campaign Analytics page when a placeholder was used in preview text and subject in the campaign.
 
 = 1.5.0 (2023-08-16) =
 
