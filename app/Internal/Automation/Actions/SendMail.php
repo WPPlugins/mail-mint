@@ -82,7 +82,16 @@ class SendMail extends AbstractAutomationAction {
 				'email'         => $user_email,
 			);
 			HelperFunctions::update_log( $log_payload );
-			if ( !empty( $step_data['settings']['message_data'] ) && HelperFunctions::maybe_user( $data['data']['user_email'] ) ) {
+            /**
+             * Fires before sending an email as part of an automation process.
+             *
+             * @since 1.0.0
+             *
+             * @param string $automation_id The ID of the automation.
+             * @param string $user_email The email address of the user receiving the email.
+             */
+            do_action( 'mailmint_before_automation_send_mail', $data['automation_id'], $data['data']['user_email'] );
+            if ( !empty( $step_data['settings']['message_data'] ) && HelperFunctions::maybe_user( $data['data']['user_email'] ) ) {
 				$headers = array( //phpcs:ignore
 					'MIME-Version: 1.0',
 					'Content-type: text/html;charset=UTF-8',

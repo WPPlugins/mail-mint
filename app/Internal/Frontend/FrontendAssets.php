@@ -60,6 +60,7 @@ class FrontendAssets {
 				// This is a nonce created for front-end form submissions.
 				// This is used in the following file: /assets/frontend/js/frontend.js.
 				'nonce'              => wp_create_nonce( 'wp_rest' ),
+				'rest_api_url'       => get_rest_url(),
 				'form_cookies_time'  => apply_filters( 'mailmint_set_form_cookies_time', $this->set_dissmiss_time() ),
 				'recaptcha_settings' => get_option( '_mint_recaptcha_settings', $recaptcha_default ),
 

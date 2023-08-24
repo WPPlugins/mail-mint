@@ -5,7 +5,7 @@ Tags: email, email automation, newsletter, email marketing automation, marketing
 Requires at least: 5.8
 Tested up to: 6.3
 Requires PHP: 7.4
-Stable tag:  1.5.2
+Stable tag:  1.5.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -572,6 +572,8 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 
 == Changelog ==
 
+= 1.5.3 (2023-08-24) =
+* Improvement: Added subfolder support in the Form Builder
 
 = 1.5.2 (2023-08-22) =
 * Improvement: OpenAI Secret Key hidden

@@ -13,7 +13,7 @@ jQuery(document).ready(function ($) {
         data.append( "post_data", $(that).serialize() );
         data.append( "wp_nonce", window.MRM_Frontend_Vars.nonce ); // This nonce is created in the following file: /app/Internal/Frontend/FrontendAssets.php
         data.append( "action", "mrm_submit_form");
-        fetch("/wp-json/mint-mail/v1/mint-form-submit",
+        fetch(window.MRM_Frontend_Vars.rest_api_url+"mint-mail/v1/mint-form-submit",
             {
                 method: "POST",
                 headers : {
