@@ -157,6 +157,9 @@ class MintFormBlock {
 		$form_close_button_color     = ! empty( $form_setting->settings->form_layout->close_button_color ) ? $form_setting->settings->form_layout->close_button_color : '#fff';
 		$form_close_background_color = ! empty( $form_setting->settings->form_layout->close_background_color ) ? $form_setting->settings->form_layout->close_background_color : '#000';
 
+		$is_form_open_button = ! empty( $form_setting->settings->button_render->enable ) ? $form_setting->settings->button_render->enable : false;
+		$form_button_text    = ! empty( $form_setting->settings->button_render->button_text ) ? $form_setting->settings->button_render->button_text : 'Click Here';
+
 		$form_data   = FormModel::get( $form_id );
 		$form_status = isset( $form_data['status'] ) ? $form_data['status'] : 0;
 
@@ -224,6 +227,7 @@ class MintFormBlock {
 		$v3_site_key        = isset( $settings['v3_invisible']['site_key'] ) ? $settings['v3_invisible']['site_key'] : array();
 		$recapcha_js        = '';
 		$hidden_recaptcha   = '';
+		$mrm_form_disable   = '';
 		if ( 'v3_invisible' === $version && $recaptch_is_enable ) {
 			$recapcha_js      = '<script src="https://www.google.com/recaptcha/api.js?render=' . $v3_site_key . '"></script>'; //phpcs:ignore
 			$hidden_recaptcha = '<input type="hidden" id="g-recaptcha-response" name="g-recaptcha-response"/>';
@@ -235,9 +239,13 @@ class MintFormBlock {
 		} else {
 			if ( $show ) {
 				$html .= $recapcha_js;
-				$html .= '<div class="mintmrm">
-            <div id="mrm-' . $form_placement . '" class="mrm-form-wrapper mrm-' . $form_animation . ' mrm-' . $form_placement . '">
-                <div class="mrm-form-wrapper-inner ' . $class . '">';
+				$html .= '<div class="mintmrm">';
+				if ( 'popup' === $form_placement && $is_form_open_button && $form_button_text ) {
+					$mrm_form_disable = 'mrm-form-disable';
+					$html            .= '<div> <button class="mint-form-button">' . $form_button_text . '</button></div>';
+				}
+				$html .= '<div id="mrm-' . $form_placement . '" class="mrm-form-wrapper mrm-' . $form_animation . ' mrm-' . $form_placement . ' ' . $mrm_form_disable . '">';
+				$html .= '<div class="mrm-form-wrapper-inner ' . $class . '">';
 				if ( 'default' !== $form_placement ) {
 					$html .= '<span style="background:' . $form_close_background_color . '" class="mrm-form-close" form-id=' . $form_id . ' >
                         <svg width="10" height="11" fill="none" viewBox="0 0 14 13" xmlns="http://www.w3.org/2000/svg"><path stroke="' . $form_close_button_color . '" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12.5 1l-11 11m0-11l11 11"/></svg>

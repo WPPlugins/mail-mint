@@ -217,7 +217,6 @@
 }
 .mintmrm .mrm-form-wrapper .response {
   font-size: 15px;
-  font-style: italic;
   color: #000;
 }
 .mintmrm .mrm-form-wrapper .response.mintmrm-error {
@@ -459,6 +458,9 @@
   width: 100%;
   height: 100%;
   max-width: 870px;
+}
+.mintmrm .mrm-form-disable {
+  display: none;
 }
 .mintmrm .mrm-popup.mrm-fade-in {
   -webkit-animation: mrmFadeIn 0.5s ease 1s both;

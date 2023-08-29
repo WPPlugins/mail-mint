@@ -80,7 +80,7 @@ jQuery(document).ready(function ($) {
         data.append( "post_data", postData );
         data.append( "wp_nonce", window.MRM_Frontend_Vars.nonce ); // This nonce is created in the following file: /app/Internal/Frontend/FrontendAssets.php
         data.append( "action", "mrm_preference_update_by_user");
-        fetch("/wp-json/mint-mail/v1/mint-preference-submit",
+        fetch(window.MRM_Frontend_Vars.rest_api_url+"mint-mail/v1/mint-preference-submit",
             {
                 method: "POST",
                 headers : {
@@ -134,7 +134,7 @@ jQuery(document).ready(function ($) {
         data.append( "action", "set_mint_mail_cookie_for_form");
         data.append( "wp_nonce", window.MRM_Frontend_Vars.nonce ); // This nonce is created in the following file: /app/Internal/Frontend/FrontendAssets.php
 
-        fetch("/wp-json/mint-mail/v1/mint-form-cookie-submit",
+        fetch(window.MRM_Frontend_Vars.rest_api_url+"mint-mail/v1/mint-form-cookie-submit",
             {
                 method: "POST",
                 headers : {
@@ -172,5 +172,8 @@ jQuery(document).ready(function ($) {
         }
     }
 
+    $(".mint-form-button").on('click',function (){
+         $(this).parent().parent().find('#mrm-popup').css("display","flex");
+    })
 
 });

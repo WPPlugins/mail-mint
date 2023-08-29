@@ -26,6 +26,7 @@ use Mint\MRM\DataBase\Models\FormModel;
 use Mint\MRM\Internal\Constants as InternalConstants;
 use Mint\MRM\Utilites\Helper\Contact;
 use Mint\MRM\Utilites\Helper\Import;
+use WP_REST_Response;
 
 /**
  * This is the main class that controls the contacts feature. Its responsibilities are:
@@ -245,8 +246,8 @@ class ContactController extends AdminBaseController {
         $total_contact = ContactModel::get_contact_total();
 
 		$subscriber_count  = !empty($total_contact['subscribed']) ? $total_contact['subscribed'] : 0 ;
-		$unsubcriber_count = !empty($total_contact['subscribed']) ? $total_contact['unsubscribed'] : 0;
-		$pending_count     = !empty($total_contact['subscribed']) ? $total_contact['pending'] : 0 ;
+		$unsubcriber_count = !empty($total_contact['unsubscribed']) ? $total_contact['unsubscribed'] : 0;
+		$pending_count     = !empty($total_contact['pending']) ? $total_contact['pending'] : 0 ;
 	    $total_status      = $subscriber_count + $unsubcriber_count + $pending_count;
 
 		// Count contacts based on status.
@@ -456,131 +457,6 @@ class ContactController extends AdminBaseController {
         return $this->get_error_response( __( 'Please select an item first.', 'mrm' ), 400 );
     }
 
-	/**
-	 * Prepare contact object from the uploaded CSV
-	 * Inseret contcts data into database
-	 *
-	 * @param WP_REST_Request $request Request object used to generate the response.
-	 * @throws Exception    $e Throws an exception if the action could not be saved.
-	 * @return WP_REST_Response
-	 * @since 1.0.0
-	 */
-	public function import_contacts_csv( WP_REST_Request $request ) {
-		$skipped     = 0;
-		$exists      = 0;
-		$total_count = 0;
-		$imported    = 0;
-		// Get values from API.
-		$params = MrmCommon::get_api_params_values( $request );
-		if ( isset( $params['automation_control'] ) &&  $params['automation_control'] ){
-			add_filter( 'mint_automation_trigger_control_on_import', '__return_true');
-		}
-
-		try {
-			if ( isset( $params ) && empty( $params['map'] ) ) {
-                return $this->get_success_response( __( 'Please map at least one field for importing.', 'mrm' ), 400 );
-			}
-
-			$mappings = isset( $params['map'] ) ? $params['map'] : array();
-
-            $headers = isset ( $params['headers'] ) ? $params['headers'] : [];
-            $data    = isset ( $params['data'] ) ? $params['data'] : [];
-
-            foreach ($data as $row){
-                $row_arr = $row ;
-
-                // check if header and the current row has same length otherwise skip to the next iteration.
-                if ( count( $headers ) !== count( $row_arr ) ) {
-                    $skipped++;
-                    $total_count++;
-                    continue;
-                }
-
-                $csv_contact = array_combine( $headers, $row_arr );
-
-                $status       = isset( $params['status'] ) ? $params['status'] : '';
-                $created_by   = isset( $params['created_by'] ) ? $params['created_by'] : '';
-                $contact_args = array(
-                    'status'      => $status,
-                    'source'      => 'CSV',
-                    'meta_fields' => array(),
-                    'created_by'  => $created_by,
-                );
-
-                foreach ( $mappings as $map ) {
-                    $target = isset( $map['target'] ) ? $map['target'] : '';
-                    $source = isset( $map['source'] ) ? $map['source'] : '';
-
-                    if ( in_array( $target, array( 'first_name', 'last_name', 'email', 'status' ), true ) ) {
-                        $contact_args[ $target ] = $csv_contact[ $source ];
-                    } else {
-                        $contact_args['meta_fields'][ $target ] = $csv_contact[ $source ];
-                    }
-                }
-                if ( ! array_key_exists( 'email', $contact_args ) ) {
-                    return $this->get_success_response( __( 'The email field is required.', 'mrm' ), 400 );
-                }
-                $contact_email = trim( $contact_args['email'] );
-                if ( $contact_email && is_email( $contact_email ) ) {
-                    $is_exists = ContactModel::is_contact_exist( $contact_email );
-                    if ( ! $is_exists ) {
-                        $contact_args = $this->get_contact_status( $contact_args );
-                        $contact      = new ContactData( $contact_email, $contact_args );
-                        $contact_id   = ContactModel::insert( $contact );
-
-                        if ( isset( $contact_args['status'] ) && 'pending' === $contact_args['status'] ) {
-                            MessageController::get_instance()->send_double_opt_in( $contact_id );
-                        }
-                        if ( isset( $params['tags'] ) ) {
-                            ContactGroupModel::set_tags_to_contact( $params['tags'], $contact_id );
-                        }
-
-                        if ( isset( $params['lists'] ) ) {
-                            ContactGroupModel::set_lists_to_contact( $params['lists'], $contact_id );
-                        }
-                        $imported++;
-                    } else {
-						if (isset( $params['skip_existing'] ) && $params['skip_existing']){
-							$skipped++;
-							$total_count++;
-							continue;
-						}
-                        $contact_args   = $this->get_contact_status( $contact_args );
-                        $contact_id     = ContactModel::get_id_by_email( $contact_email );
-                        $contact_update = ContactModel::update( $contact_args, $contact_id );
-
-                        if ( isset( $contact_args['status'] ) && 'pending' === $contact_args['status'] && isset( $params['optin_confirmation'] ) && $params['optin_confirmation'] ) {
-                            MessageController::get_instance()->send_double_opt_in( $contact_id );
-                        }
-
-                        if ( isset( $params['tags'] ) ) {
-                            ContactGroupModel::set_tags_to_contact( $params['tags'], $contact_id );
-                        }
-
-                        if ( isset( $params['lists'] ) ) {
-                            ContactGroupModel::set_lists_to_contact( $params['lists'], $contact_id );
-                        }
-                        $exists++;
-                    }
-                } else {
-                    $skipped++;
-                }
-                $total_count++;
-            }
-
-            $result = array(
-                'total'             => $total_count,
-                'skipped'           => $skipped,
-                'existing_contacts' => $exists,
-                'imported'          => $imported,
-            );
-
-            return $this->get_success_response( __( 'Import contact has been successful', 'mrm' ), 200, $result );
-        } catch ( Exception $e ) {
-            return $this->get_success_response( __( 'Contact Import Failed', 'mrm' ), 400 );
-        }
-    }
-
     /**
      * Prepare contact object from the uploaded CSV
      * Inseret contcts data into database
@@ -605,7 +481,10 @@ class ContactController extends AdminBaseController {
 
         try {
             if ( isset( $params['map'] ) && empty( $params['map'] ) ) {
-                throw new Exception( __( 'Please map at least one field to desired field.', 'mrm' ) );
+                return new WP_REST_Response( array(
+                    'status'  => 'failed',
+                    'message' => __('Please map at least one field for importing.', 'mrm')
+                ) );
             }
 
             $mappings  = isset( $params['map'] ) ? $params['map'] : array();
@@ -614,7 +493,10 @@ class ContactController extends AdminBaseController {
             $delimiter = isset( $params['delimiter'] ) ? $params['delimiter'] : ',';
 
             if ( empty( $raw ) || ! is_array( $raw ) || count( $raw ) < 1 ) {
-                throw new Exception( __( 'The data is invalid.', 'mrm' ) );
+                return new WP_REST_Response( array(
+                    'status'  => 'failed',
+                    'message' => __('The data is invalid.', 'mrm')
+                ) );
             }
 
             // Iterate over every line of the file.
@@ -655,7 +537,10 @@ class ContactController extends AdminBaseController {
                     }
                 }
                 if ( ! array_key_exists( 'email', $contact_args ) ) {
-                    return $this->get_success_response( __( 'The email field is required.', 'mrm' ), 400 );
+                    return new WP_REST_Response( array(
+                        'status'  => 'failed',
+                        'message' => __('The email field is required.', 'mrm')
+                    ) );
                 }
                 $contact_email = trim( $contact_args['email'] );
                 if ( $contact_email && is_email( $contact_email ) ) {
@@ -714,101 +599,18 @@ class ContactController extends AdminBaseController {
                 'existing_contacts' => $exists,
                 'imported'          => $imported,
             );
-            return $this->get_success_response( __( 'Import contact has been successful', 'mrm' ), 200, $result );
+            return new WP_REST_Response( array(
+                'status'  => 'success',
+                'data'    => $result,
+                'message' => __('Import contact has been successful.', 'mrm')
+            ) );
         } catch ( Exception $e ) {
-            return $this->get_success_response( __( 'Contact Import Failed', 'mrm' ), 400 );
+            return new WP_REST_Response( array(
+                'status'  => 'failed',
+                'message' => __('Contact Import Failed.', 'mrm')
+            ) );
         }
     }
-
-    /**
-     * Get all roles from the WordPress core
-     *
-     * @return WP_REST_Response
-     * @since 1.0.0
-     */
-    public function get_native_wp_roles() {
-        $roles = Import::get_wp_roles();
-
-        if ( isset( $roles ) ) {
-            return $this->get_success_response( __( 'Query Successful.', 'mrm' ), 200, $roles );
-        }
-        return $this->get_error_response( __( 'Failed to retrieve', 'mrm' ), 400 );
-    }
-
-
-    /**
-     * Import contacts from WordPress
-     *
-     * @param WP_REST_Request $request Request object used to generate the response.
-     * @return WP_REST_Response
-     * @since 1.0.0
-     */
-    public function import_contacts_native_wp( WP_REST_Request $request ) {
-        // Get values from API.
-        $params = MrmCommon::get_api_params_values( $request );
-
-        if ( empty( $params['roles'] ) ) {
-            return $this->get_success_response( __( 'Roles attribute is required.', 'mrm' ), 201 );
-        }
-
-        $wp_users = Import::get_wp_users( $params['roles'], 5 );
-
-        $contacts = array_map(
-            function( $wp_user ) {
-                $user_data = $wp_user->data;
-
-                if ( isset( $user_data ) ) {
-                    $user_metadata   = $user_data->usermeta;
-                    $email           = $user_data->user_email;
-                    $id              = $user_data->ID;
-                    $user_registered = $user_data->user_registered;
-                    $user_pass       = $user_data->user_pass;
-                    $user_login      = $user_data->user_login;
-                }
-                return array_merge(
-                    array(
-                        'user_email'      => $email,
-                        'id'              => $id,
-                        'user_registered' => $user_registered,
-                        'user_pass'       => $user_pass,
-                        'user_login'      => $user_login,
-                    ),
-                    $user_metadata
-                );
-            },
-            $wp_users
-        );
-
-        $count_users = count_users();
-        $total_users = 0;
-        $roles       = isset( $params['roles'] ) ? $params['roles'] : array();
-
-        if( in_array( 'all_roles', $roles ) ) {
-            $total_users = isset( $count_users['total_users'] ) ? $count_users['total_users'] : 0;
-        }else{
-            $avail_roles    = isset( $count_users['avail_roles'] ) ? $count_users['avail_roles'] : array();
-            $filtered_roles = array_intersect_key($avail_roles, array_flip($roles));
-            $total_users    = array_sum($filtered_roles);
-        }
-
-        /**
-         * Get the import batch limit per operation.
-         *
-         * @param int $per_batch The default import batch limit per operation.
-         * @return int The modified import batch limit per operation.
-         * 
-         * @since 1.5.0
-         */
-        $per_batch = apply_filters( 'mint_import_batch_limit', 500 );
-
-        return $this->get_success_response( __( 'Import has been successful', 'mrm' ), 200, array(
-            'contacts'       => $contacts,
-            'total_batch'    => ceil( $total_users / (int) $per_batch ),
-            'total'          => $total_users,
-            'roles'          => $roles
-        ) );
-    }
-
 
     /**
      * Insert native WP users as contacts into database
@@ -1117,19 +919,28 @@ class ContactController extends AdminBaseController {
 
         try {
             if ( isset( $params['map'] ) && empty( $params['map'] ) ) {
-                return $this->get_success_response( __( 'Please map at least one field for importing.', 'mrm' ), 400 );
+                return new WP_REST_Response( array(
+                    'status'  => 'failed',
+                    'message' => __('Please map at least one field for importing.', 'mrm')
+                ) );
             }
 
             $list_id = isset( $params['list_id'] ) ? $params[ 'list_id' ] : '';
             // Check if list ID is empty.
             if( empty( $list_id ) ){
-                return $this->get_success_response( __( 'Your API key may be invalid, or you\'ve attempted to access the wrong datacenter.', 'mrm' ), 400 );
+                return new WP_REST_Response( array(
+                    'status'  => 'failed',
+                    'message' => __('Your API key may be invalid, or you\'ve attempted to access the wrong datacenter.', 'mrm')
+                ) );
             }
 
             $key = isset( $params['key'] ) ? $params['key'] : '';
             // Check if list ID is empty.
             if( empty( $key ) ){
-                return $this->get_success_response( __( 'Your API key may be invalid, or you\'ve attempted to access the wrong datacenter.', 'mrm' ), 400 );
+                return new WP_REST_Response( array(
+                    'status'  => 'failed',
+                    'message' => __('Your API key may be invalid, or you\'ve attempted to access the wrong datacenter.', 'mrm')
+                ) );
             }
 
             $response = Import::get_mailchimp_response( $key, "lists/{$list_id}/members", $params['offset'] );
@@ -1142,8 +953,12 @@ class ContactController extends AdminBaseController {
                     'existing_contacts' => 0,
                     'imported'          => 0,
                 );
+
+                return new WP_REST_Response( array(
+                    'status'  => 'success',
+                    'message' => __('Import contact from mailchimp has been successful.', 'mrm')
+                ) );
     
-                return $this->get_success_response( __( 'Import contact from mailchimp has been successful', 'mrm' ), 200, $result );
             }
 
 			foreach ($members as $row){
@@ -1173,7 +988,10 @@ class ContactController extends AdminBaseController {
 				}
 
                 if ( ! array_key_exists( 'email', $contact_args ) ) {
-                    return $this->get_success_response( __( 'The email field is required.', 'mrm' ), 400 );
+                    return new WP_REST_Response( array(
+                        'status'  => 'failed',
+                        'message' => __('The email field is required.', 'mrm')
+                    ) );
                 }
                 $contact_email = trim( $contact_args['email'] );
                 if ( $contact_email && is_email( $contact_email ) ) {
@@ -1225,9 +1043,16 @@ class ContactController extends AdminBaseController {
                 'imported'          => $imported,
             );
 
-            return $this->get_success_response( __( 'Import contact from mailchimp has been successful', 'mrm' ), 200, $result );
+            return new WP_REST_Response( array(
+                'status'  => 'success',
+                'data'    => $result,
+                'message' => __('Import contact from mailchimp has been successful.', 'mrm')
+            ) );
         } catch ( Exception $e ) {
-            return $this->get_error_response( __( 'Import contact from mailchimp has not been successful', 'mrm' ), 400 );
+            return new WP_REST_Response( array(
+                'status'  => 'failed',
+                'message' => __('Import contact from mailchimp has not been successful.', 'mrm')
+            ) );
         }
     }
 

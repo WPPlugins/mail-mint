@@ -287,15 +287,16 @@ class CampaignModel {
 	 * @param string $order_type sorting order type.
 	 * @param string $filter filter value.
 	 * @param string $filter_type filter type.
+	 * @param string $status status filter value.
 	 *
 	 * @return array
 	 *
 	 * @since 1.0.0
 	 */
-	public static function get_all( $wpdb, $offset = 0, $limit = 10, $search = '', $order_by = 'id', $order_type = 'desc', $filter = '', $filter_type = '' ) {
+	public static function get_all( $wpdb, $offset = 0, $limit = 10, $search = '', $order_by = 'id', $order_type = 'desc', $filter = '', $filter_type = '', $status = '' ) {
 		$campaign_table = $wpdb->prefix . CampaignSchema::$campaign_table;
 
-		// Prepare serach terms for query.
+		// Prepare search terms for query.
 		$search_terms = array();
 		if ( ! empty( $search ) ) {
 			$search_terms[] = $wpdb->prepare( '`title` LIKE %s', '%' . $wpdb->esc_like( $search ) . '%' );
@@ -307,9 +308,15 @@ class CampaignModel {
 			$filter_terms[] = $wpdb->prepare( "{$filter_type} = %s", $filter );
 		}
 
+		// Prepare status filter terms for query.
+		$status_terms = array();
+		if ( ! empty( $status ) && 'all' !== $status ) {
+			$status_terms[] = $wpdb->prepare( 'status = %s', $status );
+		}
+
 		$where = '';
-		if ( !empty( $search_terms ) || !empty( $filter_terms ) ) {
-			$where = 'WHERE ' . implode( ' AND ', array_merge( $search_terms, $filter_terms ) );
+		if ( !empty( $search_terms ) || !empty( $filter_terms ) || !empty( $status_terms ) ) {
+			$where = 'WHERE ' . implode( ' AND ', array_merge( $search_terms, $filter_terms, $status_terms ) );
 		}
 
 		// Prepare sql results for list view.

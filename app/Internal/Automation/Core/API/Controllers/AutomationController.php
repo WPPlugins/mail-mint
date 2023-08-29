@@ -174,10 +174,13 @@ class AutomationController extends AdminBaseController {
 
 		$status = isset( $params['status'] ) ? strtolower( $params['status'] ) : 'all';
 
+		$order_by   = isset( $params['order-by'] ) ? strtolower( $params['order-by'] ) : 'created_at';
+		$order_type = isset( $params['order-type'] ) ? strtolower( $params['order-type'] ) : 'desc';
+
 		// Automation Search keyword.
 		$search = isset( $params['search'] ) ? sanitize_text_field( $params['search'] ) : '';
 
-		$automations = AutomationModel::get_all( $offset, $per_page, $search, $status );
+		$automations = AutomationModel::get_all( $order_by, $order_type, $offset, $per_page, $search, $status );
 		// Prepare human_time_diff for every Automation.
 		if ( isset( $automations['data'] ) ) {
 			$automations['data'] = array_map(

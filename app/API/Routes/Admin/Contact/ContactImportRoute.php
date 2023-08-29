@@ -157,6 +157,95 @@ class ContactImportRoute extends AdminRoute {
 				),
 			)
 		);
+
+		/**
+		 * Register a REST route for retrieving and formatting 
+		 * native WordPress roles.
+		 *
+		 * @return void
+		 * @since 1.5.4
+		 */
+		register_rest_route(
+			$this->namespace,
+			$this->rest_base . '/native/wp/roles',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this->controller, 'retrieve_and_format_native_wp_roles' ),
+					'permission_callback' => array( $this->controller, 'rest_permissions_check' ),
+				),
+			)
+		);
+
+		/**
+		 * Register a REST route for importing contacts with native WordPress user roles.
+		 *
+		 * @return void
+		 * @since 1.5.4
+		*/
+		register_rest_route(
+			$this->namespace,
+			$this->rest_base . '/native/wp',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this->controller, 'import_contacts_with_native_wp_roles' ),
+					'permission_callback' => array( $this->controller, 'rest_permissions_check' ),
+					'args'                => array(
+						'roles' => array(
+							'description' 		=> __( 'The mapping of WordPress user roles for the imported content.', 'mrm' ),
+							'required'    		=> true,
+							'type'              => 'array',
+							'sanitize_callback' => 'rest_sanitize_array',
+						)
+					),
+				),
+			)
+		);
+
+		/**
+		 * Registers a REST route for importing contacts from a CSV file.
+		 *
+		 * @return void
+		 * @since 1.5.4
+		*/
+		register_rest_route(
+			$this->namespace,
+			$this->rest_base . '/csv',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this->controller, 'import_contacts_from_csv' ),
+					'permission_callback' => array( $this->controller, 'rest_permissions_check' ),
+					'args'                => array(
+						'map' => array(
+							'description' 		=> __( 'The mapping of data fields in the imported content.', 'mrm' ),
+							'required'    		=> true,
+							'type'              => 'array',
+							'sanitize_callback' => 'rest_sanitize_array',
+						),
+						'file' => array(
+							'description' 		=> __( 'The uploaded file name to import content.', 'mrm' ),
+							'required'    		=> true,
+							'type'              => 'string',
+							'sanitize_callback' => 'sanitize_text_field',
+						),
+						'headers' => array(
+							'description' 		=> __( 'The header fields in the imported content.', 'mrm' ),
+							'required'    		=> true,
+							'type'              => 'array',
+							'sanitize_callback' => 'rest_sanitize_array',
+						),
+						'data' => array(
+							'description' 		=> __( 'Data of the imported content.', 'mrm' ),
+							'required'    		=> true,
+							'type'              => 'array',
+							'sanitize_callback' => 'rest_sanitize_array',
+						),
+					),
+				),
+			)
+		);
 	}
 
 }

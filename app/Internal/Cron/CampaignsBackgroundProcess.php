@@ -102,6 +102,9 @@ class CampaignsBackgroundProcess {
 					$is_exist         = CampaignModel::is_exist_schedule_email( $campaign_id, $campaign_email_id, $email[ 'email' ] );
 					$email_body_html  = $email_body_html . CampaignEmailBuilderModel::get_email_track_url( $email_hash );
 
+					// Add preview text on the email body.
+					$email_body_html = Email::inject_preview_text_on_email_body( $preview, $email_body_html );
+
 					if ( 'advanced-builder' === $editor_type ) {
 						$email_body_html = str_replace( '</html>', CampaignEmailBuilderModel::get_email_footer_watermark() . '</html>', $email_body_html );
 					} else {

@@ -9,7 +9,11 @@
  * @package /app/API/Actions/Admin
  */
 
+use Mint\MRM\Admin\API\Controllers\MessageController;
 use Mint\MRM\API\Actions\Action;
+use Mint\MRM\DataBase\Models\ContactGroupModel;
+use Mint\MRM\DataBase\Models\ContactModel;
+use Mint\MRM\DataStores\ContactData;
 use Mint\MRM\Utilites\Helper\Import;
 
 /**
@@ -220,8 +224,15 @@ class ContactImportAction implements Action {
         $headers = isset( $parsed_array['headers'] ) ? $parsed_array['headers'] : array();
         $content = isset( $parsed_array['content'] ) ? $parsed_array['content'] : array();
 
+        if( !is_array( $headers ) ) {
+            return array(
+                'status'  => 'failed',
+                'message' => __('The data provided does not match the selected delimiter format.', 'mrm')
+            );
+        }
+
         // Validate the raw data fields against the selected delimiter format.
-        $flag = Import::validate_raw_data_format( $content, $delimiter );
+        $flag = Import::validate_raw_data_format( $content, $delimiter, $headers );
         if ( ! $flag ){
             return array(
                 'status'  => 'failed',
@@ -267,4 +278,375 @@ class ContactImportAction implements Action {
             'message' => __('Data has been successfully uploaded and processed.', 'mrm')
         );
 	}
+
+    /**
+     * Imports contacts based on the provided data and mapping.
+     *
+     * This function processes the import of contacts based on the provided data and mapping.
+     * It handles both CSV and raw data imports.
+     * 
+     * @access public
+     *
+     * @param array  $params      The parameters containing import data and configuration.
+     * @param string $import_type The type of import, either 'csv' or 'raw'.
+     * @return array An array containing import statistics and status.
+     *
+     * @since 1.5.4
+     */
+    public function perform_contact_import( $params, $import_type ){
+        $skipped     = 0;
+        $exists      = 0;
+        $total_count = 0;
+        $imported    = 0;
+
+        if ( isset( $params['automation_control'] ) &&  $params['automation_control'] ){
+			add_filter( 'mint_automation_trigger_control_on_import', '__return_true');
+		}
+
+        $mappings = isset( $params['map'] ) ? $params['map'] : array();
+
+        if ( empty( $mappings ) ) {
+            return array(
+                'status'  => 'failed',
+                'message' => __('Please map at least one field for importing.', 'mrm')
+            );
+        }
+
+        $headers     = isset($params['headers']) ? $params['headers'] : [];
+        $delimiter   = isset($params['delimiter']) ? $params['delimiter'] : ',';
+        $data        = $import_type === 'csv' ? $params['data'] : $params['raw'];
+        $total_count = count($data);
+
+        foreach ($data as $row) {
+            $result = $this->process_individual_contact_row_for_import($row, $headers, $mappings, $params, $delimiter, $import_type);
+
+            if( !is_array( $result ) ) {
+                return array(
+                    'status'  => $result,
+                    'message' => __('The email field is required.', 'mrm')
+                );
+            }
+
+            $skipped += $result['skipped'];
+            $exists += $result['exists'];
+            $imported += $result['imported'];
+        }
+
+        $result = array(
+            'total'             => $total_count,
+            'skipped'           => $skipped,
+            'existing_contacts' => $exists,
+            'imported'          => $imported,
+        );
+
+        return array(
+            'status'  => 'success',
+            'data'    => $result,
+            'message' => __('Import contact has been successful.', 'mrm')
+        );
+    }
+
+    /**
+     * Process Individual Contact Row for Import.
+     *
+     * This private function handles the processing of an individual contact row during the import.
+     * 
+     * @access private
+     *
+     * @param array  $row_array   The data of the current row to be processed.
+     * @param array  $header      The header fields for mapping.
+     * @param array  $mappings    The mappings for contact data fields.
+     * @param array  $params      Additional parameters for the import process.
+     * @param string $delimiter   The delimiter used in the import data.
+     * @param string $import_type The type of import, either 'csv' or 'raw'.
+     * @return array An array containing import statistics and status.
+     *
+     * @since 1.5.4
+     */
+    private function process_individual_contact_row_for_import($row_array, $header, $mappings, $params, $delimiter, $import_type) {
+        $skipped  = 0;
+        $exists   = 0;
+        $imported = 0;
+    
+        if ( count( $header ) !== count( $row_array ) ) {
+            $skipped++;
+            return compact('skipped', 'exists', 'imported');
+        }
+    
+        $csv_contact = array_combine($header, $row_array);
+        $status      = isset($params['status']) ? $params['status'] : '';
+        $created_by  = isset($params['created_by']) ? $params['created_by'] : '';
+    
+        $contact_args = Import::prepare_contact_arguments($csv_contact, $mappings, $import_type, $status, $created_by);
+
+        if ( ! array_key_exists( 'email', $contact_args ) ) {
+            return 'failed';
+        }
+    
+        $contact_email = trim($contact_args['email']);
+
+        if ($contact_email && is_email($contact_email)) {
+            return $this->process_valid_contact($contact_args, $params, $contact_email, $imported, $exists, $skipped);
+        } else {
+            return $this->process_invalid_contact( $skipped, $imported, $exists );
+        }
+    
+        return compact('skipped', 'exists', 'imported');
+    }
+
+    /**
+     * Process Valid Contact.
+     *
+     * This function handles the processing of a valid contact. It checks if the contact already exists
+     * and either inserts a new contact or updates an existing one based on the email.
+     * 
+     * @access public
+     *
+     * @param array   $contact_args   Prepared arguments for the contact.
+     * @param array   $params         Additional parameters from the import process.
+     * @param string  $contact_email  The email of the contact being processed.
+     * @param int     $imported       Total number of successfully imported contacts.
+     * @param int     $exists         Total number of existing contacts.
+     * @param int     $skipped        Total number of skipped contacts.
+     * @return string|array Result of processing valid contact or specific message if failed.
+     *
+     * @since 1.5.4
+     */
+    private function process_valid_contact($contact_args, $params, $contact_email, $imported, $exists, $skipped) {
+		$is_exists = ContactModel::is_contact_exist($contact_email);
+		
+		if (!$is_exists) {
+			return $this->insert_new_contact_and_handle_operations($contact_args, $params, $imported, $skipped, $exists);
+		} else {
+			return $this->update_or_skip_existing_contact($contact_args, $params, $contact_email, $exists, $skipped, $imported);
+		}
+	}
+
+    /**
+     * Handle Invalid Contact.
+     *
+     * This function handles an invalid contact during the import process. It increments the skipped count
+     * and returns the updated counts.
+     * 
+     * @access private
+     *
+     * @param int $skipped The current count of skipped contacts.
+     * @param int     $imported       Total number of successfully imported contacts.
+     * @param int     $exists         Total number of existing contacts.
+     * @return array Updated counts of skipped, exists, and imported contacts.
+     *
+     * @since 1.5.4
+     */
+    private function process_invalid_contact( $skipped, $imported, $exists ) {
+		$skipped++;
+		return compact('skipped', 'exists', 'imported');
+	}
+
+    /**
+     * Insert New Contact and Handle Post-Insert Operations.
+     *
+     * This function inserts a new contact into the database based on the provided contact arguments,
+     * and performs additional post-insert operations.
+     * 
+     * @access private
+     *
+     * @param array $contact_args Arguments for the new contact to be inserted.
+     * @param array $params Additional parameters for the import process.
+     * @param int $imported The current count of imported contacts.
+     * @param int $skipped The current count of skipped contacts.
+     * @param int $exists The current count of existing contacts.
+     * @return array Updated counts of skipped, exists, and imported contacts.
+     *
+     * @since 1.5.4
+     */
+    private function insert_new_contact_and_handle_operations($contact_args, $params, $imported, $skipped, $exists) {
+		$contact = new ContactData($contact_args['email'], $contact_args);
+		$contact_id = ContactModel::insert($contact);
+	
+		if (isset($contact_args['status']) && 'pending' === $contact_args['status']) {
+			MessageController::get_instance()->send_double_opt_in($contact_id);
+		}
+		
+		$this->set_tags_and_lists_for_contact($params, $contact_id);
+		$imported++;
+        return compact('skipped', 'exists', 'imported');
+	}
+
+    /**
+     * Set Tags and Lists for the Contact.
+     *
+     * This function associates tags and lists with a specific contact based on the provided parameters.
+     * 
+     * @access private
+     *
+     * @param array $params Additional parameters for the import process.
+     * @param int $contact_id The ID of the contact to set tags and lists for.
+     *
+     * @since 1.5.4
+     */
+    private function set_tags_and_lists_for_contact($params, $contact_id) {
+		if (isset($params['tags'])) {
+			ContactGroupModel::set_tags_to_contact($params['tags'], $contact_id);
+		}
+	
+		if (isset($params['lists'])) {
+			ContactGroupModel::set_lists_to_contact($params['lists'], $contact_id);
+		}
+	}
+
+    /**
+     * Update Existing Contact or Skip based on Parameters.
+     *
+     * This function updates an existing contact's information or skips it based on the provided parameters.
+     * If 'skip_existing' is set to true in the parameters, the contact will be skipped.
+     * 
+     * @access private
+     *
+     * @param array $contact_args Contact arguments containing updated information.
+     * @param array $params Additional parameters for the update process.
+     * @param string $contact_email The email of the existing contact.
+     * @param int $exists The count of existing contacts processed.
+     * @param int $skipped The count of skipped contacts.
+     * @param int $imported The count of successfully imported contacts.
+     *
+     * @return array The counts of skipped, existing, and imported contacts.
+     *
+     * @since 1.5.4
+     */
+    private function update_or_skip_existing_contact($contact_args, $params, $contact_email, $exists, $skipped, $imported) {
+		if (isset($params['skip_existing']) && $params['skip_existing']) {
+            $skipped++;
+			return compact('skipped', 'exists', 'imported');
+		}
+	
+		$contact_id = ContactModel::get_id_by_email($contact_email);
+		ContactModel::update($contact_args, $contact_id);
+	
+		if (isset($contact_args['status']) && 'pending' === $contact_args['status'] && isset($params['optin_confirmation']) && $params['optin_confirmation']) {
+			MessageController::get_instance()->send_double_opt_in($contact_id);
+		}
+	
+		$this->set_tags_and_lists_for_contact($params, $contact_id);
+		$exists++;
+        return compact('skipped', 'exists', 'imported');
+	}
+
+    /**
+     * Get WordPress Roles with Formatting.
+     *
+     * This function retrieves the WordPress user roles and formats them into an array.
+     * 
+     * @access public
+     *
+     * @return array Formatted response containing roles' data.
+     *
+     * @since 1.5.4
+     */
+	public function get_formatted_wp_roles() {
+		// Get and formatting editable roles.
+		$formatted_roles = array();
+		
+        $wp_roles = wp_roles();
+
+        foreach ( $wp_roles->get_names() as $key => $value ) {
+            $formatted_roles[] = array(
+                'role' => $key,
+                'name' => $value,
+            );
+        }
+
+        return array(
+            'status'  => 'success',
+            'data'    => $formatted_roles,
+            'message' => __('Roles have been successfully retrieved.', 'mrm')
+        );
+	}
+
+    /**
+     * Retrieve Contacts Associated with Native WordPress User Roles.
+     *
+     * Retrieve contacts and associates them with specific native WordPress user roles
+     * based on the provided roles mapping. Returns information about the import process.
+     * 
+     * @access public
+     *
+     * @param array $params Parameters for the import process including roles mapping.
+     * @return array Associative array containing import process information.
+     * @since 1.5.4
+     */
+    public function retrieve_contacts_associated_with_native_wp_roles( $params ) {
+        
+        if ( empty( $params['roles'] ) ) {
+            return array(
+                'status'  => 'failed',
+                'message' => __('Please specify the roles attribute to continue.', 'mrm')
+            );
+        }
+
+        $wp_users    = Import::get_wp_users_by_roles_with_limit_offset( $params['roles'], 5 );
+        $contacts    = array_map(array($this, 'format_contact_data_from_wp_user'), $wp_users);
+        $count_users = count_users();
+        $total_users = 0;
+
+        if( in_array( 'all_roles', $params['roles'] ) ) {
+            $total_users = isset( $count_users['total_users'] ) ? $count_users['total_users'] : 0;
+        }else{
+            $avail_roles    = isset( $count_users['avail_roles'] ) ? $count_users['avail_roles'] : array();
+            $filtered_roles = array_intersect_key($avail_roles, array_flip($params['roles']));
+            $total_users    = array_sum($filtered_roles);
+        }
+
+        /**
+         * Get the import batch limit per operation.
+         *
+         * @param int $per_batch The default import batch limit per operation.
+         * @return int The modified import batch limit per operation.
+         * 
+         * @since 1.5.0
+         */
+        $per_batch = apply_filters( 'mint_import_batch_limit', 500 );
+
+        return array(
+            'status'  => 'success',
+            'data'    => array(
+                            'contacts'    => $contacts,
+                            'total_batch' => ceil( $total_users / (int) $per_batch ),
+                            'total'       => $total_users,
+                            'roles'       => $params['roles']
+                        ),
+            'message' => __('Data retrieval and processing completed successfully.', 'mrm')
+        );
+    }
+
+    /**
+     * Format Contact Data from WordPress User Object.
+     *
+     * Formats contact data from a WordPress user object, including user-related information
+     * and user metadata. Returns the formatted contact data.
+     * 
+     * @access public
+     *
+     * @param WP_User $wp_user The WordPress user object.
+     * @return array Formatted contact data including user-related information and metadata.
+     * @since 1.5.4
+     */
+    public function format_contact_data_from_wp_user( $wp_user ) {
+        $user_data = $wp_user->data;
+
+        if ( empty( (array) $user_data) ) {
+            return array();
+        }
+    
+        $user_metadata = $user_data->usermeta;
+    
+        $contact = [
+            'user_email'      => $user_data->user_email,
+            'id'              => $user_data->ID,
+            'user_registered' => $user_data->user_registered,
+            'user_pass'       => $user_data->user_pass,
+            'user_login'      => $user_data->user_login,
+        ];
+    
+        return array_merge($contact, $user_metadata);
+    }
 }

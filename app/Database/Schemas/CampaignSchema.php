@@ -96,7 +96,7 @@ class CampaignSchema {
 		$sql = "CREATE TABLE IF NOT EXISTS {$table} (
             `id` BIGINT UNSIGNED NOT NULL PRIMARY KEY AUTO_INCREMENT,
             `title` VARCHAR(192) NULL,
-            `status`  varchar(50) NOT NULL DEFAULT 'draft',
+            `status`  varchar(50) NOT NULL,
             `type` varchar(50) NOT NULL,
             `scheduled_at` TIMESTAMP NULL,
             `created_by` bigint(20) unsigned NULL,

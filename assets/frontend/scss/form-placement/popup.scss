@@ -30,7 +30,9 @@
             max-width: 870px;
         }
     }
-
+    .mrm-form-disable{
+        display : none
+    }
     //--fade in animation--
     .mrm-popup.mrm-fade-in {
         -webkit-animation: mrmFadeIn 0.5s ease 1s both;

@@ -3972,6 +3972,22 @@ class DefaultEmailTemplates {
                     'html_content'    => '',
                     'thumbnail_image' => $image_path . '/thumbnails/hotel-booking.jpeg',
                 ),
+                array(
+                    'id'              => 18,
+                    'is_pro'          => true,
+                    'title'           => 'Abandoned Cart Recovery 1',
+                    'json_content'    => [],
+                    'html_content'    => '',
+                    'thumbnail_image' => $image_path . '/thumbnails/reserve-cart.jpeg',
+                ),
+                array(
+                    'id'              => 19,
+                    'is_pro'          => true,
+                    'title'           => 'Abandoned Cart Recovery 2',
+                    'json_content'    => [],
+                    'html_content'    => '',
+                    'thumbnail_image' => $image_path . '/thumbnails/purchase-today.jpeg',
+                ),
 			)
 		);
 	}

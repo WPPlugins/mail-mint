@@ -12,6 +12,7 @@ namespace Mint\MRM\DataBase\Migration;
 
 use Mint\MRM\DataBase\Tables\AutomationJobSchema;
 use Mint\MRM\DataBase\Tables\CampaignEmailBuilderSchema;
+use Mint\MRM\DataBase\Tables\FormSchema;
 use Mint\Mrm\Internal\Traits\Singleton;
 
 /**
@@ -57,6 +58,9 @@ class DatabaseMigrator {
 		$this->update_db_versions = array(
 			'1.0.2' => array(
 				'add_editor_type_column_in_builder_table',
+			),
+			'1.0.3' => array(
+				'update_form_group_id_field_structure',
 			),
 		);
 
@@ -162,4 +166,22 @@ class DatabaseMigrator {
 
 		$wpdb->query( $query ); //phpcs:ignore
 	}
+
+	/**
+	 * Update the structure of the form_group_id field to use LONGTEXT data type.
+	 *
+	 * @since 1.5.2
+	 */
+	private function update_form_group_id_field_structure() {
+		global $wpdb;
+		$form_builder_table = $wpdb->prefix . FormSchema::$table_name;
+
+		// Modify the column data type.
+		$query  = "ALTER TABLE {$form_builder_table} ";
+		$query .= 'MODIFY group_ids LONGTEXT;';
+
+		// Execute the SQL query.
+        $wpdb->query( $query ); //phpcs:ignore
+	}
+
 }

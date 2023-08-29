@@ -44,19 +44,18 @@ class FormSchema implements Schema {
 		$table = $wpdb->prefix . self::$table_name;
 
 		return "CREATE TABLE IF NOT EXISTS {$table} (
-            `id` BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            `id` BIGINT(20) UNSIGNED NOT NULL PRIMARY KEY AUTO_INCREMENT,
             `title` VARCHAR(255),
             `form_body` longtext,
             `form_position` VARCHAR(255),
             `group_ids` VARCHAR(1000),
-            `status` VARCHAR(255) NOT NULL DEFAULT 'published',
+            `status` VARCHAR(255) NOT NULL,
             `template_id` bigint(20) unsigned NULL,
             `created_by` BIGINT(20),
             `created_at` TIMESTAMP NULL,
             `updated_at` TIMESTAMP NULL,
     		INDEX `form_id_index` (`id` ASC),
-    		INDEX `form_title_index` (`title` ASC),
-            PRIMARY KEY (`id`)
-         ) ";
+    		INDEX `form_title_index` (`title` ASC)
+        ) ";
 	}
 }

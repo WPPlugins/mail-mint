@@ -43,14 +43,13 @@ class ContactGroupSchema implements Schema {
 		$table = $wpdb->prefix . self::$table_name;
 
 		return "CREATE TABLE IF NOT EXISTS {$table} (
-            `id` BIGINT(20) unsigned NOT NULL auto_increment,
+            `id` BIGINT(20) UNSIGNED NOT NULL PRIMARY KEY AUTO_INCREMENT,
             `title` VARCHAR(255) NOT NULL,
             `type` VARCHAR(192) NOT NULL COMMENT 'tags, lists, segments',
             `data` longtext, 
             `created_at` TIMESTAMP,
             `updated_at` TIMESTAMP,
-           PRIMARY KEY (`id`),
-           KEY `type` (`type`)
-         ) ;";
+            INDEX `type` (`type`)
+        ) ;";
 	}
 }

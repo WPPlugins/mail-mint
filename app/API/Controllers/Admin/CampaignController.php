@@ -391,8 +391,9 @@ class CampaignController extends AdminBaseController {
 		// Contact filter keyword.
 		$filter     = isset( $params['filter'] ) ? $params['filter'] : '';
 		$filterType = isset( $params['type'] ) ? $params['type'] : '';
+		$status     = isset( $params['status'] ) ? $params['status'] : '';
 
-		$campaigns = ModelsCampaign::get_all( $wpdb, $offset, $per_page, $search, $order_by, $order_type, $filter, $filterType );
+		$campaigns = ModelsCampaign::get_all( $wpdb, $offset, $per_page, $search, $order_by, $order_type, $filter, $filterType, $status );
 		$campaigns['current_page'] = (int) $page;
 
 		// Prepare human_time_diff for every campaign.

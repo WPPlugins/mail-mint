@@ -53,33 +53,45 @@ class reCaptchaSettingController extends SettingBaseController {
 	 */
 	public function create_or_update( WP_REST_Request $request ) {
 		$params = MrmCommon::get_api_params_values( $request );
-        
+
         if ( is_array( $params ) && ! empty( $params ) ) {
             $captcha_setting = isset( $params['reCaptchaSetting'] ) ? $params['reCaptchaSetting'] : array();
-
+            $enable = !empty($captcha_setting['enable']) ? $captcha_setting['enable'] : false;
             $api_version = isset( $captcha_setting['api_version'] ) ? $captcha_setting['api_version'] : array();
             
-            $v3_site_key   = isset( $captcha_setting['v3_invisible']['site_key'] ) ? $captcha_setting['v3_invisible']['site_key']  : array();
-            $v3_secret_key = isset( $captcha_setting['v3_invisible']['secret_key'] ) ? $captcha_setting['v3_invisible']['secret_key']  : array();
-            $v2_site_key   = isset( $captcha_setting['v2_visible']['site_key'] ) ? $captcha_setting['v2_visible']['site_key']  : array();
-            $v2_secret_key = isset( $captcha_setting['v2_visible']['secret_key'] ) ? $captcha_setting['v2_visible']['secret_key']  : array();
+            $v3_site_key   = isset( $captcha_setting['v3_invisible']['site_key'] ) ? $captcha_setting['v3_invisible']['site_key']  : '';
+            $v3_secret_key = isset( $captcha_setting['v3_invisible']['secret_key'] ) ? $captcha_setting['v3_invisible']['secret_key']  : '';
+            $v2_site_key   = isset( $captcha_setting['v2_visible']['site_key'] ) ? $captcha_setting['v2_visible']['site_key']  : '';
+            $v2_secret_key = isset( $captcha_setting['v2_visible']['secret_key'] ) ? $captcha_setting['v2_visible']['secret_key']  : '';
 
             // Email body and confirmation message validation.
-			if ( 'v3_invisible' == $api_version && empty( $v3_site_key ) ) {
+			if ( 'v3_invisible' == $api_version && '' === $v3_site_key  && $enable ) {
 				return $this->get_error_response( __( 'reCAPTCHA site key is empty', 'mrm' ) );
 			}
 
-            if ( 'v3_invisible' == $api_version && empty( $v3_secret_key ) ) {
+            if ( 'v3_invisible' == $api_version && '' === $v3_secret_key  && $enable ) {
 				return $this->get_error_response( __( 'reCAPTCHA secret key is empty', 'mrm' ) );
 			}
 
-            if ( 'v2_visible' == $api_version && empty( $v2_site_key ) ) {
+            if ( 'v2_visible' == $api_version && '' === $v2_site_key  && $enable ) {
 				return $this->get_error_response( __( 'reCAPTCHA site key is empty', 'mrm' ) );
 			}
 
-            if ( 'v2_visible' == $api_version && empty( $v2_secret_key ) ) {
+            if ( 'v2_visible' == $api_version && '' === $v2_secret_key  && $enable ) {
 				return $this->get_error_response( __( 'reCAPTCHA secret key is empty', 'mrm' ) );
 			}
+            if( $enable && 'v3_invisible' == $api_version && ctype_space($v3_site_key) ){
+                return $this->get_error_response( __( 'Whitespace is not allowed in the site key for reCAPTCHA v3.', 'mrm' ) );
+            }
+            if( $enable && 'v3_invisible' == $api_version && ctype_space($v3_secret_key)){
+                return $this->get_error_response( __( 'Whitespace is not allowed in the secret key for reCAPTCHA v3', 'mrm' ) );
+            }
+            if( $enable && 'v2_visible' == $api_version && ctype_space($v2_site_key) ){
+                return $this->get_error_response( __( 'Whitespace is not allowed in the site key for reCAPTCHA v2.', 'mrm' ) );
+            }
+            if( $enable && 'v2_visible' == $api_version && ctype_space($v2_secret_key)){
+                return $this->get_error_response( __( 'Whitespace is not allowed in the secret key for reCAPTCHA v2', 'mrm' ) );
+            }
 
             update_option( $this->option_key,$captcha_setting);
             return $this->get_success_response( __( 'reCAPTCHA settings have been successfully saved.', 'mrm' ) );

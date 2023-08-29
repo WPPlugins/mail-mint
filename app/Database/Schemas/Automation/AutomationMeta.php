@@ -43,12 +43,11 @@ class AutomationMetaSchema implements Schema {
 	 */
 	public function get_sql() {
 		global $wpdb;
-		$table            = $wpdb->prefix . self::$table_name;
-		$automation_table = $wpdb->prefix . AutomationSchema::$table_name;
+		$table = $wpdb->prefix . self::$table_name;
 		return "CREATE TABLE IF NOT EXISTS {$table} (
             `id` BIGINT UNSIGNED NOT NULL PRIMARY KEY AUTO_INCREMENT,
             `automation_id` BIGINT UNSIGNED NOT NULL,
-            `meta_key` VARCHAR(50) DEFAULT NULL,    
+            `meta_key` VARCHAR(50) NULL,    
             `meta_value` longtext,
             `created_at` TIMESTAMP NULL,
             `updated_at` TIMESTAMP NULL,

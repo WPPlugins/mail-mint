@@ -13,7 +13,6 @@ namespace Mint\MRM\Admin\API\Controllers;
 
 use Mint\MRM\Admin\API\Controllers\AdminBaseController;
 use Mint\MRM\API\Actions\ContactImportActionCreator;
-use Mint\MRM\Utilites\Helper\Import;
 use MRM\Common\MrmCommon;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -211,4 +210,72 @@ class ContactImportController extends AdminBaseController {
         // Return a WP_REST_Response containing the import process response.
         return new WP_REST_Response( $response );
 	}
+
+    /**
+     * Retrieve and Format Native WordPress Roles.
+     *
+     * This function retrieves native WordPress user roles and returns them in a formatted response.
+     *
+     * @return WP_REST_Response Formatted response containing WordPress roles' data.
+     *
+     * @since 1.5.4
+     */
+    public function retrieve_and_format_native_wp_roles() {
+        $response = $this->action->get_formatted_wp_roles();
+        // Return a WP_REST_Response containing the import process response.
+        return new WP_REST_Response( $response );
+    }
+
+    /**
+     * Import contacts with associated native WordPress user roles.
+     *
+     * Imports contacts along with their corresponding native WordPress user roles
+     * based on the provided mapping of roles.
+     * 
+     * @access public
+     *
+     * @param WP_REST_Request $request The REST request object.
+     * @return WP_REST_Response The response containing the import process result.
+     * @since 1.5.4
+     */
+    public function import_contacts_with_native_wp_roles( WP_REST_Request $request ) {
+        // Define the required parameters for the import process.
+        $required_params = array('roles');
+
+        // Check if all required parameters are present in the request.
+        foreach ( $required_params as $param ) {
+            if ( !$request->has_param($param) ) {
+                return $this->get_error_response( __( "Required parameter '$param' is missing.", 'mrm' ), 400 );
+            }
+        }
+        // Get values from the API request.
+        $params = MrmCommon::prepare_request_params( $request );
+        $response = $this->action->retrieve_contacts_associated_with_native_wp_roles( $params );
+        // Return a WP_REST_Response containing the import process response.
+        return new WP_REST_Response( $response );
+    }
+
+        /**
+     * Import Contacts from CSV using REST API.
+     *
+     * This function imports contacts from a CSV file using the REST API. It prepares the request parameters,
+     * calls the appropriate action to perform the contact import, and returns the response as a REST API response.
+     * 
+     * @access public
+     *
+     * @param WP_REST_Request $request The REST API request object.
+     * @return WP_REST_Response The REST API response containing the import process result.
+     *
+     * @since 1.5.4
+     */
+	public function import_contacts_from_csv( WP_REST_Request $request ) {
+		// Get values from the API request.
+		$params = MrmCommon::prepare_request_params( $request );
+
+        // Perform the contact import from CSV.
+        $response = $this->action->perform_contact_import( $params, 'csv' );
+
+        // Return the import process result as a REST API response.
+		return new WP_REST_Response( $response );
+    }
 }

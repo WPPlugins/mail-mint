@@ -251,54 +251,6 @@ class ContactRoute {
 		);
 
 		/**
-		 * Get WordPress users roles
-		 *
-		 * @return void
-		 * @since 1.0.0
-		*/
-		register_rest_route(
-			$this->namespace,
-			'/' . $this->rest_base . '/import/native/wp/roles',
-			array(
-				array(
-					'methods'             => \WP_REST_Server::READABLE,
-					'callback'            => array(
-						$this->controller,
-						'get_native_wp_roles',
-					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
-				),
-			)
-		);
-
-		/**
-		 * Contact import endpoint for WordPress users
-		 *
-		 * @return void
-		 * @since 1.0.0
-		*/
-		register_rest_route(
-			$this->namespace,
-			'/' . $this->rest_base . '/import/native/wp',
-			array(
-				array(
-					'methods'             => \WP_REST_Server::CREATABLE,
-					'callback'            => array(
-						$this->controller,
-						'import_contacts_native_wp',
-					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
-				),
-			)
-		);
-
-		/**
 		 * Contact import endpoint for WordPress users
 		 *
 		 * @return void
@@ -385,31 +337,6 @@ class ContactRoute {
 					'callback'            => array(
 						$this->controller,
 						'import_contacts_native_edd',
-					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
-				),
-			)
-		);
-
-		/**
-		 * Contact import endpoint
-		 * This endpoint saves the imported file to database with correct mappings
-		 *
-		 * @return void
-		 * @since 1.0.0
-		*/
-		register_rest_route(
-			$this->namespace,
-			'/' . $this->rest_base . '/import/csv',
-			array(
-				array(
-					'methods'             => \WP_REST_Server::CREATABLE,
-					'callback'            => array(
-						$this->controller,
-						'import_contacts_csv',
 					),
 					'permission_callback' => array(
 						$this->controller,

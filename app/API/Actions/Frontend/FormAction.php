@@ -12,6 +12,7 @@
 
 namespace Mint\MRM\API\Actions;
 
+use Mint\MRM\Internal\Constants;
 use Mint\MRM\DataBase\Models\ContactGroupModel;
 use Mint\MRM\DataBase\Models\ListModel;
 use MRM\Common\MrmCommon;
@@ -75,7 +76,7 @@ class FormAction implements Action {
 			if ( isset( $post_data['g-recaptcha-response'] ) && empty( $post_data['g-recaptcha-response'] ) ) {
 				$response = array(
 					'status'  => 'failed',
-					'message' => 'ReCaptcha is require',
+					'message' => 'reCAPTCHA is required.',
 				);
 				return $response;
 			} else {
@@ -118,11 +119,18 @@ class FormAction implements Action {
 		 * After form submit
 		 * get status and check this will done after submit form
 		 */
-		$get_setting    = FormModel::get_meta( $form_id );
-		$form_setting   = isset( $get_setting['meta_fields']['settings'] ) ? $get_setting['meta_fields']['settings'] : array();
-		$form_setting   = $form_setting && is_string( $form_setting ) ? json_decode( $form_setting ) : array();
-		$show_always    = isset( $form_setting->settings->extras->show_always ) ? $form_setting->settings->extras->show_always : true;
-		$allow_multiple = isset( $form_setting->settings->extras->allow_automation_multiple ) ? $form_setting->settings->extras->allow_automation_multiple : true;
+		$get_setting               = FormModel::get_meta( $form_id );
+		$form_setting              = isset( $get_setting['meta_fields']['settings'] ) ? $get_setting['meta_fields']['settings'] : array();
+		$form_setting              = $form_setting && is_string( $form_setting ) ? json_decode( $form_setting ) : array();
+		$show_always               = isset( $form_setting->settings->extras->show_always ) ? $form_setting->settings->extras->show_always : true;
+		$allow_multiple            = isset( $form_setting->settings->extras->allow_automation_multiple ) ? $form_setting->settings->extras->allow_automation_multiple : true;
+		$enable_admin_notification = isset( $form_setting->settings->admin_notification->enable ) ? $form_setting->settings->admin_notification->enable : false;
+		if ( $enable_admin_notification ) {
+			$admin_email = isset( $form_setting->settings->admin_notification->admin_email ) ? $form_setting->settings->admin_notification->admin_email : get_option( 'admin_email' );
+			if ( '' !== $admin_email ) {
+				$this->send_admin_notification( $admin_email, $form_data );
+			}
+		}
 		if ( !$show_always ) {
 			$cookie_time  = !empty( $form_setting->settings->extras->cookies_timer ) ? $form_setting->settings->extras->cookies_timer : 7;
 			$time         = time() +60 *60 *24 *$cookie_time;
@@ -295,4 +303,143 @@ class FormAction implements Action {
 		ContactGroupModel::set_lists_to_contact( $ids, $contact_id );
 	}
 
+
+	/**
+	 * Sends an admin notification.
+	 *
+	 * @param string $admin_email Admin email address.
+	 * @param array  $form_data   Form data.
+	 *
+	 * @return bool True if the email was sent successfully, false otherwise.
+	 *
+	 * @since 1.5.3
+	 */
+	public function send_admin_notification( $admin_email, $form_data ) {
+		if ( empty( $admin_email ) || empty( $form_data ) ) {
+			return false;
+		}
+
+		$subject    = $this->get_email_subject( $form_data );
+		$email      = trim( $admin_email );
+		$email_body = $this->compose_email_body( $form_data, $email );
+		$headers    = $this->get_email_headers( $email );
+
+		if ( $email ) {
+			return wp_mail( $email, $subject, $email_body, $headers );
+		}
+	}
+
+	/**
+	 * Gets the email subject.
+	 *
+	 * @param array $form_data Form data.
+	 *
+	 * @return string Email subject.
+	 *
+	 * @since 1.5.3
+	 */
+	public function get_email_subject( $form_data ) {
+		return 'New message from ID-' . $form_data['form_id'];
+	}
+
+	/**
+	 * Composes the email body.
+	 *
+	 * @param array  $form_data Form data.
+	 * @param string $email     Admin email address.
+	 *
+	 * @return string Composed email body.
+	 *
+	 * @since 1.5.3
+	 */
+	public function compose_email_body( $form_data, $email ) {
+		$info  = $this->get_basic_info( $form_data );
+		$info .= $this->get_meta_info( $form_data );
+		$info .= $this->get_signature_info( $email );
+		return $info;
+	}
+
+	/**
+	 * Gets basic information from form data.
+	 *
+	 * @param array $form_data Form data.
+	 *
+	 * @return string Basic information.
+	 *
+	 * @since 1.5.3
+	 */
+	public function get_basic_info( $form_data ) {
+		$info = '';
+
+		if ( !empty( $form_data['first_name'] ) ) {
+			$info .= "First Name : {$form_data['first_name']}<br>";
+		}
+		if ( !empty( $form_data['last_name'] ) ) {
+			$info .= "Last Name : {$form_data['last_name']}<br>";
+		}
+		if ( !empty( $form_data['email'] ) ) {
+			$info .= "Email : {$form_data['email']}<br><br>";
+		}
+
+		return $info;
+	}
+
+	/**
+	 * Gets meta information from form data.
+	 *
+	 * @param array $form_data Form data.
+	 *
+	 * @return string Meta information.
+	 *
+	 * @since 1.5.3
+	 */
+	public function get_meta_info( $form_data ) {
+		$meta_fields       = !empty( $form_data['meta_fields'] ) ? $form_data['meta_fields'] : array();
+		$existing_data     = Constants::get_exsiting_fields_array();
+		$associative_array = array_column( $existing_data, 'label', 'value' );
+		$info              = '';
+
+		if ( is_array( $meta_fields ) && is_array( $associative_array ) ) {
+			foreach ( $meta_fields as $key => $field ) {
+				$label = $associative_array[ $key ] ?? str_replace( array( '_', '-' ), ' ', $key );
+				$info .= "$label : {$field}<br>";
+			}
+		}
+
+		return $info;
+	}
+
+	/**
+	 * Gets signature information for the email.
+	 *
+	 * @param string $email Admin email address.
+	 *
+	 * @return string Signature information.
+	 *
+	 * @since 1.5.3
+	 */
+	public function get_signature_info( $email ) {
+		$current_date = date( 'd M Y' );  //phpcs:ignore
+		$current_time = ( new \DateTimeImmutable( 'now', wp_timezone() ) )->format( 'h:i A' ); //phpcs:ignore
+		$powered_by   = __( 'Mail Mint', 'mrm' );
+		$info         = "----<br><br>Date : $current_date <br>Time : $current_time <br>Powered by : $powered_by <br>";
+		return $info;
+	}
+
+	/**
+	 * Gets email headers.
+	 *
+	 * @param string $email Admin email address.
+	 *
+	 * @return array Email headers.
+	 *
+	 * @since 1.5.3
+	 */
+	public function get_email_headers( $email ) {
+		return array(
+			'Content-Type: text/html; charset=UTF-8',
+			'From: ' . $email,
+			'Reply-To: ' . $email,
+		);
+	}
 }

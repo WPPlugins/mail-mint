@@ -38,17 +38,42 @@ class Helper {
 		$replaces = $urls[1];
 		$urls     = $urls[2];
 		foreach ( $urls as $index => $url ) {
+			$hash = '';
+			// Extract hash from URL.
+			$url_parts = wp_parse_url( $url );
+			if ( isset( $url_parts['fragment'] ) ) {
+				$hash = '#' . $url_parts['fragment'];
+			}
+			// Remove hash from URL fragment.
+			unset( $url_parts['fragment'] );
+
+			$scheme = isset( $url_parts['scheme'] ) ? $url_parts['scheme'] : '';
+			$host   = isset( $url_parts['host'] ) ? $url_parts['host'] : '';
+			$path   = isset( $url_parts['path'] ) ? $url_parts['path'] : '';
+
+			// Reconstruct the URL.
+			$reconstructed_url = $scheme . '://' . $host . $path;
+			if ( !empty( $url_parts['query'] ) ) {
+				$reconstructed_url .= '?' . $url_parts['query'];
+			}
 			$generated_url = add_query_arg(
 				array(
 					'action' => 'mint_action',
-					'target' => $url,
+					'target' => $reconstructed_url,
 					'hash'   => $email_hash,
 				),
 				site_url()
 			);
-			$campaign_url  = 'href="' . $generated_url . '"';
-			$string        = str_replace( $replaces[ $index ], $campaign_url, $string );
+
+			// Append the extracted hash to the 'hash' query parameter.
+			if ( !empty( $hash ) ) {
+				$generated_url .= $hash;
+			}
+
+			$campaign_url = 'href="' . $generated_url . '"';
+			$string       = str_replace( $replaces[ $index ], $campaign_url, $string );
 		}
+
 		return $string;
 	}
 

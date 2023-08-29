@@ -15,7 +15,10 @@ namespace Mint\MRM\Utilites\Helper;
 use EDD\Database\Queries\Customer;
 use EDD_Customer;
 use Exception;
+use Mint\MRM\Admin\API\Controllers\MessageController;
 use Mint\MRM\Constants;
+use Mint\MRM\DataBase\Models\ContactModel;
+use Mint\MRM\DataStores\ContactData;
 use MRM\Common\MrmCommon;
 use stdClass;
 
@@ -195,30 +198,6 @@ class Import {
 
 		return $string;
 	}
-
-
-	/**
-	 * Returns all WordPress core user roles
-	 *
-	 * @return array
-	 * @since 1.0.0
-	 */
-	public static function get_wp_roles() {
-		// Get and formatting editable roles.
-		$formatted_roles = array();
-		global $wp_roles;
-		$roles = $wp_roles->get_names();
-
-		foreach ( $roles as $key => $value ) {
-			$formatted_roles[] = array(
-				'role' => $key,
-				'name' => $value,
-			);
-		}
-
-		return $formatted_roles;
-	}
-
 
 	/**
 	 * Retrieve WordPress users based on specified roles.
@@ -429,6 +408,7 @@ class Import {
 			'total_batch' => $total_batch,
 			'offset'      => $offset,
 			'per_batch'   => $per_batch,
+			'delimiter'   => $delimiter,
 		);
 	}
 
@@ -582,8 +562,17 @@ class Import {
 
 		if ( count( $lines ) > 1 ) {
 			// Trim whitespace from the first line.
-			$first_line             = trim( $lines[0] );
-			$parsed_data['headers'] = explode( $delimiter, $first_line );
+			$first_line = trim( $lines[0] );
+
+			// Check if the delimiter exists in the first line.
+			if ( empty( $first_line ) ) {
+				return $parsed_data;
+			} elseif ( !empty( $first_line ) && strpos( $first_line, $delimiter ) !== false ) {
+				$parsed_data['headers'] = explode( $delimiter, $first_line );
+			} else {
+				// Handle case when delimiter doesn't match.
+				$parsed_data['headers'] = false;
+			}
 		}
 
 		$parsed_data['content'] = array_slice( $lines, 1 );
@@ -600,27 +589,113 @@ class Import {
 	 *
 	 * @param array  $content   An array containing rows of raw data to be validated.
 	 * @param string $delimiter The delimiter used to separate values in the raw data.
+	 * @param array  $headers   An array containing column headers.
 	 *
 	 * @return bool True if valid email addresses are found, false otherwise.
 	 *
 	 * @since 1.5.2
 	 */
-	public static function validate_raw_data_format( $content, $delimiter ) {
-		$flag = false;
+	public static function validate_raw_data_format( $content, $delimiter, $headers ) {
+		$flag = true;
 
 		foreach ( $content as $row ) {
-			$row = str_getcsv( $row, $delimiter, '"' );
-			foreach ( $row as $index ) {
-				$index = trim( $index );
-				if ( is_email( $index ) ) {
-					$flag = true;
+			if ( !empty( $row ) ) {
+				$row = str_getcsv( $row, $delimiter, '"' );
+				if ( count( $headers ) !== count( $row ) ) {
+					$flag = false;
 					break;
 				}
 			}
-			if ( $flag ) {
-				break;
-			}
 		}
 		return $flag;
+	}
+
+	/**
+	 * Retrieve WordPress Users by Roles with Limit and Offset.
+	 *
+	 * Retrieves an array of WordPress user objects based on specified roles, with the option to limit the number
+	 * of users returned and provide an offset. User metadata is also fetched and included in the user objects.
+	 *
+	 * @access public
+	 *
+	 * @param array $roles   An array of roles to filter users by.
+	 * @param int   $number  The maximum number of users to retrieve.
+	 * @param int   $offset  The offset for pagination.
+	 * @return array An array of WordPress user objects with associated metadata.
+	 * @since 1.5.4
+	 */
+	public static function get_wp_users_by_roles_with_limit_offset( $roles = array(), $number = 5, $offset = 0 ) {
+		if ( empty( $roles ) ) {
+			return array();
+		}
+
+		$users = get_users(
+			array(
+				'role__in' => $roles,
+				'orderby'  => 'ID',
+				'order'    => 'ASC',
+				'offset'   => $offset,
+				'number'   => $number,
+			)
+		);
+
+		if ( empty( $users ) ) {
+			return array();
+		}
+
+		$formatted_users = array_map(
+			function ( $user ) {
+				$user->usermeta = array_map(
+					function ( $user_data ) {
+						return reset( $user_data );
+					},
+					get_user_meta( $user->ID )
+				);
+
+				return $user;
+			},
+			$users
+		);
+
+		return $formatted_users;
+	}
+
+		/**
+		 * Prepare Contact Data for Import.
+		 *
+		 * This function prepares the contact data and arguments for the import process.
+		 * It processes mappings and creates contact arguments including status, source, meta fields, and more.
+		 *
+		 * @access public
+		 *
+		 * @param array  $csv_contact The contact data from the CSV.
+		 * @param array  $mappings    The mappings for contact data fields.
+		 * @param string $import_type The type of import, either 'csv' or 'raw'.
+		 * @param string $status      The status of the imported contact.
+		 * @param int    $created_by  The ID of the user who created the contact.
+		 * @return array Prepared contact arguments for the import process.
+		 *
+		 * @since 1.5.4
+		 */
+	public static function prepare_contact_arguments( $csv_contact, $mappings, $import_type, $status, $created_by ) {
+		$contact_args = array(
+			'status'      => $status,
+			'source'      => strtoupper( $import_type ),
+			'meta_fields' => array(),
+			'created_by'  => $created_by,
+		);
+
+		foreach ( $mappings as $map ) {
+			$target = isset( $map['target'] ) ? $map['target'] : '';
+			$source = isset( $map['source'] ) ? $map['source'] : '';
+
+			if ( in_array( $target, array( 'first_name', 'last_name', 'email' ), true ) ) {
+				$contact_args[ $target ] = $csv_contact[ $source ];
+			} else {
+				$contact_args['meta_fields'][ $target ] = $csv_contact[ $source ];
+			}
+		}
+
+		return $contact_args;
 	}
 }

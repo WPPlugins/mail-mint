@@ -533,4 +533,29 @@ class Email {
     ';
 	}
 
+	/**
+	 * Injects preview text into an email body.
+	 *
+	 * This function adds the provided preview text as a hidden preheader div
+	 * at the beginning of the email body.
+	 *
+	 * @param string $preview_text The preview text to be injected.
+	 * @param string $email_body   The original email body.
+	 *
+	 * @return string The modified email body with the injected preview text.
+	 *
+	 * @since 1.5.3
+	 */
+	public static function inject_preview_text_on_email_body( $preview_text, $email_body ) {
+		$pre_header = '<div class="preheader" style="display:none;font-size:1px;color:#ffffff;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">' . $preview_text . '</div>';
+		if ( strpos( $email_body, '</body>' ) ) {
+			$pattern     = '/<body(.*?)>(.*?)<\/body>/is';
+			$replacement = '<body$1>' . $pre_header . '$2</body>';
+			$email_body  = preg_replace( $pattern, $replacement, $email_body );
+		} else {
+			$email_body = $pre_header . ' ' . $email_body;
+		}
+
+		return $email_body;
+	}
 }

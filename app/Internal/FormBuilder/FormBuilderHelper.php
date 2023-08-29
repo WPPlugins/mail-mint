@@ -68,7 +68,14 @@ class FormBuilderHelper {
 		$settings = $this->get_block_editor_settings();
 		wp_add_inline_script( $script_handle, 'window.getmrmsetting = ' . wp_json_encode( $settings ) . ';' );
 		wp_add_inline_script( $script_handle, 'window.mint_general_fields = ' . wp_json_encode( MrmCommon::get_contact_general_fields() ) . ';' );
-
+		wp_localize_script(
+			$script_handle,
+			'MRM_Vars_Form',
+			array(
+				'admin_email' => get_option( 'admin_email' ),
+                'is_mailmint_pro_license_active' => MrmCommon::is_mailmint_pro_license_active(),
+			)
+		);
 		wp_add_inline_script(
 			'wp-blocks',
 			'wp.blocks.unstable__bootstrapServerSideBlockDefinitions(' . wp_json_encode( get_block_editor_server_block_settings() ) . ');'
@@ -93,6 +100,7 @@ class FormBuilderHelper {
 			'core/paragraph',
 			'core/heading',
 			'core/image',
+			'core/media-text',
 			'core/columns',
 			'core/html',
 			'core/spacer',

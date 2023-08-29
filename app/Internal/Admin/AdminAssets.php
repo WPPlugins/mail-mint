@@ -248,7 +248,8 @@ class AdminAssets {
                     'exist_contact_field'            => Constants::get_exsiting_fields_array(),
                     'contact_general_fields'         => MrmCommon::get_contact_general_fields(),
                     'contact_custom_fields'          => MrmCommon::get_contact_custom_fields(),
-                    'cart_settings'                  => $wc_active && MrmCommon::is_mailmint_pro_active() && MrmCommon::is_mailmint_pro_version_compatible( '1.5.0' ) ? Common::get_abandoned_cart_settings() : array()
+                    'cart_settings'                  => $wc_active && MrmCommon::is_mailmint_pro_active() && MrmCommon::is_mailmint_pro_version_compatible( '1.5.0' ) ? Common::get_abandoned_cart_settings() : array(),
+                    'images_url'                     => plugins_url( 'Email-Templates/images', __FILE__ ) . '/'
 		        )
 	        );
         }
@@ -303,7 +304,8 @@ class AdminAssets {
                     'smtp_warring'                   => MrmCommon::find_active_smtp_plugin(),
                     'contact_general_fields'         => MrmCommon::get_contact_general_fields(),
                     'contact_custom_fields'          => MrmCommon::get_contact_custom_fields(),
-                    'cart_settings'                  => $wc_active && MrmCommon::is_mailmint_pro_active() && MrmCommon::is_mailmint_pro_version_compatible( '1.5.0' ) ? Common::get_abandoned_cart_settings() : array()
+                    'cart_settings'                  => $wc_active && MrmCommon::is_mailmint_pro_active() && MrmCommon::is_mailmint_pro_version_compatible( '1.5.0' ) ? Common::get_abandoned_cart_settings() : array(),
+                    'images_url'                     => plugins_url( 'Email-Templates/images', __FILE__ ) . '/'
 		        )
 	        );
         }

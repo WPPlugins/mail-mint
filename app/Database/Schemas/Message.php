@@ -50,7 +50,7 @@ class EmailSchema implements Schema {
                 `step_id` VARCHAR(192) NULL,
                 `email_id` VARCHAR(192) NULL,
                 `contact_id` BIGINT UNSIGNED NULL COMMENT 'Set NULL on contact delete',
-                `email_type` ENUM('campaign', 'automation', 'regular') DEFAULT 'regular',
+                `email_type` ENUM('campaign', 'automation', 'regular'),
                 `email_address` VARCHAR(192) NOT NULL,
                 `email_hash` VARCHAR(192) NULL,
                 `email_subject` VARCHAR(192) NULL,
@@ -59,7 +59,7 @@ class EmailSchema implements Schema {
                 `email_headers` TEXT NULL,
     			`sender_email` varchar(192) NULL,
     			`sender_name` varchar(192) NULL,
-                `status` VARCHAR(50) NOT NULL DEFAULT 'sent' COMMENT 'scheduled, sent, failed',
+                `status` VARCHAR(50) NOT NULL COMMENT 'scheduled, sent, failed',
                 `scheduled_at` TIMESTAMP NULL,
                 `created_at` TIMESTAMP NULL,
                 `updated_at` TIMESTAMP NULL,
@@ -67,6 +67,6 @@ class EmailSchema implements Schema {
                 INDEX `automation_id_index` (`automation_id` ASC),
                 INDEX `email_id_index` (`email_id` ASC),
                 INDEX `contact_id_index` (`contact_id` ASC)
-             ) ";
+            ) ";
 	}
 }

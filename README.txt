@@ -5,7 +5,7 @@ Tags: email, email automation, newsletter, email marketing automation, marketing
 Requires at least: 5.8
 Tested up to: 6.3
 Requires PHP: 7.4
-Stable tag:  1.5.3
+Stable tag:  1.5.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -36,7 +36,7 @@ It will easily track the customers who added products to their carts but didn't 
 
 Easily Automate the whole process with advanced abandoned cart automation triggers,
 
-✅ *Cart Abandoned [Trigger the automation for all products or a single one]*
+✅ *Abandoned Cart [Trigger the automation for all products or a single one]*
 ✅ *Cart Lost*
 ✅ *Cart Recovered*
 
@@ -118,6 +118,8 @@ The email builder includes the following blocks
 
 And you will also get complete layout and style control for the whole email body.
 
+[youtube https://youtu.be/FqKNzjVsmQE?feature=shared]
+
 Don't want to use a drag-and-drop email builder? No problem! Mail Mint has Text Editor that lets you design emails in the way you like.
 
 **👉 Strategic Email Sequences (Pro)**
@@ -128,7 +130,7 @@ This is especially effective when you want to run lead nurturing campaigns or we
 
 **⭐  ChatGPT Integration [Pro] ⭐**
 
-Now it will be easier for you to create targeted email campaigns for relevant clients. Your favorite email marketing tool Mail Mint is now integrated with ChatGPT - OpenAI to save you time and effort.
+Now it will be easier for you to create targeted email campaigns for relevant clients. Your favorite email marketing automation tool Mail Mint is now integrated with ChatGPT - OpenAI to save you time and effort.
 
 *ChatGPT - OpenAI Integration* with Mail Mint to help you create targeted and engaging email campaigns effortlessly.
 
@@ -142,7 +144,7 @@ One of the best aspects of Mail Mint is the ability to visually set up automatio
 You can either,
 
 * Use Pre-built Automation Recipes, or
-* Build Automation Workflow from scratch
+* Build Email Automation Workflow from scratch
 
 If you want to use a pre-built automation workflow, simply choose a suitable automation recipe and import it with just one click.
 
@@ -159,7 +161,7 @@ Following are the triggers you can use to enter users into the workflow:
 * Tag Assigned (Pro)  - _If you assign a new tag to a contact, this automation will be triggered._
 
 
-= WordPress Triggers =
+= WordPress Automation Triggers =
 
 * New User Registration - _When a new user registers to your site, they will enter the workflow._
 - User Login - _A user will enter the workflow when they log in._
@@ -188,7 +190,7 @@ Whether it is to create the *onboarding process*, run *drip campaigns*, or organ
 
 **👉 Conditions In Email Automation (Pro)**
 
-You can now use conditions in email automation. This means you can set up different conditions based on whether your different user actions.
+You can now use conditions in email automation. This means you can set up different conditions based on your different user actions.
 
 The conditions that you can use in Email Automation currently are,
 
@@ -571,6 +573,26 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 10. Visual Automation Workflow
 
 == Changelog ==
+
+= 1.5.4 (2023-08-29) =
+* New: Admin notification upon new form submission.
+* New: Campaign filtering option based on current status.
+* New: Help icon to navigate to resource pages.
+* Fix: Implement RTL support in the Form Module.
+* Fix: Email builder hyperlink issue.
+* Fix: All tag selection issue in the form builder.
+* Fix: White screen issue on the empty text blocks in the email builder.
+* Fix: Misaligned Hover Display for Text Block Buttons of email builder.
+* Fix: Loading issue in reCAPTCHA in the Settings Tab.
+* Fix: Improve Validation for Delimiter Mismatch in Contact Import.
+* Fix: Automation Analytics back button issue.
+* Fix: Form Display issue with "To a page " and "Custom URL" Options.
+* Improvement: Add default social media icons to Email Builder Social Block.
+* Improvement: MySQL compatibility check upto 8.0.34
+* Improvement: Style issue in the Form Builder blocks.
+* Improvement: refresh button in all index pages for refreshing their list tables.
+* Improvement: Sorting Automation based on titles.
+* Improvement: Optimize preview text implementation in the campaign module
 
 = 1.5.3 (2023-08-24) =
 * Improvement: Added subfolder support in the Form Builder

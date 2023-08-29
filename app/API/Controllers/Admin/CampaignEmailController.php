@@ -287,6 +287,7 @@ class CampaignEmailController extends AdminBaseController {
         $subject = CampaignModel::replace_test_mail_dynamic_placeholders( $subject,$user_id );
         $content = CampaignModel::replace_test_mail_dynamic_placeholders( $content,$user_id );
 		$preview = CampaignModel::replace_test_mail_dynamic_placeholders( $preview,$user_id );
+		$content = Email::inject_preview_text_on_email_body( $preview, $content );
 
 		$headers[] = 'X-PreHeader: '. $preview;
 

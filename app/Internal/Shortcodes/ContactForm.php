@@ -65,8 +65,9 @@ class ContactForm {
 	protected function parse_attributes( $attributes ) {
 		$attributes = shortcode_atts(
 			array(
-				'id'    => 0,
-				'class' => '',
+				'id'           => 0,
+				'class'        => '',
+				'button_class' => '',
 			),
 			$attributes
 		);
@@ -130,6 +131,9 @@ class ContactForm {
 
 		$form_close_button_color     = ! empty( $form_setting->settings->form_layout->close_button_color ) ? $form_setting->settings->form_layout->close_button_color : '#fff';
 		$form_close_background_color = ! empty( $form_setting->settings->form_layout->close_background_color ) ? $form_setting->settings->form_layout->close_background_color : '#000';
+
+		$is_form_open_button = ! empty( $form_setting->settings->button_render->enable ) ? $form_setting->settings->button_render->enable : false;
+		$form_button_text    = ! empty( $form_setting->settings->button_render->button_text ) ? $form_setting->settings->button_render->button_text : 'Click Here';
 
 		$blocks = parse_blocks( $form_data[ 'form_body' ] );
 		$output = '';
@@ -196,12 +200,23 @@ class ContactForm {
 			$recapcha_js      = ' <script src="https://www.google.com/recaptcha/api.js?render=' . $v3_site_key . '"></script>'; //phpcs:ignore
 			$hidden_recaptcha = '<input type="hidden" id="g-recaptcha-response" name="g-recaptcha-response"/>';
 		}
+		$mrm_form_disable = '';
 		if ( $show ) {
 			ob_start();
 			?>
 			<?php echo $recapcha_js; //phpcs:ignore ?>
 			<div class="mintmrm">
-                <div id="mrm-<?php echo esc_attr( $form_placement ); ?>" class="mrm-form-wrapper mrm-<?php echo esc_attr( $form_animation ); echo isset( $this->attributes[ 'class' ] ) ? esc_attr( $this->attributes[ 'class' ] ) : ''; echo ' mrm-' . esc_attr( $form_placement ); // phpcs:ignore. ?>">
+				<?php
+				if ( 'popup' === $form_placement && $is_form_open_button && $form_button_text ) {
+					$mrm_form_disable = 'mrm-form-disable'
+					?>
+					<div>
+						<button class="mint-form-button <?php echo isset( $this->attributes[ 'button_class' ] ) ? esc_attr( $this->attributes[ 'button_class' ] ) : ''; ?>" type="submit"><?php echo esc_html( $form_button_text ); ?></button>
+					</div>
+					<?php
+				}
+				?>
+                <div id="mrm-<?php echo esc_attr( $form_placement ); ?>" class="mrm-form-wrapper mrm-<?php echo esc_attr( $form_animation ); echo isset( $this->attributes[ 'class' ] ) ? esc_attr( $this->attributes[ 'class' ] ) : ''; echo ' mrm-' . esc_attr( $form_placement ); // phpcs:ignore. ?> <?php echo $mrm_form_disable  ?>">
 					<div class="mrm-form-wrapper-inner <?php echo esc_attr( $class ); ?> ">
 
 						<?php

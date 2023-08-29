@@ -60,6 +60,7 @@ class AutomationRecipe {
 		);
 		$recipe = array_merge( $recipe, self::mint_woocommerce_recipe() );
 		$recipe = array_merge( $recipe, self::mint_edd_recipe() );
+		$recipe = array_merge( $recipe, self::mint_abandoned_cart_recipe() );
 		return apply_filters( 'mailmint_all_automation_recipe', $recipe );
 	}
 
@@ -141,6 +142,42 @@ class AutomationRecipe {
 		}
 		return array();
 	}
+
+
+	/**
+	 * Edd Recipe.
+	 *
+	 * @return array
+	 */
+	public static function mint_abandoned_cart_recipe() {
+		$cart_recipe =
+			array(
+				array(
+					'id'                    => 11,
+					'isPro'                 => true,
+					'type'                  => 'abandoned_cart',
+					'automationTitle'       => __( 'Abandoned Cart Recovery Emails', 'mrm' ),
+					'automationDescription' => __( 'When a user abandons their cart, send recovery emails to guide them to purchase their desired items with attractive Offer.', 'mrm' ),
+					'icon'                  => '<svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg"><g clip-path="url(#clip0_8040_2689)"><path fill-rule="evenodd" clip-rule="evenodd" d="M18.353 4.58817H21.7941C22.2165 4.58817 22.5589 4.93054 22.5589 5.35289V7.7426L25.687 10.0887C25.8768 10.2279 26 10.4525 26 10.7058V24.4706C26 24.8929 25.6577 25.2353 25.2353 25.2353H0.764715C0.342367 25.2352 0 24.8929 0 24.4705V10.7058C0 10.4525 0.123195 10.2279 0.313016 10.0887L3.44119 7.7426V5.35289C3.44119 4.93054 3.78356 4.58817 4.20591 4.58817H7.6471L12.5412 0.917602C12.8131 0.713664 13.1869 0.713664 13.4589 0.917602L18.353 4.58817ZM4.97057 13.6554L9.1 17.5882H17.2715L21.032 13.8277C21.0302 13.8069 21.0294 13.7858 21.0294 13.7646V6.1176H4.97057V13.6554ZM15.8039 4.58817L13 2.48522L10.1961 4.58817H15.8039ZM22.5588 12.3008L24.0711 10.7886L22.5588 9.65436V12.3008ZM3.44119 12.1988V9.65436L1.94655 10.7754L3.44119 12.1988ZM17.32 19.1176H8.79409C8.75789 19.1176 8.72193 19.115 8.68649 19.11C8.65069 19.1382 8.6157 19.1657 8.57157 19.2004C8.32188 19.3968 8.04304 19.6156 7.74191 19.8512C6.88157 20.5245 6.01519 21.1979 5.19782 21.8266C5.12205 21.8849 5.12205 21.8849 5.04618 21.9432C4.05564 22.704 3.30449 23.2779 2.72609 23.7058H23.0552L17.32 19.1176ZM1.52943 12.4901V22.6769C1.5535 22.6594 6.4612 18.8924 7.45271 18.1314L1.52943 12.4901ZM24.4706 22.8795V12.552L18.7331 18.2895L24.4706 22.8795ZM12.6177 12.6832L15.5181 9.78269C15.8168 9.48404 16.301 9.48404 16.5996 9.78269C16.8982 10.0813 16.8982 10.5655 16.5996 10.8641L13.1584 14.3053C12.8597 14.604 12.3755 14.604 12.0769 14.3053L10.1652 12.3936C9.86654 12.0949 9.86654 11.6107 10.1652 11.3121C10.4638 11.0135 10.948 11.0135 11.2466 11.3121L12.6177 12.6832Z" fill="#573BFF"/></g><defs><clipPath id="clip0_8040_2689"><rect width="26" height="26" fill="white"/></clipPath></defs></svg>',
+				),
+				array(
+					'id'                    => 12,
+					'isPro'                 => true,
+					'type'                  => 'abandoned_cart',
+					'automationTitle'       => __( 'Successful Cart Recovery ', 'mrm' ),
+					'automationDescription' => __( 'When a user completes their order via the cart recovery emails, send them a thank you email and confirm that their cart has been successfully recovered.', 'mrm' ),
+					'icon'                  => '<svg width="28" height="27" viewBox="0 0 28 27" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M26.9205 9.35099H23.189L17.7661 0.933258C17.4359 0.420706 16.7654 0.281054 16.2729 0.624241C15.7776 0.965942 15.644 1.65677 15.9743 2.16932L20.6017 9.35099H7.3956L12.0231 2.16932C12.3533 1.65677 12.2198 0.965942 11.7244 0.624241C11.2291 0.28254 10.5614 0.420706 10.2312 0.933258L4.80836 9.35099H1.07682C0.482415 9.35099 0 9.85017 0 10.4652C0 11.0803 0.482415 11.5795 1.07682 11.5795H1.62959L3.8665 23.1512C4.23406 25.0544 5.86221 26.436 7.73875 26.436H20.26C22.1365 26.436 23.7633 25.0544 24.1323 23.1512L26.3692 11.5795H26.9219C27.5163 11.5795 27.9988 11.0803 27.9988 10.4652C27.9988 9.85017 27.5149 9.35099 26.9205 9.35099ZM22.0188 22.7145C21.8508 23.5791 21.1114 24.2076 20.2586 24.2076H7.73875C6.8859 24.2076 6.14649 23.5791 5.9785 22.7145L3.8263 11.5795H24.171L22.0188 22.7145Z" fill="#573BFF"/><path fill-rule="evenodd" clip-rule="evenodd" d="M17.7625 14.2348C17.4458 13.9217 16.9323 13.9217 16.6156 14.2348L12.7408 18.0648L11.3845 16.724C11.0678 16.411 10.5543 16.411 10.2376 16.724C9.92081 17.0371 9.92081 17.5446 10.2376 17.8577L12.1674 19.7652C12.4841 20.0783 12.9976 20.0783 13.3143 19.7652C13.3251 19.7546 13.3354 19.7437 13.3455 19.7327L13.3464 19.7336L17.7625 15.3684C18.0792 15.0554 18.0792 14.5478 17.7625 14.2348Z" fill="#573BFF" stroke="#573BFF" stroke-width="0.4"/></svg>',
+				),
+
+			);
+		if ( HelperFunctions::is_wc_active() ) {
+			return apply_filters( 'mintmail_automation_abandoned_cart_recipe', $cart_recipe );
+		}
+		return array();
+	}
+
+
+
 
 	/**
 	 * Get single recipe by ID.
