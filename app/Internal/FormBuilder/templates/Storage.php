@@ -457,6 +457,238 @@ class Storage {
                 <!-- /wp:columns -->',
 				'settings'       => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"default","form_animation":"fade-in","close_button_color":"#000","close_background_color":"#fff"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2023-06-16","time":"06:51:53"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""},"extras":{"cookies_timer":7,"show_always":true}}}',
 			),
+            //phpcs:ignore
+			// ------eBook Lead Magnet (fixed-on-bottom)------!
+		// array(
+		// 'id'             => '14',
+		// 'title'          => 'eBook Lead Magnet',
+		// 'form_position'  => 'fixed-on-bottom',
+		// 'type'           => 'is-pro',
+		// 'featured_image' => $image_path . '/Boo.jpeg',
+		// ),
+		// array(
+		// 'id'             => '15',
+		// 'title'          => 'Join The Bunch',
+		// 'form_position'  => 'flyins',
+		// 'type'           => 'is-pro',
+		// 'featured_image' => $image_path . '/Boo.jpeg',
+		// ),
+		// array(
+		// 'id'             => '16',
+		// 'title'          => 'Newsletter Subscription 2',
+		// 'form_position'  => 'popup',
+		// 'type'           => 'is-pro',
+		// 'featured_image' => $image_path . '/Boo.jpeg',
+		// ),
+		// array(
+		// 'id'             => '17',
+		// 'title'          => 'Offering Special Deal',
+		// 'form_position'  => 'popup',
+		// 'type'           => 'is-pro',
+		// 'featured_image' => $image_path . '/Boo.jpeg',
+		// ),
+		// array(
+		// 'id'             => '18',
+		// 'title'          => 'Fashion Update Newsletter',
+		// 'form_position'  => 'popup',
+		// 'type'           => 'free',
+		// 'featured_image' => $image_path . '/Boo.jpeg',
+		// 'content'        => '<!-- wp:columns {"verticalAlignment":"center","backgroundColor":"white"} -->
+		// <div class="wp-block-columns are-vertically-aligned-center has-white-background-color has-background"><!-- wp:column {"verticalAlignment":"center"} -->
+		// <div class="wp-block-column is-vertically-aligned-center"><!-- wp:image {"id":137,"scale":"cover","sizeSlug":"full","linkDestination":"none"} -->
+		// <figure class="wp-block-image size-full"><img src="' . $image_path . '/updated-image.jpg" alt="" class="wp-image-137" style="object-fit:cover"/></figure>
+		// <!-- /wp:image --></div>
+		// <!-- /wp:column -->
+		//
+		// <!-- wp:column {"verticalAlignment":"center"} -->
+		// <div class="wp-block-column is-vertically-aligned-center"><!-- wp:heading {"textAlign":"center","level":1,"style":{"color":{"text":"#333333"},"typography":{"fontStyle":"normal","fontWeight":"600"},"spacing":{"margin":{"top":"0px"}}},"fontSize":"large"} -->
+		// <h1 class="wp-block-heading has-text-align-center has-text-color has-large-font-size" style="color:#333333;margin-top:0px;font-style:normal;font-weight:600"><img draggable="false" role="img" class="emoji" src="https://s.w.org/images/core/emoji/14.0.0/svg/1f31f.svg" alt="🌟"> Stay in Style! <img draggable="false" role="img" class="emoji" src="https://s.w.org/images/core/emoji/14.0.0/svg/1f31f.svg" alt="🌟"></h1>
+		// <!-- /wp:heading -->
+		//
+		// <!-- wp:paragraph {"align":"center","style":{"typography":{"fontStyle":"normal","fontWeight":"400","fontSize":16},"color":{"text":"#848484"},"spacing":{"margin":{"bottom":"25px","right":"30px","left":"30px"}}}} -->
+		// <p class="has-text-align-center has-text-color" style="color:#848484;margin-right:30px;margin-bottom:25px;margin-left:30px;font-size:16px;font-style:normal;font-weight:400">Be the First to Know About Exclusive Fashion Deals And The Latest Trend Updates From Fashion Experts.</p>
+		// <!-- /wp:paragraph -->
+		//
+		// <!-- wp:mrmformfield/email-field-block {"emailPlaceholder":"Email Address","inputPaddingTop":15,"inputPaddingBottom":15} -->
+		// <div class="mrm-form-group mrm-input-group alignment-left email" style="margin-bottom:12px ;width:% ;max-width:px "><label for="mrm-email" style="color:#363B4E;margin-bottom:7px"></label><div class="input-wrapper"><input type="email" name="email" id="mrm-email" placeholder="Email Address" required style="background-color:#ffffff;color:#7A8B9A;font-size:14px;border-radius:5px;padding-top:15px;padding-right:14px;padding-bottom:15px;padding-left:14px;border-style:solid;border-width:1px;border-color:#DFE1E8" pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"/></div></div>
+		// <!-- /wp:mrmformfield/email-field-block -->
+		//
+		// <!-- wp:mrmformfield/mrm-button-block {"buttonBgColor":"#e64d8e","buttonBorderRadius":6,"buttonText":"Count Me In!","buttonWidth":100,"typography":{"openTypography":false},"buttonFontSize":18,"paddingTopBottom":20} -->
+		// <div class="mrm-form-group submit" style="margin-bottom:12px;text-align:left"><button class="mrm-submit-button mintmrm-btn" type="submit" style="background-color:#e64d8e;color:;border-radius:6px;padding:20px 20px;line-height:1;letter-spacing:0;border-style:none;font-size:18px;border-width:0;border-color:;width:100%">Count Me In!</button><div id="mint-google-recaptcha"></div><div class="response"></div></div>
+		// <!-- /wp:mrmformfield/mrm-button-block -->
+		//
+		// <!-- wp:paragraph {"align":"center","style":{"typography":{"fontStyle":"normal","fontWeight":"400","fontSize":15},"color":{"text":"#848484"}}} -->
+		// <p class="has-text-align-center has-text-color" style="color:#848484;font-size:15px;font-style:normal;font-weight:400">Read our privacy policy for more details.</p>
+		// <!-- /wp:paragraph --></div>
+		// <!-- /wp:column --></div>
+		// <!-- /wp:columns -->',
+		// 'settings'       => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"popup","form_animation":"fade-in","close_button_color":"#000","close_background_color":"#fff"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2023-08-31","time":"06:04:49"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""},"extras":{"cookies_timer":7,"show_always":true,"allow_automation_multiple":true},"button_render":{"enable":false,"button_text":"Click Here"},"admin_notification":{"enable":false,"admin_email":"dev-email@flywheel.local"}}}',
+		// ),
+		// array(
+		// 'id'             => '19',
+		// 'title'          => 'Tech Newsletter',
+		// 'form_position'  => 'flyins',
+		// 'type'           => 'free',
+		// 'featured_image' => $image_path . '/Boo.jpeg',
+		// 'content'        => '<!-- wp:columns {"style":{"color":{"background":"#4896fa"}}} -->
+		// <div class="wp-block-columns has-background" style="background-color:#4896fa"><!-- wp:column -->
+		// <div class="wp-block-column"><!-- wp:image {"align":"center","id":172,"sizeSlug":"full","linkDestination":"none"} -->
+		// <figure class="wp-block-image aligncenter size-full"><img src="' . $image_path . '/newsletter-image.png" alt="" class="wp-image-172"/></figure>
+		// <!-- /wp:image -->
+		//
+		// <!-- wp:heading {"textAlign":"center","level":1,"textColor":"white","fontSize":"large"} -->
+		// <h1 class="wp-block-heading has-text-align-center has-white-color has-text-color has-large-font-size">Technically Trendy Insights!</h1>
+		// <!-- /wp:heading -->
+		//
+		// <!-- wp:group {"layout":{"type":"constrained"}} -->
+		// <div class="wp-block-group"><!-- wp:paragraph {"align":"center","textColor":"white","fontSize":"small"} -->
+		// <p class="has-text-align-center has-white-color has-text-color has-small-font-size">Keep in touch with the latest trends in the tech industry! Get the newest updates on <br>web development trends, cutting-edge technologies, and success stories that inspire.</p>
+		// <!-- /wp:paragraph --></div>
+		// <!-- /wp:group --></div>
+		// <!-- /wp:column --></div>
+		// <!-- /wp:columns -->
+		//
+		// <!-- wp:columns {"style":{"color":{"background":"#297de8"}}} -->
+		// <div class="wp-block-columns has-background" style="background-color:#297de8"><!-- wp:column -->
+		// <div class="wp-block-column"><!-- wp:mrmformfield/first-name-block {"firstNamePlaceholder":"Your Name","labelSpacing":0} -->
+		// <div class="mrm-form-group mrm-input-group alignment-left first-name" style="margin-bottom:12px;width:% ;max-width:px "><label for="mrm-first-name" style="color:#363B4E;margin-bottom:0px"></label><div class="input-wrapper"><input type="text" name="first_name" id="mrm-first-name" placeholder="Your Name" style="background-color:#ffffff;color:#7A8B9A;font-size:14px;border-radius:5px;padding-top:11px;padding-right:14px;padding-bottom:11px;padding-left:14px;border-style:solid;border-width:1px;border-color:#DFE1E8"/></div></div>
+		// <!-- /wp:mrmformfield/first-name-block -->
+		//
+		// <!-- wp:mrmformfield/email-field-block {"labelSpacing":0} -->
+		// <div class="mrm-form-group mrm-input-group alignment-left email" style="margin-bottom:12px ;width:% ;max-width:px "><label for="mrm-email" style="color:#363B4E;margin-bottom:0px"></label><div class="input-wrapper"><input type="email" name="email" id="mrm-email" placeholder="Email" required style="background-color:#ffffff;color:#7A8B9A;font-size:14px;border-radius:5px;padding-top:11px;padding-right:14px;padding-bottom:11px;padding-left:14px;border-style:solid;border-width:1px;border-color:#DFE1E8" pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"/></div></div>
+		// <!-- /wp:mrmformfield/email-field-block -->
+		//
+		// <!-- wp:mrmformfield/mrm-button-block {"buttonBgColor":"#fd5f32","buttonText":"Sign Up Now","buttonWidth":100} -->
+		// <div class="mrm-form-group submit" style="margin-bottom:12px;text-align:left"><button class="mrm-submit-button mintmrm-btn" type="submit" style="background-color:#fd5f32;color:;border-radius:5px;padding:15px 20px;line-height:1;letter-spacing:0;border-style:none;font-size:15px;border-width:0;border-color:;width:100%">Sign Up Now</button><div id="mint-google-recaptcha"></div><div class="response"></div></div>
+		// <!-- /wp:mrmformfield/mrm-button-block -->
+		//
+		// <!-- wp:paragraph {"align":"center","textColor":"white"} -->
+		// <p class="has-text-align-center has-white-color has-text-color">We don’t spam! Read more in our privacy policy</p>
+		// <!-- /wp:paragraph --></div>
+		// <!-- /wp:column --></div>
+		// <!-- /wp:columns -->',
+		// 'settings'       => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"flyins","form_animation":"slide-in-up","close_button_color":"#323232","close_background_color":"#ffffff"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2023-08-31","time":"06:06:00"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""},"extras":{"cookies_timer":7,"show_always":true,"allow_automation_multiple":true},"button_render":{"enable":false,"button_text":"Click Here"},"admin_notification":{"enable":false,"admin_email":"dev-email@flywheel.local"}}}',
+		// ),
+		// array(
+		// 'id'             => '20',
+		// 'title'          => 'Contact Us',
+		// 'form_position'  => 'fixed-on-bottom',
+		// 'type'           => 'is-pro',
+		// 'featured_image' => $image_path . '/Boo.jpeg',
+		// ),
+		// array(
+		// 'id'             => '21',
+		// 'title'          => 'Newsletter Subscription 3',
+		// 'form_position'  => 'popup',
+		// 'type'           => 'free',
+		// 'featured_image' => $image_path . '/Boo.jpeg',
+		// 'content'        => '<!-- wp:columns {"backgroundColor":"white"} -->
+		// <div class="wp-block-columns has-white-background-color has-background"><!-- wp:column {"verticalAlignment":"top","width":""} -->
+		// <div class="wp-block-column is-vertically-aligned-top"><!-- wp:image {"align":"center","id":153,"sizeSlug":"full","linkDestination":"none","style":{"color":{}}} -->
+		// <figure class="wp-block-image aligncenter size-full"><img src="' . $image_path . '/newsletter-3-image.jpg" alt="" class="wp-image-153"/></figure>
+		// <!-- /wp:image -->
+		//
+		// <!-- wp:columns -->
+		// <div class="wp-block-columns"><!-- wp:column -->
+		// <div class="wp-block-column"><!-- wp:heading {"textAlign":"center","level":1,"style":{"typography":{"fontStyle":"normal","fontWeight":"700"},"color":{"text":"#573bff"},"spacing":{"margin":{"top":"20px","bottom":"10px"}}},"fontSize":"large"} -->
+		// <h1 class="wp-block-heading has-text-align-center has-text-color has-large-font-size" style="color:#573bff;margin-top:20px;margin-bottom:10px;font-style:normal;font-weight:700"><strong>Stay Informed About Our Latest Offers!</strong></h1>
+		// <!-- /wp:heading -->
+		//
+		// <!-- wp:paragraph {"align":"center","style":{"color":{"text":"#9398a5"},"spacing":{"margin":{"bottom":"30px","top":"0px","right":"0px","left":"0px"}},"typography":{"fontSize":16,"fontStyle":"normal","fontWeight":"400"}}} -->
+		// <p class="has-text-align-center has-text-color" style="color:#9398a5;margin-top:0px;margin-right:0px;margin-bottom:30px;margin-left:0px;font-size:16px;font-style:normal;font-weight:400">Be the first to get the news of our hand-picked deals and exclusive campaigns.<br>Subscribe to our newsletter for instant updates.</p>
+		// <!-- /wp:paragraph -->
+		//
+		// <!-- wp:mrmformfield/email-field-block {"emailLabel":"Email","emailPlaceholder":"Email Address","rowSpacing":20,"inputTextColor":"#a4a4a4","inputBorderRadius":8,"inputPaddingTop":15,"inputPaddingRight":20,"inputPaddingBottom":15,"inputPaddingLeft":20,"inputBorderColor":"#e9e9e9"} -->
+		// <div class="mrm-form-group mrm-input-group alignment-left email" style="margin-bottom:20px ;width:% ;max-width:px "><label for="mrm-email" style="color:#363B4E;margin-bottom:7px">Email<span class="required-mark">*</span></label><div class="input-wrapper"><input type="email" name="email" id="mrm-email" placeholder="Email Address" required style="background-color:#ffffff;color:#a4a4a4;font-size:14px;border-radius:8px;padding-top:15px;padding-right:20px;padding-bottom:15px;padding-left:20px;border-style:solid;border-width:1px;border-color:#e9e9e9" pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"/></div></div>
+		// <!-- /wp:mrmformfield/email-field-block -->
+		//
+		// <!-- wp:mrmformfield/mrm-button-block {"buttonBorderRadius":8,"buttonText":"Subscribe Now","buttonWidth":100} -->
+		// <div class="mrm-form-group submit" style="margin-bottom:12px;text-align:left"><button class="mrm-submit-button mintmrm-btn" type="submit" style="background-color:#573bff;color:;border-radius:8px;padding:15px 20px;line-height:1;letter-spacing:0;border-style:none;font-size:15px;border-width:0;border-color:;width:100%">Subscribe Now</button><div id="mint-google-recaptcha"></div><div class="response"></div></div>
+		// <!-- /wp:mrmformfield/mrm-button-block --></div>
+		// <!-- /wp:column --></div>
+		// <!-- /wp:columns -->
+		//
+		// <!-- wp:paragraph {"align":"center","style":{"typography":{"fontSize":16},"color":{"text":"#9398a5"}}} -->
+		// <p class="has-text-align-center has-text-color" style="color:#9398a5;font-size:16px">We don’t spam! Read more in our <a href="#">privacy policy</a></p>
+		// <!-- /wp:paragraph --></div>
+		// <!-- /wp:column --></div>
+		// <!-- /wp:columns -->',
+		// 'settings'       => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"popup","form_animation":"fade-in","close_button_color":"#000","close_background_color":"#fff"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2023-08-31","time":"06:50:05"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""},"extras":{"cookies_timer":7,"show_always":true,"allow_automation_multiple":true},"button_render":{"enable":false,"button_text":"Click Here"},"admin_notification":{"enable":false,"admin_email":"dev-email@flywheel.local"}}}',
+		// ),
+		// array(
+		// 'id'             => '22',
+		// 'title'          => 'Halloween Deal',
+		// 'form_position'  => 'popup',
+		// 'type'           => 'free',
+		// 'featured_image' => $image_path . '/Boo.jpeg',
+		// 'content'        => '<!-- wp:columns {"style":{"color":{"background":"#08151b"}}} -->
+		// <div class="wp-block-columns has-background" style="background-color:#08151b"><!-- wp:column {"verticalAlignment":"top","width":""} -->
+		// <div class="wp-block-column is-vertically-aligned-top"><!-- wp:image {"align":"center","id":135,"sizeSlug":"full","linkDestination":"none","style":{"color":{}}} -->
+		// <figure class="wp-block-image aligncenter size-full"><img src="' . $image_path . '/halloween-image.jpg" alt="" class="wp-image-135"/></figure>
+		// <!-- /wp:image -->
+		//
+		// <!-- wp:columns -->
+		// <div class="wp-block-columns"><!-- wp:column -->
+		// <div class="wp-block-column"><!-- wp:heading {"textAlign":"center","level":1,"style":{"typography":{"fontStyle":"normal","fontWeight":"700"},"spacing":{"margin":{"top":"20px","bottom":"10px"}}},"textColor":"white","fontSize":"large"} -->
+		// <h1 class="wp-block-heading has-text-align-center has-white-color has-text-color has-large-font-size" style="margin-top:20px;margin-bottom:10px;font-style:normal;font-weight:700"><img draggable="false" role="img" class="emoji" src="https://s.w.org/images/core/emoji/14.0.0/svg/1f383.svg" alt="🎃"> Join Us To Get Spooky Halloween Treats! <img draggable="false" role="img" class="emoji" src="https://s.w.org/images/core/emoji/14.0.0/svg/1f383.svg" alt="🎃"></h1>
+		// <!-- /wp:heading -->
+		//
+		// <!-- wp:paragraph {"align":"center","style":{"color":{"text":"#9398a5"},"spacing":{"margin":{"bottom":"30px","top":"0px","right":"0px","left":"0px"}},"typography":{"fontSize":16,"fontStyle":"normal","fontWeight":"400"}}} -->
+		// <p class="has-text-align-center has-text-color" style="color:#9398a5;margin-top:0px;margin-right:0px;margin-bottom:30px;margin-left:0px;font-size:16px;font-style:normal;font-weight:400">Get ready for a hauntingly good time! Be the first to know about eerie discounts, <br>spine-chilling events, and ghostly giveaways. <img draggable="false" role="img" class="emoji" src="https://s.w.org/images/core/emoji/14.0.0/svg/1f577.svg" alt="🕷️"><img draggable="false" role="img" class="emoji" src="https://s.w.org/images/core/emoji/14.0.0/svg/1f36c.svg" alt="🍬"><br>Sign up now and get a 31% discount on all Halloween items!</p>
+		// <!-- /wp:paragraph -->
+		//
+		// <!-- wp:mrmformfield/email-field-block {"emailPlaceholder":"Email Address","rowSpacing":20,"inputTextColor":"#a4a4a4","inputBorderRadius":8,"inputPaddingTop":15,"inputPaddingRight":20,"inputPaddingBottom":15,"inputPaddingLeft":20,"inputBorderColor":"#e9e9e9"} -->
+		// <div class="mrm-form-group mrm-input-group alignment-left email" style="margin-bottom:20px ;width:% ;max-width:px "><label for="mrm-email" style="color:#363B4E;margin-bottom:7px"></label><div class="input-wrapper"><input type="email" name="email" id="mrm-email" placeholder="Email Address" required style="background-color:#ffffff;color:#a4a4a4;font-size:14px;border-radius:8px;padding-top:15px;padding-right:20px;padding-bottom:15px;padding-left:20px;border-style:solid;border-width:1px;border-color:#e9e9e9" pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"/></div></div>
+		// <!-- /wp:mrmformfield/email-field-block -->
+		//
+		// <!-- wp:mrmformfield/mrm-button-block {"buttonBgColor":"#eb5506","buttonBorderRadius":8,"buttonText":"Give Me My Treat","buttonWidth":100} -->
+		// <div class="mrm-form-group submit" style="margin-bottom:12px;text-align:left"><button class="mrm-submit-button mintmrm-btn" type="submit" style="background-color:#eb5506;color:;border-radius:8px;padding:15px 20px;line-height:1;letter-spacing:0;border-style:none;font-size:15px;border-width:0;border-color:;width:100%">Give Me My Treat</button><div id="mint-google-recaptcha"></div><div class="response"></div></div>
+		// <!-- /wp:mrmformfield/mrm-button-block --></div>
+		// <!-- /wp:column --></div>
+		// <!-- /wp:columns -->
+		//
+		// <!-- wp:paragraph {"align":"center","style":{"typography":{"fontSize":16}},"textColor":"white"} -->
+		// <p class="has-text-align-center has-white-color has-text-color" style="font-size:16px">We don’t spam! Read more in our privacy policy</p>
+		// <!-- /wp:paragraph --></div>
+		// <!-- /wp:column --></div>
+		// <!-- /wp:columns -->',
+		// 'settings'       => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"flyins","form_animation":"slide-in-up","close_button_color":"#000","close_background_color":"#fff"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2023-08-31","time":"06:38:29"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""},"extras":{"cookies_timer":7,"show_always":true,"allow_automation_multiple":true},"button_render":{"enable":false,"button_text":"Click Here"},"admin_notification":{"enable":false,"admin_email":"dev-email@flywheel.local"}}}',
+		// ),
+		// array(
+		// 'id'             => '23',
+		// 'title'          => 'Newsletter Subscription 4',
+		// 'form_position'  => 'fixed-on-bottom',
+		// 'type'           => 'free',
+		// 'featured_image' => $image_path . '/Boo.jpeg',
+		// 'content'        => '<!-- wp:columns {"verticalAlignment":"center","style":{"color":{"background":"#6c6db5"}}} -->
+		// <div class="wp-block-columns are-vertically-aligned-center has-background" style="background-color:#6c6db5"><!-- wp:column {"verticalAlignment":"center"} -->
+		// <div class="wp-block-column is-vertically-aligned-center"><!-- wp:heading {"style":{"typography":{"fontSize":24,"fontStyle":"normal","fontWeight":"700"}},"textColor":"white"} -->
+		// <h2 class="wp-block-heading has-white-color has-text-color" style="font-size:24px;font-style:normal;font-weight:700"><strong>Embark on Your Path to Mindfulness</strong></h2>
+		// <!-- /wp:heading -->
+		//
+		// <!-- wp:paragraph {"textColor":"white","fontSize":"small"} -->
+		// <p class="has-white-color has-text-color has-small-font-size">Subscribe to Wellness Wisdom Newsletter for fitness tips, nutritional advice, and mental wellness strategies from our experienced coaches.</p>
+		// <!-- /wp:paragraph --></div>
+		// <!-- /wp:column -->
+		//
+		// <!-- wp:column {"verticalAlignment":"center"} -->
+		// <div class="wp-block-column is-vertically-aligned-center"><!-- wp:columns -->
+		// <div class="wp-block-columns"><!-- wp:column -->
+		// <div class="wp-block-column"><!-- wp:mrmformfield/email-field-block {"rowSpacing":0,"labelSpacing":0,"inputTextColor":"#2d2c2b","inputPaddingTop":15,"inputPaddingBottom":15,"inputBorderColor":"#7071b8"} -->
+		// <div class="mrm-form-group mrm-input-group alignment-left email" style="margin-bottom:0px ;width:% ;max-width:px "><label for="mrm-email" style="color:#363B4E;margin-bottom:0px"></label><div class="input-wrapper"><input type="email" name="email" id="mrm-email" placeholder="Email" required style="background-color:#ffffff;color:#2d2c2b;font-size:14px;border-radius:5px;padding-top:15px;padding-right:14px;padding-bottom:15px;padding-left:14px;border-style:solid;border-width:1px;border-color:#7071b8" pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"/></div></div>
+		// <!-- /wp:mrmformfield/email-field-block --></div>
+		// <!-- /wp:column -->
+		//
+		// <!-- wp:column -->
+		// <div class="wp-block-column"><!-- wp:mrmformfield/mrm-button-block {"rowSpacing":0,"buttonTextColor":"#6c6db5","buttonBgColor":"#ffffff","buttonText":"Subscribe Now"} -->
+		// <div class="mrm-form-group submit" style="margin-bottom:0px;text-align:left"><button class="mrm-submit-button mintmrm-btn" type="submit" style="background-color:#ffffff;color:#6c6db5;border-radius:5px;padding:15px 20px;line-height:1;letter-spacing:0;border-style:none;font-size:15px;border-width:0;border-color:;width:%">Subscribe Now</button><div id="mint-google-recaptcha"></div><div class="response"></div></div>
+		// <!-- /wp:mrmformfield/mrm-button-block --></div>
+		// <!-- /wp:column --></div>
+		// <!-- /wp:columns --></div>
+		// <!-- /wp:column --></div>
+		// <!-- /wp:columns -->',
+		// 'settings'       => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"fixed-on-bottom","form_animation":"fade-in","close_button_color":"#ffffff","close_background_color":"#6c6db5"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2023-08-31","time":"06:42:11"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""},"extras":{"cookies_timer":7,"show_always":true,"allow_automation_multiple":true},"button_render":{"enable":false,"button_text":"Click Here"},"admin_notification":{"enable":false,"admin_email":"dev-email@flywheel.local"}}}',
+		// ).
 
 		);
 		return apply_filters( 'mailmint_form_template', $forms );

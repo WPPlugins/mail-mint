@@ -367,7 +367,11 @@ class ContactImportAction implements Action {
         $skipped  = 0;
         $exists   = 0;
         $imported = 0;
-    
+
+        if( 'raw' === $import_type ) {
+            $row_array = explode( $delimiter, (string)$row_array ); 
+        }
+
         if ( count( $header ) !== count( $row_array ) ) {
             $skipped++;
             return compact('skipped', 'exists', 'imported');

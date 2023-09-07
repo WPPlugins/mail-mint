@@ -419,7 +419,7 @@ class DefaultEmailTemplates {
                                             'type' => 'advanced_text',
                                             'data' => [
                                                 'value' => [
-                                                    'content' => '© 2022 {{business.name}}, {{business.address}}',
+                                                    'content' => '© '.date("Y").' {{business.name}}, {{business.address}}',
                                                 ],
                                             ],
                                             'attributes' => [
@@ -782,7 +782,7 @@ class DefaultEmailTemplates {
                                             'type' => 'advanced_text',
                                             'data' => [
                                                 'value' => [
-                                                    'content' => '© 2022 {{business.name}}, {{business.address}}',
+                                                    'content' => '© '.date("Y").' {{business.name}}, {{business.address}}',
                                                 ],
                                             ],
                                             'attributes' => [
@@ -1584,7 +1584,7 @@ class DefaultEmailTemplates {
 											'type' => 'advanced_text',
 											'data' => [
 												'value' => [
-													'content' => '© 2022 {{business.name}}, {{business.address}}',
+													'content' => '© '.date("Y").' {{business.name}}, {{business.address}}',
 												],
 											],
 											'attributes' => [
@@ -1928,7 +1928,7 @@ class DefaultEmailTemplates {
 											'type' => 'advanced_text',
 											'data' => [
 												'value' => [
-													'content' => '© 2022 {{business.name}}, {{business.address}}',
+													'content' => '© '.date("Y").' {{business.name}}, {{business.address}}',
 												],
 											],
 											'attributes' => [
@@ -2302,7 +2302,7 @@ class DefaultEmailTemplates {
                                             'type' => 'advanced_text',
                                             'data' => [
                                                 'value' => [
-                                                    'content' => '© 2022 {{business.name}}, {{business.address}}',
+                                                    'content' => '© '.date("Y").' {{business.name}}, {{business.address}}',
                                                 ],
                                             ],
                                             'attributes' => [
@@ -2836,7 +2836,7 @@ class DefaultEmailTemplates {
                                             'type' => 'advanced_text',
                                             'data' => [
                                                 'value' => [
-                                                    'content' => '© 2022 {{business.name}}, {{business.address}}',
+                                                    'content' => '© '.date("Y").' {{business.name}}, {{business.address}}',
                                                 ],
                                             ],
                                             'attributes' => [
@@ -3196,7 +3196,7 @@ class DefaultEmailTemplates {
                                             'type' => 'advanced_text',
                                             'data' => [
                                                 'value' => [
-                                                    'content' => '© 2022 {{business.name}}, {{business.address}}',
+                                                    'content' => '© '.date("Y").' {{business.name}}, {{business.address}}',
                                                 ],
                                             ],
                                             'attributes' => [
@@ -3590,7 +3590,7 @@ class DefaultEmailTemplates {
                                             'type' => 'advanced_text',
                                             'data' => [
                                                 'value' => [
-                                                    'content' => '© 2022 {{business.name}}, {{business.address}}',
+                                                    'content' => '© '.date("Y").' {{business.name}}, {{business.address}}',
                                                 ],
                                             ],
                                             'attributes' => [
@@ -3932,7 +3932,7 @@ class DefaultEmailTemplates {
                                             'type' => 'advanced_text',
                                             'data' => [
                                                 'value' => [
-                                                    'content' => '© 2022 {{business.name}}, {{business.address}}',
+                                                    'content' => '© '.date("Y").' {{business.name}}, {{business.address}}',
                                                 ],
                                             ],
                                             'attributes' => [

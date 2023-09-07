@@ -72,8 +72,8 @@ class FormBuilderHelper {
 			$script_handle,
 			'MRM_Vars_Form',
 			array(
-				'admin_email' => get_option( 'admin_email' ),
-                'is_mailmint_pro_license_active' => MrmCommon::is_mailmint_pro_license_active(),
+				'admin_email'                    => get_option( 'admin_email' ),
+				'is_mailmint_pro_license_active' => MrmCommon::is_mailmint_pro_license_active(),
 			)
 		);
 		wp_add_inline_script(

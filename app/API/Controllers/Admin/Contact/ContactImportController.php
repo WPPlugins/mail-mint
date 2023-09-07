@@ -278,4 +278,28 @@ class ContactImportController extends AdminBaseController {
         // Return the import process result as a REST API response.
 		return new WP_REST_Response( $response );
     }
+
+    /**
+     * Import Contacts from Raw using REST API.
+     *
+     * This function imports contacts from a raw data using the REST API. It prepares the request parameters,
+     * calls the appropriate action to perform the contact import, and returns the response as a REST API response.
+     * 
+     * @access public
+     *
+     * @param WP_REST_Request $request The REST API request object.
+     * @return WP_REST_Response The REST API response containing the import process result.
+     *
+     * @since 1.5.5
+     */
+	public function import_contacts_from_raw( WP_REST_Request $request ) {
+		// Get values from the API request.
+		$params = MrmCommon::prepare_request_params( $request );
+
+        // Perform the contact import from CSV.
+        $response = $this->action->perform_contact_import( $params, 'raw' );
+
+        // Return the import process result as a REST API response.
+		return new WP_REST_Response( $response );
+    }
 }

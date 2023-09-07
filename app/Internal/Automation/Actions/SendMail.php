@@ -116,6 +116,7 @@ class SendMail extends AbstractAutomationAction {
 					'subject'        => !empty( $step_data['settings']['message_data']['subject'] ) ? $step_data['settings']['message_data']['subject'] : 'Welcome to Mint email',
 					'body'           => !empty( $step_data['settings']['message_data']['body'] ) ? $step_data['settings']['message_data']['body'] : '',
 					'header'         => $headers,
+					'editor_type'    => !empty( $step_data['settings']['message_data']['json_body']['editor'] ) ? $step_data['settings']['message_data']['json_body']['editor'] : 'advanced-builder',
 				);
 				$domain_link = get_site_url();
 
@@ -223,7 +224,11 @@ class SendMail extends AbstractAutomationAction {
 		$to      = isset( $data['receiver_email'] ) ? $data['receiver_email'] : '';
 		$subject = isset( $data['subject'] ) ? $data['subject'] : 'Mail from Mint Email';
 		$body    = isset( $data['body'] ) ? html_entity_decode( $data['body'] ) : ''; //phpcs:ignore
-		$body    = str_replace( '</html>', CampaignEmailBuilderModel::get_email_footer_watermark() . '</html>', $body );
+		if ( 'advanced-builder' === $data['editor_type'] ) {
+			$body = str_replace( '</html>', CampaignEmailBuilderModel::get_email_footer_watermark() . '</html>', $body );
+		} else {
+			$body = $body . CampaignEmailBuilderModel::get_email_footer_watermark();
+		}
 		$headers = isset( $data['header'] ) ? $data['header'] : '';
 		if ( $to ) {
 			try {

@@ -62,6 +62,9 @@ class DatabaseMigrator {
 			'1.0.3' => array(
 				'update_form_group_id_field_structure',
 			),
+			'1.0.4' => array(
+				'update_form_position_field_structure',
+			),
 		);
 
 		$this->current_db_version = get_option( 'mail_mint_db_version', null );
@@ -179,6 +182,23 @@ class DatabaseMigrator {
 		// Modify the column data type.
 		$query  = "ALTER TABLE {$form_builder_table} ";
 		$query .= 'MODIFY group_ids LONGTEXT;';
+
+		// Execute the SQL query.
+        $wpdb->query( $query ); //phpcs:ignore
+	}
+
+	/**
+	 * Update the structure of the form_position field to use LONGTEXT data type.
+	 *
+	 * @since 1.5.5
+	 */
+	private function update_form_position_field_structure() {
+		global $wpdb;
+		$form_builder_table = $wpdb->prefix . FormSchema::$table_name;
+
+		// Modify the column data type.
+		$query  = "ALTER TABLE {$form_builder_table} ";
+		$query .= 'MODIFY form_position	 LONGTEXT;';
 
 		// Execute the SQL query.
         $wpdb->query( $query ); //phpcs:ignore

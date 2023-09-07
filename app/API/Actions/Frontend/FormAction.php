@@ -233,7 +233,7 @@ class FormAction implements Action {
 	 * @return void
 	 * @since 1.5.0
 	 */
-	private function process_form_submission_for_existing_contact( $contact, $form_email, $form_id, $form_data, $ids, $allow_multiple ) {
+	public function process_form_submission_for_existing_contact( $contact, $form_email, $form_id, $form_data, $ids, $allow_multiple ) {
 		$contact_id = ContactModel::get_id_by_email( $form_email );
 		if ( $allow_multiple ) {
 			/**
@@ -265,22 +265,7 @@ class FormAction implements Action {
 	 * @return void
 	 * @since 1.5.0
 	 */
-	private function update_contact_data( $contact_data, $contact_id, $form_data, $form_id, $ids ) {
-		$groups_list = ContactGroupPivotModel::get_groups_to_contact( $contact_id );
-		$gids        = array();
-		foreach ( $groups_list as $list ) {
-			$gids[] = (array) $list;
-		}
-		$gids         = array_column( $gids, 'group_id' );
-		$_removed_ids = array();
-		foreach ( $gids as $_id ) {
-			if ( !in_array( $_id, $ids, true ) ) {
-				$_removed_ids[] = $_id;
-			}
-		}
-		if ( !empty( $_removed_ids ) ) {
-			ContactGroupPivotModel::delete_groups_to_contact( $contact_id, $_removed_ids );
-		}
+	public function update_contact_data( $contact_data, $contact_id, $form_data, $form_id, $ids ) {
 		$first_name = !empty( $contact_data['first_name'] ) ? $contact_data['first_name'] : '';
 		$last_name  = !empty( $contact_data['last_name'] ) ? $contact_data['last_name'] : '';
 		$status     = !empty( $contact_data['status'] ) ? $contact_data['status'] : '';

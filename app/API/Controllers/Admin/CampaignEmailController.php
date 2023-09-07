@@ -284,6 +284,8 @@ class CampaignEmailController extends AdminBaseController {
 		$user_id    = ! empty( $params[ 'json_data' ][ 'current_user' ] ) ? $params[ 'json_data' ][ 'current_user' ] : null;
 		$preview    = ! empty( $params[ 'json_data' ][ 'email_preview_text' ] ) ? $params[ 'json_data' ][ 'email_preview_text' ] : '';
 
+		$editor_type = !empty( $params[ 'json_data' ][ 'editor_type' ] ) ? $params[ 'json_data' ][ 'editor_type' ] : 'advanced-builder';
+
         $subject = CampaignModel::replace_test_mail_dynamic_placeholders( $subject,$user_id );
         $content = CampaignModel::replace_test_mail_dynamic_placeholders( $content,$user_id );
 		$preview = CampaignModel::replace_test_mail_dynamic_placeholders( $preview,$user_id );
@@ -291,7 +293,12 @@ class CampaignEmailController extends AdminBaseController {
 
 		$headers[] = 'X-PreHeader: '. $preview;
 
-        $content = str_replace('</html>', CampaignEmailBuilderModel::get_email_footer_watermark() . '</html>', $content);
+		if ( 'advanced-builder' === $editor_type ) {
+			$content = str_replace('</html>', CampaignEmailBuilderModel::get_email_footer_watermark() . '</html>', $content);
+		} else {
+			$content = $content . CampaignEmailBuilderModel::get_email_footer_watermark();
+		}
+
 		$response = array(
 			'status'  => 'success',
 			'message' => __('A test email has been sent successfully', 'mrm'),
@@ -374,10 +381,10 @@ class CampaignEmailController extends AdminBaseController {
 		$params = MrmCommon::get_api_params_values( $request );
 
 		if ( empty( $params[ 'title' ] ) ) {
-			return $this->get_error_response( 'Please set a template title.', 201 );
+			return $this->get_error_response( __('Please set a template title.', 'mrm'), 201 );
 		}
 		if ( empty( $params[ 'json_content' ] ) ) {
-			return $this->get_error_response( 'Please set content to set as template.', 201 );
+			return $this->get_error_response( __('Please set content to set as template.', 'mrm'), 201 );
 		}
 
 		$post_id = wp_insert_post(
@@ -391,14 +398,16 @@ class CampaignEmailController extends AdminBaseController {
 
 		if ( $post_id ) {
 			if ( !empty( $params[ 'html' ] ) ) {
+				$editor        = isset( $params['editor'] ) ? $params['editor'] : 'advanced-builder';
 				$thumbnail_url = $this->upload_template_thumnail($params[ 'thumbnail' ]);
 				update_post_meta( $post_id, 'mailmint_email_template_thumbnail', $thumbnail_url );
 				update_post_meta( $post_id, 'mailmint_email_template_html_content', $params[ 'html' ] );
 				update_post_meta( $post_id, 'mailmint_email_template_json_content', $params[ 'json_content' ] );
+				update_post_meta( $post_id, 'mailmint_email_editor_type', $editor );
 			}
-			return $this->get_success_response( 'Email template has been saved successfully.', 200 );
+			return $this->get_success_response( __('Email template has been saved successfully.', 'mrm'), 200 );
 		}
-		return $this->get_error_response( 'Template could not be saved.', 401 );
+		return $this->get_error_response( __('Template could not be saved.', 'mrm'), 401 );
 	}
 
 	/**

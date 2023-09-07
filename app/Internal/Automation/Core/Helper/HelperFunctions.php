@@ -50,6 +50,24 @@ class HelperFunctions { //phpcs:ignore
 	}
 
 	/**
+	 * Get all automations
+	 *
+	 * @param string $trigger Set Trigger Name.
+	 * @param int    $automation_id get automation id.
+	 * @return array
+	 * @since 1.0.0
+	 */
+	public static function get_specific_automation_by_trigger( $trigger, $automation_id ) {
+		global $wpdb;
+		$automation_table = $wpdb->prefix . AutomationSchema::$table_name;
+        $results          = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $automation_table WHERE id =%d AND trigger_name = %s AND status = %s", $automation_id, $trigger, 'active' ), ARRAY_A ); // phpcs:ignore.
+		if ( $results ) {
+			return $results;
+		}
+		return array();
+	}
+
+	/**
 	 * Update automation status.
 	 *
 	 * @param int    $automation_id Automation ID.

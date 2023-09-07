@@ -56,7 +56,7 @@ class FormRoute {
 	 * @since 1.0.0
 	 */
 	public function register_routes() {
-		$this->controller = FormController::get_instance();
+		$this->controller = New FormController;
 
 		/**
 		 * Form no id endpoint

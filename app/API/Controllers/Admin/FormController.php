@@ -32,8 +32,6 @@ use MRM\Common\MrmCommon;
  */
 class FormController extends AdminBaseController {
 
-    use Singleton;
-
 	/**
 	 * Form object arguments
 	 *
@@ -378,42 +376,6 @@ class FormController extends AdminBaseController {
         ] : [];
 
         return rest_ensure_response( $data );
-	}
-
-
-	/**
-	 * Function used to call remote url and prepare response
-	 *
-	 * @param string $url Template URL.
-	 * @param mixed  $args List of arguments.
-	 * @return array
-	 * @since 1.0.0
-	 */
-	private function remote_get( $url, $args ) {
-		$response = wp_remote_get( $url, $args );
-		if ( is_wp_error( $response ) || 200 !== (int) wp_remote_retrieve_response_code( $response ) ) {
-			return array(
-				'success' => false,
-				'message' => $this->get_error_response( __( 'Failed to get data.', 'mrm' ), 400 ),
-				'data'    => $response,
-			);
-		}
-		return array(
-			'success' => true,
-			'message' => 'Data successfully retrieved',
-			'data'    => json_decode( wp_remote_retrieve_body( $response ), true ),
-		);
-	}
-
-
-	/**
-	 * Function used to get remote API url for form templates
-	 *
-	 * @return string
-	 * @since 1.0.0
-	 */
-	public static function get_form_templates_remote_api_url() {
-		return self::$form_templates_remote_api_url;
 	}
 
 	/**

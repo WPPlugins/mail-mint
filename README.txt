@@ -1,11 +1,11 @@
 === Email Marketing and Automation for WordPress & WooCommerce – Mail Mint ===
 Contributors: coderexltd, getwpfunnels, coderexco
 Donate link: https://getwpfunnels.com/
-Tags: email, email automation, newsletter, email marketing automation, marketing automation, email campaigns, marketing funnels, lead form, woocommerce automation, woocommerce abandoned cart
+Tags: email, email marketing, email marketing automation, marketing automation, email campaigns, email automation, newsletter, marketing funnels, lead form, woocommerce automation, woocommerce abandoned cart
 Requires at least: 5.8
 Tested up to: 6.3
 Requires PHP: 7.4
-Stable tag:  1.5.4
+Stable tag:  1.5.5
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -574,11 +574,23 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 
 == Changelog ==
 
+= 1.5.5 (2023-09-07) =
+* New: Implement RTL support in Setup Wizard
+* Improvement: Add warning sign in the Form Page for reloading or exiting
+* Improvement: Added Help Resource Component into Email builder
+* Fix: Watermark Placement Issue on Test Emails and Automation SendMail Action
+* Fix: 'Save as template` issue in Classic Editor
+* Fix: Recipient count discrepancy issue on Campaign Details page
+* Fix: Multiple selection of posts issue in the form builder
+* Fix: Multiple pages, posts and product selection issue in the form builder
+* Fix: List were not getting saved upon multiple form submit in Elementor
+* Fix: Issue with saving multiple automations.
+
 = 1.5.4 (2023-08-29) =
 * New: Admin notification upon new form submission.
 * New: Campaign filtering option based on current status.
 * New: Help icon to navigate to resource pages.
-* Fix: Implement RTL support in the Form Module.
+* New: Implement RTL support in the Form Module.
 * Fix: Email builder hyperlink issue.
 * Fix: All tag selection issue in the form builder.
 * Fix: White screen issue on the empty text blocks in the email builder.

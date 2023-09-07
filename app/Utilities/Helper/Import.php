@@ -680,7 +680,7 @@ class Import {
 	public static function prepare_contact_arguments( $csv_contact, $mappings, $import_type, $status, $created_by ) {
 		$contact_args = array(
 			'status'      => $status,
-			'source'      => strtoupper( $import_type ),
+			'source'      => 'csv' === $import_type ? strtoupper( $import_type ) : ucfirst( $import_type ),
 			'meta_fields' => array(),
 			'created_by'  => $created_by,
 		);

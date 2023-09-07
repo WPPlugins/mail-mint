@@ -324,13 +324,17 @@ class Constants {
 	 * @since 1.5.0
 	 */
 	public static $segment_primary_field_slugs = array(
-		'first_name',
-		'last_name',
-		'email',
-		'postal',
-		'city',
-		'state',
-		'country',
+		'Contacts' => array(
+			'first_name',
+			'last_name',
+			'email',
+		),
+		'Address'  => array(
+			'postal',
+			'city',
+			'state',
+			'country',
+		),
 	);
 
 	/**

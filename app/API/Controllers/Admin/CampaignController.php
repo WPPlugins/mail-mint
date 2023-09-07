@@ -401,11 +401,20 @@ class CampaignController extends AdminBaseController {
 			$campaigns['campaigns'] = array_map(
 				function( $campaign ) {
 					if ( isset( $campaign['id'] ) ) {
-                        $campaign['total_recipients'] = ModelsCampaign::get_campaign_meta_value( $campaign['id'], 'total_recipients' );
-						$total_bounced                = EmailModel::count_delivered_status_on_campaign( $campaign['id'], 'failed' );
-						$campaign['open_rate']        = ModelsCampaign::prepare_campaign_open_rate( $campaign['id'], $campaign['total_recipients'], $total_bounced );
-						$campaign['click_rate']       = ModelsCampaign::prepare_campaign_click_rate( $campaign['id'], $campaign['total_recipients'], $total_bounced );
-						$campaign['unsubscribe']      = EmailModel::count_unsubscribe_on_campaign( $campaign['id'] );
+						$campaign_status = isset( $campaign['status'] ) ? $campaign['status'] : 'draft';
+
+						if( 'draft' !== $campaign_status ){
+							$recipients_meta = ModelsCampaign::get_campaign_meta_value( $campaign['id'], 'recipients' );
+							$recipients_meta = MrmCommon::filter_recipients( maybe_unserialize( $recipients_meta ), $campaign_status );
+
+							$campaign['total_recipients'] = isset( $recipients_meta['total_recipients'] ) ? $recipients_meta['total_recipients'] : 0;
+							$total_bounced                = EmailModel::count_delivered_status_on_campaign( $campaign['id'], 'failed' );
+							$campaign['open_rate']        = ModelsCampaign::prepare_campaign_open_rate( $campaign['id'], $campaign['total_recipients'], $total_bounced );
+							$campaign['click_rate']       = ModelsCampaign::prepare_campaign_click_rate( $campaign['id'], $campaign['total_recipients'], $total_bounced );
+							$campaign['unsubscribe']      = EmailModel::count_unsubscribe_on_campaign( $campaign['id'] );
+						}else{
+                        	$campaign['total_recipients'] = ModelsCampaign::get_campaign_meta_value( $campaign['id'], 'total_recipients' );
+						}
 						$campaign['scheduled_at']     = MrmCommon::format_campaign_date_time( 'scheduled_at', $campaign );
 						$campaign['updated_at']       = MrmCommon::format_campaign_date_time( 'updated_at', $campaign );
 					}
@@ -466,7 +475,7 @@ class CampaignController extends AdminBaseController {
 		unset( $campaign['meta_key'] );
 		unset( $campaign['meta_value'] );
 		// Verify saved campaigns selected group ids if they still exist.
-		$campaign['meta']['recipients'] = MrmCommon::filter_recipients( $campaign['meta']['recipients'] );
+		$campaign['meta']['recipients'] = MrmCommon::filter_recipients( $campaign['meta']['recipients'], $campaign[ 'status' ] );
 		ModelsCampaign::update_campaign_recipients( maybe_serialize($campaign['meta']['recipients']), $campaign_id );
 
 		

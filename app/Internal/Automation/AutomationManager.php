@@ -37,7 +37,11 @@ class AutomationManager {
 	 */
 	public function trigger_automation( $data ) {
 		if ( isset( $data['trigger_name'], $data['connector_name'] ) ) {
-			$automations = HelperFunctions::get_all_automations_by_tigger( $data['trigger_name'] );
+			if ( isset( $data['manually_run_automation'] ) && $data['manually_run_automation'] && !empty( $data['data']['manual_automation_id'] ) ) {
+				$automations = HelperFunctions::get_specific_automation_by_trigger( $data['trigger_name'], $data['data']['manual_automation_id'] );
+			} else {
+				$automations = HelperFunctions::get_all_automations_by_tigger( $data['trigger_name'] );
+			}
 			if ( is_array( $automations ) && !empty( $automations ) ) {
 				foreach ( $automations as $automation ) {
 					if ( isset( $automation['id'] ) ) {

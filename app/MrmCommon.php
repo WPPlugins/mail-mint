@@ -11,8 +11,10 @@
 
 namespace MRM\Common;
 
+use MailMintPro\Mint\Internal\Admin\Segmentation\FilterSegmentContacts;
 use Mint\MRM\Constants;
 use Mint\MRM\DataBase\Models\ContactGroupModel;
+use Mint\MRM\DataBase\Models\ContactGroupPivotModel;
 use Mint\MRM\DataBase\Models\CustomFieldModel;
 use Mint\MRM\Utilites\Helper\Import;
 use WC_Customer;
@@ -959,15 +961,16 @@ class MrmCommon {
 	 * Filters selected group ids [in different modules]
 	 * if they still exist
 	 *
-	 * @param array $recipients Recipients array.
+	 * @param array  $recipients Recipients array.
+	 * @param string $status Campaign status.
 	 *
 	 * @return array
 	 *
 	 * @since 1.0.0
 	 */
-	public static function filter_recipients( array $recipients = array() ) {
-		$group_ids = ContactGroupModel::get_all_group_ids();
-
+	public static function filter_recipients( $recipients, $status ) {
+		$group_ids   = ContactGroupModel::get_all_group_ids();
+		$subscribers = 0;
 		if ( !empty( $recipients[ 'lists' ] ) ) {
 			foreach ( $recipients[ 'lists' ] as $index => $list ) {
 				if ( !empty( $list[ 'id' ] ) && !in_array( $list[ 'id' ], $group_ids, true ) ) {
@@ -992,7 +995,27 @@ class MrmCommon {
 			}
 			$recipients[ 'segments' ] = array_values( $recipients[ 'segments' ] );
 		}
+		if ( !empty( $status ) && 'draft' !== $status ) {
+			$list_ids    = array_column( $recipients[ 'lists' ], 'id' );
+			$tag_ids     = array_column( $recipients[ 'tags' ], 'id' );
+			$segment_ids = array_column( $recipients[ 'segments' ], 'id' );
 
+			if ( ! empty( $segment_ids ) ) {
+				$contact_ids = array();
+
+				if ( class_exists( 'MailMintPro\Mint\Internal\Admin\Segmentation\FilterSegmentContacts' ) ) {
+					foreach ( $segment_ids as $segment_id ) {
+						$segment_data  = FilterSegmentContacts::get_segment( $segment_id );
+						$contact_ids[] = !empty( $segment_data[ 'contacts' ][ 'data' ] ) ? array_column( $segment_data[ 'contacts' ][ 'data' ], 'id' ) : array();
+					}
+				}
+				$subscribers = count( array_unique( array_merge( ...array_values( $contact_ids ) ) ) );
+			} elseif ( ! empty( $list_ids ) || ! empty( $tag_ids ) ) {
+				$subscribers = (int) ContactGroupPivotModel::get_contacts_to_group( array_merge( $list_ids, $tag_ids ), 0, 0, true );
+			}
+		}
+
+		$recipients['total_recipients'] = $subscribers;
 		return $recipients;
 	}
 
@@ -1491,5 +1514,19 @@ class MrmCommon {
 	 */
 	public static function is_mailmint_pro_version_compatible( $version ) {
 		return defined( 'MAIL_MINT_PRO_VERSION' ) && version_compare( MAIL_MINT_PRO_VERSION, $version, '>=' );
+	}
+
+	/**
+	 * Check if HPOS is enabled.
+	 *
+	 * @since 1.5.5
+	 *
+	 * @return bool Whether HPOS is enabled or not.
+	 */
+	public static function is_hpos_enable() {
+		if ( 'yes' === get_option( 'woocommerce_custom_orders_table_enabled', true ) ) {
+			return true;
+		}
+		return false;
 	}
 }
