@@ -5,7 +5,7 @@ Tags: email, email marketing, email marketing automation, marketing automation, 
 Requires at least: 5.8
 Tested up to: 6.3
 Requires PHP: 7.4
-Stable tag:  1.5.5
+Stable tag:  1.5.6
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -574,16 +574,18 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 
 == Changelog ==
 
+= 1.5.6 (2023-09-07) =
+* Fix: Contact page view issue
+
 = 1.5.5 (2023-09-07) =
 * New: Implement RTL support in Setup Wizard
 * Improvement: Add warning sign in the Form Page for reloading or exiting
 * Improvement: Added Help Resource Component into Email builder
 * Fix: Watermark Placement Issue on Test Emails and Automation SendMail Action
 * Fix: 'Save as template` issue in Classic Editor
-* Fix: Recipient count discrepancy issue on Campaign Details page
+* Fix: Fix Recipient count discrepancy issue on Campaign Details page
 * Fix: Multiple selection of posts issue in the form builder
 * Fix: Multiple pages, posts and product selection issue in the form builder
-* Fix: List were not getting saved upon multiple form submit in Elementor
 * Fix: Issue with saving multiple automations.
 
 = 1.5.4 (2023-08-29) =
