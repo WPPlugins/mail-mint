@@ -1,11 +1,11 @@
-=== Email Marketing and Automation for WordPress & WooCommerce – Mail Mint ===
+=== Email Marketing and Email Automation for WordPress & WooCommerce – Mail Mint ===
 Contributors: coderexltd, getwpfunnels, coderexco
 Donate link: https://getwpfunnels.com/
 Tags: email, email marketing, email marketing automation, marketing automation, email campaigns, email automation, newsletter, marketing funnels, lead form, woocommerce automation, woocommerce abandoned cart
 Requires at least: 5.8
 Tested up to: 6.3
 Requires PHP: 7.4
-Stable tag:  1.5.6
+Stable tag:  1.5.7
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -573,6 +573,9 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 10. Visual Automation Workflow
 
 == Changelog ==
+
+= 1.5.7 (2023-09-14) =
+* Fix: Auto Update Issue with Lead Form Block After Plugin Editor Page Changes
 
 = 1.5.6 (2023-09-07) =
 * Fix: Contact page view issue

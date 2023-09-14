@@ -33,6 +33,25 @@ class Editor extends Component {
             const form_list = response.data;
             this.props.setAttributes({form_list_data: form_list});
         } );
+		var form_id = this.props.attributes.form_id
+		let that =this;
+		if( form_id ) {
+			jQuery.ajax({
+				url: window.getmm_block_object.ajaxUrl,
+				type: "POST",
+				data: {
+					action          	: 'show_form_markup',
+					post_id         	: form_id,
+				},
+				// dataType: 'json',
+				success: function (response) {
+					that.props.setAttributes({ render_block : response })
+					that.props.setAttributes({
+						show_loader: false
+					});
+				}
+			});
+		}
     }
     onChangeAttribute = (key, value) => {
         this.props.setAttributes({
@@ -134,7 +153,7 @@ class Editor extends Component {
                     </div>
                 </div>
 
-                
+
 
             </>
 

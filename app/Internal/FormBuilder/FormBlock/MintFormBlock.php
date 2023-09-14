@@ -188,7 +188,7 @@ class MintFormBlock {
 				}
 			}
 		}
-		$blocks     = parse_blocks( $attributes['render_block'] );
+		$blocks     = parse_blocks( $form_data[ 'form_body' ] );
 		$block_html = '';
 		$class      = '';
 		foreach ( $blocks as $block ) {
@@ -269,10 +269,10 @@ class MintFormBlock {
                             </script>';
 				}
 				$html .='</div>
-                   
+
                     </div>
                 </div>
-    
+
             </div>';
 			}
 		}
