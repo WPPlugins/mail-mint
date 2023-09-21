@@ -428,18 +428,33 @@ class Helper {
 
 		$data = self::replace_pipe_data( 'link.preference', $data, $preference_url );
 		$data = str_replace( '{{link.preference}}', $preference_url, $data );
-
 		$data = self::replace_pipe_data( 'business.name', $data, $business_settings[ 'business_name' ] );
-		$data = str_replace( '{{business.name}}', $business_settings[ 'business_name' ], $data );
+		if ( $business_settings[ 'business_name' ] ) {
+			$data = str_replace( '{{business.name}}', $business_settings[ 'business_name' ], $data );
+		} else {
+			$data = str_replace( '<div><br></div><div style="text-align: center;"><span style="font-size: 12px;">{{business.name}}</span></div>', $business_settings[ 'business_name' ], $data );
+		}
 
 		$data = self::replace_pipe_data( 'business.address', $data, $address );
-		$data = str_replace( '{{business.address}}', $address, $data );
+		if ( $address ) {
+			$data = str_replace( '{{business.address}}', $address, $data );
+		} else {
+			$data = str_replace( '<div><br></div><div style="text-align: center;"><span style="font-size: 10px; font-weight: 400;">{{business.address}}</span></div>', '', $data );
+		}
 
 		$data = self::replace_pipe_data( 'business.logo_url', $data, $image );
-		$data = str_replace( '{{business.logo_url}}', $image, $data );
+		if ( $image ) {
+			$data = str_replace( '{{business.logo_url}}', $image, $data );
+		} else {
+			$data = str_replace( '<div><br></div><div style="text-align: center;">{{business.logo_url}}</div>', '', $data );
+		}
 
 		$data = self::replace_pipe_data( 'business.phone', $data, $business_settings[ 'phone' ] );
-		$data = str_replace( '{{business.phone}}', $business_settings[ 'phone' ], $data );
+		if ( $business_settings[ 'phone' ] ) {
+			$data = str_replace( '{{business.phone}}', $business_settings[ 'phone' ], $data );
+		} else {
+			$data = str_replace( '<div><br></div><div style="text-align: center;"><span style="font-size: 10px; font-weight: 400;">{{business.phone}}</span></div>', '', $data );
+		}
 
 		$data = self::replace_pipe_data( 'site.url', $data, site_url() );
 		$data = str_replace( '{{site.url}}', site_url(), $data );

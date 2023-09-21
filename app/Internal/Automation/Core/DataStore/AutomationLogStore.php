@@ -16,6 +16,8 @@ use Mint\MRM\DataBase\Tables\AutomationLogSchema;
 use Mint\Mrm\Internal\Traits\Singleton;
 use Mint\MRM\DataBase\Tables\AutomationSchema;
 use Mint\MRM\DataBase\Tables\AutomationStepSchema;
+use Mint\MRM\DataBase\Tables\EmailMetaSchema;
+use Mint\MRM\DataBase\Tables\EmailSchema;
 use MintMail\App\Internal\Automation\AutomationStepModel;
 use MintMail\App\Internal\Automation\HelperFunctions;
 use wpdb;
@@ -473,6 +475,47 @@ class AutomationLogModel {
 		} catch ( \Exception $e ) {
 			return null;
 		}
+	}
+
+	/**
+	 * Prepare automation statistics for a specific campaign.
+	 *
+	 * This function retrieves various statistics for a given campaign, such as the total number of emails sent,
+	 * open rate, click rate, and total number of unsubscribes.
+	 *
+	 * @param int $campaign_id The ID of the campaign to retrieve statistics for.
+	 *
+	 * @return array An array containing the following statistics:
+	 * - 'total_recipients': The total number of emails sent in the campaign.
+	 * - 'open_rate': The percentage of opened emails relative to the total sent.
+	 * - 'click_rate': The percentage of clicked emails relative to the total sent.
+	 * - 'total_unsubscribe': The total number of unsubscribed recipients.
+	 *
+	 * @since 1.5.7
+	 */
+	public static function prepare_automation_statistics_for_campaign( $campaign_id ) {
+		global $wpdb;
+
+		$step_ids         = AutomationStepModel::get_step_ids_by_campaign_id( $campaign_id );
+		$placeholders     = implode( ', ', array_fill( 0, count( $step_ids ), '%s' ) );
+		$email_table      = $wpdb->prefix . EmailSchema::$table_name;
+		$email_meta_table = $wpdb->prefix . EmailMetaSchema::$table_name;
+
+		$total_email_send = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(`id`) as total_sent FROM $email_table WHERE step_id IN ($placeholders)", ...$step_ids ) );//  phpcs:ignore
+
+		$select_query_open = $wpdb->get_var($wpdb->prepare( "SELECT COUNT(mail.id) AS total_open FROM $email_table AS mail INNER JOIN $email_meta_table AS mail_meta ON mail.id=mail_meta.mint_email_id WHERE mail_meta.meta_key = 'is_open' AND mail.step_id IN ($placeholders)", ...$step_ids )); //  phpcs:ignore
+		$open_rate         = $select_query_open > 0 ? ( $select_query_open / $total_email_send ) * 100 : 0;
+
+		$select_query_click = $wpdb->get_var($wpdb->prepare( "SELECT COUNT(mail.id) AS total_click FROM $email_table AS mail INNER JOIN $email_meta_table AS mail_meta ON mail.id=mail_meta.mint_email_id WHERE mail_meta.meta_key = 'is_click' AND mail.step_id IN ($placeholders)", ...$step_ids )); //  phpcs:ignore
+		$click_rate         = $select_query_click > 0 ? ( $select_query_click / $total_email_send ) * 100 : 0;
+
+		$total_unsubscribe = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(mint_email_id) as total_unsubscribe FROM {$email_meta_table} WHERE meta_key = 'is_unsubscribe' AND meta_value = 1 AND mint_email_id IN (SELECT id FROM {$email_table} WHERE step_id IN ($placeholders))", ...$step_ids  ) ); //phpcs:ignore
+		return array(
+			'total_recipients'  => $total_email_send,
+			'open_rate'         => number_format( (float) ( $open_rate ), 2, '.', '' ),
+			'click_rate'        => number_format( (float) ( $click_rate ), 2, '.', '' ),
+			'total_unsubscribe' => $total_unsubscribe,
+		);
 	}
 
 }

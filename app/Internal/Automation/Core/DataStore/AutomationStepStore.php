@@ -289,4 +289,31 @@ class AutomationStepModel {
 		return $ids;
 	}
 
+	/**
+	 * Retrieve step IDs associated with a specific campaign ID.
+	 *
+	 * This method queries the database to find step IDs that are associated with a particular campaign ID.
+	 *
+	 * @access public
+	 *
+	 * @param int $campaign_id The ID of the campaign to retrieve step IDs for.
+	 *
+	 * @return array An array containing step IDs associated with the specified campaign ID.
+	 * @since 1.5.7
+	 */
+	public static function get_step_ids_by_campaign_id( $campaign_id ) {
+		global $wpdb;
+		$table_name = $wpdb->prefix . AutomationStepSchema::$table_name;
+		$rows       = $wpdb->get_results( $wpdb->prepare( "SELECT step_id, settings FROM $table_name WHERE `key` = %s", 'sequence' ), ARRAY_A ); //phpcs:ignore.
+		$step_ids   = array();
+
+		foreach ( $rows as $row ) {
+			$settings = isset( $row['settings'] ) ? maybe_unserialize( $row['settings'] ) : array();
+			if ( is_array( $settings ) && isset( $settings['sequence_settings']['id'] ) && $settings['sequence_settings']['id'] === $campaign_id ) {
+				$step_ids[] = $row['step_id'];
+			}
+		}
+		return $step_ids;
+	}
+
 }

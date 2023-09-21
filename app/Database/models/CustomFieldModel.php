@@ -240,4 +240,38 @@ class CustomFieldModel {
 		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 	}
 
+	/**
+	 * Prepare Custom Select Field Data.
+	 *
+	 * This function is used to prepare data for a custom select field, specifically for checkboxField type.
+	 * It checks if the field with the given key exists in the custom fields table, and if so, processes the provided value.
+	 * If the field is of type 'checkboxField', it ensures that the value is an array (serialized), even if it was provided as a string.
+	 *
+	 * @access public
+	 *
+	 * @param string $key   The key or slug of the custom field.
+	 * @param mixed  $value The value of the custom field.
+	 *
+	 * @return mixed The processed value, possibly serialized as an array for checkboxField type, or the original value.
+	 * @since 1.5.7
+	 */
+	public static function prepare_custom_select_field_data( $key, $value ) {
+		global $wpdb;
+		$fields_table = $wpdb->prefix . CustomFieldSchema::$table_name;
+		$result       = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM $fields_table WHERE slug = %s AND type = 'checkboxField'", $key ) );  //phpcs:ignore
+		if ( $result ) {
+			if ( !is_array( $value ) ) {
+				$new_value = explode( ',', $value );
+
+				// If $array is empty (i.e., $inputString didn't contain a comma), add $inputString as the single element.
+				if ( empty( $new_value ) ) {
+					$new_value = array( $value );
+				}
+				return maybe_serialize( $new_value );
+			}
+			return maybe_serialize( $value );
+		}
+		return $value;
+	}
+
 }

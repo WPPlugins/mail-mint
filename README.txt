@@ -5,7 +5,7 @@ Tags: email, email marketing, email marketing automation, marketing automation, 
 Requires at least: 5.8
 Tested up to: 6.3
 Requires PHP: 7.4
-Stable tag:  1.5.7
+Stable tag:  1.5.8
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -32,7 +32,7 @@ Mail Mint has just released WooCommerce abandoned cart recovery feature to help 
 
 It will easily track the customers who added products to their carts but didn't go through the checkout process. 🛒
 
- You can send personalized email campaigns to abandoned customers to bring them back to complete the purchase process.
+You can send personalized email campaigns to abandoned customers to bring them back to complete the purchase process.
 
 Easily Automate the whole process with advanced abandoned cart automation triggers,
 
@@ -57,7 +57,7 @@ So, just to create a single campaign, you have to learn and spend time with so m
 
 **With Mail Mint, you longer need to go back and forth with multiple tools.**
 
-For starters, the plugin has its own lead form builder, which will allow you to collect leads from anywhere on your website. You can then segment your leads and organize them to run targeted email campaigns.
+For starters, the plugin has its own lead form builder, which will allow you to collect leads from anywhere on your website. You can then segment your leads and organize them to run targeted email marketing campaigns.
 
 Moreover, it has direct integration with **WordPress**, **WooCommerce (Pro)**, and **Easy Digital Downloads (Pro)** for contact management and automation workflows.
 
@@ -146,7 +146,7 @@ You can either,
 * Use Pre-built Automation Recipes, or
 * Build Email Automation Workflow from scratch
 
-If you want to use a pre-built automation workflow, simply choose a suitable automation recipe and import it with just one click.
+If you want to use a pre-built automation workflow, simply choose a suitable email automation recipe and import it with just one click.
 
 Or you can trigger meaningful automation workflows based on specific actions or events to save time and increase efficiency.
 
@@ -212,7 +212,7 @@ This will help you identify the right lead list to run your next email marketing
 
 Mail Mint has its own lead form builder so that you can collect targeted leads from anywhere on your websites. You can easily collect necessary information from your leads and send targeted newsletters.
 
-But it's not just a simple opt-in form. You can embed forms on a page or use as:
+But it's not just a simple opt-in form. You can embed forms on a page or use them as:
 
 * Pop up forms
 * Fly in forms
@@ -244,7 +244,7 @@ This will make it easy for you to start using Mail Mint without any barriers.
 
 **👉 Power Up Your Online Course Management With Tutor LMS**
 
-Manage your online courses more easily with Tutor LMS and automate the process of following up with your students. Get meaningful automation triggers based on students' actions to save time in course management.
+Manage your online courses more easily with Tutor LMS and automate the email marketing campaign for following up with your students. Get meaningful automation triggers based on students' actions to save time in course management.
 Here are the automation triggers for Tutor LMS,
 
 * Student Registration
@@ -258,15 +258,15 @@ Here are the automation triggers for Tutor LMS,
 
 One of the most unique features of Mail Mint is its unique integration with WPFunnels.
 
-WPFunnels is an easy-to-use canvas-based funnel builder which you can use to plan your funnel journey and craft the pages on a visual canvas.
+WPFunnels is an easy-to-use canvas-based funnel builder that you can use to plan your funnel journey and craft the pages on a visual canvas.
 
 And if you use Mail Mint along with **WPFunnels**, you can set up the email automation flows for your funnels on the same visual canvas.
 
-This is a feature that has never existed until today. And it will make your job as a funnel creator so much easier as you no longer have to go back and forth in multiple tools to plan & design funnel pages and run email automation flows.
+This is a feature that has never existed until today. It will make your job as a funnel creator so much easier as you no longer have to go back and forth in multiple tools to plan & design funnel pages and run email automation flows.
 
 You can now do it all in a single platform!
 
-Use Mail Mint to create email mail marketing automation for your lead generation funnels, launch funnels, sales funnels, affiliate funnels, lead nurturing campaigns, conversion flows, and any other funnel.
+Use Mail Mint to create email marketing automation for your lead generation funnels, launch funnels, sales funnels, affiliate funnels, lead nurturing campaigns, conversion flows, and any other funnel.
 
 == All Mail Mint Features ==
 
@@ -511,7 +511,7 @@ Even though it is quite a new plugin, Mail Mint has every feature you need to co
 
 When comparing it to other tools, we respect all the great tools out there. However, when using Mail Mint, you will notice that it eliminates the cluttered nature, which most email marketing and automation tools have, and doesn’t require much documentation to be able to use the tool right from the start.
 
-The main focus here is the ease of use. Of course, you will find similar features in most email marketing automation tools. But what Mail Mint does is, makes the whole process more clear and more concise.
+The main focus here is the ease of use. Of course, you will find similar features in most email marketing automation tools. But what Mail Mint does is, make the whole process clearer and more concise.
 
 Its visual integration with WPFunnels is a feature that never existed till now. The ability to plan and launch a functional funnel journey, along with email automation flows, on the same visual canvas is something you won’t find in any other tool (whether in or out of the WordPress ecosystem). So besides making it super easy for funnel creators, Mail Mint is creating a new era for crafting funnels in general.
 
@@ -523,8 +523,10 @@ You may import your contacts manually (one by one), or you may use a CSV file to
 
 To import WordPress users and WooCommerce customers, you will find a 3-click option to import the users and customers into the Mail Mint contacts list.
 
+You can also migrate your MailChimp Contacts to Mail Mint within just a few clicks.
+
 = 7. How many email campaigns can I run? =
-You may run as many email campaigns as you want.
+You may run as many email marketing campaigns as you want. There's no limitation to this.
 
 = 8. How are the emails sent? =
 Mail Mint will use the default SMTP that you have set up for your WordPress site to send emails. We do not provide delivery service of our own.
@@ -540,23 +542,32 @@ You may import WooCommerce customers as contacts in just a few clicks.
 
 Then you may set up automation workflows based on triggers in your WooCommerce store such as order placed, the order failed, target status changed, first order placed, etc.
 
-= 12. How do I collect leads? =
+= 11. Does Mail Mint Have an Abandoned Cart Recovery Feature? =
+Yes! Mail Mint has its own Abandoned Cart Recovery feature that will let you bring back customers who left their cart and didn't complete their purchase.
+
+Then you may set up automation workflows based on triggers such as Cart Abandoned, Cart Lost, or Cart Recovered. You'll also get advanced analytics for this.
+
+= 13. How do I collect leads? =
 Mail Mint has its own form builder, which you may use to design custom forms and use anywhere on your website to collect leads.
 
-= 13. How can I customize my emails? =
+There are also pre-built email templates that will let you use forms easily without any extra effort.
+
+= 14. How can I customize my emails? =
 You may import our beautiful email templates or create one from scratch.
-And you will have access to our advanced email builder that will help you design your email body easily using drag and drop blocks.
+You will have access to our advanced email builder which will help you design your email body easily using drag-and-drop blocks.
 
 Plus, you will have full control over the design and typography of your emails.
 
-= 14. Can I use dynamic, personalized contact details in my email? =
-Yes, you may use any customer's data in your email body (such as name, company name, etc.) to make it more personalized.
+= 15. Can I use dynamic, personalized contact details in my email? =
+Yes, you may use any customer's data as placeholders or merge tags in your email body (such as name, company name, custom fields, etc.) to make it more personalized.
 
-= 15. Do you have integration with any form builder? =
-Right now, we have integration with Gravity forms, and we are planning to integrate with more very soon.
+= 16. Do you have integration with any form builder? =
+Right now, we have integration with Gravity Forms, Fluent Forms, Elementor Form, and JetFormBuilder. And we are planning to integrate with many more form builders soon.
 
+= 16. Can I Use AI to Prepare My Email Copies? =
+Of Course! We have ChatGPT - OpenAI integration that lets you create unique email copies for your business.
 
-= 16. How can I report security bugs? =
+= 18. How can I report security bugs? =
 You can report security bugs through the Patchstack Vulnerability Disclosure Program. The Patchstack team helps validate, triage, and handle any security vulnerabilities. [Report a security vulnerability.](https://patchstack.com/database/vdp/mail-mint)
 
 == Screenshots ==
@@ -573,6 +584,18 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 10. Visual Automation Workflow
 
 == Changelog ==
+
+= 1.5.8 (2023-09-21)
+* New: Separate Privacy Policy Checkbox on the Form Builder
+* Fix: Form Appearance Issue in WordPress Reading Page
+* Fix: Automation Statistics Issue
+* Fix: Custom Field Mismatch issue upon importing an Exported File
+* Fix: Style Attribute Issue on the Email Builder Footer Block
+* Fix: Validation error issue on the Form Builder
+* Fix: Abandoned Cart Emails spacing issue on the live emails
+* Fix: Theme settings issue on the email builder
+* Fix: Issue with deleting the company logo in Business settings
+* Fix: White screen issue after dropping a Text Block
 
 = 1.5.7 (2023-09-14) =
 * Fix: Auto Update Issue with Lead Form Block After Plugin Editor Page Changes

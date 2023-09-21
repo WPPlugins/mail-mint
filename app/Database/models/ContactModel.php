@@ -162,7 +162,8 @@ class ContactModel {
 		global $wpdb;
 		$contacts_meta_table = $wpdb->prefix . ContactMetaSchema::$table_name;
 		foreach ( $args['meta_fields'] as $key => $value ) {
-			$value = is_array( $value ) ? maybe_serialize( $value ) : $value;
+			$value = CustomFieldModel::prepare_custom_select_field_data( $key, $value );
+
 			if ( self::is_contact_meta_exist( $contact_id, $key ) ) {
 				// phpcs:disable WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 				// phpcs:disable WordPress.DB.SlowDBQuery.slow_db_query_meta_key
@@ -331,13 +332,15 @@ class ContactModel {
 	 * @param int    $offset offset.
 	 * @param int    $limit limit.
 	 * @param string $search search.
+	 * @param array  $selected_contacts selected contact ids.
 	 * @return array
 	 * @since 1.0.0
 	 */
-	public static function get_all( $offset = 0, $limit = 10, $search = '' ) {
+	public static function get_all( $offset = 0, $limit = 10, $search = '', $selected_contacts = array() ) {
 		global $wpdb;
 		$contact_table = $wpdb->prefix . ContactSchema::$table_name;
 		$search_terms  = null;
+		$export_terms  = null;
 		// Search contacts by email, first name or last name.
 		if ( ! empty( $search ) ) {
 			$search       = $wpdb->esc_like( $search );
@@ -349,8 +352,13 @@ class ContactModel {
              OR `stage` LIKE '%%$search%%')";
 		}
 
+		if ( !empty( $selected_contacts ) ) {
+			$contacts     = implode( ',', $selected_contacts );
+			$export_terms = 'WHERE id IN (' . $contacts . ')';
+		}
+
 		// Prepare sql results for list view.
-		$query_results = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $contact_table $search_terms ORDER BY id DESC  LIMIT %d, %d", array( $offset, $limit ) ), ARRAY_A ); // db call ok. ; no-cache ok.
+		$query_results = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $contact_table $search_terms $export_terms ORDER BY id DESC  LIMIT %d, %d", array( $offset, $limit ) ), ARRAY_A ); // db call ok. ; no-cache ok.
 		$results       = array();
 
 		foreach ( $query_results as $query_result ) {

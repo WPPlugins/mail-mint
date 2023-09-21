@@ -62,7 +62,7 @@ class AutomationRoute {
 	 * @since  1.0.0
 	 */
 	public function register_routes() {
-		$this->controller = AutomationController::get_instance();
+		$this->controller = new AutomationController();
 
 		/**
 		 * Automation multiple interaction endpoints
@@ -265,6 +265,30 @@ class AutomationRoute {
 					'callback'            => array(
 						$this->controller,
 						'get_single_recipe',
+					),
+					'permission_callback' => array(
+						$this->controller,
+						'rest_permissions_check',
+					),
+				),
+
+			)
+		);
+		/**
+		 * Import Automation
+		 *
+		 * @since 1.0.0
+		*/
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/import-automation/',
+			array(
+
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array(
+						$this->controller,
+						'import_automation',
 					),
 					'permission_callback' => array(
 						$this->controller,

@@ -248,7 +248,7 @@ class ContactImportRoute extends AdminRoute {
 		);
 
 		/**
-		 * Registers a REST route for importing contacts from a CSV file.
+		 * Registers a REST route for importing contacts from Raw data file.
 		 *
 		 * @return void
 		 * @since 1.5.5
@@ -280,6 +280,32 @@ class ContactImportRoute extends AdminRoute {
 							'type'              => 'array',
 							'sanitize_callback' => 'rest_sanitize_array',
 						),
+					),
+				),
+			)
+		);
+
+		/**
+		 * Registers a REST route for inserting contacts from WordPress roles.
+		 *
+		 * @return void
+		 * @since 1.5.7
+		*/
+		register_rest_route(
+			$this->namespace,
+			$this->rest_base . '/wordpress',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this->controller, 'insert_native_wp_contacts' ),
+					'permission_callback' => array( $this->controller, 'rest_permissions_check' ),
+					'args'                => array(
+						'roles' => array(
+							'description' 		=> __( 'The WordPress roles in the imported content.', 'mrm' ),
+							'required'    		=> true,
+							'type'              => 'array',
+							'sanitize_callback' => 'rest_sanitize_array',
+						)
 					),
 				),
 			)

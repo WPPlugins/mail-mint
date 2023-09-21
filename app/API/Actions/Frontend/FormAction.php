@@ -126,9 +126,11 @@ class FormAction implements Action {
 		$allow_multiple            = isset( $form_setting->settings->extras->allow_automation_multiple ) ? $form_setting->settings->extras->allow_automation_multiple : true;
 		$enable_admin_notification = isset( $form_setting->settings->admin_notification->enable ) ? $form_setting->settings->admin_notification->enable : false;
 		if ( $enable_admin_notification ) {
-			$admin_email = isset( $form_setting->settings->admin_notification->admin_email ) ? $form_setting->settings->admin_notification->admin_email : get_option( 'admin_email' );
+			$admin_email      = isset( $form_setting->settings->admin_notification->admin_email ) ? $form_setting->settings->admin_notification->admin_email : get_option( 'admin_email' );
+			$admin_subject    = isset( $form_setting->settings->admin_notification->admin_subject ) ? $form_setting->settings->admin_notification->admin_subject : '';
+			$admin_email_body = isset( $form_setting->settings->admin_notification->admin_email_body ) ? $form_setting->settings->admin_notification->admin_email_body : '';
 			if ( '' !== $admin_email ) {
-				$this->send_admin_notification( $admin_email, $form_data );
+				$this->send_admin_notification( $admin_email, $form_data, $admin_subject, $admin_email_body );
 			}
 		}
 		if ( !$show_always ) {
@@ -294,19 +296,20 @@ class FormAction implements Action {
 	 *
 	 * @param string $admin_email Admin email address.
 	 * @param array  $form_data   Form data.
+	 * @param string $admin_subject   Admin Subject.
+	 * @param string $admin_email_body   Form data.
 	 *
 	 * @return bool True if the email was sent successfully, false otherwise.
 	 *
 	 * @since 1.5.3
 	 */
-	public function send_admin_notification( $admin_email, $form_data ) {
+	public function send_admin_notification( $admin_email, $form_data, $admin_subject, $admin_email_body ) {
 		if ( empty( $admin_email ) || empty( $form_data ) ) {
 			return false;
 		}
-
-		$subject    = $this->get_email_subject( $form_data );
+		$subject    = $this->get_email_subject( $form_data, $admin_subject );
 		$email      = trim( $admin_email );
-		$email_body = $this->compose_email_body( $form_data, $email );
+		$email_body = $this->compose_email_body( $form_data, $email, $admin_email_body );
 		$headers    = $this->get_email_headers( $email );
 
 		if ( $email ) {
@@ -317,14 +320,15 @@ class FormAction implements Action {
 	/**
 	 * Gets the email subject.
 	 *
-	 * @param array $form_data Form data.
+	 * @param array  $form_data Form data.
+	 * @param string $admin_subject Admin subject.
 	 *
 	 * @return string Email subject.
 	 *
 	 * @since 1.5.3
 	 */
-	public function get_email_subject( $form_data ) {
-		return 'New message from ID-' . $form_data['form_id'];
+	public function get_email_subject( $form_data, $admin_subject ) {
+		return $admin_subject;
 	}
 
 	/**
@@ -332,16 +336,32 @@ class FormAction implements Action {
 	 *
 	 * @param array  $form_data Form data.
 	 * @param string $email     Admin email address.
+	 * @param string $admin_email_body     Admin email address.
 	 *
 	 * @return string Composed email body.
 	 *
 	 * @since 1.5.3
 	 */
-	public function compose_email_body( $form_data, $email ) {
-		$info  = $this->get_basic_info( $form_data );
-		$info .= $this->get_meta_info( $form_data );
+	public function compose_email_body( $form_data, $email, $admin_email_body ) {
+		$info  = $this->get_content_info( $form_data, $admin_email_body );
 		$info .= $this->get_signature_info( $email );
 		return $info;
+	}
+
+	/**
+	 * Get content information for an email.
+	 *
+	 * @param array  $form_data        The form data.
+	 * @param string $admin_email_body The email body template.
+	 *
+	 * @return string The content information for the email.
+	 * @since 1.5.5
+	 */
+	public function get_content_info( $form_data, $admin_email_body ) {
+		$data  = '<br>' . $this->get_basic_info( $form_data );
+		$data .= $this->get_meta_info( $form_data ) . '<br>';
+		$info  = str_replace( '[all-fields]', $data, $admin_email_body );
+		return '<br>' . $info . '<br>';
 	}
 
 	/**
@@ -406,8 +426,11 @@ class FormAction implements Action {
 	public function get_signature_info( $email ) {
 		$current_date = date( 'd M Y' );  //phpcs:ignore
 		$current_time = ( new \DateTimeImmutable( 'now', wp_timezone() ) )->format( 'h:i A' ); //phpcs:ignore
-		$powered_by   = __( 'Mail Mint', 'mrm' );
-		$info         = "----<br><br>Date : $current_date <br>Time : $current_time <br>Powered by : $powered_by <br>";
+		$powered_by   = '';
+		if ( apply_filters( 'mail_mint_remove_email_footer_watermark', true ) ) {
+			$powered_by = __( 'Powered by : Mail Mint', 'mrm' );
+		}
+		$info = "<br>----<br><br>Date : $current_date <br>Time : $current_time <br>$powered_by <br>";
 		return $info;
 	}
 

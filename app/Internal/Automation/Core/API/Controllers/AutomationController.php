@@ -20,6 +20,7 @@ use WP_REST_Request;
 use Exception;
 use MintMail\App\Internal\Automation\HelperFunctions;
 use MRM\Common\MrmCommon;
+use WP_REST_Response;
 
 /**
  * This is the main class that controls the automation feature. Its responsibilities are:
@@ -31,9 +32,6 @@ use MRM\Common\MrmCommon;
  * @package Mint\MRM\Admin\API\Controllers
  */
 class AutomationController extends AdminBaseController {
-
-	use Singleton;
-
 
 	/**
 	 * Automation object arguments
@@ -57,7 +55,7 @@ class AutomationController extends AdminBaseController {
 	 * Get and send response to create or update a automation
 	 *
 	 * @param WP_REST_Request $request Request object used to generate the response.
-	 * @return \WP_REST_Response
+	 * @return array|\WP_Error|\WP_HTTP_Response|WP_REST_Response
 	 * @since 1.0.0
 	 */
 	public function create_or_update( WP_REST_Request $request ) {
@@ -66,30 +64,26 @@ class AutomationController extends AdminBaseController {
 		$stat             = !empty( $params['showAnalyticsStat'] ) ? $params['showAnalyticsStat'] : false;
 		unset( $params['atMostDate'] );
 		unset( $params['showAnalyticsStat'] );
-		try {
-			$automation_id = AutomationModel::get_instance()->create_or_update( $params );
-			if ( $automation_id ) {
-				HelperFunctions::update_automation_meta( $automation_id, 'source', 'mint' );
-				HelperFunctions::update_automation_meta( $automation_id, 'enable_stats', $stat );
+		$automation_id = AutomationModel::get_instance()->create_or_update( $params );
+		if ( $automation_id ) {
+			HelperFunctions::update_automation_meta( $automation_id, 'source', 'mint' );
+			HelperFunctions::update_automation_meta( $automation_id, 'enable_stats', $stat );
 
-				HelperFunctions::update_automation_meta( $automation_id, '_at_most_date', maybe_serialize( $get_at_most_date ) );
+			HelperFunctions::update_automation_meta( $automation_id, '_at_most_date', maybe_serialize( $get_at_most_date ) );
 
-				$data = array(
-					'automation_id' => $automation_id,
-				);
-				return $this->get_success_response( __( 'Automation has been saved successfully', 'mrm' ), 201, $data );
-			}
-			return $this->get_error_response( __( 'Failed to save', 'mrm' ), 400 );
-		} catch ( Exception $e ) {
-			return $this->get_error_response( __( 'Failed to save automation step', 'mrm' ), 400 );
+			$data = array(
+				'automation_id' => $automation_id,
+			);
+			return $this->get_success_response( __( 'Automation has been saved successfully', 'mrm' ), 201, $data );
 		}
+		return $this->get_error_response( __( 'Failed to save', 'mrm' ), 400 );
 	}
 
 	/**
 	 * Update automation status.
 	 *
 	 * @param WP_REST_Request $request Request object used to generate the response.
-	 * @return \WP_REST_Response
+	 * @return array|\WP_Error|\WP_HTTP_Response|WP_REST_Response
 	 * @since 1.0.0
 	 */
 	public function status_update( WP_REST_Request $request ) {
@@ -99,18 +93,14 @@ class AutomationController extends AdminBaseController {
 
 		$status = isset( $params['status'] ) ? strtolower( $params['status'] ) : '';
 
-		try {
-			if ( $automation_id ) {
-				HelperFunctions::update_status( $automation_id, $status );
-				$data = array(
-					'automation_id' => $automation_id,
-				);
-				return $this->get_success_response( __( 'Automation status been saved successfully', 'mrm' ), 201, $data );
-			}
-			return $this->get_error_response( __( 'Failed to save', 'mrm' ), 400 );
-		} catch ( Exception $e ) {
-			return $this->get_error_response( __( 'Failed to save automation step', 'mrm' ), 400 );
+		if ( $automation_id ) {
+			HelperFunctions::update_status( $automation_id, $status );
+			$data = array(
+				'automation_id' => $automation_id,
+			);
+			return $this->get_success_response( __( 'Automation status been saved successfully', 'mrm' ), 201, $data );
 		}
+		return $this->get_error_response( __( 'Failed to save', 'mrm' ), 400 );
 	}
 
 
@@ -410,6 +400,83 @@ class AutomationController extends AdminBaseController {
             }
         }
         return $this->get_error_response( 'Failed to Get Data', 400 );
+    }
+
+    /**
+     * Import automation data from a JSON string.
+     *
+     * This function takes a JSON string representing an automation and imports it into the system.
+     *
+     * @param WP_REST_Request $request
+     * @return array|WP_REST_Response|\WP_Error|\WP_HTTP_Response|\WP_REST_Response
+     */
+    public function import_automation( WP_REST_Request $request )
+    {
+        // Get the original automation.
+        $params = MrmCommon::prepare_request_params( $request );
+        if( empty($params['file']) || empty($params['file']['tmp_name']) || empty($params['file']['type'] || 'application/json' !== $params['file']['type']) ){
+            return new WP_REST_Response(
+                array(
+                    'status'  => 'failed',
+                    'message' => __( 'Failed to import automation.File does not exist.', 'mailmint-pro' ),
+                )
+            );
+        }
+        $file_name = $params['file']['name'];
+        $file_extension = pathinfo($file_name, PATHINFO_EXTENSION);
+        if ( 'json' !== strtolower($file_extension) ) {
+            return new WP_REST_Response(
+                array(
+                    'status'  => 'failed',
+                    'message' => __( 'Failed to import automation.File format is not valid.', 'mailmint-pro' ),
+                )
+            );
+        }
+        $temp_file_name = $params['file']['tmp_name'];
+        // Read the JSON content from the temporary file
+        $json_data = file_get_contents($temp_file_name);
+
+        $original_automation = json_decode($json_data, true);
+        if ( empty( $original_automation ) ) {
+            return new WP_REST_Response(
+                array(
+                    'status'  => 'failed',
+                    'message' => __( 'Failed to import automation. JSON is not valid.', 'mailmint-pro' ),
+                )
+            );
+        }
+
+        $automations = $original_automation;
+        if(!isset($original_automation['name']) || !isset($original_automation['trigger_name']) || empty($original_automation['steps'])){
+            return new WP_REST_Response(
+                array(
+                    'status'  => 'failed',
+                    'message' => __( 'Failed to import automation. JSON is not valid.', 'mailmint-pro' ),
+                )
+            );
+        }
+        $automations['name'] = !empty($original_automation['name']) ? $original_automation['name'] : 'Untitled';
+        $automations['status'] = 'draft';
+        unset($automations['id']);
+        $automation_id = AutomationModel::get_instance()->create( $automations );
+
+        $step_data = [];
+        foreach ($automations['steps'] as $key => $step) {
+            $step_data = HelperFunctions::generate_individual_step_data($automations['steps'], $step_data, $key, $step, $automation_id);
+        }
+
+        HelperFunctions::create_duplicate_automation_steps($step_data, $automation_id);
+        HelperFunctions::update_automation_meta( $automation_id, 'source', 'mint' );
+        $data = [
+            'automation_id' => $automation_id,
+        ];
+        return new WP_REST_Response(
+            array(
+                'status'  => 'success',
+                'data'    => $data,
+                'message' => __( 'Automation has been imported successfully', 'mailmint-pro' ),
+            )
+        );
     }
 
 }

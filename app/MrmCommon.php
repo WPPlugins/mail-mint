@@ -1454,6 +1454,7 @@ class MrmCommon {
 			'designation',
 			'address_line_1',
 			'address_line_2',
+			'date_of_birth',
 		);
 		$primary_fields              = array();
 

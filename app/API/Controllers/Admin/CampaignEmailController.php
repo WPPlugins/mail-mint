@@ -57,48 +57,40 @@ class CampaignEmailController extends AdminBaseController {
 	public function create_or_update( WP_REST_Request $request ) {
 		$params = MrmCommon::get_api_params_values( $request );
 
-		$response = array(
-			'success' => true,
-		);
+		$email_id    = isset( $params['email_id'] ) ? $params['email_id'] : 0;
+		$campaign_id = isset( $params['campaign_id'] ) ? $params['campaign_id'] : 0;
+		$email_index = isset( $params['email_index'] ) ? $params['email_index'] : 0;
 
-		$success_msg = __( 'Data successfully saved.', 'mrm' );
-
-		if ( ! empty( $params[ 'email_id' ] ) ) {
-			$email_id = $params[ 'email_id' ];
-		} else {
-			$email    = CampaignModel::get_email_by_index( $params[ 'campaign_id' ], $params[ 'email_index' ] );
+		if ( empty( $email_id ) ) {
+			$email = CampaignModel::get_email_by_index($campaign_id, $email_index);
 			$email_id = $email->id;
 		}
 
 		$email_builder_data = CampaignEmailBuilderModel::is_new_email_template( $email_id );
 
-		if ( ! $email_builder_data ) {
-			CampaignEmailBuilderModel::insert(
-				array(
-					'email_id'    => $email_id,
-					'editor_type' => ! empty( $params[ 'editor_type' ] ) ? $params[ 'editor_type' ] : 'advanced-builder',
-					'email_body'  => $params[ 'email_body' ],
-					'json_data'   => maybe_serialize( $params[ 'json_data' ] ),
-				)
-			);
-		} else {
-			CampaignEmailBuilderModel::update(
-				$email_id,
-				array(
-					'editor_type' => ! empty( $params[ 'editor_type' ] ) ? $params[ 'editor_type' ] : 'advanced-builder',
-					'email_body'  => $params[ 'email_body' ],
-					'json_data'   => maybe_serialize( $params[ 'json_data' ] ),
-				)
-			);
-		}
+		$editor_type     = isset( $params[ 'editor_type' ] ) ? $params[ 'editor_type' ] : 'advanced-builder';
+		$advance_content = isset( $params[ 'email_body' ] ) ? $params[ 'email_body' ] : '';
+		$classic_content = isset( $params[ 'json_data' ]['content'] ) ? $params[ 'json_data' ]['content'] : '';
+		$json_data       = isset( $params[ 'json_data' ] ) ? $params[ 'json_data' ] : [];
 
-		$response[ 'message' ]     = $success_msg;
-		$response[ 'campaign_id' ] = $params[ 'campaign_id' ];
+		$update_data = array(
+			'editor_type' => $editor_type,
+            'email_body' => ($editor_type === 'advanced-builder') ? $advance_content : $classic_content,
+            'json_data' => maybe_serialize($json_data),
+		);
 
-		return rest_ensure_response( $response );
+		if ($email_builder_data) {
+            CampaignEmailBuilderModel::update($email_id, $update_data);
+        } else {
+            CampaignEmailBuilderModel::insert(array_merge(['email_id' => $email_id], $update_data));
+        }
+
+		return rest_ensure_response( array(
+			'success' => true,
+			'campaign_id' => $params[ 'campaign_id' ],
+			'message' => __( 'Email builder content has been saved successfully.', 'mrm' )
+		) );
 	}
-
-
 
 	/**
 	 * TODO: use this function to get single email
@@ -135,14 +127,16 @@ class CampaignEmailController extends AdminBaseController {
 		$params      = MrmCommon::get_api_params_values( $request );
 		$email_data  = isset( $params['email_data'] ) ? $params['email_data'] : array();
 		$campaign_id = isset( $params['campaign_id'] ) ? $params['campaign_id'] : array();
-		$json_data   = isset( $params['json_data'] ) ? $params['json_data']: array();
+		$json_data   = isset( $params['json_data'] ) ? maybe_unserialize( $params['json_data'] ) : array();
+		$editor      = isset( $json_data['editor'] ) ? $json_data['editor'] : 'advanced-builder';
 		$email_id    = isset( $params['email_id'] ) ? $params['email_id']: array();
 		// Insert email data on campaign emails and email builder table.
 		CampaignEmailBuilderModel::insert(
 			array(
 				'email_id'   => $email_id,
 				'email_body' => $email_data,
-				'json_data'  => $json_data,
+				'json_data'   => maybe_serialize( $json_data ),
+				'editor_type' => $editor
 			)
 		);
 

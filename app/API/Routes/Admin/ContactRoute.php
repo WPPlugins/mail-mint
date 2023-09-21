@@ -251,30 +251,6 @@ class ContactRoute {
 		);
 
 		/**
-		 * Contact import endpoint for WordPress users
-		 *
-		 * @return void
-		 * @since 1.0.0
-		*/
-		register_rest_route(
-			$this->namespace,
-			'/' . $this->rest_base . '/insert/wordpress',
-			array(
-				array(
-					'methods'             => \WP_REST_Server::CREATABLE,
-					'callback'            => array(
-						$this->controller,
-						'insert_native_wp_contacts',
-					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
-				),
-			)
-		);
-
-		/**
 		 * Contact import endpoint for WooCommerce customers
 		 *
 		 * @return void

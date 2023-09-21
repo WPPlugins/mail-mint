@@ -68,7 +68,7 @@
 
     .mrm-form-wrapper {
         box-sizing: border-box;
-        
+
         * {
             box-sizing: border-box;
         }
@@ -376,3 +376,86 @@
         display: block
     }
 }
+
+
+.mintmrm .mrm-input-group .input-wrapper.checkbox-input-wrapper {
+    display:flex;
+    align-items: flex-start;
+    gap: 6px
+}
+
+
+.mintmrm .mrm-input-group .input-wrapper.checkbox-input-wrapper.custom-checkbox input[type=checkbox] {
+	position: relative;
+	left: 0;
+	top: 9px;
+	display: block;
+	width: 18px!important;
+	height: 18px;
+	border-radius: 4px;
+	border: 1px solid #b9b9b9;
+	transition: all 0.3s ease;
+	box-sizing: border-box;
+	margin-right: 7px;
+	background-color: transparent;
+}
+
+.mintmrm .mrm-input-group .input-wrapper.checkbox-input-wrapper.custom-checkbox input[type=checkbox]:checked {
+    background-color: #573bff;
+    border-color: #573bff;
+}
+
+
+
+.mintmrm .mrm-input-group .input-wrapper.checkbox-input-wrapper.custom-checkbox input[type=checkbox]::before {
+    content: "";
+    position: absolute;
+    left: 25%;
+    top: 30%;
+    width: 9px;
+    height: 5px;
+    transform: rotate(-45deg);
+    border-bottom: 2px solid #fff;
+    border-left: 2px solid #fff;
+    transition: all 0.3s ease;
+    opacity: 0;
+    visibility: hidden;
+    box-sizing: border-box;
+ }
+
+ .mintmrm .mrm-input-group .input-wrapper.checkbox-input-wrapper.custom-checkbox input[type=checkbox]::after {
+    display: none;
+ }
+
+ .mintmrm .mrm-input-group .input-wrapper.checkbox-input-wrapper.custom-checkbox input[type=checkbox]:focus {
+    outline: none;
+  }
+
+ .mintmrm .mrm-input-group .input-wrapper.checkbox-input-wrapper.custom-checkbox input[type=checkbox]:checked::before {
+    opacity: 1;
+    visibility: visible;
+}
+
+.mintmrm .mrm-input-group .input-wrapper.checkbox-input-wrapper.theme-checkbox input[type=checkbox] {
+    display: block;
+    margin: 0;
+}
+
+.mintmrm .mrm-input-group label.mrm-privacy-policy-input-label {
+    position: relative;
+    margin-bottom: 0px;
+    width: calc(100% - 30px);
+}
+
+
+.input-wrapper.checkbox-input-wrapper input[type=checkbox]:checked + label.mrm-privacy-policy-input-label .mailmint-checkbox::after {
+    opacity: 1;
+    visibility: visible;
+}
+
+.mrm-input-group .mrm-privacy-policy-input-label .mrm-privacy-policy {
+    margin: 0 !important;
+    line-height: 1.5;
+    display: inline;
+}
+

@@ -21,6 +21,7 @@ use Exception;
 use MRM\Common\MrmCommon;
 use Mint\MRM\DataBase\Models\CampaignModel as ModelsCampaign;
 use Mint\MRM\DataBase\Models\ContactModel;
+use MintMail\App\Internal\Automation\AutomationLogModel;
 use WP_REST_Response;
 
 /**
@@ -402,8 +403,9 @@ class CampaignController extends AdminBaseController {
 				function( $campaign ) {
 					if ( isset( $campaign['id'] ) ) {
 						$campaign_status = isset( $campaign['status'] ) ? $campaign['status'] : 'draft';
+						$campaign_type   = isset( $campaign['type'] ) ? $campaign['type'] : 'regular';
+						if( 'draft' !== $campaign_status && ('regular' === $campaign_type ||  'sequence' === $campaign_type) ){
 
-						if( 'draft' !== $campaign_status ){
 							$recipients_meta = ModelsCampaign::get_campaign_meta_value( $campaign['id'], 'recipients' );
 							$recipients_meta = MrmCommon::filter_recipients( maybe_unserialize( $recipients_meta ), $campaign_status );
 
@@ -412,7 +414,9 @@ class CampaignController extends AdminBaseController {
 							$campaign['open_rate']        = ModelsCampaign::prepare_campaign_open_rate( $campaign['id'], $campaign['total_recipients'], $total_bounced );
 							$campaign['click_rate']       = ModelsCampaign::prepare_campaign_click_rate( $campaign['id'], $campaign['total_recipients'], $total_bounced );
 							$campaign['unsubscribe']      = EmailModel::count_unsubscribe_on_campaign( $campaign['id'] );
-						}else{
+						} elseif( 'draft' !== $campaign_status && 'automation' === $campaign_type ){
+							$campaign['automation_stats'] = AutomationLogModel::prepare_automation_statistics_for_campaign( $campaign['id'] );
+						} else {
                         	$campaign['total_recipients'] = ModelsCampaign::get_campaign_meta_value( $campaign['id'], 'total_recipients' );
 						}
 						$campaign['scheduled_at']     = MrmCommon::format_campaign_date_time( 'scheduled_at', $campaign );

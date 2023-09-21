@@ -25,6 +25,15 @@ use MRM\Common\MrmCommon;
  * @internal
  */
 class FormBuilderHelper {
+
+	/**
+	 * Flag to track whether a filter has been applied.
+	 *
+	 * @var bool $filter_applied True if the filter has been applied, false otherwise.
+	 * @since 1.5.7
+	 */
+	private $filter_applied = false;
+
 	/**
 	 * Call construct
 	 * Call All class for form builder
@@ -113,6 +122,7 @@ class FormBuilderHelper {
 			'mrmformfield/last-name-block',
 			'mrmformfield/mrm-button-block',
 			'mrmformfield/country-block',
+			'mrmformfield/privacy-policy-block',
 		);
 
 		$allowed_blocks = apply_filters( 'mailmint_add_form_builder_blocks_support', $allowed_blocks_for_editor );
@@ -299,42 +309,117 @@ class FormBuilderHelper {
 	 * @return string
 	 */
 	public function mrm_render_form_all_sites( $content ) {
-		global $post;
-		$forms        = FormModel::get_all_form_position();
-		$form_display = '';
-
-		foreach ( $forms['data'] as $data ) {
-			if ( !empty( $data['form_position'] ) ) {
+		if ( $this->filter_applied ) {
+			return $content;
+		}
+		$forms = FormModel::get_all_form_position();
+		// Check if this is the blog page.
+		if ( is_home() && is_front_page() ) {
+			foreach ( $forms['data'] as $data ) {
 				$form_data      = isset( $data['form_position'] ) ? maybe_unserialize( $data['form_position'] ) : array();
 				$form_placement = json_decode( $form_data );
 				$form_pages     = (array) $form_placement->pages;
-				$form_post      = (array) $form_placement->post;
-				$form_product   = (array) $form_placement->product;
-				if ( $this->_is_page( $post ) ) {
-					if ( isset( $form_pages ) && $form_pages['all'] ) {
-						$form_display .= $this->form_page_placement( $post, $form_pages, $data, $content );
-					} elseif ( !empty( $form_pages['selected'] ) ) {
-						$form_display .= $this->form_page_placement( $post, $form_pages, $data, $content );
-					}
+
+				$display_on_homepage = isset( $form_pages['homepage'] ) ? $form_pages['homepage'] : false;
+				if ( $display_on_homepage ) {
+					$this->filter_applied = true;
+					$contact_form         = new ContactForm();
+					return $contact_form->render_content( $data['id'] );
 				}
-				if ( $this->_is_post( $post ) ) {
-					if ( isset( $form_post ) && $form_post['all'] ) {
-						$form_display .= $this->form_post_placement( $post, $form_post, $data, $content );
-					} elseif ( !empty( $form_post['selected'] ) ) {
-						$form_display .= $this->form_post_placement( $post, $form_post, $data, $content );
+			}
+		} elseif ( is_home() && !is_front_page() ) {
+			foreach ( $forms['data'] as $data ) {
+				$form_data      = isset( $data['form_position'] ) ? maybe_unserialize( $data['form_position'] ) : array();
+				$form_placement = json_decode( $form_data );
+				$form_pages     = (array) $form_placement->pages;
+
+				$contact_form  = new ContactForm();
+				$posts_page_id = get_option( 'page_for_posts' );
+
+				if ( ! empty( $form_pages['selected'] ) || ! $form_pages['all'] ) {
+					foreach ( $form_pages['selected'] as $item ) {
+						if ( $item->value === $posts_page_id ) {
+							$this->filter_applied = true;
+							return $contact_form->render_content( $data['id'] );
+						}
 					}
+				} else {
+					$this->filter_applied = true;
+					return $contact_form->render_content( $data['id'] );
 				}
-				if ( $this->_is_product( $post ) ) {
-					if ( isset( $form_product ) && $form_product['all'] ) {
-						$form_display .= $this->form_product_page_placement( $post, $form_product, $data, $content );
-					} elseif ( !empty( $form_product['selected'] ) ) {
-						$form_display .= $this->form_product_page_placement( $post, $form_product, $data, $content );
+			}
+		} elseif ( !is_home() && is_front_page() ) {
+			foreach ( $forms['data'] as $data ) {
+				$form_data      = isset( $data['form_position'] ) ? maybe_unserialize( $data['form_position'] ) : array();
+				$form_placement = json_decode( $form_data );
+				$form_pages     = (array) $form_placement->pages;
+
+				$display_on_homepage = isset( $form_pages['homepage'] ) ? $form_pages['homepage'] : false;
+
+				$contact_form = new ContactForm();
+				$page_id      = get_option( 'page_on_front' );
+				if ( ! empty( $form_pages['selected'] ) ) {
+					foreach ( $form_pages['selected'] as $item ) {
+						if ( $item->value === $page_id ) {
+							$this->filter_applied = true;
+							return $contact_form->render_content( $data['id'] );
+						} else {
+							if ( $display_on_homepage ) {
+								$this->filter_applied = true;
+								return $contact_form->render_content( $data['id'] );
+							}
+						}
+					}
+				} elseif ( empty( $form_pages['selected'] ) && $form_pages['all'] ) {
+					$this->filter_applied = true;
+					return $contact_form->render_content( $data['id'] );
+				} else {
+					if ( $display_on_homepage ) {
+						$this->filter_applied = true;
+						return $contact_form->render_content( $data['id'] );
 					}
 				}
 			}
+		} else {
+			global $post;
+
+			$form_display = '';
+
+			foreach ( $forms['data'] as $data ) {
+				if ( !empty( $data['form_position'] ) ) {
+					$form_data      = isset( $data['form_position'] ) ? maybe_unserialize( $data['form_position'] ) : array();
+					$form_placement = json_decode( $form_data );
+
+					$form_pages = (array) $form_placement->pages;
+
+					$form_post    = (array) $form_placement->post;
+					$form_product = (array) $form_placement->product;
+					if ( $this->_is_page( $post ) ) {
+						if ( isset( $form_pages ) && $form_pages['all'] ) {
+							$form_display .= $this->form_page_placement( $post, $form_pages, $data );
+						} elseif ( !empty( $form_pages['selected'] ) ) {
+							$form_display .= $this->form_page_placement( $post, $form_pages, $data );
+						}
+					}
+					if ( $this->_is_post( $post ) ) {
+						if ( isset( $form_post ) && $form_post['all'] ) {
+							$form_display .= $this->form_post_placement( $post, $form_post, $data );
+						} elseif ( !empty( $form_post['selected'] ) ) {
+							$form_display .= $this->form_post_placement( $post, $form_post, $data );
+						}
+					}
+					if ( $this->_is_product( $post ) ) {
+						if ( isset( $form_product ) && $form_product['all'] ) {
+							$form_display .= $this->form_product_page_placement( $post, $form_product, $data );
+						} elseif ( !empty( $form_product['selected'] ) ) {
+							$form_display .= $this->form_product_page_placement( $post, $form_product, $data );
+						}
+					}
+				}
+			}
+			$content .= $form_display;
+			return $content;
 		}
-		$content .= $form_display;
-		return $content;
 	}
 
 	/**
@@ -343,10 +428,9 @@ class FormBuilderHelper {
 	 * @param object $post Post object.
 	 * @param array  $form_placement Form place data.
 	 * @param array  $data form placement Data.
-	 * @param string $content content data.
 	 * @return string|void|null
 	 */
-	public function form_page_placement( $post, $form_placement, $data, $content ) {
+	public function form_page_placement( $post, $form_placement, $data ) {
 		if ( !empty( $form_placement['all'] ) && $form_placement['all'] ) {
 			$is_page = $this->_is_page( $post );
 			if ( $is_page ) {
@@ -364,10 +448,9 @@ class FormBuilderHelper {
 	 * @param object $post Post object.
 	 * @param array  $form_placement Form place data.
 	 * @param array  $data form placement Data.
-	 * @param string $content content data.
 	 * @return string|void|null
 	 */
-	public function form_post_placement( $post, $form_placement, $data, $content ) {
+	public function form_post_placement( $post, $form_placement, $data ) {
 		if ( !empty( $form_placement['all'] ) && $form_placement['all'] ) {
 			$is_post = $this->_is_post( $post );
 			if ( $is_post ) {
@@ -385,10 +468,9 @@ class FormBuilderHelper {
 	 * @param object $post Post object.
 	 * @param array  $form_placement Form place data.
 	 * @param array  $data form placement Data.
-	 * @param string $content content data.
 	 * @return string|void|null
 	 */
-	public function form_product_page_placement( $post, $form_placement, $data, $content ) {
+	public function form_product_page_placement( $post, $form_placement, $data ) {
 		if ( !empty( $form_placement['all'] ) && $form_placement['all'] ) {
 			$is_product = $this->_is_product( $post );
 			if ( $is_product ) {

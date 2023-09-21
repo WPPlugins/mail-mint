@@ -200,43 +200,6 @@ class Import {
 	}
 
 	/**
-	 * Retrieve WordPress users based on specified roles.
-	 *
-	 * @param array $roles   Optional. An array of role names to filter the users by. Default empty array.
-	 * @param int   $number  Optional. The maximum number of users to retrieve. Default 5.
-	 * @param int   $offset  Optional. The number of users to offset the result by. Default 0.
-	 * @return array An array of user objects with additional 'usermeta' property containing user meta data.
-	 *
-	 * @since 1.0.0
-	 */
-	public static function get_wp_users( $roles = array(), $number = 5, $offset = 0 ) {
-		$users = get_users(
-			array(
-				'role__in' => $roles,
-				'orderby'  => 'ID',
-				'order'    => 'ASC',
-				'offset'   => $offset,
-				'number'   => $number,
-			)
-		);
-
-		return array_map(
-			function( $user ) {
-				$user->usermeta = array_map(
-					function( $user_data ) {
-						return reset( $user_data );
-					},
-					get_user_meta( $user->ID )
-				);
-
-				return $user;
-			},
-			$users
-		);
-	}
-
-
-	/**
 	 * Import WC customers information from orders and metadata table
 	 *
 	 * @param int $offset The starting point of orders to retrieve customers.

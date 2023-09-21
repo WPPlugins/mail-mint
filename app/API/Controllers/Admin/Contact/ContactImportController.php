@@ -302,4 +302,37 @@ class ContactImportController extends AdminBaseController {
         // Return the import process result as a REST API response.
 		return new WP_REST_Response( $response );
     }
+
+    /**
+     * Insert Native WordPress Contacts via REST API.
+     * 
+     * This function processes a REST API request to insert native 
+     * WordPress contacts based on the provided parameters.
+     * 
+     * @access public
+     *
+     * @param WP_REST_Request $request The REST API request object.
+     *
+     * @return WP_REST_Response The REST API response containing the result of the import process.
+     * @since 1.5.7
+     */
+    public function insert_native_wp_contacts( WP_REST_Request $request ) {
+        // Define the required parameters for the import process.
+        $required_params = array('roles');
+
+        // Check if all required parameters are present in the request.
+        foreach ( $required_params as $param ) {
+            if ( !$request->has_param($param) ) {
+                return $this->get_error_response( __( "Required parameter '$param' is missing.", 'mrm' ), 400 );
+            }
+        }
+        // Get values from API.
+        $params = MrmCommon::prepare_request_params( $request );
+
+        // Perform the contact import from CSV.
+        $response = $this->action->perform_wordpress_user_import( $params );
+
+        // Return the import process result as a REST API response.
+		return new WP_REST_Response( $response );
+    }
 }

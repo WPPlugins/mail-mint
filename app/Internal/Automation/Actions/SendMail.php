@@ -198,6 +198,7 @@ class SendMail extends AbstractAutomationAction {
 
 			if ( !isset( $data['double_optin'] ) ) {
 				$next_step = HelperFunctions::get_next_step( $data['automation_id'], $data['step_id'] );
+
 				HelperFunctions::update_job( $data['automation_id'], isset( $next_step['step_id'] ) ? $next_step['step_id'] : null, isset( $next_step['step_id'] ) ? 'processing' : 'completed' );
 				if ( $next_step ) {
 					$next_step['data']       = $data['data'];

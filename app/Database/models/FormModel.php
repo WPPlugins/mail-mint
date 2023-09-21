@@ -192,56 +192,54 @@ class FormModel {
 	}
 
 	/**
-	 * Run SQL query to get or search forms from database
+	 * Retrieve a list of forms based on specified criteria.
 	 *
-	 * @param int    $offset offset.
-	 * @param int    $limit limit.
-	 * @param string $search search.
-	 * @param string $order_by sorting order.
-	 * @param string $order_type sorting order type.
-	 * @return array
-	 * @since 1.0.0
+	 * @param string $order_by   The field to order the forms by.
+	 * @param string $order_type The order type, either 'ASC' for ascending or 'DESC' for descending.
+	 * @param string $status     Form status.
+	 * @param int    $offset     The offset for pagination.
+	 * @param int    $limit      The maximum number of forms to retrieve per page.
+	 * @param string $search     Optional. Search terms to filter forms by title.
+	 *
+	 * @since 1.5.6
+	 *
+	 * @return array An array containing the retrieved forms, total page count, and total form count.
 	 */
-	public static function get_all( $offset = 0, $limit = 10, $search = '', $order_by = 'id', $order_type = 'DESC' ) {
+	public static function get_all( $order_by, $order_type, $status, $offset = 0, $limit = 10, $search = '' ) {
 		global $wpdb;
-		$form_table   = $wpdb->prefix . FormSchema::$table_name;
-		$search_terms = null;
+		$form_table = $wpdb->prefix . FormSchema::$table_name;
+		$meta_table = $wpdb->prefix . FormMetaSchema::$table_name;
 
-		// Search form by title.
+		// Prepare search terms for query.
+		$search_terms = array();
 		if ( ! empty( $search ) ) {
-			$search       = $wpdb->esc_like( $search );
-			$search_terms = "WHERE title LIKE '%%$search%%'";
+			$search_terms[] = $wpdb->prepare( '`title` LIKE %s', '%' . $wpdb->esc_like( $search ) . '%' );
+		}
+
+		// Prepare status filter terms for query.
+		$status_terms = array();
+		if ( ! empty( $status ) && 'all' !== $status ) {
+			$status_terms[] = $wpdb->prepare( 'status = %s', $status );
+		}
+
+		$where = '';
+		if ( !empty( $search_terms ) || !empty( $status_terms ) ) {
+			$where = 'WHERE ' . implode( ' AND ', array_merge( $search_terms, $status_terms ) );
 		}
 
 		// Prepare sql results for list view.
-		try {
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$results     = $wpdb->get_results( $wpdb->prepare( "SELECT f.id, f.title, f.status, f.created_at, IFNULL(m.meta_value, 0) AS entries FROM $form_table AS f LEFT JOIN $meta_table AS m ON f.id = m.form_id AND m.meta_key = 'entries' {$where} ORDER BY $order_by $order_type LIMIT %d, %d", array( $offset, $limit ) ), ARRAY_A ); // db call ok. ; no-cache ok.
+		$count_query = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) as total FROM $form_table $where" ) ); // db call ok. ; no-cache ok.
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$count       = (int) $count_query;
+		$total_pages = ceil( $count / $limit );
 
-			// Return forms in list view.
-			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			$select_query = $wpdb->get_results( $wpdb->prepare( "SELECT `id`, `title`, `status`, `created_at` FROM $form_table {$search_terms} ORDER BY $order_by $order_type LIMIT %d, %d", array( $offset, $limit ) ), ARRAY_A ); // db call ok. ; no-cache ok.
-			$count_query  = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) as total FROM $form_table" ) ); // db call ok. ; no-cache ok.
-			// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-
-			$count       = (int) $count_query;
-			$total_pages = ceil( $count / $limit );
-
-			$results = array();
-
-			foreach ( $select_query as $query_result ) {
-				$q_id    = isset( $query_result['id'] ) ? $query_result['id'] : '';
-				$entries = self::get_form_meta_value_with_key( $q_id, 'entries' );
-
-				$results[] = ! empty( $entries ) ? array_merge( $query_result, $entries ) : $query_result;
-			}
-
-			return array(
-				'data'        => $results,
-				'total_pages' => $total_pages,
-				'count'       => $count,
-			);
-		} catch ( \Exception $e ) {
-			return null;
-		}
+		return array(
+			'data'        => $results,
+			'total_pages' => $total_pages,
+			'count'       => $count,
+		);
 	}
 
 
@@ -283,7 +281,7 @@ class FormModel {
 
 		try {
 			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			$form_query = $wpdb->prepare( "SELECT `id`, `title`, `group_ids`, `status`, `form_body` FROM $form_table WHERE id = %d", array( $id ) );
+			$form_query = $wpdb->prepare( "SELECT `id`, `title`, `group_ids`, `status`, `form_body`, `form_position` FROM $form_table WHERE id = %d", array( $id ) );
 			// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared
 			$form_result = json_decode( wp_json_encode( $wpdb->get_results( $form_query ) ), true ); // db call ok. ; no-cache ok.

@@ -119,8 +119,43 @@ class App {
 	public function init_hooks() {
 		add_action( 'plugins_loaded', array( $this, 'on_plugins_loaded' ), -1 );
 		add_action( 'init', array( $this, 'init_mail_mint' ), 0 );
+		add_action( 'in_plugin_update_message-mail-mint/mail-mint.php', array( $this, 'mail_mint_plugin_update_message' ), 10, 2 );
 	}
 
+	/**
+	 * Display a warning message in the WordPress admin area when there's a plugin update.
+	 *
+	 * @access public
+	 *
+	 * @param array  $data     An array of update data.
+	 * @param object $response The update response object.
+	 *
+	 * @return void
+	 * @since 1.5.7
+	 */
+	public function mail_mint_plugin_update_message( $data, $response ) {
+		if ( isset( $data['upgrade_notice'] ) ) {
+			$msg = str_replace( array( '<p>', '</p>' ), array( '<div>', '</div>' ), $data['upgrade_notice'] );
+			?>
+				<hr class="e-major-update-warning__separator" />
+				<div class="e-major-update-warning">
+					<div class="e-major-update-warning__icon">
+						<i class="eicon-info-circle"></i>
+					</div>
+					<div>
+						<div class="e-major-update-warning__title">
+							<?php echo esc_html__( 'Heads up, Please backup before upgrade!', 'mrm' ); ?>
+						</div>
+						<div class="e-major-update-warning__message">
+							<?php
+								printf( wp_kses_post( wpautop( $msg ) ) );
+							?>
+						</div>
+					</div>
+				</div>
+			<?php
+		}
+	}
 
 	/**
 	 * When WP has loaded all plugins, trigger the `woocommerce_loaded` hook.

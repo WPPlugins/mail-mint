@@ -653,4 +653,110 @@ class ContactImportAction implements Action {
     
         return array_merge($contact, $user_metadata);
     }
+
+    /**
+     * Perform WordPress User Import.
+     *
+     * This function handles the import of WordPress users based on the provided parameters.
+     * 
+     * @access public
+     *
+     * @param array $params The import parameters.
+     *
+     * @return array The result of the import process including the number of imported, skipped, and existing contacts.
+     * @since 1.5.7
+     */
+    public function perform_wordpress_user_import( $params ){
+        $skipped     = 0;
+        $exists      = 0;
+        $imported    = 0;
+
+        if ( isset( $params['automation_control'] ) &&  $params['automation_control'] ){
+			add_filter( 'mint_automation_trigger_control_on_import', '__return_true');
+		}
+
+        /**
+         * Get the import batch limit per operation.
+         *
+         * @param int $per_batch The default import batch limit per operation.
+         * @return int The modified import batch limit per operation.
+         * 
+         * @since 1.5.6
+         */
+        $per_batch = apply_filters( 'mint_import_batch_limit', 500 );
+
+        $wp_users = Import::get_wp_users_by_roles_with_limit_offset($params['roles'], $per_batch, $params['offset']);
+
+        if ( !is_array( $wp_users ) && empty( $wp_users ) ) {
+            return array(
+                'status'  => 'failed',
+                'message' => __('No WordPress user available to import.', 'mrm')
+            );
+        }
+
+        $wp_users = array_map(array($this, 'format_contact_data_from_wp_user'), $wp_users);
+
+        foreach ( $wp_users as $wp_user ) {
+            $result = $this->process_individual_wordpress_user_to_insert($wp_user, $params);
+
+            $skipped += $result['skipped'];
+            $exists += $result['exists'];
+            $imported += $result['imported'];
+        }
+        // Prepare data for success response.
+        $result = array(
+            'imported'          => $imported,
+            'total'             => count( $wp_users ),
+            'skipped'           => $skipped,
+            'existing_contacts' => $exists,
+            'offset'            => $params['offset'] + (int) $per_batch,
+        );
+
+        return array(
+            'status'  => 'success',
+            'data'    => $result,
+            'message' => __('Import contact has been successful.', 'mrm')
+        );
+    }
+
+    /**
+     * Process an individual WordPress user for insertion into contacts.
+     * 
+     * @access public
+     * 
+     * @param array $wp_user The WordPress user data.
+     * @param array $params  The import parameters.
+     *
+     * @return array The result of the import process for this user, including skipped, existing, and imported counts.
+     * @since 1.5.7
+     */
+    public function process_individual_wordpress_user_to_insert($wp_user, $params) {
+        $skipped  = 0;
+        $exists   = 0;
+        $imported = 0;
+
+        $contact_args = array(
+            'email'      => isset( $wp_user['user_email'] ) ? $wp_user['user_email'] : '',
+            'first_name' => isset( $wp_user['first_name'] ) ? $wp_user['first_name'] : '',
+            'last_name'  => isset( $wp_user['last_name'] ) ? $wp_user['last_name'] : '',
+            'status'     => isset( $params['status'] ) ? $params['status'] : 'pending',
+            'source'     => 'WordPress',
+            'created_by' => isset( $params['created_by'] ) ? $params['created_by'] : '',
+            'wp_user_id' => isset( $wp_user['id'] ) ? $wp_user['id'] : 0,
+        );
+
+        if ( ! array_key_exists( 'email', $contact_args ) ) {
+            return 'failed';
+        }
+    
+        $contact_email = trim($contact_args['email']);
+
+        if ($contact_email && is_email($contact_email)) {
+            return $this->process_valid_contact($contact_args, $params, $contact_email, $imported, $exists, $skipped);
+        } else {
+            return $this->process_invalid_contact( $skipped, $imported, $exists );
+        }
+    
+        return compact('skipped', 'exists', 'imported');
+    }
 }

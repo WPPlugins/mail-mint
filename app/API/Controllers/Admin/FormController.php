@@ -120,21 +120,14 @@ class FormController extends AdminBaseController {
 		$per_page = isset( $params['per-page'] ) ? absint( $params['per-page'] ) : 25;
 		$offset   = ( $page - 1 ) * $per_page;
 
-		$order_by   = isset( $params['order-by'] ) ? strtolower( $params['order-by'] ) : 'id';
+		$order_by   = isset( $params['order-by'] ) ? strtolower( $params['order-by'] ) : 'created_at';
 		$order_type = isset( $params['order-type'] ) ? strtolower( $params['order-type'] ) : 'desc';
-
-		// valid order by fields and types.
-		$allowed_order_by_fields = array( 'title', 'created_at' );
-		$allowed_order_by_types  = array( 'asc', 'desc' );
-
-		// validate order by fields or use default otherwise.
-		$order_by   = in_array( $order_by, $allowed_order_by_fields, true ) ? $order_by : 'id';
-		$order_type = in_array( $order_type, $allowed_order_by_types, true ) ? $order_type : 'desc';
+		$status     = isset( $params['status'] ) ? $params['status'] : 'all';
 
 		// Form Search keyword.
 		$search = isset( $params['search'] ) ? sanitize_text_field( $params['search'] ) : '';
 
-		$forms = FormModel::get_all( $offset, $per_page, $search, $order_by, $order_type );
+		$forms = FormModel::get_all( $order_by, $order_type, $status, $offset, $per_page, $search );
 
 		// Prepare human_time_diff for every form.
 		if ( isset( $forms['data'] ) ) {
@@ -193,29 +186,30 @@ class FormController extends AdminBaseController {
 
 
 	/**
-	 * Function used to handle a single get request
+	 * Retrieve a single form's data.
+	 * 
+	 * @access public
 	 *
-	 * @param WP_REST_Request $request Request object used to generate the response.
-	 * @return WP_REST_Response
-	 * @since 1.0.0
+	 * @param WP_REST_Request $request The REST request object.
+	 *
+	 * @return WP_REST_Response The REST response containing the form data or an error message.
+	 * @since 1.5.6
 	 */
 	public function get_single( WP_REST_Request $request ) {
-
 		// Get values from API.
 		$params = MrmCommon::get_api_params_values( $request );
 
-		$form = FormModel::get( $params['form_id'] );
+		$form_id = isset( $params['form_id'] ) ? $params['form_id'] : 0;
+		$form    = FormModel::get( $form_id );
 
-		$form['group_ids'] = maybe_unserialize( $form['group_ids'] );
-
-		if ( isset( $form['created_at'] ) ) {
-			$form['created_ago'] = human_time_diff( strtotime( $form['created_at'] ), time() );
+		if ( empty( $form ) ) {
+			return $this->get_error_response(__('Failed to retrieve form data.', 'mrm'), 400);
 		}
 
-		if ( isset( $form ) ) {
-			return $this->get_success_response( __( 'Query Successful.', 'mrm' ), 200, $form );
-		}
-		return $this->get_error_response( __( 'Failed to get data.', 'mrm' ), 400 );
+		$form['group_ids']     = isset( $form['group_ids'] ) ? maybe_unserialize( $form['group_ids'] ) : array();
+		$form['form_position'] = isset( $form['form_position'] ) ? maybe_unserialize( $form['form_position'] ) : '';
+
+		return $this->get_success_response( __( 'Form data has been retrieved successfully.', 'mrm' ), 200, $form );
 	}
 
 
