@@ -1,11 +1,11 @@
 === Email Marketing and Email Automation for WordPress & WooCommerce – Mail Mint ===
 Contributors: coderexltd, getwpfunnels, coderexco
 Donate link: https://getwpfunnels.com/
-Tags: email, email marketing, email marketing automation, marketing automation, email campaigns, email automation, newsletter, marketing funnels, lead form, woocommerce automation, woocommerce abandoned cart
+Tags: email, email marketing, email marketing automation, marketing automation, email campaigns, email automation, newsletter, marketing funnels, lead form, woocommerce automation, woocommerce abandoned cart, marketing campaign
 Requires at least: 5.8
 Tested up to: 6.3
 Requires PHP: 7.4
-Stable tag:  1.5.8
+Stable tag:  1.5.9
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,7 +27,7 @@ It is specially built for marketers and funnel creators like you to use email ma
 
 [youtube https://youtu.be/Tja09ULY19g]
 
-==⭐ Just Out! Abandoned Cart Recovery for WooCommerce [Pro] ⭐==
+==⭐ Abandoned Cart Recovery for WooCommerce [Pro] ⭐==
 Mail Mint has just released WooCommerce abandoned cart recovery feature to help you recover your lost sales.
 
 It will easily track the customers who added products to their carts but didn't go through the checkout process. 🛒
@@ -148,7 +148,7 @@ You can either,
 
 If you want to use a pre-built automation workflow, simply choose a suitable email automation recipe and import it with just one click.
 
-Or you can trigger meaningful automation workflows based on specific actions or events to save time and increase efficiency.
+Or you can trigger meaningful marketing automation workflows based on specific actions or events to save time and increase efficiency.
 
 [youtube https://youtu.be/3uCibk4eg_k]
 
@@ -525,7 +525,7 @@ To import WordPress users and WooCommerce customers, you will find a 3-click opt
 
 You can also migrate your MailChimp Contacts to Mail Mint within just a few clicks.
 
-= 7. How many email campaigns can I run? =
+= 7. How many email marketing campaigns can I run? =
 You may run as many email marketing campaigns as you want. There's no limitation to this.
 
 = 8. How are the emails sent? =
@@ -540,12 +540,12 @@ All contacts are stored in your WordPress database, i.e., yes, it is 100% self-h
 = 11. How can I use Mail Mint with WooCommerce? =
 You may import WooCommerce customers as contacts in just a few clicks.
 
-Then you may set up automation workflows based on triggers in your WooCommerce store such as order placed, the order failed, target status changed, first order placed, etc.
+Then you may set up email automation workflows based on triggers in your WooCommerce store such as order placed, the order failed, target status changed, first order placed, etc.
 
 = 11. Does Mail Mint Have an Abandoned Cart Recovery Feature? =
 Yes! Mail Mint has its own Abandoned Cart Recovery feature that will let you bring back customers who left their cart and didn't complete their purchase.
 
-Then you may set up automation workflows based on triggers such as Cart Abandoned, Cart Lost, or Cart Recovered. You'll also get advanced analytics for this.
+Then you may set up email automation workflows based on triggers such as Cart Abandoned, Cart Lost, or Cart Recovered. You'll also get advanced analytics for this.
 
 = 13. How do I collect leads? =
 Mail Mint has its own form builder, which you may use to design custom forms and use anywhere on your website to collect leads.
@@ -585,7 +585,10 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 
 == Changelog ==
 
-= 1.5.8 (2023-09-21)
+= 1.5.9 (2023-09-22) =
+* Fix: Blank Homepage Issue
+
+= 1.5.8 (2023-09-21) =
 * New: Separate Privacy Policy Checkbox on the Form Builder
 * Fix: Form Appearance Issue in WordPress Reading Page
 * Fix: Automation Statistics Issue

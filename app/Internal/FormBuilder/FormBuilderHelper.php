@@ -312,7 +312,9 @@ class FormBuilderHelper {
 		if ( $this->filter_applied ) {
 			return $content;
 		}
-		$forms = FormModel::get_all_form_position();
+		global $post;
+		$form_display = '';
+		$forms        = FormModel::get_all_form_position();
 		// Check if this is the blog page.
 		if ( is_home() && is_front_page() ) {
 			foreach ( $forms['data'] as $data ) {
@@ -324,7 +326,7 @@ class FormBuilderHelper {
 				if ( $display_on_homepage ) {
 					$this->filter_applied = true;
 					$contact_form         = new ContactForm();
-					return $contact_form->render_content( $data['id'] );
+					$form_display        .= $contact_form->render_content( $data['id'] );
 				}
 			}
 		} elseif ( is_home() && !is_front_page() ) {
@@ -340,12 +342,12 @@ class FormBuilderHelper {
 					foreach ( $form_pages['selected'] as $item ) {
 						if ( $item->value === $posts_page_id ) {
 							$this->filter_applied = true;
-							return $contact_form->render_content( $data['id'] );
+							$form_display        .= $contact_form->render_content( $data['id'] );
 						}
 					}
 				} else {
 					$this->filter_applied = true;
-					return $contact_form->render_content( $data['id'] );
+					$form_display        .= $contact_form->render_content( $data['id'] );
 				}
 			}
 		} elseif ( !is_home() && is_front_page() ) {
@@ -362,29 +364,26 @@ class FormBuilderHelper {
 					foreach ( $form_pages['selected'] as $item ) {
 						if ( $item->value === $page_id ) {
 							$this->filter_applied = true;
-							return $contact_form->render_content( $data['id'] );
+							$form_display        .= $contact_form->render_content( $data['id'] );
 						} else {
 							if ( $display_on_homepage ) {
 								$this->filter_applied = true;
-								return $contact_form->render_content( $data['id'] );
+								$form_display        .= $contact_form->render_content( $data['id'] );
 							}
 						}
 					}
 				} elseif ( empty( $form_pages['selected'] ) && $form_pages['all'] ) {
 					$this->filter_applied = true;
-					return $contact_form->render_content( $data['id'] );
+					$form_display        .= $contact_form->render_content( $data['id'] );
 				} else {
 					if ( $display_on_homepage ) {
 						$this->filter_applied = true;
-						return $contact_form->render_content( $data['id'] );
+						$form_display        .= $contact_form->render_content( $data['id'] );
+						$content             .= $form_display;
 					}
 				}
 			}
 		} else {
-			global $post;
-
-			$form_display = '';
-
 			foreach ( $forms['data'] as $data ) {
 				if ( !empty( $data['form_position'] ) ) {
 					$form_data      = isset( $data['form_position'] ) ? maybe_unserialize( $data['form_position'] ) : array();
@@ -417,9 +416,9 @@ class FormBuilderHelper {
 					}
 				}
 			}
-			$content .= $form_display;
-			return $content;
 		}
+		$content .= $form_display;
+		return $content;
 	}
 
 	/**
