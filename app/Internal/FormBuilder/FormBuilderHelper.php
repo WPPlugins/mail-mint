@@ -379,7 +379,6 @@ class FormBuilderHelper {
 					if ( $display_on_homepage ) {
 						$this->filter_applied = true;
 						$form_display        .= $contact_form->render_content( $data['id'] );
-						$content             .= $form_display;
 					}
 				}
 			}
