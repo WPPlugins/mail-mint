@@ -205,7 +205,7 @@ class ContactForm {
 			ob_start();
 			?>
 			<?php echo $recapcha_js; //phpcs:ignore ?>
-			<div class="mintmrm">
+			<div class="mintmrm" id="mintmrm-<? echo $form_id;?>">
 				<?php
 				if ( 'popup' === $form_placement && $is_form_open_button && $form_button_text ) {
 					$mrm_form_disable = 'mrm-form-disable'

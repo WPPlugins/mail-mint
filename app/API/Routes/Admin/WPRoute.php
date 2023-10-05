@@ -112,5 +112,39 @@ class WPRoute {
 				),
 			)
 		);
+
+		/**
+		 * Registers a custom REST API route for retrieving categories.
+		 *
+		 * @since 1.5.11
+		 */
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/categories',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::READABLE,
+					'callback'            => array( $this->controller, 'get_categories' ),
+					'permission_callback' => array( $this->controller, 'rest_permissions_check' ),
+				),
+			)
+		);
+
+		/**
+		 * Registers a custom REST API route for retrieving tags.
+		 *
+		 * @since 1.5.11
+		 */
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/tags',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::READABLE,
+					'callback'            => array( $this->controller, 'get_tags' ),
+					'permission_callback' => array( $this->controller, 'rest_permissions_check' ),
+				),
+			)
+		);
 	}
 }

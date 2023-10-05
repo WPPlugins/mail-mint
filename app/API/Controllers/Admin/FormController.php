@@ -128,7 +128,6 @@ class FormController extends AdminBaseController {
 		$search = isset( $params['search'] ) ? sanitize_text_field( $params['search'] ) : '';
 
 		$forms = FormModel::get_all( $order_by, $order_type, $status, $offset, $per_page, $search );
-
 		// Prepare human_time_diff for every form.
 		if ( isset( $forms['data'] ) ) {
 			$forms['data'] = array_map(
@@ -136,6 +135,7 @@ class FormController extends AdminBaseController {
 					if ( isset( $form['created_at'] ) ) {
 						$form['created_ago'] = human_time_diff( strtotime( $form['created_at'] ), current_time( 'timestamp' ) );
 					}
+					$form['group_ids'] = isset( $form['group_ids'] ) ? maybe_unserialize( $form['group_ids'] ) : array();
 					return $form;
 				},
 				$forms['data']
@@ -269,22 +269,15 @@ class FormController extends AdminBaseController {
 
 		// Get values from the API request.
 		$params = MrmCommon::get_api_params_values( $request );
-
 		// Form object create and insert or update to database.
-		$this->args = array(
-			'status' => isset( $params['status'] ) ? $params['status'] : '',
-		);
-		try {
-			$form    = new FormData( $this->args );
-			$success = FormModel::form_status_update( $form, $params['form_id'] );
+		$status  = isset( $params['status'] ) ? $params['status'] : 'draft';
+		$form_id = isset( $params['form_id'] ) ? $params['form_id'] : 0;
+		$success = FormModel::form_status_update( $status, $form_id);
 
-			if ( $success ) {
-				return $this->get_success_response( __( 'Form status successfully updated', 'mrm' ), 201, $success );
-			}
-			return $this->get_error_response( __( 'Failed to save', 'mrm' ), 200 );
-		} catch ( Exception $e ) {
-			return $this->get_error_response( __( 'Form is not valid', 'mrm' ), 200 );
+		if ( $success ) {
+			return $this->get_success_response( __( 'Form status have been updated successfully.', 'mrm' ), 201, $success );
 		}
+		return $this->get_error_response( __( 'Form status have not been updated.', 'mrm' ), 200 );
 	}
 
 

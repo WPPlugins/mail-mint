@@ -409,7 +409,7 @@ class ContactController extends AdminBaseController {
 		} elseif ( $success && $is_list ) {
 			return $this->get_success_response( __( 'List has been added successfully.', 'mrm' ), 201 );
 		}
-		return $this->get_error_response( __( 'Select an item first', 'mrm' ), 400 );
+		return $this->get_error_response( __( 'Please select at least one item to proceed.', 'mrm' ), 200 );
 	}
 
     /**
@@ -454,7 +454,7 @@ class ContactController extends AdminBaseController {
             }
         }
     
-        return $this->get_error_response( __( 'Please select an item first.', 'mrm' ), 400 );
+        return $this->get_error_response( __( 'Please select at least one item to proceed.', 'mrm' ), 200 );
     }
 
     /**

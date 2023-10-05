@@ -229,7 +229,7 @@ class FormModel {
 
 		// Prepare sql results for list view.
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$results     = $wpdb->get_results( $wpdb->prepare( "SELECT f.id, f.title, f.status, f.created_at, IFNULL(m.meta_value, 0) AS entries FROM $form_table AS f LEFT JOIN $meta_table AS m ON f.id = m.form_id AND m.meta_key = 'entries' {$where} ORDER BY $order_by $order_type LIMIT %d, %d", array( $offset, $limit ) ), ARRAY_A ); // db call ok. ; no-cache ok.
+		$results     = $wpdb->get_results( $wpdb->prepare( "SELECT f.id, f.title, f.group_ids, f.status, f.created_at, IFNULL(m.meta_value, 0) AS entries FROM $form_table AS f LEFT JOIN $meta_table AS m ON f.id = m.form_id AND m.meta_key = 'entries' {$where} ORDER BY $order_by $order_type LIMIT %d, %d", array( $offset, $limit ) ), ARRAY_A ); // db call ok. ; no-cache ok.
 		$count_query = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) as total FROM $form_table $where" ) ); // db call ok. ; no-cache ok.
 		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$count       = (int) $count_query;
@@ -439,34 +439,20 @@ class FormModel {
 	/**
 	 * SQL query to update status for a form
 	 *
-	 * @param FormData $form Form object.
-	 * @param int      $form_id Form id.
+	 * @param string $status Form status.
+	 * @param int    $form_id Form id.
 	 *
 	 * @return bool
 	 * @since 1.0.0
 	 */
-	public static function form_status_update( FormData $form, $form_id ) {
+	public static function form_status_update( $status, $form_id ) {
 		global $wpdb;
 		$form_table = $wpdb->prefix . FormSchema::$table_name;
 
-		if ( '' !== $form->get_status() ) {
-			$args['status'] = $form->get_status();
-		} else {
-			return false;
-		}
-
+		$args['status']     = $status;
 		$args['updated_at'] = current_time( 'mysql' );
 
-		try {
-			$wpdb->update(
-				$form_table,
-				$args,
-				array( 'ID' => $form_id )
-			); // db call ok; no-cache ok.
-		} catch ( \Exception $e ) {
-			return false;
-		}
-		return true;
+		return $wpdb->update( $form_table, $args, array( 'ID' => $form_id ) ); // db call ok; no-cache ok.
 	}
 
 

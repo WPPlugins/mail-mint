@@ -5,7 +5,7 @@ Tags: email, email marketing, email marketing automation, marketing automation, 
 Requires at least: 5.8
 Tested up to: 6.3
 Requires PHP: 7.4
-Stable tag:  1.5.10
+Stable tag:  1.5.11
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -26,19 +26,6 @@ It is specially built for marketers and funnel creators like you to use email ma
 
 
 [youtube https://youtu.be/Tja09ULY19g]
-
-==⭐ Abandoned Cart Recovery for WooCommerce [Pro] ⭐==
-Mail Mint has just released WooCommerce abandoned cart recovery feature to help you recover your lost sales.
-
-It will easily track the customers who added products to their carts but didn't go through the checkout process. 🛒
-
-You can send personalized email campaigns to abandoned customers to bring them back to complete the purchase process.
-
-Easily Automate the whole process with advanced abandoned cart automation triggers,
-
-✅ *Abandoned Cart [Trigger the automation for all products or a single one]*
-✅ *Cart Lost*
-✅ *Cart Recovered*
 
 == ⭐ Special Integration With The WPFunnels Visual Canvas ⭐ ==
 
@@ -187,6 +174,24 @@ Once the automation is triggered, you can create a complete workflow using the f
 * Outgoing Webhook (Pro)
 
 Whether it is to create the *onboarding process*, run *drip campaigns*, or organize necessary automation flows to *manage leads*, Mail Mint automation helps you set it up without any complications.
+
+==⭐ WooCommerce Abandoned Cart Recovery [Pro] ⭐==
+Mail Mint has a powerful WooCommerce abandoned cart recovery feature to help you recover your lost sales efficiently.
+
+It will easily track the customers who added products to their carts but didn't go through the checkout process. 🛒
+
+You can send personalized email campaigns to abandoned customers to bring them back to complete the purchase process.
+
+Easily Automate the whole process with advanced abandoned cart automation triggers,
+
+✅ **Abandoned Cart**: When a user adds items to the cart but doesn't complete the purchase, the cart is marked as "*abandoned*". Our WooCommerce Abandoned Cart Recovery captures essential details, including the add-to-cart date, customer email, cart items, cart total, and customer status.
+
+✅ **Cart Lost**: This automation is triggered when a customer does not come back to purchase and the saved cart is lost. Send emails to them with coupons to encourage them to purchase.
+
+✅ **Cart Recovered**: If a customer purchases from you from the WooCommerce abandoned cart recovery campaign, then trigger this automation to send them post purchase product recommendation emails.
+
+Learn more from here 👉<a href="https://getwpfunnels.com/abandoned-cart-recovery-feature/?utm_source=repo-cta&utm_medium=wp-repo&utm_campaign=wp-repo-abandoned-cart-recovery-post" target="_blank"> The Abandoned Cart Recovery Feature in Mail Mint</a>
+
 
 **👉 Conditions In Email Automation (Pro)**
 
@@ -352,6 +357,8 @@ Check out the amazing features you get with Mail Mint to boost your lead generat
 * WooCommerce Workflow: Recover Failed Orders (Pro)
 * EDD Workflow: Completed Order Follow-Up (Pro)
 * EDD Workflow: New Customer Onboarding Emails (Pro)
+* WooCommerce Abandoned Cart Recovery: Abandoned Cart
+* WooCommerce Abandoned Cart Recovery: Cart Recovered
 
 = Automation WorkFlow Builder =
 
@@ -543,7 +550,7 @@ You may import WooCommerce customers as contacts in just a few clicks.
 Then you may set up email automation workflows based on triggers in your WooCommerce store such as order placed, the order failed, target status changed, first order placed, etc.
 
 = 11. Does Mail Mint Have an Abandoned Cart Recovery Feature? =
-Yes! Mail Mint has its own Abandoned Cart Recovery feature that will let you bring back customers who left their cart and didn't complete their purchase.
+Yes! Mail Mint has its own WooCommerce Abandoned Cart Recovery feature that will let you bring back customers who left their cart and didn't complete their purchase.
 
 Then you may set up email automation workflows based on triggers such as Cart Abandoned, Cart Lost, or Cart Recovered. You'll also get advanced analytics for this.
 
@@ -585,6 +592,13 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 
 == Changelog ==
 
+= 1.5.11 (2023-10-05) =
+* Fix: Style attribute issue on the email builder footer block
+* Fix: Disabled multiple template select option while importing another template
+* Fix: Endless loading in contacts lists bulk actions
+* Improvement: Added lists and tags column in the forms listing page
+* Improvement: Form appearance settings for archive tags or categories
+
 = 1.5.10 (2023-09-22) =
 * Fix: Update Form Notice
 
@@ -596,7 +610,6 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 * Fix: Form Appearance Issue in WordPress Reading Page
 * Fix: Automation Statistics Issue
 * Fix: Custom Field Mismatch issue upon importing an Exported File
-* Fix: Style Attribute Issue on the Email Builder Footer Block
 * Fix: Validation error issue on the Form Builder
 * Fix: Abandoned Cart Emails spacing issue on the live emails
 * Fix: Theme settings issue on the email builder

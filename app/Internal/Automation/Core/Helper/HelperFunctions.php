@@ -693,9 +693,9 @@ class HelperFunctions { //phpcs:ignore
 
 		$select_query = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT log.email, log.identifier 
-				FROM $automation_log_table AS log 
-				WHERE log.automation_id = %s 
+				"SELECT log.email, log.identifier
+				FROM $automation_log_table AS log
+				WHERE log.automation_id = %s
 				GROUP BY log.identifier",
 				$id
 			),
@@ -721,9 +721,9 @@ class HelperFunctions { //phpcs:ignore
 			if ( !empty( $identifier_list ) ) {
 				$count_query = $wpdb->get_results(
 					$wpdb->prepare(
-						"SELECT log.identifier, COUNT(log.id) as count 
-						FROM $automation_log_table AS log 
-						WHERE log.automation_id = %s 
+						"SELECT log.identifier, COUNT(log.id) as count
+						FROM $automation_log_table AS log
+						WHERE log.automation_id = %s
 						AND log.identifier IN (" . implode( ',', array_fill( 0, count( $identifier_list ), '%s' ) ) . ')
 						AND log.status = %s
 						GROUP BY log.identifier',
@@ -764,11 +764,11 @@ class HelperFunctions { //phpcs:ignore
 
 		$result = $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT SUM(sub.count) AS total_count 
+				"SELECT SUM(sub.count) AS total_count
 				FROM (
-					SELECT COUNT(DISTINCT log.identifier) AS count 
-					FROM $automation_log_table AS log 
-					WHERE log.automation_id = %s 
+					SELECT COUNT(DISTINCT log.identifier) AS count
+					FROM $automation_log_table AS log
+					WHERE log.automation_id = %s
 					GROUP BY log.email
 				) AS sub",
 				$id
@@ -1948,7 +1948,16 @@ class HelperFunctions { //phpcs:ignore
 						'logical_next_step_id' => isset( $dup_step['logical_next_step_id'] ) ? $dup_step['logical_next_step_id'] : array(),
 						'next_step_id'         => isset( $dup_step['next_step_id'] ) ? $dup_step['next_step_id'] : '',
 					);
-
+					if ( isset( $step_data[ $step_key +1 ] ) ) {
+						$yes_step_last_index = count( $dup_step['node_data']['yes'] ) - 1;
+						if ( $yes_step_last_index >= 0 ) {
+							$yes_steps[ $yes_step_last_index ]['next_step_id'] = $step_data[ $step_key +1 ]['step_id'];
+						}
+						$no_step_last_index = count( $dup_step['node_data']['no'] ) - 1;
+						if ( $no_step_last_index >= 0 ) {
+							$no_steps[ $no_step_last_index ]['next_step_id'] = $step_data[ $step_key +1 ]['step_id'];
+						}
+					}
 					$dup_step = self::update_duplicate_automation_node_steps_data( $yes_steps, $automation_id, 'yes', $dup_step );
 					$dup_step = self::update_duplicate_automation_node_steps_data( $no_steps, $automation_id, 'no', $dup_step );
 				}

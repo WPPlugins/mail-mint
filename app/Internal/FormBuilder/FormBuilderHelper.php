@@ -25,15 +25,6 @@ use MRM\Common\MrmCommon;
  * @internal
  */
 class FormBuilderHelper {
-
-	/**
-	 * Flag to track whether a filter has been applied.
-	 *
-	 * @var bool $filter_applied True if the filter has been applied, false otherwise.
-	 * @since 1.5.7
-	 */
-	private $filter_applied = false;
-
 	/**
 	 * Call construct
 	 * Call All class for form builder
@@ -49,9 +40,56 @@ class FormBuilderHelper {
 		add_action( 'admin_enqueue_scripts', array( $this, 'mrm_block_editor_init' ) );
 		if ( !is_admin() ) {
 			add_filter( 'the_content', array( $this, 'mrm_render_form_all_sites' ) );
+			add_action( 'wp_footer', array( $this, 'maybe_render_forms_in_footer' ), 100 );
 		}
 		add_action( 'init', array( $this, 'mint_form_builder_preview' ) );
 	}
+
+	/**
+	 * Maybe render forms in the website footer based on page conditions.
+	 *
+	 * This function checks if the current page is the home page or front page and, if so, it retrieves and renders forms based on their positioning settings.
+	 * Forms are rendered and displayed in the footer if the conditions are met.
+	 *
+	 * @since 1.5.11
+	 */
+	public function maybe_render_forms_in_footer() {
+		// Check if the current page is the home page or front page.
+		if ( is_home() || is_front_page() || is_archive() ) {
+			global $post;
+			$form_display = '';
+			$forms        = FormModel::get_all_form_position();
+			$contact_form = new ContactForm();
+			foreach ( $forms['data'] as $data ) {
+				$form_data      = isset( $data['form_position'] ) ? maybe_unserialize( $data['form_position'] ) : array();
+				$form_placement = json_decode( $form_data );
+
+				// Check if the current page is the front page and the form should be displayed there.
+				if ( is_front_page() && $this->should_display_form_on_front_page( $form_placement ) ) {
+					$form_display .= $contact_form->render_content( $data['id'] );
+				}
+
+				// Special case for when the page is not the front page but is the home page.
+				if ( ( !is_front_page() && is_home() ) && $this->should_display_form_on_home( $form_placement ) ) {
+					$form_display .= $contact_form->render_content( $data['id'] );
+				}
+
+				if ( is_category() || is_tax( 'product_cat' ) ) {
+					if ( $this->should_display_form_on_category_archive( $form_placement, $post->ID ) ) {
+						$form_display .= $contact_form->render_content( $data['id'] );
+					}
+				}
+
+				if ( is_tag() || is_tax( 'product_cat' ) ) {
+					if ( $this->should_display_form_on_tag_archive( $form_placement, $post->ID ) ) {
+						$form_display .= $contact_form->render_content( $data['id'] );
+					}
+				}
+			}
+			echo $form_display; // phpcs:ignore
+		}
+	}
+
 	/**
 	 * Run For builder in specified page
 	 *
@@ -309,109 +347,33 @@ class FormBuilderHelper {
 	 * @return string
 	 */
 	public function mrm_render_form_all_sites( $content ) {
-		if ( $this->filter_applied ) {
-			return $content;
-		}
 		global $post;
 		$form_display = '';
 		$forms        = FormModel::get_all_form_position();
-		// Check if this is the blog page.
-		if ( is_home() && is_front_page() ) {
-			foreach ( $forms['data'] as $data ) {
+		$contact_form = new ContactForm();
+		foreach ( $forms['data'] as $data ) {
+			if ( !empty( $data['form_position'] ) ) {
 				$form_data      = isset( $data['form_position'] ) ? maybe_unserialize( $data['form_position'] ) : array();
 				$form_placement = json_decode( $form_data );
-				$form_pages     = (array) $form_placement->pages;
-
-				$display_on_homepage = isset( $form_pages['homepage'] ) ? $form_pages['homepage'] : false;
-				if ( $display_on_homepage ) {
-					$this->filter_applied = true;
-					$contact_form         = new ContactForm();
-					$form_display        .= $contact_form->render_content( $data['id'] );
+				if ( is_page() && $this->should_display_form_on_post( $form_placement, 'pages', $post->ID ) ) {
+					$form_display .= $contact_form->render_content( $data['id'] );
 				}
-			}
-		} elseif ( is_home() && !is_front_page() ) {
-			foreach ( $forms['data'] as $data ) {
-				$form_data      = isset( $data['form_position'] ) ? maybe_unserialize( $data['form_position'] ) : array();
-				$form_placement = json_decode( $form_data );
-				$form_pages     = (array) $form_placement->pages;
 
-				$contact_form  = new ContactForm();
-				$posts_page_id = get_option( 'page_for_posts' );
-
-				if ( ! empty( $form_pages['selected'] ) || ! $form_pages['all'] ) {
-					foreach ( $form_pages['selected'] as $item ) {
-						if ( $item->value === $posts_page_id ) {
-							$this->filter_applied = true;
-							$form_display        .= $contact_form->render_content( $data['id'] );
-						}
-					}
-				} else {
-					$this->filter_applied = true;
-					$form_display        .= $contact_form->render_content( $data['id'] );
-				}
-			}
-		} elseif ( !is_home() && is_front_page() ) {
-			foreach ( $forms['data'] as $data ) {
-				$form_data      = isset( $data['form_position'] ) ? maybe_unserialize( $data['form_position'] ) : array();
-				$form_placement = json_decode( $form_data );
-				$form_pages     = (array) $form_placement->pages;
-
-				$display_on_homepage = isset( $form_pages['homepage'] ) ? $form_pages['homepage'] : false;
-
-				$contact_form = new ContactForm();
-				$page_id      = get_option( 'page_on_front' );
-				if ( ! empty( $form_pages['selected'] ) ) {
-					foreach ( $form_pages['selected'] as $item ) {
-						if ( $item->value === $page_id ) {
-							$this->filter_applied = true;
-							$form_display        .= $contact_form->render_content( $data['id'] );
-						} else {
-							if ( $display_on_homepage ) {
-								$this->filter_applied = true;
-								$form_display        .= $contact_form->render_content( $data['id'] );
-							}
-						}
-					}
-				} elseif ( empty( $form_pages['selected'] ) && $form_pages['all'] ) {
-					$this->filter_applied = true;
-					$form_display        .= $contact_form->render_content( $data['id'] );
-				} else {
-					if ( $display_on_homepage ) {
-						$this->filter_applied = true;
-						$form_display        .= $contact_form->render_content( $data['id'] );
+				if ( is_singular( array( 'post' ) ) ) {
+					if ( $this->should_display_form_on_post( $form_placement, 'post', $post->ID )
+						|| $this->should_display_form_on_category( $form_placement, $post->ID )
+						|| $this->should_display_form_on_tag( $form_placement, $post->ID )
+					) {
+						$form_display .= $contact_form->render_content( $data['id'] );
 					}
 				}
-			}
-		} else {
-			foreach ( $forms['data'] as $data ) {
-				if ( !empty( $data['form_position'] ) ) {
-					$form_data      = isset( $data['form_position'] ) ? maybe_unserialize( $data['form_position'] ) : array();
-					$form_placement = json_decode( $form_data );
 
-					$form_pages = (array) $form_placement->pages;
-
-					$form_post    = (array) $form_placement->post;
-					$form_product = (array) $form_placement->product;
-					if ( $this->_is_page( $post ) ) {
-						if ( isset( $form_pages ) && $form_pages['all'] ) {
-							$form_display .= $this->form_page_placement( $post, $form_pages, $data );
-						} elseif ( !empty( $form_pages['selected'] ) ) {
-							$form_display .= $this->form_page_placement( $post, $form_pages, $data );
-						}
-					}
-					if ( $this->_is_post( $post ) ) {
-						if ( isset( $form_post ) && $form_post['all'] ) {
-							$form_display .= $this->form_post_placement( $post, $form_post, $data );
-						} elseif ( !empty( $form_post['selected'] ) ) {
-							$form_display .= $this->form_post_placement( $post, $form_post, $data );
-						}
-					}
-					if ( $this->_is_product( $post ) ) {
-						if ( isset( $form_product ) && $form_product['all'] ) {
-							$form_display .= $this->form_product_page_placement( $post, $form_product, $data );
-						} elseif ( !empty( $form_product['selected'] ) ) {
-							$form_display .= $this->form_product_page_placement( $post, $form_product, $data );
-						}
+				if ( is_singular( array( 'product' ) ) ) {
+					if ( $this->should_display_form_on_post( $form_placement, 'product', $post->ID )
+						|| $this->should_display_form_on_category( $form_placement, $post->ID )
+						|| $this->should_display_form_on_tag( $form_placement, $post->ID )
+					) {
+						$form_display .= $contact_form->render_content( $data['id'] );
 					}
 				}
 			}
@@ -419,124 +381,6 @@ class FormBuilderHelper {
 		$content .= $form_display;
 		return $content;
 	}
-
-	/**
-	 * Placement the form in when page.
-	 *
-	 * @param object $post Post object.
-	 * @param array  $form_placement Form place data.
-	 * @param array  $data form placement Data.
-	 * @return string|void|null
-	 */
-	public function form_page_placement( $post, $form_placement, $data ) {
-		if ( !empty( $form_placement['all'] ) && $form_placement['all'] ) {
-			$is_page = $this->_is_page( $post );
-			if ( $is_page ) {
-				$contact_form = new ContactForm();
-				return $contact_form->render_content( $data['id'] );
-			}
-		} else {
-			$selected = (array) $form_placement['selected'];
-			return $this->render_selected( $selected, $post, $data );
-		}
-	}
-	/**
-	 * Placement the form in when post.
-	 *
-	 * @param object $post Post object.
-	 * @param array  $form_placement Form place data.
-	 * @param array  $data form placement Data.
-	 * @return string|void|null
-	 */
-	public function form_post_placement( $post, $form_placement, $data ) {
-		if ( !empty( $form_placement['all'] ) && $form_placement['all'] ) {
-			$is_post = $this->_is_post( $post );
-			if ( $is_post ) {
-				$contact_form = new ContactForm();
-				return $contact_form->render_content( $data['id'] );
-			}
-		} else {
-			$selected = (array) $form_placement['selected'];
-			return $this->render_selected( $selected, $post, $data );
-		}
-	}
-	/**
-	 * Placement the form in when product page.
-	 *
-	 * @param object $post Post object.
-	 * @param array  $form_placement Form place data.
-	 * @param array  $data form placement Data.
-	 * @return string|void|null
-	 */
-	public function form_product_page_placement( $post, $form_placement, $data ) {
-		if ( !empty( $form_placement['all'] ) && $form_placement['all'] ) {
-			$is_product = $this->_is_product( $post );
-			if ( $is_product ) {
-				$contact_form = new ContactForm();
-				return $contact_form->render_content( $data['id'] );
-			}
-		} else {
-			$selected = (array) $form_placement['selected'];
-			return $this->render_selected( $selected, $post, $data );
-		}
-	}
-
-	/**
-	 * Return Post type  is page.
-	 *
-	 * @param object $post Global post data .
-	 * @return bool
-	 */
-	public function _is_page( $post ) { //phpcs:ignore
-		if ( 'page' === get_post_type( $post->ID ) ) { //phpcs:ignore
-			return true;
-		}
-		return false;
-	}
-
-	/**
-	 * Return Post type  is Post.
-	 *
-	 * @param object $post Global post Data.
-	 * @return bool
-	 */
-	public function _is_post( $post ) { //phpcs:ignore
-		if ( 'post' === get_post_type( $post->ID ) ) { //phpcs:ignore
-			return true;
-		}
-		return false;
-	}
-
-	/**
-	 * Return Post type  is Product.
-	 *
-	 * @param object $post Global post Data.
-	 * @return bool
-	 */
-	public function _is_product( $post ) { //phpcs:ignore
-		if ( 'product' === get_post_type( $post->ID ) ) { //phpcs:ignore
-			return true;
-		}
-		return false;
-	}
-
-	/**
-	 * Render When Selected
-	 *
-	 * @param array  $selected Selected Data.
-	 * @param object $post Global post data.
-	 * @param array  $data from builder setting.
-	 * @return string|void
-	 */
-	public function render_selected( $selected, $post, $data ) {
-		foreach ( $selected as $select ) {
-			$get_selected[] = $select->value;
-		}
-		if ( in_array( $post->ID, $get_selected ) ) { //phpcs:ignore
-			return do_shortcode( '[mintmrm id="' . $data['id'] . '"]' );
-		}
-	}
-
 
 	/**
 	 * Form Preview in Admin section.
@@ -595,5 +439,229 @@ class FormBuilderHelper {
 				)
 			);
 		}
+	}
+
+	/**
+	 * Determine whether to display a form on the homepage.
+	 *
+	 * This function checks the setup configuration to decide whether a form should be displayed on the homepage.
+	 *
+	 * @access public
+	 *
+	 * @param stdClass $setup The setup configuration object containing page settings.
+	 *
+	 * @return bool True if the form should be displayed on the homepage, false otherwise.
+	 * @since 1.5.11
+	 */
+	public function should_display_form_on_home( $setup ) {
+		if ( isset( $setup->pages->all ) && $setup->pages->all ) {
+			return true;
+		}
+
+		$selected_pages = isset( $setup->pages->selected ) ? $setup->pages->selected : array();
+		$selected_pages = array_column( $selected_pages, 'value' );
+
+		if ( in_array( (string) get_queried_object_id(), $selected_pages ) ) { // phpcs:ignore
+			return true;
+		}
+
+		return false;
+	}
+
+	/**
+	 * Determine whether to display a form on the front page.
+	 *
+	 * This function checks the setup configuration to decide whether a form should be displayed on the front page.
+	 *
+	 * @access public
+	 *
+	 * @param stdClass $setup The setup configuration object containing page settings.
+	 *
+	 * @return bool True if the form should be displayed on the front page, false otherwise.
+	 * @since 1.5.11
+	 */
+	public function should_display_form_on_front_page( $setup ) {
+		if ( isset( $setup->pages->homepage ) && $setup->pages->homepage ) {
+			return true;
+		}
+		return false;
+	}
+
+	/**
+	 * Determine whether to display a form on a specific post.
+	 *
+	 * This function checks the setup configuration to decide whether a form should be displayed on a specific post.
+	 *
+	 * @access public
+	 *
+	 * @param stdClass $setup     The setup configuration object containing post settings.
+	 * @param string   $posts_key The key within the setup configuration object that corresponds to the posts section.
+	 * @param int|null $post_id   The ID of the post being checked. If null, the current post ID is used.
+	 *
+	 * @return bool True if the form should be displayed on the specified post, false otherwise.
+	 * @since 1.5.11
+	 */
+	public function should_display_form_on_post( $setup, $posts_key, $post_id = null ) {
+		if ( !isset( $setup->$posts_key ) ) {
+			return false;
+		}
+
+		if ( isset( $setup->$posts_key->all ) && $setup->$posts_key->all ) {
+			return true;
+		}
+		$selected_pages = isset( $setup->$posts_key->selected ) ? $setup->$posts_key->selected : array();
+		$selected_pages = array_column( $selected_pages, 'value' );
+
+		if ( in_array( $post_id, $selected_pages ) ) { // phpcs:ignore
+			return true;
+		}
+
+		return false;
+	}
+
+	/**
+	 * Determine if a form should be displayed on a post or product based on assigned categories.
+	 *
+	 * This function checks if the current post or product belongs to any of the specified categories in the setup.
+	 *
+	 * @access public
+	 *
+	 * @param object $setup   The setup object containing category settings.
+	 * @param int    $post_id (Optional) The ID of the post or product. Defaults to null (current post/product).
+	 *
+	 * @return bool True if the form should be displayed on the post or product, false otherwise.
+	 * @since 1.5.11
+	 */
+	public function should_display_form_on_category( $setup, $post_id = null ) {
+		// Check if 'categories' key exists.
+		if ( !isset( $setup->categories ) || empty( $setup->categories ) ) {
+			return false;
+		}
+
+		$categories = array_column( $setup->categories, 'value' );
+
+		// Check if there is at least one post category that matches the provided categories.
+		if ( has_category( $categories, $post_id ) ) {
+			return true;
+		}
+
+		// Check if there is at least one product category that matches the provided categories.
+		if ( has_term( $categories, 'product_cat', $post_id ) ) {
+			return true;
+		}
+
+		return false;
+	}
+
+	/**
+	 * Determine if a form should be displayed on a post or product based on assigned tags.
+	 *
+	 * This function checks if the current post or product belongs to any of the specified tags in the setup.
+	 *
+	 * @access public
+	 *
+	 * @param object $setup   The setup object containing category settings.
+	 * @param int    $post_id (Optional) The ID of the post or product. Defaults to null (current post/product).
+	 *
+	 * @return bool True if the form should be displayed on the post or product, false otherwise.
+	 * @since 1.5.11
+	 */
+	public function should_display_form_on_tag( $setup, $post_id = null ) {
+		// Check if 'tags' key exists.
+		if ( !isset( $setup->tags ) || empty( $setup->tags ) ) {
+			return false;
+		}
+
+		$tags = array_column( $setup->tags, 'value' );
+
+		// Check if there is at least one post category that matches the provided tags.
+		if ( has_tag( $tags, $post_id ) ) {
+			return true;
+		}
+
+		// Check if there is at least one product category that matches the provided tags.
+		if ( has_term( $tags, 'product_tag', $post_id ) ) {
+			return true;
+		}
+
+		return false;
+	}
+
+	/**
+	 * Determines whether a form should be displayed on a category archive page based on setup.
+	 *
+	 * This function checks if a form should be displayed on a category archive page based on the
+	 * configured setup. It considers 'all' setting and selected categories to make the decision.
+	 *
+	 * @access public
+	 *
+	 * @param stdClass $setup   The configuration setup object containing category archive settings.
+	 * @param int      $post_id The ID of the post being checked for category matches.
+	 *
+	 * @return bool True if the form should be displayed, false otherwise.
+	 * @since 1.5.11
+	 */
+	public function should_display_form_on_category_archive( $setup, $post_id = null ) {
+		// Check if 'category_archives' key exists.
+		if ( !isset( $setup->category_archives ) ) {
+			return false;
+		}
+
+		// Check if 'all' is set to '1'.
+		if ( isset( $setup->category_archives->all ) && $setup->category_archives->all ) {
+			return true;
+		}
+
+		// Get selected categories or use an empty array if not set.
+		$selected_categories = isset( $setup->category_archives->selected ) ? $setup->category_archives->selected : array();
+
+		// Check if there are selected categories.
+		if ( empty( $selected_categories ) ) {
+			return false;
+		}
+
+		$selected_categories = array_column( $selected_categories, 'value' );
+
+		// Check if there is at least one post category or product category that matches the selected categories.
+		return has_category( $selected_categories, $post_id ) || has_term( $selected_categories, 'product_cat', $post_id );
+	}
+
+	/**
+	 * Determines whether a form should be displayed on a category archive page based on setup.
+	 *
+	 * This function checks if a form should be displayed on a category archive page based on the
+	 * configured setup. It considers 'all' setting and selected categories to make the decision.
+	 *
+	 * @access public
+	 *
+	 * @param stdClass $setup   The configuration setup object containing category archive settings.
+	 * @param int      $post_id The ID of the post being checked for category matches.
+	 *
+	 * @return bool True if the form should be displayed, false otherwise.
+	 * @since 1.5.11
+	 */
+	public function should_display_form_on_tag_archive( $setup, $post_id = null ) {
+		// Check if 'tag_archives' key exists.
+		if ( !isset( $setup->tag_archives ) ) {
+			return false;
+		}
+
+		// Check if 'all' is set to '1'.
+		if ( isset( $setup->tag_archives->all ) && $setup->tag_archives->all ) {
+			return true;
+		}
+
+		// Get selected categories or use an empty array if not set.
+		$selected_tags = isset( $setup->tag_archives->selected ) ? $setup->tag_archives->selected : array();
+
+		// Check if there are selected categories.
+		if ( empty( $selected_tags ) ) {
+			return false;
+		}
+
+		$selected_tags = array_column( $selected_tags, 'value' );
+
+		// Check if there is at least one post category or product category that matches the selected categories.
+		return has_tag( $selected_tags, $post_id ) || has_term( $selected_tags, 'product_tag', $post_id );
 	}
 }

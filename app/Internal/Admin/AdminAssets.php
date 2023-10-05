@@ -177,6 +177,23 @@ class AdminAssets {
      * @since 1.0.0
      */
     public function enqueue_admin_assets($hook) {
+        wp_enqueue_script(
+			MRM_PLUGIN_NAME,
+			MRM_DIR_URL . 'assets/admin/js/admin.js',
+			array( 'jquery' ),
+			MRM_VERSION,
+			true
+		);
+
+        wp_localize_script(
+			MRM_PLUGIN_NAME,
+			'mrm_admin_ajax',
+			array(
+				'ajaxurl' => admin_url( 'admin-ajax.php' ),
+				'nonce'   => wp_create_nonce( 'promotional_banner_nonce' ),
+			)
+		);
+
         if ( ! $this->maybe_mrm_page( $hook ) ) {
             return false;
         }

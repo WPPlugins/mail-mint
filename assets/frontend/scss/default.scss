@@ -386,18 +386,18 @@
 
 
 .mintmrm .mrm-input-group .input-wrapper.checkbox-input-wrapper.custom-checkbox input[type=checkbox] {
-	position: relative;
-	left: 0;
-	top: 9px;
-	display: block;
-	width: 18px!important;
-	height: 18px;
-	border-radius: 4px;
-	border: 1px solid #b9b9b9;
-	transition: all 0.3s ease;
-	box-sizing: border-box;
-	margin-right: 7px;
-	background-color: transparent;
+    position: relative;
+    left: 0;
+    top: 9px;
+    display: block;
+    width: 18px!important;
+    height: 18px;
+    border-radius: 4px;
+    border: 1px solid #b9b9b9;
+    transition: all 0.3s ease;
+    box-sizing: border-box;
+    margin-right: 7px;
+    background-color: transparent;
 }
 
 .mintmrm .mrm-input-group .input-wrapper.checkbox-input-wrapper.custom-checkbox input[type=checkbox]:checked {
@@ -458,4 +458,3 @@
     line-height: 1.5;
     display: inline;
 }
-

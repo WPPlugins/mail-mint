@@ -1530,4 +1530,23 @@ class MrmCommon {
 		}
 		return false;
 	}
+
+	/**
+	 * Check if the WPFunnels (WP Funnel Builder) plugin is active.
+	 *
+	 * This function checks whether the WP Funnels plugin is active on the WordPress site.
+	 *
+	 * @return bool True if the WP Funnels plugin is active, false otherwise.
+	 * @since  1.5.11
+	 */
+	public static function is_wpfnl_active() {
+		if ( in_array( 'wpfunnels/wpfnl.php', apply_filters( 'active_plugins', get_option( 'active_plugins' ) ) ) ) { //phpcs:ignore
+			return true;
+		} elseif ( function_exists( 'is_plugin_active' ) ) {
+			if ( is_plugin_active( 'wpfunnels/wpfnl.php' ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
 }
