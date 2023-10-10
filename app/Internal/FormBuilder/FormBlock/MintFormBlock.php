@@ -160,6 +160,9 @@ class MintFormBlock {
 		$is_form_open_button = ! empty( $form_setting->settings->button_render->enable ) ? $form_setting->settings->button_render->enable : false;
 		$form_button_text    = ! empty( $form_setting->settings->button_render->button_text ) ? $form_setting->settings->button_render->button_text : 'Click Here';
 
+		$is_time_delay = ! empty( $form_setting->settings->time_delay->enable ) ? $form_setting->settings->time_delay->enable : false;
+		$time_delay    = ! empty( $form_setting->settings->time_delay->time ) ? $form_setting->settings->time_delay->time : 0;
+
 		$form_data   = FormModel::get( $form_id );
 		$form_status = isset( $form_data['status'] ) ? $form_data['status'] : 0;
 
@@ -239,10 +242,13 @@ class MintFormBlock {
 		} else {
 			if ( $show ) {
 				$html .= $recapcha_js;
-				$html .= '<div class="mintmrm">';
+				$html .= '<div class="mintmrm" id="mintmrm-' . $form_id . '">';
 				if ( 'popup' === $form_placement && $is_form_open_button && $form_button_text ) {
 					$mrm_form_disable = 'mrm-form-disable';
 					$html            .= '<div> <button class="mint-form-button">' . $form_button_text . '</button></div>';
+				}
+				if ( 'popup' === $form_placement && $is_time_delay && $time_delay ) {
+					$mrm_form_disable = 'mrm-form-disable';
 				}
 				$html .= '<div id="mrm-' . $form_placement . '" class="mrm-form-wrapper mrm-' . $form_animation . ' mrm-' . $form_placement . ' ' . $mrm_form_disable . '">';
 				$html .= '<div class="mrm-form-wrapper-inner ' . $class . '">';
@@ -267,6 +273,20 @@ class MintFormBlock {
                                     });
                                 });
                             </script>';
+				}
+				if ( 'popup' === $form_placement && $is_time_delay && $time_delay ) {
+					$html .="<script>
+                        document.addEventListener('DOMContentLoaded', function() {
+                            var elements = document.getElementById('mintmrm-$form_id');
+                            var disableForm = elements.querySelector('.mrm-form-disable')
+                            var timeDelay   =  $time_delay * 1000
+                            if( elements){
+                                setTimeout(function (){
+                                    disableForm.classList.remove('mrm-form-disable')
+                                },timeDelay)
+                            }
+                        });
+                    </script>";
 				}
 				$html .='</div>
 

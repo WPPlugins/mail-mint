@@ -5,7 +5,7 @@ Tags: email, email marketing, email marketing automation, marketing automation, 
 Requires at least: 5.8
 Tested up to: 6.3
 Requires PHP: 7.4
-Stable tag:  1.5.11
+Stable tag:  1.5.12
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -591,6 +591,18 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 10. Visual Automation Workflow
 
 == Changelog ==
+
+= 1.5.12 (2023-10-10) =
+* Improvement: Added cancel option in list and tag selection
+* Fix: Automation issue in multiple conditional step
+* Fix: Inconsistent design on the Form Builder
+* Fix: Phone number validation issue on the contact details page
+* Fix: Form template issue with email field
+* Fix: Attempt Block Recovery issue in the Form templates
+* Fix: Importing loading issue with zero WooCommerce users
+* Fix: Setup wizard Double Opt-in email body loading issue
+* Fix: Unresponsive Hex color selection & color picker in Footer
+* Fix: {{site_title}} showing inconsistent data in double optin email subject line and preview text
 
 = 1.5.11 (2023-10-05) =
 * Fix: Style attribute issue on the email builder footer block

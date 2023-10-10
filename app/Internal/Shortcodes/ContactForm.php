@@ -135,6 +135,9 @@ class ContactForm {
 		$is_form_open_button = ! empty( $form_setting->settings->button_render->enable ) ? $form_setting->settings->button_render->enable : false;
 		$form_button_text    = ! empty( $form_setting->settings->button_render->button_text ) ? $form_setting->settings->button_render->button_text : 'Click Here';
 
+		$is_time_delay = ! empty( $form_setting->settings->time_delay->enable ) ? $form_setting->settings->time_delay->enable : false;
+		$time_delay    = ! empty( $form_setting->settings->time_delay->time ) ? $form_setting->settings->time_delay->time : 0;
+
 		$blocks = parse_blocks( $form_data[ 'form_body' ] );
 		$output = '';
 		$show   = true;
@@ -205,7 +208,7 @@ class ContactForm {
 			ob_start();
 			?>
 			<?php echo $recapcha_js; //phpcs:ignore ?>
-			<div class="mintmrm" id="mintmrm-<? echo $form_id;?>">
+			<div class="mintmrm" id="mintmrm-<? echo $form_id; //phpcs:ignore ?>">
 				<?php
 				if ( 'popup' === $form_placement && $is_form_open_button && $form_button_text ) {
 					$mrm_form_disable = 'mrm-form-disable'
@@ -214,6 +217,9 @@ class ContactForm {
 						<button class="mint-form-button <?php echo isset( $this->attributes[ 'button_class' ] ) ? esc_attr( $this->attributes[ 'button_class' ] ) : ''; ?>" type="submit"><?php echo esc_html( $form_button_text ); ?></button>
 					</div>
 					<?php
+				}
+				if ( 'popup' === $form_placement && $is_time_delay && $time_delay ) {//phpcs:ignore
+					$mrm_form_disable = 'mrm-form-disable';
 				}
 				?>
                 <div id="mrm-<?php echo esc_attr( $form_placement ); ?>" class="mrm-form-wrapper mrm-<?php echo esc_attr( $form_animation ); echo isset( $this->attributes[ 'class' ] ) ? esc_attr( $this->attributes[ 'class' ] ) : ''; echo ' mrm-' . esc_attr( $form_placement ); // phpcs:ignore. ?> <?php echo $mrm_form_disable  ?>">
@@ -253,7 +259,25 @@ class ContactForm {
 
 					</div>
 				</div>
+				<?php //phpcs:ignore
+				if('popup' === $form_placement && $is_time_delay && $time_delay){
+					?>
+					<script>
+						document.addEventListener('DOMContentLoaded', function() {
+							var elements = document.getElementById('mintmrm-<? echo $form_id; //phpcs:ignore ?>');
+							var disableForm = elements.querySelector('.mrm-form-disable')
+							var timeDelay = <?php echo $time_delay; //phpcs:ignore ?> * 1000
+							if( elements){
+								setTimeout(function (){
+									disableForm.classList.remove('mrm-form-disable')
+								},timeDelay)
+							}
+						});
+					</script>
 
+					<?php
+				}
+				?>
 			</div>
 			<?php
 

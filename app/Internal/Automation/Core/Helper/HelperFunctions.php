@@ -1965,6 +1965,25 @@ class HelperFunctions { //phpcs:ignore
 				$automation_step_data = self::get_automation_step_by_step_id( $dup_step['step_id'] );
 
 				if ( is_array( $automation_step_data ) && 'condition' === $automation_step_data['key'] ) {
+                    $yes_steps = !empty( $dup_step['node_data']['yes'] ) ? $dup_step['node_data']['yes'] : array();
+                    $no_steps  = !empty( $dup_step['node_data']['no'] ) ? $dup_step['node_data']['no'] : array();
+
+                    $duplicate_step['next_step_id'] = array(
+                        'logical_next_step_id' => isset( $dup_step['logical_next_step_id'] ) ? $dup_step['logical_next_step_id'] : array(),
+                        'next_step_id'         => isset( $dup_step['next_step_id'] ) ? $dup_step['next_step_id'] : '',
+                    );
+                    if ( isset( $step_data[ $step_key +1 ] ) ) {
+                        $yes_step_last_index = count( $dup_step['node_data']['yes'] ) - 1;
+                        if ( $yes_step_last_index >= 0 ) {
+                            $yes_steps[ $yes_step_last_index ]['next_step_id'] = $step_data[ $step_key +1 ]['step_id'];
+                        }
+                        $no_step_last_index = count( $dup_step['node_data']['no'] ) - 1;
+                        if ( $no_step_last_index >= 0 ) {
+                            $no_steps[ $no_step_last_index ]['next_step_id'] = $step_data[ $step_key +1 ]['step_id'];
+                        }
+                    }
+                    $dup_step['node_data']['yes'] = $yes_steps;
+                    $dup_step['node_data']['no']  = $no_steps;
 					self::update_automation_step_meta( $duplicate_step_id, 'conditional_node_step', maybe_serialize( $dup_step['node_data'] ) );
 				}
 			}

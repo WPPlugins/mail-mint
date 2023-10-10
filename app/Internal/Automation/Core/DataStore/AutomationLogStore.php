@@ -501,21 +501,29 @@ class AutomationLogModel {
 		$email_table      = $wpdb->prefix . EmailSchema::$table_name;
 		$email_meta_table = $wpdb->prefix . EmailMetaSchema::$table_name;
 
-		$total_email_send = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(`id`) as total_sent FROM $email_table WHERE step_id IN ($placeholders)", ...$step_ids ) );//  phpcs:ignore
-
-		$select_query_open = $wpdb->get_var($wpdb->prepare( "SELECT COUNT(mail.id) AS total_open FROM $email_table AS mail INNER JOIN $email_meta_table AS mail_meta ON mail.id=mail_meta.mint_email_id WHERE mail_meta.meta_key = 'is_open' AND mail.step_id IN ($placeholders)", ...$step_ids )); //  phpcs:ignore
-		$open_rate         = $select_query_open > 0 ? ( $select_query_open / $total_email_send ) * 100 : 0;
-
-		$select_query_click = $wpdb->get_var($wpdb->prepare( "SELECT COUNT(mail.id) AS total_click FROM $email_table AS mail INNER JOIN $email_meta_table AS mail_meta ON mail.id=mail_meta.mint_email_id WHERE mail_meta.meta_key = 'is_click' AND mail.step_id IN ($placeholders)", ...$step_ids )); //  phpcs:ignore
-		$click_rate         = $select_query_click > 0 ? ( $select_query_click / $total_email_send ) * 100 : 0;
-
-		$total_unsubscribe = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(mint_email_id) as total_unsubscribe FROM {$email_meta_table} WHERE meta_key = 'is_unsubscribe' AND meta_value = 1 AND mint_email_id IN (SELECT id FROM {$email_table} WHERE step_id IN ($placeholders))", ...$step_ids  ) ); //phpcs:ignore
-		return array(
-			'total_recipients'  => $total_email_send,
-			'open_rate'         => number_format( (float) ( $open_rate ), 2, '.', '' ),
-			'click_rate'        => number_format( (float) ( $click_rate ), 2, '.', '' ),
-			'total_unsubscribe' => $total_unsubscribe,
+		$response = array(
+			'total_recipients'  => 0,
+			'open_rate'         => number_format( (float) ( 0 ), 2, '.', '' ),
+			'click_rate'        => number_format( (float) ( 0 ), 2, '.', '' ),
+			'total_unsubscribe' => 0,
 		);
+
+		if ( empty( $placeholders ) ) {
+			return $response;
+		}
+
+		$response['total_recipients'] = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(`id`) as total_sent FROM $email_table WHERE step_id IN ($placeholders)", ...$step_ids ) );//  phpcs:ignore
+
+		$select_query_open     = $wpdb->get_var($wpdb->prepare( "SELECT COUNT(mail.id) AS total_open FROM $email_table AS mail INNER JOIN $email_meta_table AS mail_meta ON mail.id=mail_meta.mint_email_id WHERE mail_meta.meta_key = 'is_open' AND mail.step_id IN ($placeholders)", ...$step_ids )); //  phpcs:ignore
+		$response['open_rate'] = $select_query_open > 0 ? ( $select_query_open / $response['total_recipients'] ) * 100 : 0;
+		$response['open_rate'] = number_format( (float) ( $response['open_rate'] ), 2, '.', '' );
+
+		$select_query_click     = $wpdb->get_var($wpdb->prepare( "SELECT COUNT(mail.id) AS total_click FROM $email_table AS mail INNER JOIN $email_meta_table AS mail_meta ON mail.id=mail_meta.mint_email_id WHERE mail_meta.meta_key = 'is_click' AND mail.step_id IN ($placeholders)", ...$step_ids )); //  phpcs:ignore
+		$response['click_rate'] = $select_query_click > 0 ? ( $select_query_click / $response['total_recipients'] ) * 100 : 0;
+		$response['click_rate'] = number_format( (float) ( $response['click_rate'] ), 2, '.', '' );
+
+		$response['total_unsubscribe'] = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(mint_email_id) as total_unsubscribe FROM {$email_meta_table} WHERE meta_key = 'is_unsubscribe' AND meta_value = 1 AND mint_email_id IN (SELECT id FROM {$email_table} WHERE step_id IN ($placeholders))", ...$step_ids  ) ); //phpcs:ignore
+		return $response;
 	}
 
 }

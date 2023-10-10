@@ -108,15 +108,18 @@ class BusinessBasicSettingController extends SettingBaseController {
 	 * @since 1.0.0
 	 */
 	public function get( WP_REST_Request $request ) {
-        $business_name = get_bloginfo() ;
+        $business_name = get_bloginfo() ;		
 		$default  = array(
-			'business_name'    => $business_name ? $business_name : '',
+			'business_name'    => $business_name ? html_entity_decode( $business_name, ENT_QUOTES ) : '',
 			'phone'            => '',
 			'business_address' => '',
 			'logo_url'         => '',
 		);
 		$settings = get_option( $this->option_key, $default );
 		$settings = is_array( $settings ) && ! empty( $settings ) ? $settings : $default;
+
+		$settings['business_name'] = isset( $settings['business_name'] ) ? html_entity_decode( $settings['business_name'], ENT_QUOTES ) : '';
+
 		if ( isset( $settings['business_address'] ) ){
 			$settings['business_address'] = maybe_unserialize( $settings['business_address'] );
 		}

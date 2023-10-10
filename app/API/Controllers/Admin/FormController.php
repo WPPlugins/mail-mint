@@ -275,9 +275,9 @@ class FormController extends AdminBaseController {
 		$success = FormModel::form_status_update( $status, $form_id);
 
 		if ( $success ) {
-			return $this->get_success_response( __( 'Form status have been updated successfully.', 'mrm' ), 201, $success );
+			return $this->get_success_response( __( 'Form status has been updated successfully.', 'mrm' ), 201, $success );
 		}
-		return $this->get_error_response( __( 'Form status have not been updated.', 'mrm' ), 200 );
+		return $this->get_error_response( __( 'Form status has not been updated.', 'mrm' ), 200 );
 	}
 
 

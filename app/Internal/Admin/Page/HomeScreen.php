@@ -298,7 +298,11 @@ class HomeScreen {
      * @since 1.5.11
      */
     public function wpfunnels_promotional_banner() {
-		if( (!defined( 'MAIL_MINT_PRO_VERSION' ) && 'no' !== get_option( '_is_wpfnl_promotion' ) && ! MrmCommon::is_wpfnl_active()) && 'no' !== get_option( '_is_mint_promotion' ) ) {
+        $satrt_date   = new \DateTime("2023-10-04 19:00:00", new \DateTimeZone(wp_timezone_string()));
+        $today        = new \DateTime();
+        $end_date     = new \DateTime("2023-10-11 18:00:00", new \DateTimeZone(wp_timezone_string()));
+
+		if( (!defined( 'MAIL_MINT_PRO_VERSION' ) && ($today >= $satrt_date && $today <= $end_date) && 'no' !== get_option( '_is_wpfnl_promotion' ) && ! MrmCommon::is_wpfnl_active()) && 'no' !== get_option( '_is_mint_promotion' ) ) {
 			$screen = get_current_screen();
 
 			$promotional_notice_pages = [

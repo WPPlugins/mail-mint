@@ -329,7 +329,7 @@ class MessageController extends AdminBaseController {
 			$unsubscribe_link = site_url( '?mrm=1&route=unsubscribe&hash=' . $hash );
 
 			// Prepare email subject.
-			$site_title    = get_bloginfo( 'name' );
+			$site_title    = html_entity_decode( get_bloginfo( 'name' ), ENT_QUOTES );
 			$subject       = isset( $settings['email_subject'] ) ? $settings['email_subject'] : '';
 			$subject       = str_replace( '{{site_title}}', $site_title, $subject );
 
