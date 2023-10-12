@@ -5,7 +5,7 @@ Tags: email, email marketing, email marketing automation, marketing automation, 
 Requires at least: 5.8
 Tested up to: 6.3
 Requires PHP: 7.4
-Stable tag:  1.5.12
+Stable tag:  1.5.13
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -23,6 +23,7 @@ It is specially built for marketers and funnel creators like you to use email ma
 
 👉<a href="https://getwpfunnels.com/docs/mail-mint/" target="_blank"> Documentation </a>
 👉 <a href="https://www.facebook.com/groups/wpfunnels/" target="_blank">Join our Facebook Community</a>
+👉 <a href="https://getwpfunnels.com/mail-mint-public-roadmap/?utm_source=repo-cta&utm_medium=wp-repo&utm_campaign=wp-repo-mm-public-roadmap" target="_blank">Check Out Our Public Roadmap</a>
 
 
 [youtube https://youtu.be/Tja09ULY19g]
@@ -591,6 +592,8 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 10. Visual Automation Workflow
 
 == Changelog ==
+= 1.5.13 (2023-10-12) =
+* Fix: Unsubscribe & Preference page selection issue in Settings
 
 = 1.5.12 (2023-10-10) =
 * Improvement: Added cancel option in list and tag selection
