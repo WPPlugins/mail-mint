@@ -208,7 +208,7 @@ class ContactForm {
 			ob_start();
 			?>
 			<?php echo $recapcha_js; //phpcs:ignore ?>
-			<div class="mintmrm" id="mintmrm-<? echo $form_id; //phpcs:ignore ?>">
+			<div class="mintmrm" id="mintmrm-<?php echo $form_id; //phpcs:ignore ?>">
 				<?php
 				if ( 'popup' === $form_placement && $is_form_open_button && $form_button_text ) {
 					$mrm_form_disable = 'mrm-form-disable'
@@ -218,7 +218,7 @@ class ContactForm {
 					</div>
 					<?php
 				}
-				if ( 'popup' === $form_placement && $is_time_delay && $time_delay ) {//phpcs:ignore
+				if ( ('popup' === $form_placement || 'flyins' === $form_placement) && $is_time_delay && $time_delay ) {//phpcs:ignore
 					$mrm_form_disable = 'mrm-form-disable';
 				}
 				?>
@@ -260,11 +260,11 @@ class ContactForm {
 					</div>
 				</div>
 				<?php //phpcs:ignore
-				if('popup' === $form_placement && $is_time_delay && $time_delay){
+				if ( ( 'popup' === $form_placement || 'flyins' === $form_placement ) && $is_time_delay && $time_delay ) {
 					?>
 					<script>
 						document.addEventListener('DOMContentLoaded', function() {
-							var elements = document.getElementById('mintmrm-<? echo $form_id; //phpcs:ignore ?>');
+							var elements = document.getElementById('mintmrm-<?php echo $form_id; //phpcs:ignore ?>');
 							var disableForm = elements.querySelector('.mrm-form-disable')
 							var timeDelay = <?php echo $time_delay; //phpcs:ignore ?> * 1000
 							if( elements){

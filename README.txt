@@ -1,11 +1,11 @@
 === Email Marketing and Email Automation for WordPress & WooCommerce – Mail Mint ===
 Contributors: coderexltd, getwpfunnels, coderexco
 Donate link: https://getwpfunnels.com/
-Tags: email, email marketing, email marketing automation, marketing automation, email campaigns, email automation, newsletter, marketing funnels, lead form, woocommerce automation, woocommerce abandoned cart, marketing campaign
+Tags: email, email marketing, email marketing automation, marketing automation, email campaigns, email automation, newsletter, marketing funnels, lead form, WooCommerce automation, WooCommerce abandoned cart, marketing campaign
 Requires at least: 5.8
 Tested up to: 6.3
 Requires PHP: 7.4
-Stable tag:  1.5.13
+Stable tag:  1.5.14
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,7 +22,7 @@ It is specially built for marketers and funnel creators like you to use email ma
 
 
 👉<a href="https://getwpfunnels.com/docs/mail-mint/" target="_blank"> Documentation </a>
-👉 <a href="https://www.facebook.com/groups/wpfunnels/" target="_blank">Join our Facebook Community</a>
+👉 <a href="https://www.facebook.com/groups/wpfunnels/" target="_blank">Join our Facebook Community </a>
 👉 <a href="https://getwpfunnels.com/mail-mint-public-roadmap/?utm_source=repo-cta&utm_medium=wp-repo&utm_campaign=wp-repo-mm-public-roadmap" target="_blank">Check Out Our Public Roadmap</a>
 
 
@@ -68,7 +68,7 @@ You may add or import unlimited contacts easily and then organize them into list
 
 Its clutter-free UI means you will be in control of how you want to manage your leads.
 
-You will easily be able to import contacts by
+You will easily be able to import contacts by,
 
 ✅ Using a CSV file
 ✅ Pasting contact data
@@ -79,7 +79,7 @@ You will easily be able to import contacts by
 
 Or you may choose to add contacts manually.
 
-And then, you can edit any contact details, assign or change new tags and lists, update subscription status, check contact activity, and many more.
+Then, you can edit any contact details, assign or change new tags and lists, update subscription status, check contact activity, and many more.
 
 
 **👉 Advanced Email Builder**
@@ -108,11 +108,11 @@ And you will also get complete layout and style control for the whole email body
 
 [youtube https://youtu.be/FqKNzjVsmQE?feature=shared]
 
-Don't want to use a drag-and-drop email builder? No problem! Mail Mint has Text Editor that lets you design emails in the way you like.
+Don't want to use a drag-and-drop email builder? No problem! Mail Mint has a Text Editor that lets you design emails in the way you like.
 
 **👉 Strategic Email Sequences (Pro)**
 
-Other than regular emails, you may also send or schedule email sequences with controlled delays between each email.
+Other than regular emails, you may also send or schedule email campaign sequences with controlled delays between each email.
 
 This is especially effective when you want to run lead nurturing campaigns or well-planned promotional email marketing campaigns such as newsletters, launch campaigns, webinar funnels, lead conversion emails, upsell campaigns, etc.
 
@@ -136,7 +136,7 @@ You can either,
 
 If you want to use a pre-built automation workflow, simply choose a suitable email automation recipe and import it with just one click.
 
-Or you can trigger meaningful marketing automation workflows based on specific actions or events to save time and increase efficiency.
+Or you can trigger meaningful email marketing automation workflows based on specific actions or events to save time and increase efficiency.
 
 [youtube https://youtu.be/3uCibk4eg_k]
 
@@ -225,6 +225,8 @@ But it's not just a simple opt-in form. You can embed forms on a page or use the
 * fixed top/bottom form bars anywhere on your site.
 
 You will have full control over the design, and you will get to control where you want to display your forms.
+
+You can set a **time delayed form** to connect with your audience at the right time or you can set up an **on click pop up** form for more controlled lead generation.
 
 It's super convenient to collect more leads without relying on multiple tools.
 
@@ -334,7 +336,7 @@ Check out the amazing features you get with Mail Mint to boost your lead generat
 * Default opt-in fields (First Name, Last Name, Email)
 * Custom Fields (Pro) (Text, Radio buttons, Checkboxes, Dropdown)
 * Embed form with shortcode
-* Pop-up form
+* Pop up form
 * Fly-ins
 * Opt-in bar (fixed to top or bottom)
 * reCAPTCHA Support
@@ -346,6 +348,8 @@ Check out the amazing features you get with Mail Mint to boost your lead generat
 * Custom URL redirection after form submission
 * Redirect to an internal page after submission
 * Entries count on form submission
+* Time Delayed Form, On Click Pop Up form
+* Admin Notification
 
 = Automation Recipes =
 
@@ -360,6 +364,7 @@ Check out the amazing features you get with Mail Mint to boost your lead generat
 * EDD Workflow: New Customer Onboarding Emails (Pro)
 * WooCommerce Abandoned Cart Recovery: Abandoned Cart
 * WooCommerce Abandoned Cart Recovery: Cart Recovered
+* WooCommerce Abandoned Cart Recovery: Cart Lost
 
 = Automation WorkFlow Builder =
 
@@ -391,6 +396,7 @@ Check out the amazing features you get with Mail Mint to boost your lead generat
 * Anonymization Of IP
 * Email Preference Link
 * Unsubscribe Link
+* Privacy Checkbox in Forms
 
 = WPFunnels Integration (Pro) =
 
@@ -421,7 +427,7 @@ Check out the amazing features you get with Mail Mint to boost your lead generat
 * Trigger automation after confirmation email is sent
 * Trigger automation if confirmation email is failed
 
-= Detail Analytics =
+= Detailed Real Time Analytics =
 
 * Contacts Analytics: Subscriber Growth Rate
 * Contacts Analytics: Single Contact Email Open Rate
@@ -592,6 +598,18 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 10. Visual Automation Workflow
 
 == Changelog ==
+
+= 1.5.14 (26-10-23) =
+
+* Improvement: Contact UI Improvement
+* Improvement: Optimize Form Status Update
+* Fix: Tags and Lists information issue in Automation
+* Fix: Checkbox Selection Issue On Form Builder and Edit Campaign Page
+* Fix: Spelling Error in Automation Action - Outgoing Webhook
+* Fix: Double opt-in setting is conflicting with WP Editor plugin
+* Fix: Form Entry White Screen Issue
+* Fix: WordPress database error on the automation
+
 = 1.5.13 (2023-10-12) =
 * Fix: Unsubscribe & Preference page selection issue in Settings
 

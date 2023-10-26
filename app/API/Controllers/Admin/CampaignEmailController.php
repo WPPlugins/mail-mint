@@ -313,7 +313,7 @@ class CampaignEmailController extends AdminBaseController {
 				'message' => __( 'A test email has been sent successfully but some emails are wrong - ', 'mrm' ) . implode( ", ", $false_emails )
 			);
 		}
-		
+
 		return $response;
 	}
 

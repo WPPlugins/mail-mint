@@ -65,6 +65,10 @@ class DatabaseMigrator {
 			'1.0.4' => array(
 				'update_form_position_field_structure',
 			),
+			'1.0.5' => array(
+				'update_form_position_field_structure',
+				'update_form_group_id_field_structure',
+			),
 		);
 
 		$this->current_db_version = get_option( 'mail_mint_db_version', null );
@@ -113,7 +117,6 @@ class DatabaseMigrator {
 	 */
 	public function upgrade_database_tables() {
 		$update_versions = $this->get_db_update_versions();
-
 		foreach ( $update_versions as $version => $callbacks ) {
 			if ( version_compare( $this->current_db_version, $version, '<' ) ) {
 				foreach ( $callbacks as $callback ) {

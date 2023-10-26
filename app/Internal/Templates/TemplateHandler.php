@@ -30,8 +30,18 @@ class TemplateHandler {
 	 * @since 1.0.0
 	 */
 	public function init() {
-		add_filter( 'theme_page_templates', array( $this, 'register_mrm_templates' ), 10, 3 );
+		add_action( 'after_setup_theme', array( $this, 'register_mrm_template_after_page_setup' ) );
 		add_filter( 'template_include', array( $this, 'mrm_template_select' ), 99 );
+	}
+
+	/**
+	 * After theme setup this function register Mail mint Template.
+	 *
+	 * @return void
+	 * @since 1.5.14
+	 */
+	public function register_mrm_template_after_page_setup() {
+		add_filter( 'theme_page_templates', array( $this, 'register_mrm_templates' ), 10, 3 );
 	}
 
 	/**

@@ -3988,6 +3988,14 @@ class DefaultEmailTemplates {
                     'html_content'    => '',
                     'thumbnail_image' => $image_path . '/thumbnails/purchase-today.jpeg',
                 ),
+                array(
+                    'id'              => 20,
+                    'is_pro'          => true,
+                    'title'           => 'Happy Halloween!',
+                    'json_content'    => [],
+                    'html_content'    => '',
+                    'thumbnail_image' => $image_path . '/thumbnails/halloween-thumb.jpg',
+                ),
 			)
 		);
 	}

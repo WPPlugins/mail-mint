@@ -247,7 +247,7 @@ class MintFormBlock {
 					$mrm_form_disable = 'mrm-form-disable';
 					$html            .= '<div> <button class="mint-form-button">' . $form_button_text . '</button></div>';
 				}
-				if ( 'popup' === $form_placement && $is_time_delay && $time_delay ) {
+				if ( ( 'popup' === $form_placement || 'flyins' === $form_placement ) && $is_time_delay && $time_delay ) {
 					$mrm_form_disable = 'mrm-form-disable';
 				}
 				$html .= '<div id="mrm-' . $form_placement . '" class="mrm-form-wrapper mrm-' . $form_animation . ' mrm-' . $form_placement . ' ' . $mrm_form_disable . '">';
@@ -274,7 +274,7 @@ class MintFormBlock {
                                 });
                             </script>';
 				}
-				if ( 'popup' === $form_placement && $is_time_delay && $time_delay ) {
+				if ( ( 'popup' === $form_placement || 'flyins' === $form_placement ) && $is_time_delay && $time_delay ) {
 					$html .="<script>
                         document.addEventListener('DOMContentLoaded', function() {
                             var elements = document.getElementById('mintmrm-$form_id');

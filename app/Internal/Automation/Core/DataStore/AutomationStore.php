@@ -208,6 +208,10 @@ class AutomationModel {
 				unset( $payload['_locale'] );
 			}
 
+			if ( isset( $payload['rest_route'] ) ) {
+				unset( $payload['rest_route'] );
+			}
+
 			$payload['updated_at'] = current_time( 'mysql' );
 			$updated               = $wpdb->update(
 				$automations_table,

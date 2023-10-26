@@ -32,12 +32,13 @@ class Storage {
 		$forms      = array(
 			// ----10% discount on burger (popup)------
 			array(
-				'id'             => '1',
-				'title'          => 'Coupon Discount - Burger Shop',
-				'form_position'  => 'popup',
-				'type'           => 'free',
-				'featured_image' => $image_path . '/ten-percent-discount.jpg',
-				'content'        => '<!-- wp:columns {"verticalAlignment":"center","backgroundColor":"black"} -->
+				'id'              => '1',
+				'title'           => 'Coupon Discount - Burger Shop',
+				'form_position'   => 'popup',
+				'form_appearance' => '{"pages":{"all":false,"selected":[],"homepage":false},"post":{"all":false,"selected":[]},"product":{"all":false,"selected":[]},"categories":[],"tags":[],"category_archives":{"all":false,"selected":[]}}',
+				'type'            => 'free',
+				'featured_image'  => $image_path . '/ten-percent-discount.jpg',
+				'content'         => '<!-- wp:columns {"verticalAlignment":"center","backgroundColor":"black"} -->
                 <div class="wp-block-columns are-vertically-aligned-center has-black-background-color has-background"><!-- wp:column {"verticalAlignment":"center"} -->
                 <div class="wp-block-column is-vertically-aligned-center"><!-- wp:image {"id":236,"sizeSlug":"full","linkDestination":"none"} -->
                 <figure class="wp-block-image size-full"><img src="' . $image_path . '/content_image/10-percent-off-on-burger.png" alt="" class="wp-image-236"/></figure>
@@ -62,17 +63,18 @@ class Storage {
                 <!-- /wp:mrmformfield/mrm-button-block --></div>
                 <!-- /wp:column --></div>
                 <!-- /wp:columns -->',
-				'settings'       => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"popup","form_animation":"fade-in","close_button_color":"#000","close_background_color":"#fff"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2022-12-22","time":"11:52:52"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""}}}',
+				'settings'        => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"popup","form_animation":"fade-in","close_button_color":"#000","close_background_color":"#fff"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2022-12-22","time":"11:52:52"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""}}}',
 			),
 
 			// ----sofa (popup)------
 			array(
-				'id'             => '2',
-				'title'          => 'First Order Discount - Furniture Shop',
-				'form_position'  => 'popup',
-				'type'           => 'free',
-				'featured_image' => $image_path . '/sofa.jpg',
-				'content'        => '<!-- wp:columns {"verticalAlignment":"center","style":{"border":{"radius":"16px"}},"backgroundColor":"white"} -->
+				'id'              => '2',
+				'title'           => 'First Order Discount - Furniture Shop',
+				'form_position'   => 'popup',
+				'form_appearance' => '{"pages":{"all":false,"selected":[],"homepage":false},"post":{"all":false,"selected":[]},"product":{"all":false,"selected":[]},"categories":[],"tags":[],"category_archives":{"all":false,"selected":[]}}',
+				'type'            => 'free',
+				'featured_image'  => $image_path . '/sofa.jpg',
+				'content'         => '<!-- wp:columns {"verticalAlignment":"center","style":{"border":{"radius":"16px"}},"backgroundColor":"white"} -->
                 <div class="wp-block-columns are-vertically-aligned-center has-white-background-color has-background" style="border-radius:16px"><!-- wp:column {"verticalAlignment":"center"} -->
                 <div class="wp-block-column is-vertically-aligned-center"><!-- wp:image {"id":254,"sizeSlug":"full","linkDestination":"none"} -->
                 <figure class="wp-block-image size-full"><img src="' . $image_path . '/content_image/sofa.png" alt="" class="wp-image-254"/></figure>
@@ -98,17 +100,18 @@ class Storage {
                 <!-- /wp:mrmformfield/mrm-button-block --></div>
                 <!-- /wp:column --></div>
                 <!-- /wp:columns -->',
-				'settings'       => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"popup","form_animation":"fade-in","close_button_color":"#000","close_background_color":"#fff"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2022-12-22","time":"11:11:48"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""}}}',
+				'settings'        => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"popup","form_animation":"fade-in","close_button_color":"#000","close_background_color":"#fff"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2022-12-22","time":"11:11:48"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""}}}',
 			),
 
 			// ------yoga (fixed on bottom)------
 			array(
-				'id'             => '3',
-				'title'          => 'Ticket Discount - Yoga Summit',
-				'form_position'  => 'fixed-on-bottom',
-				'featured_image' => $image_path . '/yoga.jpg',
-				'type'           => 'free',
-				'content'        => '<!-- wp:columns {"verticalAlignment":"center","style":{"color":{"background":"#fd7e6d"}}} -->
+				'id'              => '3',
+				'title'           => 'Ticket Discount - Yoga Summit',
+				'form_position'   => 'fixed-on-bottom',
+				'form_appearance' => '{"pages":{"all":false,"selected":[],"homepage":false},"post":{"all":false,"selected":[]},"product":{"all":false,"selected":[]},"categories":[],"tags":[],"category_archives":{"all":false,"selected":[]}}',
+				'featured_image'  => $image_path . '/yoga.jpg',
+				'type'            => 'free',
+				'content'         => '<!-- wp:columns {"verticalAlignment":"center","style":{"color":{"background":"#fd7e6d"}}} -->
                 <div class="wp-block-columns are-vertically-aligned-center has-background" style="background-color:#fd7e6d"><!-- wp:column {"verticalAlignment":"center"} -->
                 <div class="wp-block-column is-vertically-aligned-center"><!-- wp:heading {"style":{"typography":{"fontSize":24,"fontStyle":"normal","fontWeight":"700"}},"textColor":"white"} -->
                 <h2 class="has-white-color has-text-color" style="font-size:24px;font-style:normal;font-weight:700">Save 50% on Yoga Summit tickets until December 31.</h2>
@@ -131,17 +134,18 @@ class Storage {
                 <!-- /wp:columns --></div>
                 <!-- /wp:column --></div>
                 <!-- /wp:columns -->',
-				'settings'       => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"fixed-on-bottom","form_animation":"fade-in","close_button_color":"#333333","close_background_color":"#fd7e6d"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2022-12-22","time":"11:55:58"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""}}}',
+				'settings'        => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"fixed-on-bottom","form_animation":"fade-in","close_button_color":"#333333","close_background_color":"#fd7e6d"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2022-12-22","time":"11:55:58"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""}}}',
 			),
 
 			// ------don't miss out (flyins)------
 			array(
-				'id'             => '4',
-				'title'          => 'Join The Deals\' List',
-				'form_position'  => 'flyins',
-				'type'           => 'free',
-				'featured_image' => $image_path . '/dont-miss-out.jpg',
-				'content'        => '<!-- wp:group {"layout":{"type":"constrained","wideSize":"436px"}} -->
+				'id'              => '4',
+				'title'           => 'Join The Deals\' List',
+				'form_position'   => 'flyins',
+				'form_appearance' => '{"pages":{"all":false,"selected":[],"homepage":false},"post":{"all":false,"selected":[]},"product":{"all":false,"selected":[]},"categories":[],"tags":[],"category_archives":{"all":false,"selected":[]}}',
+				'type'            => 'free',
+				'featured_image'  => $image_path . '/dont-miss-out.jpg',
+				'content'         => '<!-- wp:group {"layout":{"type":"constrained","wideSize":"436px"}} -->
                 <div class="wp-block-group"><!-- wp:columns -->
                 <div class="wp-block-columns"><!-- wp:column {"width":"100%"} -->
                 <div class="wp-block-column" style="flex-basis:100%"><!-- wp:group {"layout":{"type":"constrained"}} -->
@@ -174,17 +178,18 @@ class Storage {
                 <!-- /wp:column --></div>
                 <!-- /wp:columns --></div>
                 <!-- /wp:group -->',
-				'settings'       => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"flyins","form_animation":"slide-in-up","close_button_color":"#a7a8b3","close_background_color":"#ffffff"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2022-12-22","time":"11:01:18"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""}}}',
+				'settings'        => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"flyins","form_animation":"slide-in-up","close_button_color":"#a7a8b3","close_background_color":"#ffffff"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2022-12-22","time":"11:01:18"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""}}}',
 			),
 
 			// ------Newsletter (flyins)------
 			array(
-				'id'             => '5',
-				'title'          => 'Newsletter Subscription',
-				'form_position'  => 'flyins',
-				'type'           => 'free',
-				'featured_image' => $image_path . '/newsletter.jpg',
-				'content'        => '<!-- wp:group {"layout":{"type":"constrained","wideSize":"436px"}} -->
+				'id'              => '5',
+				'title'           => 'Newsletter Subscription',
+				'form_position'   => 'flyins',
+				'form_appearance' => '{"pages":{"all":false,"selected":[],"homepage":false},"post":{"all":false,"selected":[]},"product":{"all":false,"selected":[]},"categories":[],"tags":[],"category_archives":{"all":false,"selected":[]}}',
+				'type'            => 'free',
+				'featured_image'  => $image_path . '/newsletter.jpg',
+				'content'         => '<!-- wp:group {"layout":{"type":"constrained","wideSize":"436px"}} -->
                 <div class="wp-block-group"><!-- wp:columns -->
                 <div class="wp-block-columns"><!-- wp:column {"width":"100%"} -->
                 <div class="wp-block-column" style="flex-basis:100%"><!-- wp:group {"layout":{"type":"constrained"}} -->
@@ -217,48 +222,52 @@ class Storage {
                 <!-- /wp:column --></div>
                 <!-- /wp:columns --></div>
                 <!-- /wp:group -->',
-				'settings'       => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"flyins","form_animation":"slide-in-up","close_button_color":"#ffffff","close_background_color":"#888d93"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2022-12-22","time":"11:39:39"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""}}}',
+				'settings'        => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"flyins","form_animation":"slide-in-up","close_button_color":"#ffffff","close_background_color":"#888d93"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2022-12-22","time":"11:39:39"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""}}}',
 			),
 
 			// It's pro
 			// ------Black Friday Sale (popup)------!
 
 			array(
-				'id'             => '6',
-				'title'          => 'Black Friday Sale',
-				'form_position'  => 'popup',
-				'type'           => 'is-pro',
-				'featured_image' => $image_path . '/black_friday.jpg',
+				'id'              => '6',
+				'title'           => 'Black Friday Sale',
+				'form_position'   => 'popup',
+				'form_appearance' => '{"pages":{"all":false,"selected":[],"homepage":false},"post":{"all":false,"selected":[]},"product":{"all":false,"selected":[]},"categories":[],"tags":[],"category_archives":{"all":false,"selected":[]}}',
+				'type'            => 'is-pro',
+				'featured_image'  => $image_path . '/black_friday.jpg',
 			),
 
 			// ------Dive In (popup)------!
 			array(
-				'id'             => '7',
-				'title'          => 'Dive In!',
-				'form_position'  => 'popup',
-				'type'           => 'is-pro',
-				'featured_image' => $image_path . '/dive_in.jpg',
+				'id'              => '7',
+				'title'           => 'Dive In!',
+				'form_position'   => 'popup',
+				'form_appearance' => '{"pages":{"all":false,"selected":[],"homepage":false},"post":{"all":false,"selected":[]},"product":{"all":false,"selected":[]},"categories":[],"tags":[],"category_archives":{"all":false,"selected":[]}}',
+				'type'            => 'is-pro',
+				'featured_image'  => $image_path . '/dive_in.jpg',
 			),
 
 			// ------Scared In (popup)------!
 			array(
-				'id'             => '8',
-				'title'          => 'Boo! Don\'t Be Scared!',
-				'form_position'  => 'popup',
-				'type'           => 'is-pro',
-				'featured_image' => $image_path . '/Boo.jpeg',
+				'id'              => '8',
+				'title'           => 'Boo! Don\'t Be Scared!',
+				'form_position'   => 'popup',
+				'form_appearance' => '{"pages":{"all":false,"selected":[],"homepage":false},"post":{"all":false,"selected":[]},"product":{"all":false,"selected":[]},"categories":[],"tags":[],"category_archives":{"all":false,"selected":[]}}',
+				'type'            => 'is-pro',
+				'featured_image'  => $image_path . '/Boo.jpeg',
 			),
 
 			// It's free.
 			// ------Get Free Shipping Fast (popup)------!
 
 			array(
-				'id'             => '9',
-				'title'          => 'Get Free Shipping Fast',
-				'form_position'  => 'popup',
-				'type'           => 'free',
-				'featured_image' => $image_path . '/shipping.png',
-				'content'        => ' <!-- wp:columns {"backgroundColor":"white"} -->
+				'id'              => '9',
+				'title'           => 'Get Free Shipping Fast',
+				'form_position'   => 'popup',
+				'form_appearance' => '{"pages":{"all":false,"selected":[],"homepage":false},"post":{"all":false,"selected":[]},"product":{"all":false,"selected":[]},"categories":[],"tags":[],"category_archives":{"all":false,"selected":[]}}',
+				'type'            => 'free',
+				'featured_image'  => $image_path . '/shipping.png',
+				'content'         => ' <!-- wp:columns {"backgroundColor":"white"} -->
 				<div class="wp-block-columns has-white-background-color has-background"><!-- wp:column {"verticalAlignment":"top","width":""} -->
 				<div class="wp-block-column is-vertically-aligned-top"><!-- wp:cover {"url":"' . $image_path . '/content_image/Shipping-Fast.png","id":55,"dimRatio":0,"focalPoint":{"x":0.34,"y":0.43},"isDark":false,"style":{"color":{}}} -->
 				<div class="wp-block-cover is-light"><span aria-hidden="true" class="wp-block-cover__background has-background-dim-0 has-background-dim"></span><img class="wp-block-cover__image-background wp-image-55" alt="" src="' . $image_path . '/content_image/Shipping-Fast.png" style="object-position:34% 43%" data-object-fit="cover" data-object-position="34% 43%"/><div class="wp-block-cover__inner-container"><!-- wp:paragraph {"align":"center","fontSize":"large"} -->
@@ -291,18 +300,19 @@ class Storage {
                 <!-- /wp:paragraph --></div>
                 <!-- /wp:column --></div>
                 <!-- /wp:columns -->',
-				'settings'       => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"popup","form_animation":"fade-in","close_button_color":"#a7a8b3","close_background_color":"#ffffff"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2023-02-13","time":"11:08:35"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""},"extras":{"cookies_timer":7,"show_always":true}}}',
+				'settings'        => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"popup","form_animation":"fade-in","close_button_color":"#a7a8b3","close_background_color":"#ffffff"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2023-02-13","time":"11:08:35"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""},"extras":{"cookies_timer":7,"show_always":true}}}',
 			),
 			// It's free.
 			// ------Don’t Miss Out! (popup)------!
 
 			array(
-				'id'             => '10',
-				'title'          => 'Don’t Miss Out!',
-				'form_position'  => 'popup',
-				'type'           => 'free',
-				'featured_image' => $image_path . '/miss_out.jpg',
-				'content'        => '<!-- wp:columns {"backgroundColor":"white"} -->
+				'id'              => '10',
+				'title'           => 'Don’t Miss Out!',
+				'form_position'   => 'popup',
+				'form_appearance' => '{"pages":{"all":false,"selected":[],"homepage":false},"post":{"all":false,"selected":[]},"product":{"all":false,"selected":[]},"categories":[],"tags":[],"category_archives":{"all":false,"selected":[]}}',
+				'type'            => 'free',
+				'featured_image'  => $image_path . '/miss_out.jpg',
+				'content'         => '<!-- wp:columns {"backgroundColor":"white"} -->
 				<div class="wp-block-columns has-white-background-color has-background"><!-- wp:column {"verticalAlignment":"top"} -->
 				<div class="wp-block-column is-vertically-aligned-top"><!-- wp:cover {"url":"' . $image_path . '/content_image/Dont-Miss-Out-3.png","id":23,"dimRatio":0,"focalPoint":{"x":0.59,"y":0.52},"style":{"color":{}}} -->
 				<div class="wp-block-cover"><span aria-hidden="true" class="wp-block-cover__background has-background-dim-0 has-background-dim"></span><img class="wp-block-cover__image-background wp-image-23" alt="" src="' . $image_path . '/content_image/Dont-Miss-Out-3.png" style="object-position:59% 52%" data-object-fit="cover" data-object-position="59% 52%"/><div class="wp-block-cover__inner-container"><!-- wp:paragraph {"align":"center","fontSize":"large"} -->
@@ -335,16 +345,17 @@ class Storage {
                 <!-- /wp:paragraph --></div>
                 <!-- /wp:column --></div>
                 <!-- /wp:columns -->',
-				'settings'       => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"popup","form_animation":"fade-in","close_button_color":"#a7a8b3","close_background_color":"#ffffff"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2023-02-13","time":"11:08:35"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""},"extras":{"cookies_timer":7,"show_always":true}}}',
+				'settings'        => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"popup","form_animation":"fade-in","close_button_color":"#a7a8b3","close_background_color":"#ffffff"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2023-02-13","time":"11:08:35"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""},"extras":{"cookies_timer":7,"show_always":true}}}',
 			),
 
 			array(
-				'id'             => '11',
-				'title'          => 'Fashion Store Newsletter',
-				'form_position'  => 'default',
-				'type'           => 'free',
-				'featured_image' => $image_path . '/fashionable-img.jpeg',
-				'content'        => '<!-- wp:columns {"verticalAlignment":"center","backgroundColor":"black","fontSize":"large"} -->
+				'id'              => '11',
+				'title'           => 'Fashion Store Newsletter',
+				'form_position'   => 'default',
+				'form_appearance' => '{"pages":{"all":false,"selected":[],"homepage":false},"post":{"all":false,"selected":[]},"product":{"all":false,"selected":[]},"categories":[],"tags":[],"category_archives":{"all":false,"selected":[]}}',
+				'type'            => 'free',
+				'featured_image'  => $image_path . '/fashionable-img.jpeg',
+				'content'         => '<!-- wp:columns {"verticalAlignment":"center","backgroundColor":"black","fontSize":"large"} -->
                 <div class="wp-block-columns are-vertically-aligned-center has-black-background-color has-background has-large-font-size"><!-- wp:column {"verticalAlignment":"center"} -->
                 <div class="wp-block-column is-vertically-aligned-center"><!-- wp:image {"id":187,"sizeSlug":"full","linkDestination":"none"} -->
                 <figure class="wp-block-image size-full"><img src="' . $image_path . '/content_image/first-order-image.png" alt="" class="wp-image-187"/></figure>
@@ -373,16 +384,17 @@ class Storage {
                 <!-- /wp:paragraph --></div>
                 <!-- /wp:column --></div>
                 <!-- /wp:columns -->',
-				'settings'       => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"default","form_animation":"none","close_button_color":"#000","close_background_color":"#fff"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2023-06-14","time":"11:24:43"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""},"extras":{"cookies_timer":7,"show_always":true}}}',
+				'settings'        => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"default","form_animation":"none","close_button_color":"#000","close_background_color":"#fff"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2023-06-14","time":"11:24:43"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""},"extras":{"cookies_timer":7,"show_always":true}}}',
 			),
 
 			array(
-				'id'             => '12',
-				'title'          => 'Basic Newsletter',
-				'form_position'  => 'default',
-				'type'           => 'free',
-				'featured_image' => $image_path . '/subscribe.png',
-				'content'        => '<!-- wp:columns -->
+				'id'              => '12',
+				'title'           => 'Basic Newsletter',
+				'form_position'   => 'default',
+				'form_appearance' => '{"pages":{"all":false,"selected":[],"homepage":false},"post":{"all":false,"selected":[]},"product":{"all":false,"selected":[]},"categories":[],"tags":[],"category_archives":{"all":false,"selected":[]}}',
+				'type'            => 'free',
+				'featured_image'  => $image_path . '/subscribe.png',
+				'content'         => '<!-- wp:columns -->
                 <div class="wp-block-columns"><!-- wp:column {"backgroundColor":"white"} -->
                 <div class="wp-block-column has-white-background-color has-background"><!-- wp:columns {"style":{"border":{"radius":"20px"},"spacing":{"margin":{"top":"100px","bottom":"100px"}}},"backgroundColor":"white"} -->
                 <div class="wp-block-columns has-white-background-color has-background" style="border-radius:20px;margin-top:100px;margin-bottom:100px"><!-- wp:column {"verticalAlignment":"center","width":"30%","backgroundColor":"white"} -->
@@ -417,16 +429,17 @@ class Storage {
                 <!-- /wp:columns --></div>
                 <!-- /wp:column --></div>
                 <!-- /wp:columns -->',
-				'settings'       => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"default","form_animation":"fade-in","close_button_color":"#000","close_background_color":"#fff"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2023-06-16","time":"07:03:03"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""},"extras":{"cookies_timer":7,"show_always":true}}}',
+				'settings'        => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"default","form_animation":"fade-in","close_button_color":"#000","close_background_color":"#fff"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2023-06-16","time":"07:03:03"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""},"extras":{"cookies_timer":7,"show_always":true}}}',
 			),
 
 			array(
-				'id'             => '13',
-				'title'          => 'Free Shipping',
-				'form_position'  => 'default',
-				'type'           => 'free',
-				'featured_image' => $image_path . '/exclusive-savings.png',
-				'content'        => '<!-- wp:columns {"verticalAlignment":"center","style":{"color":{"background":"#6a251a"}}} -->
+				'id'              => '13',
+				'title'           => 'Free Shipping',
+				'form_position'   => 'default',
+				'form_appearance' => '{"pages":{"all":false,"selected":[],"homepage":false},"post":{"all":false,"selected":[]},"product":{"all":false,"selected":[]},"categories":[],"tags":[],"category_archives":{"all":false,"selected":[]}}',
+				'type'            => 'free',
+				'featured_image'  => $image_path . '/exclusive-savings.png',
+				'content'         => '<!-- wp:columns {"verticalAlignment":"center","style":{"color":{"background":"#6a251a"}}} -->
                 <div class="wp-block-columns are-vertically-aligned-center has-background" style="background-color:#6a251a"><!-- wp:column {"verticalAlignment":"center"} -->
                 <div class="wp-block-column is-vertically-aligned-center"><!-- wp:heading {"textAlign":"center","level":1,"style":{"typography":{"fontSize":34,"fontStyle":"normal","fontWeight":"600"},"spacing":{"margin":{"top":"0px"}}},"textColor":"white"} -->
                 <h1 class="wp-block-heading has-text-align-center has-white-color has-text-color" style="margin-top:0px;font-size:34px;font-style:normal;font-weight:600">Exclusive Savings!</h1>
@@ -455,45 +468,50 @@ class Storage {
                 <!-- /wp:image --></div>
                 <!-- /wp:column --></div>
                 <!-- /wp:columns -->',
-				'settings'       => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"default","form_animation":"fade-in","close_button_color":"#000","close_background_color":"#fff"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2023-06-16","time":"06:51:53"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""},"extras":{"cookies_timer":7,"show_always":true}}}',
+				'settings'        => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"default","form_animation":"fade-in","close_button_color":"#000","close_background_color":"#fff"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2023-06-16","time":"06:51:53"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""},"extras":{"cookies_timer":7,"show_always":true}}}',
 			),
             // phpcs:ignore
 			// ------eBook Lead Magnet (fixed-on-bottom)------!
 		array(
-			'id'             => '14',
-			'title'          => 'eBook Lead Magnet',
-			'form_position'  => 'fixed-on-bottom',
-			'type'           => 'is-pro',
-			'featured_image' => $image_path . '/eBook-lead-magnet.jpg',
+			'id'              => '14',
+			'title'           => 'eBook Lead Magnet',
+			'form_position'   => 'fixed-on-bottom',
+			'form_appearance' => '{"pages":{"all":false,"selected":[],"homepage":false},"post":{"all":false,"selected":[]},"product":{"all":false,"selected":[]},"categories":[],"tags":[],"category_archives":{"all":false,"selected":[]}}',
+			'type'            => 'is-pro',
+			'featured_image'  => $image_path . '/eBook-lead-magnet.jpg',
 		),
 			array(
-				'id'             => '15',
-				'title'          => 'Join The Bunch',
-				'form_position'  => 'flyins',
-				'type'           => 'is-pro',
-				'featured_image' => $image_path . '/join-the-bunch.jpg',
+				'id'              => '15',
+				'title'           => 'Join The Bunch',
+				'form_position'   => 'flyins',
+				'form_appearance' => '{"pages":{"all":false,"selected":[],"homepage":false},"post":{"all":false,"selected":[]},"product":{"all":false,"selected":[]},"categories":[],"tags":[],"category_archives":{"all":false,"selected":[]}}',
+				'type'            => 'is-pro',
+				'featured_image'  => $image_path . '/join-the-bunch.jpg',
 			),
 			array(
-				'id'             => '16',
-				'title'          => 'Newsletter Subscription 2',
-				'form_position'  => 'popup',
-				'type'           => 'is-pro',
-				'featured_image' => $image_path . '/newsletter-subscription-2.jpg',
+				'id'              => '16',
+				'title'           => 'Newsletter Subscription 2',
+				'form_position'   => 'popup',
+				'form_appearance' => '{"pages":{"all":false,"selected":[],"homepage":false},"post":{"all":false,"selected":[]},"product":{"all":false,"selected":[]},"categories":[],"tags":[],"category_archives":{"all":false,"selected":[]}}',
+				'type'            => 'is-pro',
+				'featured_image'  => $image_path . '/newsletter-subscription-2.jpg',
 			),
 			array(
-				'id'             => '17',
-				'title'          => 'Offering Special Deal',
-				'form_position'  => 'popup',
-				'type'           => 'is-pro',
-				'featured_image' => $image_path . '/offering-special-deal.png',
+				'id'              => '17',
+				'title'           => 'Offering Special Deal',
+				'form_position'   => 'popup',
+				'form_appearance' => '{"pages":{"all":false,"selected":[],"homepage":false},"post":{"all":false,"selected":[]},"product":{"all":false,"selected":[]},"categories":[],"tags":[],"category_archives":{"all":false,"selected":[]}}',
+				'type'            => 'is-pro',
+				'featured_image'  => $image_path . '/offering-special-deal.png',
 			),
 			array(
-				'id'             => '18',
-				'title'          => 'Fashion Update Newsletter',
-				'form_position'  => 'popup',
-				'type'           => 'free',
-				'featured_image' => $image_path . '/fashion-update-newsletter.png',
-				'content'        => '<!-- wp:columns {"verticalAlignment":"center","backgroundColor":"white"} -->
+				'id'              => '18',
+				'title'           => 'Fashion Update Newsletter',
+				'form_position'   => 'popup',
+				'form_appearance' => '{"pages":{"all":false,"selected":[],"homepage":false},"post":{"all":false,"selected":[]},"product":{"all":false,"selected":[]},"categories":[],"tags":[],"category_archives":{"all":false,"selected":[]}}',
+				'type'            => 'free',
+				'featured_image'  => $image_path . '/fashion-update-newsletter.png',
+				'content'         => '<!-- wp:columns {"verticalAlignment":"center","backgroundColor":"white"} -->
 		<div class="wp-block-columns are-vertically-aligned-center has-white-background-color has-background"><!-- wp:column {"verticalAlignment":"center"} -->
 		<div class="wp-block-column is-vertically-aligned-center"><!-- wp:image {"id":137,"scale":"cover","sizeSlug":"full","linkDestination":"none"} -->
 		<figure class="wp-block-image size-full"><img src="' . $image_path . '/updated-image.jpg" alt="" class="wp-image-137" style="object-fit:cover"/></figure>
@@ -522,15 +540,16 @@ class Storage {
 		<!-- /wp:paragraph --></div>
 		<!-- /wp:column --></div>
 		<!-- /wp:columns -->',
-				'settings'       => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"popup","form_animation":"fade-in","close_button_color":"#000","close_background_color":"#fff"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2023-08-31","time":"06:04:49"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""},"extras":{"cookies_timer":7,"show_always":true,"allow_automation_multiple":true},"button_render":{"enable":false,"button_text":"Click Here"},"admin_notification":{"enable":false,"admin_email":"dev-email@flywheel.local"}}}',
+				'settings'        => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"popup","form_animation":"fade-in","close_button_color":"#000","close_background_color":"#fff"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2023-08-31","time":"06:04:49"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""},"extras":{"cookies_timer":7,"show_always":true,"allow_automation_multiple":true},"button_render":{"enable":false,"button_text":"Click Here"},"admin_notification":{"enable":false,"admin_email":"dev-email@flywheel.local"}}}',
 			),
 			array(
-				'id'             => '19',
-				'title'          => 'Tech Newsletter',
-				'form_position'  => 'flyins',
-				'type'           => 'free',
-				'featured_image' => $image_path . '/tech-newsletter.jpg',
-				'content'        => '<!-- wp:columns {"style":{"color":{"background":"#4896fa"}}} -->
+				'id'              => '19',
+				'title'           => 'Tech Newsletter',
+				'form_position'   => 'flyins',
+				'form_appearance' => '{"pages":{"all":false,"selected":[],"homepage":false},"post":{"all":false,"selected":[]},"product":{"all":false,"selected":[]},"categories":[],"tags":[],"category_archives":{"all":false,"selected":[]}}',
+				'type'            => 'free',
+				'featured_image'  => $image_path . '/tech-newsletter.jpg',
+				'content'         => '<!-- wp:columns {"style":{"color":{"background":"#4896fa"}}} -->
 		<div class="wp-block-columns has-background" style="background-color:#4896fa"><!-- wp:column -->
 		<div class="wp-block-column"><!-- wp:image {"align":"center","id":172,"sizeSlug":"full","linkDestination":"none"} -->
 		<figure class="wp-block-image aligncenter size-full"><img src="' . $image_path . '/newsletter-image.png" alt="" class="wp-image-172"/></figure>
@@ -567,22 +586,24 @@ class Storage {
 		<!-- /wp:paragraph --></div>
 		<!-- /wp:column --></div>
 		<!-- /wp:columns -->',
-				'settings'       => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"flyins","form_animation":"slide-in-up","close_button_color":"#323232","close_background_color":"#ffffff"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2023-08-31","time":"06:06:00"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""},"extras":{"cookies_timer":7,"show_always":true,"allow_automation_multiple":true},"button_render":{"enable":false,"button_text":"Click Here"},"admin_notification":{"enable":false,"admin_email":"dev-email@flywheel.local"}}}',
+				'settings'        => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"flyins","form_animation":"slide-in-up","close_button_color":"#323232","close_background_color":"#ffffff"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2023-08-31","time":"06:06:00"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""},"extras":{"cookies_timer":7,"show_always":true,"allow_automation_multiple":true},"button_render":{"enable":false,"button_text":"Click Here"},"admin_notification":{"enable":false,"admin_email":"dev-email@flywheel.local"}}}',
 			),
 			array(
-				'id'             => '20',
-				'title'          => 'Contact Us',
-				'form_position'  => 'fixed-on-bottom',
-				'type'           => 'is-pro',
-				'featured_image' => $image_path . '/contact-us.jpg',
+				'id'              => '20',
+				'title'           => 'Contact Us',
+				'form_position'   => 'fixed-on-bottom',
+				'form_appearance' => '{"pages":{"all":false,"selected":[],"homepage":false},"post":{"all":false,"selected":[]},"product":{"all":false,"selected":[]},"categories":[],"tags":[],"category_archives":{"all":false,"selected":[]}}',
+				'type'            => 'is-pro',
+				'featured_image'  => $image_path . '/contact-us.jpg',
 			),
 			array(
-				'id'             => '21',
-				'title'          => 'Newsletter Subscription 3',
-				'form_position'  => 'popup',
-				'type'           => 'free',
-				'featured_image' => $image_path . '/newsletter-subscription-3.jpg',
-				'content'        => '<!-- wp:columns {"backgroundColor":"white"} -->
+				'id'              => '21',
+				'title'           => 'Newsletter Subscription 3',
+				'form_position'   => 'popup',
+				'form_appearance' => '{"pages":{"all":false,"selected":[],"homepage":false},"post":{"all":false,"selected":[]},"product":{"all":false,"selected":[]},"categories":[],"tags":[],"category_archives":{"all":false,"selected":[]}}',
+				'type'            => 'free',
+				'featured_image'  => $image_path . '/newsletter-subscription-3.jpg',
+				'content'         => '<!-- wp:columns {"backgroundColor":"white"} -->
 		<div class="wp-block-columns has-white-background-color has-background"><!-- wp:column {"verticalAlignment":"top","width":""} -->
 		<div class="wp-block-column is-vertically-aligned-top"><!-- wp:image {"align":"center","id":153,"sizeSlug":"full","linkDestination":"none","style":{"color":{}}} -->
 		<figure class="wp-block-image aligncenter size-full"><img src="' . $image_path . '/newsletter-3-image.jpg" alt="" class="wp-image-153"/></figure>
@@ -613,15 +634,16 @@ class Storage {
 		<!-- /wp:paragraph --></div>
 		<!-- /wp:column --></div>
 		<!-- /wp:columns -->',
-				'settings'       => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"popup","form_animation":"fade-in","close_button_color":"#000","close_background_color":"#fff"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2023-08-31","time":"06:50:05"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""},"extras":{"cookies_timer":7,"show_always":true,"allow_automation_multiple":true},"button_render":{"enable":false,"button_text":"Click Here"},"admin_notification":{"enable":false,"admin_email":"dev-email@flywheel.local"}}}',
+				'settings'        => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"popup","form_animation":"fade-in","close_button_color":"#000","close_background_color":"#fff"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2023-08-31","time":"06:50:05"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""},"extras":{"cookies_timer":7,"show_always":true,"allow_automation_multiple":true},"button_render":{"enable":false,"button_text":"Click Here"},"admin_notification":{"enable":false,"admin_email":"dev-email@flywheel.local"}}}',
 			),
 			array(
-				'id'             => '22',
-				'title'          => 'Halloween Deal',
-				'form_position'  => 'popup',
-				'type'           => 'free',
-				'featured_image' => $image_path . '/halloween-deal.jpg',
-				'content'        => '<!-- wp:columns {"style":{"color":{"background":"#08151b"}}} -->
+				'id'              => '22',
+				'title'           => 'Halloween Deal',
+				'form_position'   => 'popup',
+				'form_appearance' => '{"pages":{"all":false,"selected":[],"homepage":false},"post":{"all":false,"selected":[]},"product":{"all":false,"selected":[]},"categories":[],"tags":[],"category_archives":{"all":false,"selected":[]}}',
+				'type'            => 'free',
+				'featured_image'  => $image_path . '/halloween-deal.jpg',
+				'content'         => '<!-- wp:columns {"style":{"color":{"background":"#08151b"}}} -->
 		<div class="wp-block-columns has-background" style="background-color:#08151b"><!-- wp:column {"verticalAlignment":"top","width":""} -->
 		<div class="wp-block-column is-vertically-aligned-top"><!-- wp:image {"align":"center","id":135,"sizeSlug":"full","linkDestination":"none","style":{"color":{}}} -->
 		<figure class="wp-block-image aligncenter size-full"><img src="' . $image_path . '/halloween-image.jpg" alt="" class="wp-image-135"/></figure>
@@ -652,15 +674,16 @@ class Storage {
 		<!-- /wp:paragraph --></div>
 		<!-- /wp:column --></div>
 		<!-- /wp:columns -->',
-				'settings'       => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"flyins","form_animation":"slide-in-up","close_button_color":"#000","close_background_color":"#fff"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2023-08-31","time":"06:38:29"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""},"extras":{"cookies_timer":7,"show_always":true,"allow_automation_multiple":true},"button_render":{"enable":false,"button_text":"Click Here"},"admin_notification":{"enable":false,"admin_email":"dev-email@flywheel.local"}}}',
+				'settings'        => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"flyins","form_animation":"slide-in-up","close_button_color":"#000","close_background_color":"#fff"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2023-08-31","time":"06:38:29"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""},"extras":{"cookies_timer":7,"show_always":true,"allow_automation_multiple":true},"button_render":{"enable":false,"button_text":"Click Here"},"admin_notification":{"enable":false,"admin_email":"dev-email@flywheel.local"}}}',
 			),
 			array(
-				'id'             => '23',
-				'title'          => 'Newsletter Subscription 4',
-				'form_position'  => 'fixed-on-bottom',
-				'type'           => 'free',
-				'featured_image' => $image_path . '/newsletter-subscription-4.jpg',
-				'content'        => '<!-- wp:columns {"verticalAlignment":"center","style":{"color":{"background":"#6c6db5"}}} -->
+				'id'              => '23',
+				'title'           => 'Newsletter Subscription 4',
+				'form_position'   => 'fixed-on-bottom',
+				'form_appearance' => '{"pages":{"all":false,"selected":[],"homepage":false},"post":{"all":false,"selected":[]},"product":{"all":false,"selected":[]},"categories":[],"tags":[],"category_archives":{"all":false,"selected":[]}}',
+				'type'            => 'free',
+				'featured_image'  => $image_path . '/newsletter-subscription-4.jpg',
+				'content'         => '<!-- wp:columns {"verticalAlignment":"center","style":{"color":{"background":"#6c6db5"}}} -->
 		<div class="wp-block-columns are-vertically-aligned-center has-background" style="background-color:#6c6db5"><!-- wp:column {"verticalAlignment":"center"} -->
 		<div class="wp-block-column is-vertically-aligned-center"><!-- wp:heading {"style":{"typography":{"fontSize":24,"fontStyle":"normal","fontWeight":"700"}},"textColor":"white"} -->
 		<h2 class="wp-block-heading has-white-color has-text-color" style="font-size:24px;font-style:normal;font-weight:700"><strong>Embark on Your Path to Mindfulness</strong></h2>
@@ -687,7 +710,7 @@ class Storage {
 		<!-- /wp:columns --></div>
 		<!-- /wp:column --></div>
 		<!-- /wp:columns -->',
-				'settings'       => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"fixed-on-bottom","form_animation":"fade-in","close_button_color":"#ffffff","close_background_color":"#6c6db5"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2023-08-31","time":"06:42:11"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""},"extras":{"cookies_timer":7,"show_always":true,"allow_automation_multiple":true},"button_render":{"enable":false,"button_text":"Click Here"},"admin_notification":{"enable":false,"admin_email":"dev-email@flywheel.local"}}}',
+				'settings'        => '{"settings":{"confirmation_type":{"selected_confirmation_type":"same-page","same_page":{"message_to_show":"Form submitted successfully.","after_form_submission":"none"}},"form_layout":{"form_position":"fixed-on-bottom","form_animation":"fade-in","close_button_color":"#ffffff","close_background_color":"#6c6db5"},"schedule":{"form_scheduling":false,"submission_start":{"date":"2023-08-31","time":"06:42:11"}},"restriction":{"max_entries":false,"max_number":0,"max_type":""},"extras":{"cookies_timer":7,"show_always":true,"allow_automation_multiple":true},"button_render":{"enable":false,"button_text":"Click Here"},"admin_notification":{"enable":false,"admin_email":"dev-email@flywheel.local"}}}',
 			),
 
 		);
