@@ -5,7 +5,7 @@ Tags: email, email marketing, email marketing automation, marketing automation, 
 Requires at least: 5.8
 Tested up to: 6.3
 Requires PHP: 7.4
-Stable tag:  1.5.14
+Stable tag:  1.5.15
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -598,6 +598,10 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 10. Visual Automation Workflow
 
 == Changelog ==
+
+= 1.5.15 (26-10-23) =
+
+* Fix: Pre-built email template issue
 
 = 1.5.14 (26-10-23) =
 
