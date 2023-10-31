@@ -5,7 +5,7 @@ Tags: email, email marketing, email marketing automation, marketing automation, 
 Requires at least: 5.8
 Tested up to: 6.3
 Requires PHP: 7.4
-Stable tag:  1.5.15
+Stable tag:  1.5.16
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -35,6 +35,11 @@ Special integration of Mail Mint and WPFunnels will let you plan and create emai
 This means you can plan & design your sales funnel journey and set up email automation flows on a single visual platform!
 
 <a href="https://getwpfunnels.com/single-visual-canvas-for-funnels-and-email-automation/?utm_source=wordpress&utm_medium=mmdesc&utm_campaign=mmandwpflaunch" target="_blank">Learn all about it here.</a>
+
+🔥Get a huge **40% Discount** on both WPFunnels and Mail Mint celebrating 2 year anniversary of WPFunnels!🔥
+
+👉 <a href="https://getwpfunnels.com/pricing/?utm_source=mm-repo-cta&utm_medium=mm-repo&utm_campaign=wpfanniversary2
+" target="_blank">Check It Out Now</a>
 
 
 == Why Use Mail Mint? ==
@@ -598,6 +603,10 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 10. Visual Automation Workflow
 
 == Changelog ==
+
+= 1.5.16 (31-10-23) =
+
+* Fix: Automation step Tags and Lists showing wrong information in sidebar settings
 
 = 1.5.15 (26-10-23) =
 
