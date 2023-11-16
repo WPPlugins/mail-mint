@@ -483,9 +483,9 @@ class CampaignModel {
 		$campaign_emails_table = $wpdb->prefix . CampaignSchema::$campaign_emails_table;
 		$email_id              = isset( $email['id'] ) ? $email['id'] : '';
 		$campaign_emails_query = $wpdb->prepare(
-			"SELECT 
+			"SELECT
                                     id,email_index
-                                     FROM $campaign_emails_table  
+                                     FROM $campaign_emails_table
                                      WHERE campaign_id = %d AND id = %d",
 			$campaign_id,
 			$email_id
@@ -1111,6 +1111,35 @@ class CampaignModel {
 
 			if ( defined( 'MAILMINT_SEND_SCHEDULED_EMAILS' ) && ! as_has_scheduled_action( MAILMINT_SEND_SCHEDULED_EMAILS, $args, $group ) ) {
 				as_enqueue_async_action( MAILMINT_SEND_SCHEDULED_EMAILS, $args, $group );
+			}
+		}
+	}
+
+	/**
+	 * Schedule async action for sending emails
+	 *
+	 * @param int    $campaign_id Campaign id.
+	 * @param int    $email_id Campaign Email id.
+	 * @param int    $batch Batch number.
+	 * @param string $frequency_time The time delay in minutes before sending the email.
+	 *
+	 * @return void
+	 *
+	 * @since 1.0.0
+	 */
+	public static function schedule_single_send_email_action_delay( $campaign_id, $email_id, $batch, $frequency_time ) {
+		if ( $campaign_id ) {
+			$args  = array(
+				array(
+					'campaign_id' => $campaign_id,
+					'email_id'    => $email_id,
+					'batch'       => $batch,
+				),
+			);
+			$group = 'mailmint-campaign-email-sending-' . $campaign_id;
+
+			if ( defined( 'MAILMINT_SEND_SCHEDULED_EMAILS' ) && ! as_has_scheduled_action( MAILMINT_SEND_SCHEDULED_EMAILS, $args, $group ) ) {
+				as_schedule_single_action( time() + ( (int) $frequency_time * 60 ), MAILMINT_SEND_SCHEDULED_EMAILS, $args, $group );
 			}
 		}
 	}

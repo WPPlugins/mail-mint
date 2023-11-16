@@ -165,10 +165,13 @@ class CampaignsBackgroundProcess {
 	 * @since 1.0.0
 	 */
 	public function send_recipient_emails( $args = array() ) {
-		$campaign_id = ! empty( $args[ 'campaign_id' ] ) ? $args[ 'campaign_id' ] : 0;
-		$email_id    = ! empty( $args[ 'email_id' ] ) ? $args[ 'email_id' ] : 0;
-		$batch       = ! empty( $args[ 'batch' ] ) ? $args[ 'batch' ] : 1;
-
+		$campaign_id     = ! empty( $args[ 'campaign_id' ] ) ? $args[ 'campaign_id' ] : 0;
+		$email_id        = ! empty( $args[ 'email_id' ] ) ? $args[ 'email_id' ] : 0;
+		$batch           = ! empty( $args[ 'batch' ] ) ? $args[ 'batch' ] : 1;
+		$frequency       = Helper::get_email_frequency_setting();
+		$frequency_type  = !empty( $frequency['type'] ) ? $frequency['type'] : 'Recommended';
+		$frequency_time  = !empty( $frequency['time'] ) ? $frequency['time'] : 5;
+		$frequency_limit = !empty( $frequency['emails'] ) ? $frequency['emails'] : 25;
 		/**
 		 * Retrieves the batch limit for sending emails from a filter.on.
 		 *
@@ -180,7 +183,10 @@ class CampaignsBackgroundProcess {
 		 *
 		 * @since 1.5.2
 		 */
-		$per_batch        = apply_filters( 'mailmint_send_email_batch_limit', 20 );
+		$per_batch = apply_filters( 'mailmint_send_email_batch_limit', 20 );
+		if ( 'Manual' === $frequency_type ) {
+			$per_batch = $frequency_limit;
+		}
 		$recipient_emails = $campaign_id ? $this->get_recipient_emails( $campaign_id, $email_id, $per_batch ) : array();
 
 		if ( is_array( $recipient_emails ) && ! empty( $recipient_emails ) ) {
@@ -213,9 +219,7 @@ class CampaignsBackgroundProcess {
 			self::update_scheduled_emails_status( $failed_email_ids, 'failed' );
 
 			usleep( 1000000 ); // 1second sleep
-
-			CampaignModel::schedule_async_send_email_action( (int) $campaign_id, $email_id, (int) $batch + 1 );
-
+			CampaignModel::schedule_single_send_email_action_delay( (int) $campaign_id, $email_id, (int) $batch + 1, $frequency_time );
 			do_action( 'mailmint_batch_email_sent', 'mailmint-campaign-email-sending-' . $campaign_id );
 		} else {
 			do_action( 'mailmint_campaign_email_sent', $campaign_id, $email_id );

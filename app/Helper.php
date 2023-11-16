@@ -17,6 +17,7 @@ use MailMintPro\Mint\Internal\AbandonedCart\Helper\Model;
 use Mint\MRM\DataBase\Models\CampaignModel;
 use Mint\MRM\DataBase\Models\ContactModel;
 use Mint\MRM\Utilites\Helper\Contact;
+use Mint\MRM\Utilites\Helper\Email;
 use MRM\Common\MrmCommon;
 
 /**
@@ -496,5 +497,15 @@ class Helper {
 			),
 			site_url()
 		);
+	}
+	/**
+	 * Retrieves the email frequency setting.
+	 *
+	 * @return array The email frequency setting.
+	 * @since 1.5.13
+	 */
+	public static function get_email_frequency_setting() {
+		$get_frequency = get_option( '_mrm_email_settings', Email::default_email_settings() );
+		return is_array( $get_frequency ) && !empty( $get_frequency['email_frequency'] ) ? $get_frequency['email_frequency'] : array();
 	}
 }

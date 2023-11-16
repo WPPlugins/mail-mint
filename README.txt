@@ -3,9 +3,9 @@ Contributors: coderexltd, getwpfunnels, coderexco
 Donate link: https://getwpfunnels.com/
 Tags: email, email marketing, email marketing automation, marketing automation, email campaigns, email automation, newsletter, marketing funnels, lead form, WooCommerce automation, WooCommerce abandoned cart, marketing campaign
 Requires at least: 5.8
-Tested up to: 6.3
+Tested up to: 6.4
 Requires PHP: 7.4
-Stable tag:  1.5.16
+Stable tag:  1.5.17
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -604,15 +604,24 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 
 == Changelog ==
 
-= 1.5.16 (31-10-23) =
+= 1.5.17 (2023-11-08) =
+
+* New: Email Sending Limit Option Added
+* Improvement: UI Improvement on Email Template Pop-Up
+* Improvement: UI Improvement on Automation Module
+* Improvement: List and Tags Date Format Organization
+* Fix: Search Functionalities on Automation "Form Submitted" Trigger
+* Fix: Loader Issue on Form Publish and Update Button
+
+= 1.5.16 (2023-10-31) =
 
 * Fix: Automation step Tags and Lists showing wrong information in sidebar settings
 
-= 1.5.15 (26-10-23) =
+= 1.5.15 (2023-10-26) =
 
-* Fix: Pre-built email template issue
+* Fix: Pre-built email template issue.
 
-= 1.5.14 (26-10-23) =
+= 1.5.14 (2023-10-26) =
 
 * Improvement: Contact UI Improvement
 * Improvement: Optimize Form Status Update

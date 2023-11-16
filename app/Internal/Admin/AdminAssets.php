@@ -266,7 +266,8 @@ class AdminAssets {
                     'contact_general_fields'         => MrmCommon::get_contact_general_fields(),
                     'contact_custom_fields'          => MrmCommon::get_contact_custom_fields(),
                     'cart_settings'                  => $wc_active && MrmCommon::is_mailmint_pro_active() && MrmCommon::is_mailmint_pro_version_compatible( '1.5.0' ) ? Common::get_abandoned_cart_settings() : array(),
-                    'images_url'                     => plugins_url( 'Email-Templates/images', __FILE__ ) . '/'
+                    'images_url'                     => plugins_url( 'Email-Templates/images', __FILE__ ) . '/',
+                    'mint_page'                      => 'campaign'
 		        )
 	        );
         }
@@ -322,7 +323,10 @@ class AdminAssets {
                     'contact_general_fields'         => MrmCommon::get_contact_general_fields(),
                     'contact_custom_fields'          => MrmCommon::get_contact_custom_fields(),
                     'cart_settings'                  => $wc_active && MrmCommon::is_mailmint_pro_active() && MrmCommon::is_mailmint_pro_version_compatible( '1.5.0' ) ? Common::get_abandoned_cart_settings() : array(),
-                    'images_url'                     => plugins_url( 'Email-Templates/images', __FILE__ ) . '/'
+                    'images_url'                     => plugins_url( 'Email-Templates/images', __FILE__ ) . '/',
+                    'mint_page'                      => 'automation',
+                    'is_contact_form_active'         => HelperFunctions::is_contact_form_7_active(),
+                    'contact_forms'                  => HelperFunctions::get_contactform_forms(),
 		        )
 	        );
         }

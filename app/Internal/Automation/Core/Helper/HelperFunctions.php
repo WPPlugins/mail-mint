@@ -1657,6 +1657,19 @@ class HelperFunctions { //phpcs:ignore
 	}
 
 	/**
+	 * Check if the Contact Form 7 plugin is active on the WordPress site.
+	 *
+	 * @return bool Returns true if the Contact Form 7 plugin is active, false otherwise.
+	 * @since  1.5.17
+	 */
+	public static function is_contact_form_7_active() {
+		if ( defined( 'WPCF7_VERSION' ) ) {
+			return true;
+		}
+		return false;
+	}
+
+	/**
 	 * Retrieves the list of Fluent Forms and formats them as an array of options
 	 * for a dropdown select input
 	 *
@@ -1679,6 +1692,45 @@ class HelperFunctions { //phpcs:ignore
 				}
 			}
 
+			return $formatted_forms;
+		}
+		return false;
+	}
+
+	/**
+	 * Get Contact Form 7 forms if the Contact Form 7 plugin is active.
+	 *
+	 * This function retrieves a list of Contact Form 7 forms as options if the Contact Form 7 plugin is active.
+	 * Each form is represented as an array with 'value' and 'label' keys.
+	 *
+	 * @return array|bool An array of Contact Form 7 forms with 'value' (form ID) and 'label' (form title) elements if Contact Form 7 is active. Otherwise, it returns false.
+	 * @since 1.5.17
+	 */
+	public static function get_contactform_forms() {
+		if ( self::is_contact_form_7_active() ) {
+			$posts = get_posts(
+				array(
+					'post_type'      => 'wpcf7_contact_form',
+					'posts_per_page' => 99,
+					'orderby'        => 'title',
+					'order'          => 'ASC',
+					'post_status'    => 'publish',
+				)
+			);
+
+			if ( is_array( $posts ) ) {
+				// Use array_map function to format each form object as an array of options.
+				$formatted_forms[] = array(
+					'value' => 0,
+					'label' => __( 'Select a Form', 'mrm' ),
+				);
+				foreach ( $posts as $post ) {
+					$formatted_forms[] = array(
+						'value' => $post->ID,
+						'label' => $post->post_title,
+					);
+				}
+			}
 			return $formatted_forms;
 		}
 		return false;

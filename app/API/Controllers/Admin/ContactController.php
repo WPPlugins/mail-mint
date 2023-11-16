@@ -1263,4 +1263,26 @@ class ContactController extends AdminBaseController {
         }
         return $this->get_error_response( __( 'Please select an item first.', 'mrm' ), 400 );
     }
+
+    /**
+     * Retrieve the counts of different contact groups and contacts.
+     * 
+     * @access public
+     *
+     * This function calculates and returns the counts of various contact groups and contacts, including segments, tags,
+     * contacts, and lists. These counts are used to provide statistics about the contacts in the system.
+     *
+     * @return WP_REST_Response A REST API response containing the counts of contact groups and contacts.
+     * @since 1.5.14
+     */
+    public function get_contact_groups_count() {
+        $count_groups = array(
+			'segments' => absint( isset( $segments['total_count'] ) ? $segments['total_count'] : '' ),
+			'tags'     => ContactGroupModel::get_groups_count( 'tags' ),
+			'contacts' => ContactModel::get_contacts_count(),
+			'lists'    => ContactGroupModel::get_groups_count( 'lists' ),
+		);
+
+        return $this->get_success_response( __( 'Query Successfull', 'mailmint-pro' ), 200, $count_groups );
+    }
 }

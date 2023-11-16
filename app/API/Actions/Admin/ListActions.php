@@ -12,6 +12,7 @@ namespace Mint\MRM\API\Actions;
 use Mint\MRM\DataBase\Models\ContactGroupModel;
 use Mint\MRM\DataBase\Models\ContactModel;
 use Mint\MRM\DataStores\ListData;
+use MRM\Common\MrmCommon;
 
 /**
  * ListActions class contains methods to handle the creation and retrieval of contact groups (lists) from the database.
@@ -94,14 +95,6 @@ class ListActions implements Action {
 		$order_by   = isset( $params['order-by'] ) ? strtolower( $params['order-by'] ) : 'id';
 		$order_type = isset( $params['order-type'] ) ? strtolower( $params['order-type'] ) : 'desc';
 
-		// valid order by fields and types.
-		$allowed_order_by_fields = array( 'title', 'created_at' );
-		$allowed_order_by_types  = array( 'asc', 'desc' );
-
-		// validate order by fields or use default otherwise.
-		$order_by   = in_array( $order_by, $allowed_order_by_fields, true ) ? $order_by : 'id';
-		$order_type = in_array( $order_type, $allowed_order_by_types, true ) ? $order_type : 'desc';
-
 		// List Search keyword.
 		$search = isset( $params['search'] ) ? sanitize_text_field( $params['search'] ) : '';
 
@@ -112,7 +105,7 @@ class ListActions implements Action {
 			$groups['data'] = array_map(
 				function( $group ) {
 					if ( isset( $group['created_at'] ) ) {
-						$group['created_at'] = date( get_option( 'date_format' ), strtotime( $group["created_at"] ) );
+						$group['created_at'] = MrmCommon::date_time_format_with_core( $group['created_at'] );
 					}
 					return $group;
 				},

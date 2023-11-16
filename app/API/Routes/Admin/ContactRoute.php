@@ -209,6 +209,17 @@ class ContactRoute {
 						'rest_permissions_check',
 					),
 				),
+				array(
+					'methods'             => \WP_REST_Server::READABLE,
+					'callback'            => array(
+						$this->controller,
+						'get_contact_groups_count',
+					),
+					'permission_callback' => array(
+						$this->controller,
+						'rest_permissions_check',
+					),
+				),
 			)
 		);
 

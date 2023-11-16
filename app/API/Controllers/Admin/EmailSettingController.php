@@ -81,14 +81,14 @@ class EmailSettingController extends SettingBaseController {
 		if ( ! is_email( $reply_email ) || empty( $reply_email ) ) {
 			return $this->get_error_response( __( 'Enter a valid email address where to reply email', 'mrm' ) );
 		}
-
+        $email_frequency = !empty( $params['email_frequency'] ) ? $params['email_frequency'] : [];
 		$email_settings = array(
 			'from_name'   => $from_name,
 			'from_email'  => $from_email,
 			'reply_name'  => $reply_name,
 			'reply_email' => $reply_email,
+            'email_frequency' => $email_frequency
 		);
-
 		// enque to wp option table.
 		update_option( '_mrm_email_settings', $email_settings );
 		return $this->get_success_response( __( 'Email settings have been successfully saved.', 'mrm' ) );
@@ -105,9 +105,13 @@ class EmailSettingController extends SettingBaseController {
 	public function get( WP_REST_Request $request ) {
 		// Get default value for email settings.
 		$default = Email::default_email_settings();
-
 		$settings = get_option( '_mrm_email_settings', $default );
-		$settings = is_array( $settings ) && ! empty( $settings ) ? $settings : $default;
+
+		// Check if the 'email_frequency' key exists in $settings.
+		if (!isset($settings['email_frequency'])) {
+			// If it doesn't exist, add the default 'email_frequency' array to $settings.
+			$settings = array_merge($settings, ['email_frequency' => $default['email_frequency']]);
+		}
 		return $this->get_success_response_data( $settings );
 	}
 }
