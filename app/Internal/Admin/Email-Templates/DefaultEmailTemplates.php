@@ -40,6 +40,8 @@ class DefaultEmailTemplates {
                 array(
                     'id'              => 1,
                     'is_pro'          => false,
+                    'emailCategories' => ['Selling Products'],
+                    'industry'        => ['Fashion & Jewelry'],
                     'title'           => 'Product Suggestion',
                     'json_content'    => [
                         'subject' => 'Welcome to MINT CRM email',
@@ -446,6 +448,8 @@ class DefaultEmailTemplates {
 				array(
 					'id'              => 2,
 					'is_pro'          => true,
+                    'emailCategories' => ['Selling Products'],
+                    'industry'        => ['Business & Finance'],
 					'title'           => 'Product Offer',
 					'json_content'    => [],
 					'html_content'    => '',
@@ -455,6 +459,8 @@ class DefaultEmailTemplates {
                 array(
                     'id'              => 3,
                     'is_pro'          => false,
+                    'emailCategories' => ['Educate & Inform'],
+                    'industry'        => ['E-commerce & Retail'],
                     'title'           => 'Order Received',
                     'json_content'    => [
                         'subject' => 'Welcome to MINT CRM email',
@@ -809,6 +815,8 @@ class DefaultEmailTemplates {
 				array(
 					'id'              => 4,
 					'is_pro'          => true,
+                    'emailCategories' => ['Announcement'],
+                    'industry'        => ['Business & Finance'],
 					'title'           => 'Coming Soon!',
 					'json_content'    => [],
 					'html_content'    => '',
@@ -817,7 +825,9 @@ class DefaultEmailTemplates {
 				array(
 					'id'              => 5,
 					'is_pro'          => true,
-					'title'           => 'Congratulate!',
+                    'emailCategories' => ['Welcome'],
+                    'industry'        => ['Business & Finance'],
+					'title'           => 'Welcome Email-Skin Care!',
 					'json_content'    => [],
 					'html_content'    => '',
 					'thumbnail_image' => $image_path . '/thumbnails/congratulate.png',
@@ -825,6 +835,8 @@ class DefaultEmailTemplates {
 				array(
 					'id'              => 6,
 					'is_pro'          => false,
+                    'emailCategories' => ['Welcome'],
+                    'industry'        => ['Business & Finance'],
 					'title'           => 'Welcome Email',
 					'json_content'    => [
 						'subject' => 'Welcome to MINT CRM email',
@@ -1611,6 +1623,8 @@ class DefaultEmailTemplates {
 				array(
 					'id'              => 7,
 					'is_pro'          => false,
+                    'emailCategories' => ['Announcement'],
+                    'industry'        => ['E-commerce & Retail'],
 					'title'           => 'Giveaway!',
 					'json_content'    => [
 						'subject' => 'Welcome to MINT CRM email',
@@ -1955,6 +1969,8 @@ class DefaultEmailTemplates {
 				array(
 					'id'              => 8,
 					'is_pro'          => false,
+                    'emailCategories' => ['Deals & Offers'],
+                    'industry'        => ['Others'],
 					'title'           => 'Black Friday Deal',
 					'json_content'    => [
                         'subject' => 'Welcome to MINT CRM email',
@@ -2329,6 +2345,8 @@ class DefaultEmailTemplates {
                 array(
                     'id'              => 9,
                     'is_pro'          => true,
+                    'emailCategories' => ['Selling Services'],
+                    'industry'        => ['Health & Wellness'],
                     'title'           => 'Fitness Gym Membership',
                     'json_content'    => [],
                     'html_content'    => '',
@@ -2338,6 +2356,8 @@ class DefaultEmailTemplates {
                 array(
                     'id'              => 10,
                     'is_pro'          => false,
+                    'emailCategories' => ['Selling Products'],
+                    'industry'        => ['E-commerce & Retail'],
                     'title'           => 'Online Store Last Minute Shopping',
                     'json_content'    => [
                         'subject' => 'Welcome to MINT CRM email',
@@ -2864,6 +2884,8 @@ class DefaultEmailTemplates {
                 array(
                     'id'              => 11,
                     'is_pro'          => true,
+                    'emailCategories' => ['Follow Up'],
+                    'industry'        => ['Fashion & Jewelry'],
                     'title'           => 'Post Purchase Follow Up',
                     'json_content'    => [],
                     'html_content'    => '',
@@ -2873,6 +2895,8 @@ class DefaultEmailTemplates {
                 array(
                     'id'              => 12,
                     'is_pro'          => true,
+                    'emailCategories' => ['Selling Products'],
+                    'industry'        => ['Food & Travel'],
                     'title'           => 'Juice Store',
                     'json_content'    => [],
                     'html_content'    => '',
@@ -2881,6 +2905,8 @@ class DefaultEmailTemplates {
                 array(
                     'id'              => 13,
                     'is_pro'          => false,
+                    'emailCategories' => ['Educate & Inform'],
+                    'industry'        => ['Business & Finance'],
                     'title'           => 'Upgrade Notice',
                     'json_content'    => [
                         'subject' => 'Welcome to MINT CRM email',
@@ -3223,6 +3249,8 @@ class DefaultEmailTemplates {
                 array(
                     'id'              => 14,
                     'is_pro'          => false,
+                    'emailCategories' => ['Educate & Inform'],
+                    'industry'        => ['Business & Finance'],
                     'title'           => 'Subscription Cancellation Notice',
                     'json_content'    => [
                         'subject' => 'Welcome to MINT CRM email',
@@ -3617,6 +3645,8 @@ class DefaultEmailTemplates {
                 array(
                     'id'              => 15,
                     'is_pro'          => false,
+                    'emailCategories' => ['Deals & Offers'],
+                    'industry'        => ['Others'],
                     'title'           => 'Limited Time Deal',
                     'json_content'    => [
                         'subject' => 'Welcome to MINT CRM email',
@@ -3959,6 +3989,8 @@ class DefaultEmailTemplates {
                 array(
                     'id'              => 16,
                     'is_pro'          => true,
+                    'emailCategories' => ['Events'],
+                    'industry'        => ['Education & Non Profit'],
                     'title'           => 'Event Registration',
                     'json_content'    => [],
                     'html_content'    => '',
@@ -3967,6 +3999,8 @@ class DefaultEmailTemplates {
                 array(
                     'id'              => 17,
                     'is_pro'          => true,
+                    'emailCategories' => ['Selling Services'],
+                    'industry'        => ['Food & Travel'],
                     'title'           => 'Hotel Booking',
                     'json_content'    => [],
                     'html_content'    => '',
@@ -3975,6 +4009,8 @@ class DefaultEmailTemplates {
                 array(
                     'id'              => 18,
                     'is_pro'          => true,
+                    'emailCategories' => ['Abandoned Cart Recovery'],
+                    'industry'        => ['E-commerce & Retail'],
                     'title'           => 'Abandoned Cart Recovery 1',
                     'json_content'    => [],
                     'html_content'    => '',
@@ -3983,6 +4019,8 @@ class DefaultEmailTemplates {
                 array(
                     'id'              => 19,
                     'is_pro'          => true,
+                    'emailCategories' => ['Abandoned Cart Recovery'],
+                    'industry'        => ['E-commerce & Retail'],
                     'title'           => 'Abandoned Cart Recovery 2',
                     'json_content'    => [],
                     'html_content'    => '',
@@ -3991,6 +4029,8 @@ class DefaultEmailTemplates {
                 array(
                     'id'              => 20,
                     'is_pro'          => true,
+                    'emailCategories' => ['Deals & Offers'],
+                    'industry'        => ['Others'],
                     'title'           => 'Happy Halloween!',
                     'json_content'    => [],
                     'html_content'    => '',

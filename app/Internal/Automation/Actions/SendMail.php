@@ -111,38 +111,17 @@ class SendMail extends AbstractAutomationAction {
 				$preview   = Helper::replace_placeholder( $business_settings, $preview, $user_email, $rand_hash );
 				$headers[] = 'X-PreHeader: ' . $preview;
 
-				$email_data  = array(
+				$email_data = array(
 					'receiver_email' => $user_email,
 					'subject'        => !empty( $step_data['settings']['message_data']['subject'] ) ? $step_data['settings']['message_data']['subject'] : 'Welcome to Mint email',
 					'body'           => !empty( $step_data['settings']['message_data']['body'] ) ? $step_data['settings']['message_data']['body'] : '',
 					'header'         => $headers,
 					'editor_type'    => !empty( $step_data['settings']['message_data']['json_body']['editor'] ) ? $step_data['settings']['message_data']['json_body']['editor'] : 'advanced-builder',
 				);
-				$domain_link = get_site_url();
 
-				$track_url          = add_query_arg(
-					array(
-						'mint'  => 1,
-						'route' => 'open',
-						'hash'  => $rand_hash,
-					),
-					$domain_link . '/wp-json/mrm/v1/analytics/'
-				);
-				$image_url          = "<img width='1' height='1' src= $track_url />";
-				$email_data['body'] = $email_data['body'] . $image_url;
-
-				$pre_header            = '<div class="preheader" style="display:none;font-size:1px;color:#ffffff;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">' . $preview . '</div>';
 				$email_data['subject'] = Helper::replace_placeholder( $business_settings, $email_data['subject'], $email_data['receiver_email'], $rand_hash );
 				$email_data['body']    = Helper::replace_url( $email_data['body'], $rand_hash );
 				$email_data['body']    = Helper::replace_placeholder( $business_settings, $email_data['body'], $email_data['receiver_email'], $rand_hash );
-
-				if ( strpos( $email_data['body'], '</body>' ) ) {
-					$pattern            = '/<body(.*?)>(.*?)<\/body>/is';
-					$replacement        = '<body$1>' . $pre_header . '$2</body>';
-					$email_data['body'] = preg_replace( $pattern, $replacement, $email_data['body'] );
-				} else {
-					$email_data['body'] = $pre_header . ' ' . $email_data['body'];
-				}
 
 				/**
 				 * Summary: Applies the 'mint_replace_abandoned_carts_placeholder' filter to replace abandoned carts placeholders in the email body.
@@ -157,9 +136,12 @@ class SendMail extends AbstractAutomationAction {
 				 * @since 1.5.0
 				 */
 				$email_data['body'] = apply_filters( 'mint_automation_email_body', $email_data['body'], $data );
-				$is_sent            = $this->send_message( $email_data );
-				$contact_id         = HelperFunctions::get_contact_id_by_broadcast_table( $data['data']['user_email'] );
-				$payload            = array(
+				$email_data['body'] = Email::inject_preview_text_on_email_body( $preview, $email_data['body'] );
+				$email_data['body'] = Email::inject_tracking_image_on_email_body( $rand_hash, $email_data['body'] );
+
+				$is_sent    = $this->send_message( $email_data );
+				$contact_id = HelperFunctions::get_contact_id_by_broadcast_table( $data['data']['user_email'] );
+				$payload    = array(
 					'automation_id' => $data['automation_id'],
 					'step_id'       => $data['step_id'],
 					'email_id'      => $data['step_id'],
@@ -240,5 +222,4 @@ class SendMail extends AbstractAutomationAction {
 		}
 		return false;
 	}
-
 }

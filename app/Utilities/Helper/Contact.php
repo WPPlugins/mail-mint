@@ -70,19 +70,53 @@ class Contact {
 
 
 	/**
-	 * Get avatar url for contact
+	 * Get the avatar URL for a contact.
 	 *
-	 * @param mixed $email contact email address.
-	 * @return string
-	 * @since 1.0.0
+	 * This function retrieves the avatar URL for a contact.
+	 *
+	 * @access public
+	 * @param array $contact An associative array containing contact information.
+	 * @return string The URL of the contact's avatar.
+	 *
+	 * @since 1.5.18
 	 */
-	public static function get_avatar_url( $email ) {
-		return add_query_arg(
-			array(
-				's' => '100',
-				'd' => 'retro',
-			),
-			esc_url( 'https://www.gravatar.com/avatar/' . md5( $email ) )
+	public static function get_avatar_url( $contact ) {
+		if ( isset( $contact['meta_fields']['avatar_url'] ) && $contact['meta_fields']['avatar_url'] ) {
+			return $contact['meta_fields']['avatar_url'];
+		}
+
+		$email = isset( $contact['email'] ) ? $contact['email'] : '';
+		$hash  = md5( strtolower( trim( $email ) ) );
+
+		$first_name = isset( $contact['first_name'] ) ? $contact['first_name'] : '';
+		$last_name  = isset( $contact['last_name'] ) ? $contact['last_name'] : '';
+		$full_name  = $first_name . ' ' . $last_name;
+
+		/**
+		 * Gravatar URL by Email.
+		 *
+		 * @return string $gravatar url of the gravatar image.
+		 */
+
+		$fall_back = '';
+		if ( $full_name ) {
+			$fall_back = '&d=https%3A%2F%2Fui-avatars.com%2Fapi%2F' . rawurlencode( $full_name ) . '/128';
+		}
+
+		/**
+		 * Apply a filter for generating the avatar URL.
+		 *
+		 * This function allows other developers or plugins to modify the generated avatar URL by hooking into the 'mail_mint_get_avatar' filter.
+		 *
+		 * @since 1.5.18
+		 *
+		 * @param string $avatar_url The default avatar URL to be filtered.
+		 * @param string $email The email address associated with the avatar.
+		 */
+		return apply_filters(
+			'mail_mint_get_avatar',
+			"https://www.gravatar.com/avatar/{$hash}?s=128" . $fall_back,
+			$email
 		);
 	}
 

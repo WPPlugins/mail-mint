@@ -189,6 +189,29 @@ class ContactRoute {
 		);
 
 		/**
+		 * Register a REST route for updating a contact's avatar.
+		 *
+		 * @since 1.5.18
+		 */
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/(?P<contact_id>[\d]+)/avatar',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::CREATABLE,
+					'callback'            => array(
+						$this->controller,
+						'update_contact_avatar',
+					),
+					'permission_callback' => array(
+						$this->controller,
+						'rest_permissions_check',
+					),
+				),
+			)
+		);
+
+		/**
 		 * Assign multiple tags, lists to multiple contacts
 		 *
 		 * @return void

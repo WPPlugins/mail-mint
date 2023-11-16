@@ -206,6 +206,7 @@ class ContactForm {
 		$mrm_form_disable = '';
 		if ( $show ) {
 			ob_start();
+			// phpcs:disable Generic.PHP.DisallowShortOpenTag.PossibleFound
 			?>
 			<?php echo $recapcha_js; //phpcs:ignore ?>
 			<div class="mintmrm" id="mintmrm-<?php echo $form_id; //phpcs:ignore ?>">

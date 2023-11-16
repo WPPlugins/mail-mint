@@ -564,4 +564,36 @@ class Email {
 
 		return $email_body;
 	}
+
+	/**
+	 * Injects a tracking image into an email body for open tracking.
+	 *
+	 * @access public
+	 *
+	 * This function generates a tracking URL based on a random hash and injects it as an invisible tracking image
+	 * into the provided email body. The tracking image is used to track email opens when the recipient loads the image.
+	 *
+	 * @param string $rand_hash A random hash used for tracking.
+	 * @param string $email_body The email body to inject the tracking image into.
+	 * @return string The email body with the tracking image injected.
+	 * @since 1.5.14
+	 */
+	public static function inject_tracking_image_on_email_body( $rand_hash, $email_body ) {
+		// Get the site's domain URL.
+		$domain_link = get_site_url();
+
+		// Generate the tracking URL with the random hash.
+		$track_url = add_query_arg(
+			array(
+				'mint'  => 1,
+				'route' => 'open',
+				'hash'  => $rand_hash,
+			),
+			$domain_link . '/wp-json/mrm/v1/analytics/'
+		);
+		// Create an invisible tracking image and inject it into the email body.
+		$image_url  = "<img width='1' height='1' src= $track_url />";
+		$email_body = $email_body . $image_url;
+		return $email_body;
+	}
 }

@@ -297,7 +297,7 @@ class HomeScreen {
     public function mailmint_promotional_banner() {
         $satrt_date   = new \DateTime("2023-10-31 19:00:00", new \DateTimeZone(wp_timezone_string()));
         $today        = new \DateTime();
-        $end_date     = new \DateTime("2023-11-15 19:00:00", new \DateTimeZone(wp_timezone_string()));
+        $end_date     = new \DateTime("2023-11-17 23:59:00", new \DateTimeZone(wp_timezone_string()));
 
 		if( (!defined( 'MAIL_MINT_PRO_VERSION' ) && ($today >= $satrt_date && $today <= $end_date) && 'no' !== get_option( '_is_wpfnl_anniversary_promotion' ) && ! MrmCommon::is_wpfnl_active()) && 'no' !== get_option( '_is_mint_anniversary_promotion' ) ) {
 			$screen = get_current_screen();
@@ -756,7 +756,7 @@ class HomeScreen {
 							mm = String(today.getMonth() + 1).padStart(2, "0"),
 							yyyy = today.getFullYear(),
 							nextYear = yyyy + 1,
-							dayMonth = "11/15/", //--- month/day----
+							dayMonth = "11/18/", //--- month/day----
 							launching = dayMonth + yyyy;
 
 						today = mm + "/" + dd + "/" + yyyy;
@@ -764,7 +764,6 @@ class HomeScreen {
 							launching = dayMonth + nextYear;
 						}
 						//end
-
 						const countDown = new Date(launching).getTime(),
 						vrCounter = setInterval(function() {    
 

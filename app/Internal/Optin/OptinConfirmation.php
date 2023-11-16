@@ -95,7 +95,8 @@ class OptinConfirmation {
 			// Reddirect to an URL or page based on confirmation type.
 			if ( 'redirect' === $confirmation_type ) {
 				$url = isset( $settings['url'] ) ? $settings['url'] : '';
-				wp_safe_redirect( $url );
+				wp_redirect( $url ); //phpcs:ignore
+				exit;
 			} else {
 				$page_id = isset( $settings['page_id'] ) ? $settings['page_id'] : '';
 				wp_safe_redirect( get_permalink( $page_id ) );

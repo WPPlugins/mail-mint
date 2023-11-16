@@ -179,8 +179,7 @@ class ContactController extends AdminBaseController {
 			} else {
 				$contact ['added_by_login'] = esc_html__( 'External Source', 'mrm' );
 			}
-
-			$contact ['avatar_url'] = Contact::get_avatar_url( $contact['email'] );
+			$contact['meta_fields']['avatar_url'] = Contact::get_avatar_url( $contact );
 
 			// Filters to get email open and click stats
 			$message_stat = apply_filters( 'mail_mint_contact_open_click_rate_reports', $contact_id );
@@ -1283,6 +1282,32 @@ class ContactController extends AdminBaseController {
 			'lists'    => ContactGroupModel::get_groups_count( 'lists' ),
 		);
 
-        return $this->get_success_response( __( 'Query Successfull', 'mailmint-pro' ), 200, $count_groups );
+        return $this->get_success_response( __( 'Query Successful', 'mailmint' ), 200, $count_groups );
+    }
+
+    /**
+     * Update the avatar of a contact.
+     *
+     * This function updates the avatar (avatar_url) of a specific contact based on the provided contact ID.
+     * 
+     * @access public
+     *
+     * @param WP_REST_Request $request The REST request object.
+     *
+     * @return WP_REST_Response A REST API response indicating the success or failure of the avatar update.
+     *
+     * @since 1.5.18
+     */
+    public function update_contact_avatar( WP_REST_Request $request ) {
+        // Get values from API.
+        $params     = MrmCommon::get_api_params_values( $request );
+        $avatar_url = isset( $params['avatar_url'] ) ? $params['avatar_url'] : '';
+        $contact_id = isset( $params['contact_id'] ) ? $params['contact_id'] : '';
+
+        $args['meta_fields'] = array(
+            'avatar_url' => $avatar_url,
+        );
+        ContactModel::update_meta_fields( $contact_id, $args );
+        return $this->get_success_response( __( 'Contact avatar has been uploaded successfully.', 'mrm' ), 200 );
     }
 }

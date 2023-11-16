@@ -530,7 +530,13 @@ class CampaignEmailController extends AdminBaseController {
 	 * @since 1.0.0
 	 */
 	public function get_default_email_templates( WP_REST_Request $request ) {
+		$params = MrmCommon::get_api_params_values( $request );
+		$limit  = isset($params['limit']) ? intval($params['limit']) : 10;
+		$offset = isset($params['offset']) ? intval($params['offset']) : 0;
+
+		// Slice the array to retrieve the templates for the current page.
 		$templates = DefaultEmailTemplates::get_default_templates();
-		return $this->get_success_response( 'Template fetched successfully.', 200, $templates );
+        $templates = array_slice($templates, $offset, $limit);
+		return $this->get_success_response( __('Template fetched successfully.', 'mrm'), 200, $templates );
 	}
 }

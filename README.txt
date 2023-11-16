@@ -5,7 +5,7 @@ Tags: email, email marketing, email marketing automation, marketing automation, 
 Requires at least: 5.8
 Tested up to: 6.4
 Requires PHP: 7.4
-Stable tag:  1.5.17
+Stable tag:  1.5.18
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -35,11 +35,6 @@ Special integration of Mail Mint and WPFunnels will let you plan and create emai
 This means you can plan & design your sales funnel journey and set up email automation flows on a single visual platform!
 
 <a href="https://getwpfunnels.com/single-visual-canvas-for-funnels-and-email-automation/?utm_source=wordpress&utm_medium=mmdesc&utm_campaign=mmandwpflaunch" target="_blank">Learn all about it here.</a>
-
-🔥Get a huge **40% Discount** on both WPFunnels and Mail Mint celebrating 2 year anniversary of WPFunnels!🔥
-
-👉 <a href="https://getwpfunnels.com/pricing/?utm_source=mm-repo-cta&utm_medium=mm-repo&utm_campaign=wpfanniversary2
-" target="_blank">Check It Out Now</a>
 
 
 == Why Use Mail Mint? ==
@@ -227,7 +222,7 @@ But it's not just a simple opt-in form. You can embed forms on a page or use the
 
 * Pop up forms
 * Fly in forms
-* fixed top/bottom form bars anywhere on your site.
+* Fixed top/bottom form bars anywhere on your site.
 
 You will have full control over the design, and you will get to control where you want to display your forms.
 
@@ -343,7 +338,7 @@ Check out the amazing features you get with Mail Mint to boost your lead generat
 * Embed form with shortcode
 * Pop up form
 * Fly-ins
-* Opt-in bar (fixed to top or bottom)
+* Opt-in bar (Fixed to top or bottom)
 * reCAPTCHA Support
 * Full design and typography customization
 * Option to display on specific pages only
@@ -604,103 +599,111 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 
 == Changelog ==
 
+= 1.5.18 (2023-11-16) =
+
+* New: New UI for Pre-Built Email Template Selection Modal
+* New: Custom Avatars for Contact Image
+* New: RTL Support in the Email Builder
+* Bugfix: Form Tooltip Visibility Issue
+* Bugfix: External URL Redirection Issue
+
 = 1.5.17 (2023-11-08) =
 
 * New: Email Sending Limit Option Added
 * Improvement: UI Improvement on Email Template Pop-Up
 * Improvement: UI Improvement on Automation Module
 * Improvement: List and Tags Date Format Organization
-* Fix: Search Functionalities on Automation "Form Submitted" Trigger
-* Fix: Loader Issue on Form Publish and Update Button
+* Bugfix: Search Functionalities on Automation "Form Submitted" Trigger
+* Bugfix: Loader Issue on Form Publish and Update Button
 
 = 1.5.16 (2023-10-31) =
 
-* Fix: Automation step Tags and Lists showing wrong information in sidebar settings
+* Bugfix: Automation step Tags and Lists showing wrong information in sidebar settings
 
 = 1.5.15 (2023-10-26) =
 
-* Fix: Pre-built email template issue.
+* Bugfix: Pre-built email template issue
 
 = 1.5.14 (2023-10-26) =
 
 * Improvement: Contact UI Improvement
 * Improvement: Optimize Form Status Update
-* Fix: Tags and Lists information issue in Automation
-* Fix: Checkbox Selection Issue On Form Builder and Edit Campaign Page
-* Fix: Spelling Error in Automation Action - Outgoing Webhook
-* Fix: Double opt-in setting is conflicting with WP Editor plugin
-* Fix: Form Entry White Screen Issue
-* Fix: WordPress database error on the automation
+* Bugfix: Tags and Lists information issue in Automation
+* Bugfix: Checkbox Selection Issue On Form Builder and Edit Campaign Page
+* Bugfix: Spelling Error in Automation Action - Outgoing Webhook
+* Bugfix: Double opt-in setting is conflicting with WP Editor plugin
+* Bugfix: Form Entry White Screen Issue
+* Bugfix: WordPress database error on the automation
 
 = 1.5.13 (2023-10-12) =
-* Fix: Unsubscribe & Preference page selection issue in Settings
+* Bugfix: Unsubscribe & Preference page selection issue in Settings
 
 = 1.5.12 (2023-10-10) =
 * Improvement: Added cancel option in list and tag selection
-* Fix: Automation issue in multiple conditional step
-* Fix: Inconsistent design on the Form Builder
-* Fix: Phone number validation issue on the contact details page
-* Fix: Form template issue with email field
-* Fix: Attempt Block Recovery issue in the Form templates
-* Fix: Importing loading issue with zero WooCommerce users
-* Fix: Setup wizard Double Opt-in email body loading issue
-* Fix: Unresponsive Hex color selection & color picker in Footer
-* Fix: {{site_title}} showing inconsistent data in double optin email subject line and preview text
+* Bugfix: Automation issue in multiple conditional step
+* Bugfix: Inconsistent design on the Form Builder
+* Bugfix: Phone number validation issue on the contact details page
+* Bugfix: Form template issue with email field
+* Bugfix: Attempt Block Recovery issue in the Form templates
+* Bugfix: Importing loading issue with zero WooCommerce users
+* Bugfix: Setup wizard Double Opt-in email body loading issue
+* Bugfix: Unresponsive Hex color selection & color picker in Footer
+* Bugfix: {{site_title}} showing inconsistent data in double optin email subject line and preview text
 
 = 1.5.11 (2023-10-05) =
-* Fix: Style attribute issue on the email builder footer block
-* Fix: Disabled multiple template select option while importing another template
-* Fix: Endless loading in contacts lists bulk actions
+* Bugfix: Style attribute issue on the email builder footer block
+* Bugfix: Disabled multiple template select option while importing another template
+* Bugfix: Endless loading in contacts lists bulk actions
 * Improvement: Added lists and tags column in the forms listing page
 * Improvement: Form appearance settings for archive tags or categories
 
 = 1.5.10 (2023-09-22) =
-* Fix: Update Form Notice
+* Bugfix: Update Form Notice
 
 = 1.5.9 (2023-09-22) =
-* Fix: Blank Homepage Issue
+* Bugfix: Blank Homepage Issue
 
 = 1.5.8 (2023-09-21) =
 * New: Separate Privacy Policy Checkbox on the Form Builder
-* Fix: Form Appearance Issue in WordPress Reading Page
-* Fix: Automation Statistics Issue
-* Fix: Custom Field Mismatch issue upon importing an Exported File
-* Fix: Validation error issue on the Form Builder
-* Fix: Abandoned Cart Emails spacing issue on the live emails
-* Fix: Theme settings issue on the email builder
-* Fix: Issue with deleting the company logo in Business settings
-* Fix: White screen issue after dropping a Text Block
+* Bugfix: Form Appearance Issue in WordPress Reading Page
+* Bugfix: Automation Statistics Issue
+* Bugfix: Custom Field Mismatch issue upon importing an Exported File
+* Bugfix: Validation error issue on the Form Builder
+* Bugfix: Abandoned Cart Emails spacing issue on the live emails
+* Bugfix: Theme settings issue on the email builder
+* Bugfix: Issue with deleting the company logo in Business settings
+* Bugfix: White screen issue after dropping a Text Block
 
 = 1.5.7 (2023-09-14) =
-* Fix: Auto Update Issue with Lead Form Block After Plugin Editor Page Changes
+* Bugfix: Auto Update Issue with Lead Form Block After Plugin Editor Page Changes
 
 = 1.5.6 (2023-09-07) =
-* Fix: Contact page view issue
+* Bugfix: Contact page view issue
 
 = 1.5.5 (2023-09-07) =
 * New: Implement RTL support in Setup Wizard
 * Improvement: Add warning sign in the Form Page for reloading or exiting
 * Improvement: Added Help Resource Component into Email builder
-* Fix: Watermark Placement Issue on Test Emails and Automation SendMail Action
-* Fix: 'Save as template` issue in Classic Editor
-* Fix: Fix Recipient count discrepancy issue on Campaign Details page
-* Fix: Multiple selection of posts issue in the form builder
-* Fix: Multiple pages, posts and product selection issue in the form builder
-* Fix: Issue with saving multiple automations.
+* Bugfix: Watermark Placement Issue on Test Emails and Automation SendMail Action
+* Bugfix: 'Save as template` issue in Classic Editor
+* Bugfix: Bugfix Recipient count discrepancy issue on Campaign Details page
+* Bugfix: Multiple selection of posts issue in the form builder
+* Bugfix: Multiple pages, posts and product selection issue in the form builder
+* Bugfix: Issue with saving multiple automations.
 
 = 1.5.4 (2023-08-29) =
 * New: Admin notification upon new form submission.
 * New: Campaign filtering option based on current status.
 * New: Help icon to navigate to resource pages.
 * New: Implement RTL support in the Form Module.
-* Fix: Email builder hyperlink issue.
-* Fix: All tag selection issue in the form builder.
-* Fix: White screen issue on the empty text blocks in the email builder.
-* Fix: Misaligned Hover Display for Text Block Buttons of email builder.
-* Fix: Loading issue in reCAPTCHA in the Settings Tab.
-* Fix: Improve Validation for Delimiter Mismatch in Contact Import.
-* Fix: Automation Analytics back button issue.
-* Fix: Form Display issue with "To a page " and "Custom URL" Options.
+* Bugfix: Email builder hyperlink issue.
+* Bugfix: All tag selection issue in the form builder.
+* Bugfix: White screen issue on the empty text blocks in the email builder.
+* Bugfix: Misaligned Hover Display for Text Block Buttons of email builder.
+* Bugfix: Loading issue in reCAPTCHA in the Settings Tab.
+* Bugfix: Improve Validation for Delimiter Mismatch in Contact Import.
+* Bugfix: Automation Analytics back button issue.
+* Bugfix: Form Display issue with "To a page " and "Custom URL" Options.
 * Improvement: Add default social media icons to Email Builder Social Block.
 * Improvement: MySQL compatibility check upto 8.0.34
 * Improvement: Style issue in the Form Builder blocks.
@@ -716,17 +719,17 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 * Improvement: Irrelevant Email Templates removal
 * New: Edit the preview text in Double Opt-In Email
 * New: Placeholders in Email Subject & Preview text in Automation
-* Fix: Automation analytics showing conflicting data for monthly and weekly metrics
-* Fix: Search Functionality issue in Contact Form
-* Fix: Automation index page search was not working after filtering
-* Fix: All List or All Tag selection was not working in Forms
-* Fix: Double Optin Email for Automation was not being sent if it was enabled
-* Fix: Couldn't add recipients after suspending email campaign
-* Fix: Link not working on the Email builder
+* Bugfix: Automation analytics showing conflicting data for monthly and weekly metrics
+* Bugfix: Search Functionality issue in Contact Form
+* Bugfix: Automation index page search was not working after filtering
+* Bugfix: All List or All Tag selection was not working in Forms
+* Bugfix: Double Optin Email for Automation was not being sent if it was enabled
+* Bugfix: Couldn't add recipients after suspending email campaign
+* Bugfix: Link not working on the Email builder
 
 = 1.5.1 (2023-08-17) =
-* Fix: Email was being sent twice in Automation in some use cases
-* Fix: Error in Campaign Analytics page when a placeholder was used in preview text and subject in the campaign.
+* Bugfix: Email was being sent twice in Automation in some use cases
+* Bugfix: Error in Campaign Analytics page when a placeholder was used in preview text and subject in the campaign.
 
 = 1.5.0 (2023-08-16) =
 
@@ -748,51 +751,51 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 * Improvement: Group Export and Import Options in Email Builder Dropdown
 * Improvement: Mobile responsive pre-built email template
 * Improvement: Email Builder Blocks style control issues
-* Fix: Hexadecimal code input issue in Email Builder color picker
-* Fix: Issue with Selecting Wrapper when padding is set to 0px
-* Fix: "Invalid Content" Validation Issue in MJML Source Section
-* Fix: Contact details were not showing after clicking on Form Entries
-* Fix: All contact selection wasn't working in the filtered list or tags
-* Fix: Re-subscription upon submitting the form
-* Fix: Issue Importing templates in ‘Forms’
-* Fix: Confirmation Messages get hidden behind the Settings Tab
-* Fix: Resolve PHP deprecation warnings
-* Fix: Issue with Text block bar responsiveness
-* Fix: Contact selection issue when status was filtered
-* Fix: Showing More than 10 in Pagination.
+* Bugfix: Hexadecimal code input issue in Email Builder color picker
+* Bugfix: Issue with Selecting Wrapper when padding is set to 0px
+* Bugfix: "Invalid Content" Validation Issue in MJML Source Section
+* Bugfix: Contact details were not showing after clicking on Form Entries
+* Bugfix: All contact selection wasn't working in the filtered list or tags
+* Bugfix: Re-subscription upon submitting the form
+* Bugfix: Issue Importing templates in ‘Forms’
+* Bugfix: Confirmation Messages get hidden behind the Settings Tab
+* Bugfix: Resolve PHP deprecation warnings
+* Bugfix: Issue with Text block bar responsiveness
+* Bugfix: Contact selection issue when status was filtered
+* Bugfix: Showing More than 10 in Pagination.
 
 = 1.4.9 (2023-08-02) =
-* Fix: Mail Mint popup issue in responsiveness
-* Fix: Contact import limit issue from MailChimp
-* Fix: The Phone Number field in the Form Builder was not taking data
-* Fix: Custom field mapping in Form
-* Fix: The list was not displaying more than 25
+* Bugfix: Mail Mint popup issue in responsiveness
+* Bugfix: Contact import limit issue from MailChimp
+* Bugfix: The Phone Number field in the Form Builder was not taking data
+* Bugfix: Custom field mapping in Form
+* Bugfix: The list was not displaying more than 25
 * New: Contact export [Pro]
 
 = 1.4.8 (2023-07-11) =
-* Fix: Additional CSS class name support in the Form Builder
-* Fix: Letter case convert issue in the Lead Form Checkbox Field
-* Fix: Added red asterisk when the "Mark as Required" option in Forms is selected
+* Bugfix: Additional CSS class name support in the Form Builder
+* Bugfix: Letter case convert issue in the Lead Form Checkbox Field
+* Bugfix: Added red asterisk when the "Mark as Required" option in Forms is selected
 
 = 1.4.7 (2023-07-06) =
-* Fix: Email subject and preview text less than 190 contains
-* Fix: Send email setting design issue
+* Bugfix: Email subject and preview text less than 190 contains
+* Bugfix: Send email setting design issue
 
 
 = 1.4.6 (2023-06-23) =
-* Fix: Fix php error
+* Bugfix: Bugfix php error
 
 = 1.4.5 (2023-06-23) =
-* Fix: Design issue in contact fields
+* Bugfix: Design issue in contact fields
 
 = 1.4.4 (2023-06-23) =
 * New: Map the mint custom field in Form Builder with existing contact fields
 * New: Theme compatibility with unsubscribe page, confirmation page, and preference page to design better
 * New: New Form widget introduced - Country
 * New: Expand Form Builder Templates to Include Regular Forms
-* Fix: Loading issue with form re-submission
-* Fix: Jetpack Compatibility with Mail Mint
-* Fix: Export to HTML & MJML functionality
+* Bugfix: Loading issue with form re-submission
+* Bugfix: Jetpack Compatibility with Mail Mint
+* Bugfix: Export to HTML & MJML functionality
 * Improvement: Update CSV Import Function to Handle Semicolon Delimiter
 * Improvement: Email Preview Introduced in Campaign
 * Improvement: Theme Compatibility with Forms
@@ -800,68 +803,68 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 * Improvement: Option to enable/disable multiple entries in Automation upon multiple form submission
 
 = 1.4.3 (2023-06-17) =
-* Fix: Issue with the email open rate in contact details
+* Bugfix: Issue with the email open rate in contact details
 
 = 1.4.2 (2023-06-14) =
-* Fix: PHP Warning issue in Mail Mint
-* Fix: If an existing contact submits another form then the existing data does not get updated.
+* Bugfix: PHP Warning issue in Mail Mint
+* Bugfix: If an existing contact submits another form then the existing data does not get updated.
 
 = 1.4.1 (2023-06-01) =
 * New: New action added to Automation – “Create User” (Pro)
 * New: New action added to Automation – “Stop Automation ” (Pro)
 * New: Support for Product Block in Column Layout
-* Fix: Missing multiple column support for post block
-* Fix: Loading Issue in Schedule Button for Past Dates in Email Scheduling
-* Fix: Duplicate Tag Length limited to 150 Characters for Automations and Campaigns
+* Bugfix: Missing multiple column support for post block
+* Bugfix: Loading Issue in Schedule Button for Past Dates in Email Scheduling
+* Bugfix: Duplicate Tag Length limited to 150 Characters for Automations and Campaigns
 
 = 1.4.0 (2023-05-29) =
 * New: New Condition added to Automation - First Name, Last Name, and Segmentation [Pro]
 * New: New action added to Automation - "Set Specific Time Delay"
 * New: Compatibility with WooCommerce HPOS
 * New: Introduced 10 New Email Templates
-* Fix: When MailPoet was active, activating Mail Mint caused an auto redirection to MailPoet Dashboard
-* Fix: Mail Mint Conflict with Cache Plugins causing Blank Screen of Contact, Campaign, Automation Modules
-* Fix: Back Button Issue in Email Builder of Automation Module
-* Fix: Inconsistent change in Webhook Hash URL
+* Bugfix: When MailPoet was active, activating Mail Mint caused an auto redirection to MailPoet Dashboard
+* Bugfix: Mail Mint Conflict with Cache Plugins causing Blank Screen of Contact, Campaign, Automation Modules
+* Bugfix: Back Button Issue in Email Builder of Automation Module
+* Bugfix: Inconsistent change in Webhook Hash URL
 * Improvement: Removed Unsubscribe Link from Double Opt-In Email
 * Improvement: Removed Preference Link From Double Opt-In Email
 
 = 1.3.0 (2023-05-17) =
 - New: Action-Based Conditions in Email Automation (Pro)
 - New: Fluent Form Integration with Mail Mint (Pro)
-- Fix: Form builder - Popup form did not hide when it was set not to be hidden within given days
+- Bugfix: Form builder - Popup form did not hide when it was set not to be hidden within given days
 
 = 1.2.5 (2023-05-02) =
-* Fix: Form entries were unchanged for deleted contacts
-* Fix: Address bar saving issue in settings
-* Fix: Design issue with Blocksy Theme
-* Fix: Multiple Post Block not working in email builder
-* Fix: Multiple Product Block not working in email builder
-* Fix: Custom Blocks data conflicting issue when dropped in between two email blocks
+* Bugfix: Form entries were unchanged for deleted contacts
+* Bugfix: Address bar saving issue in settings
+* Bugfix: Design issue with Blocksy Theme
+* Bugfix: Multiple Post Block not working in email builder
+* Bugfix: Multiple Product Block not working in email builder
+* Bugfix: Custom Blocks data conflicting issue when dropped in between two email blocks
 
 
 = 1.2.4 (2023-04-18) =
-* Fix: Hide Form Functionality
-* Fix: Sorting Feature on Lists and Tags Listing Pages
-* Fix: Delay in Form Cross Button on Desktop
-* Fix: Mismatched Records for Existing Contacts Update During Contact Import for WooCommerce
+* Bugfix: Hide Form Functionality
+* Bugfix: Sorting Feature on Lists and Tags Listing Pages
+* Bugfix: Delay in Form Cross Button on Desktop
+* Bugfix: Mismatched Records for Existing Contacts Update During Contact Import for WooCommerce
 
 = 1.2.3 (2023-04-11) =
-* Fix: Child rows were not getting deleted after deleting a campaign
-* Fix: Indexing Issue in Database Schema
-* Fix: Added Default Option to Custom Field Dropdown for Data Saving
-* Fix: Email Open/Click Tracking URL Using get_site_url()
-* Fix: User Deletion Issue from WP User List
-* Fix: Contact Import Issue Without Header Row
-* Fix: Cookie Setting Issue on Campaign/Automation Email Sequence
-* Fix: Custom Field Issue with Dropdown/Checkbox Field Type
+* Bugfix: Child rows were not getting deleted after deleting a campaign
+* Bugfix: Indexing Issue in Database Schema
+* Bugfix: Added Default Option to Custom Field Dropdown for Data Saving
+* Bugfix: Email Open/Click Tracking URL Using get_site_url()
+* Bugfix: User Deletion Issue from WP User List
+* Bugfix: Contact Import Issue Without Header Row
+* Bugfix: Cookie Setting Issue on Campaign/Automation Email Sequence
+* Bugfix: Custom Field Issue with Dropdown/Checkbox Field Type
 
 
 = 1.2.2 (2023-04-04) =
-* Fix: Version Compatibility with Free and Pro
+* Bugfix: Version Compatibility with Free and Pro
 
 = 1.2.1 (2023-04-01) =
-* Fix: Automation Analytics issue
+* Bugfix: Automation Analytics issue
 
 = 1.2.0 (2023-03-29) =
 * New: reCAPTCHA Support On Custom Lead Form
@@ -873,69 +876,69 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 * New: Custom Field In Dynamic Segmentation (Pro)
 * New: Automation Editor Zoom In/Out Functionality
 * New: Woocommerce Trigger - Specific Product Purchased (Pro)
-* Fix: Removed the Image tag shown in the Email
-* Fix: Compatibility issue with WPFunnels (Pro)
+* Bugfix: Removed the Image tag shown in the Email
+* Bugfix: Compatibility issue with WPFunnels (Pro)
 
 = 1.1.0 (2023-03-22) =
 * New: Mailchimp Contact Import
 * New: OpenAI Integration (Pro)
-* Fix: Contact filters were not showing when refreshed
-* Fix: "+Add List" Button loading issue in individual contact
-* Fix: "+Add Tag" Button loading issue in individual contact
+* Bugfix: Contact filters were not showing when refreshed
+* Bugfix: "+Add List" Button loading issue in individual contact
+* Bugfix: "+Add Tag" Button loading issue in individual contact
 * Improvement: Default Dashboard Analytics filter changed to "All"
 
 = 1.0.9 (2023-03-09) =
 
 * New: Post Block In Drag & Drop Email Builder
 * New: Product Block In Drag & Drop Email Builder
-* Fix: Blank Email Sent From Automation
+* Bugfix: Blank Email Sent From Automation
 * Improvement: Custom Contact Field Is Shown While Importing CSV File
 
 
 = 1.0.8 (2023-03-01) =
 
 * New: Automation Recipe for WordPress, WooCommerce (Pro) & EDD (Pro)
-* Fix: Form Field showing Form ID on frontend
-* Fix: Hidden checkbox in checkout
+* Bugfix: Form Field showing Form ID on frontend
+* Bugfix: Hidden checkbox in checkout
 * Improvement: Step Validation Message For Automation Triggers
 
 = 1.0.7 (2023-02-23) =
-* Fix: Issue with Email builder dynamic tag overflow in text block.
+* Bugfix: Issue with Email builder dynamic tag overflow in text block.
 
 
 = 1.0.6 (2023-02-20) =
-* Fix: Issue while redirecting to any specific page after submitting forms.
-* Fix: Warning while updating contact info.
+* Bugfix: Issue while redirecting to any specific page after submitting forms.
+* Bugfix: Warning while updating contact info.
 
 = 1.0.5 (2023-02-16) =
 * New: Placeholder for Email Builder.
 * New: Option to Delete Plugin Database.
-* Fix: Issue with Hero section in Preview image.
+* Bugfix: Issue with Hero section in Preview image.
 * Improvement: Placeholder removed for Classic Editor.
 
 = 1.0.4 (2023-02-15) =
 * New: Contact revenue summary in EDD order detail page.
 * New: Edd contact import.
-* Fix: Bug on Automation Update.
+* Bugfix: Bug on Automation Update.
 
 = 1.0.3 (2023-02-14) =
 * New: 3 New Form Templates.
-* Fix: Missing required field validation for campaigns.
-* Fix: Bug on adding tag and list on the contact details page.
+* Bugfix: Missing required field validation for campaigns.
+* Bugfix: Bug on adding tag and list on the contact details page.
 
 = 1.0.2 (2023-02-13) =
 * New: Classic Editor support for email builder.
 * New: Appsero integration.
 * New: 3 New Email Templates.
 * Improvement: Add nonce on a form submission from frontend
-* Fix: Issue with Preference and Unsubscribe links on campaigns
+* Bugfix: Issue with Preference and Unsubscribe links on campaigns
 
 
 = 1.0.1 (2023-02-10) =
 * New: Automation Action - "Add to List".
 * New: Automation Action - "Assign Tag".
 * Improvement: PIPE support on dynamic tags for test emails.
-* Fix: Issue with deleting the draft campaign.
+* Bugfix: Issue with deleting the draft campaign.
 
 = 1.0.0 (2023-02-09) =
 * Initial Release
