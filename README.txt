@@ -5,7 +5,7 @@ Tags: email, email marketing, email marketing automation, marketing automation, 
 Requires at least: 5.8
 Tested up to: 6.4
 Requires PHP: 7.4
-Stable tag:  1.5.18
+Stable tag:  1.5.19
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,10 +16,11 @@ Power up your funnels on WordPress with email marketing automation to get more l
 
 Power up your funnels on WordPress with email marketing automation to get more leads & sales.
 
+💥 💥 <a href="https://getwpfunnels.com/email-marketing-automation-mail-mint/?utm_source=pro-cta&utm_medium=wp-repo&utm_campaign=BFCM23#price"> Grab A Huge 35% Off on All Mail Mint Plans During Black Friday & Cyber Monday! 💥 💥 
+
 Mail Mint helps you optimize your marketing campaigns using a simple tool that is less cluttered and easy to use for managing unlimited leads, running targeted email campaigns, and simplifying automation flows.
 
 It is specially built for marketers and funnel creators like you to use email marketing automation easily in a clutter-free UI and increase your conversions.
-
 
 👉<a href="https://getwpfunnels.com/docs/mail-mint/" target="_blank"> Documentation </a>
 👉 <a href="https://www.facebook.com/groups/wpfunnels/" target="_blank">Join our Facebook Community </a>
@@ -27,14 +28,6 @@ It is specially built for marketers and funnel creators like you to use email ma
 
 
 [youtube https://youtu.be/Tja09ULY19g]
-
-== ⭐ Special Integration With The WPFunnels Visual Canvas ⭐ ==
-
-Special integration of Mail Mint and WPFunnels will let you plan and create email marketing automation for your funnels on the same visual canvas.
-
-This means you can plan & design your sales funnel journey and set up email automation flows on a single visual platform!
-
-<a href="https://getwpfunnels.com/single-visual-canvas-for-funnels-and-email-automation/?utm_source=wordpress&utm_medium=mmdesc&utm_campaign=mmandwpflaunch" target="_blank">Learn all about it here.</a>
 
 
 == Why Use Mail Mint? ==
@@ -116,6 +109,14 @@ Other than regular emails, you may also send or schedule email campaign sequence
 
 This is especially effective when you want to run lead nurturing campaigns or well-planned promotional email marketing campaigns such as newsletters, launch campaigns, webinar funnels, lead conversion emails, upsell campaigns, etc.
 
+== ⭐ Special Integration With The WPFunnels Visual Canvas ⭐ ==
+
+Special integration of Mail Mint and WPFunnels will let you plan and create email marketing automation for your funnels on the same visual canvas.
+
+This means you can plan & design your sales funnel journey and set up email automation flows on a single visual platform!
+
+<a href="https://getwpfunnels.com/single-visual-canvas-for-funnels-and-email-automation/?utm_source=wordpress&utm_medium=mmdesc&utm_campaign=mmandwpflaunch" target="_blank">Learn all about it here.</a>
+
 **⭐  ChatGPT Integration [Pro] ⭐**
 
 Now it will be easier for you to create targeted email campaigns for relevant clients. Your favorite email marketing automation tool Mail Mint is now integrated with ChatGPT - OpenAI to save you time and effort.
@@ -123,7 +124,6 @@ Now it will be easier for you to create targeted email campaigns for relevant cl
 *ChatGPT - OpenAI Integration* with Mail Mint to help you create targeted and engaging email campaigns effortlessly.
 
 Now you can tailor your emails to each subscriber's preferences, ensuring higher engagement rates.
-
 
 **👉 Simplified Automation Flows**
 
@@ -598,6 +598,12 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 10. Visual Automation Workflow
 
 == Changelog ==
+
+= 1.5.19 (2023-11-23) =
+
+* Bugfix: reCAPTCHA verification spacing issue in forms
+* Bugfix: 1 year delay in Automation issue
+* Improvement: Automation Trigger selection UI improvement
 
 = 1.5.18 (2023-11-16) =
 

@@ -327,6 +327,7 @@ class AdminAssets {
                     'mint_page'                      => 'automation',
                     'is_contact_form_active'         => HelperFunctions::is_contact_form_7_active(),
                     'contact_forms'                  => HelperFunctions::get_contactform_forms(),
+                    'tutor_courses'                  => HelperFunctions::get_tutor_lms_courses(),
 		        )
 	        );
         }

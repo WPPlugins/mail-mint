@@ -48,12 +48,12 @@ class App {
 	 */
 	public function init() {
 		$this->init_hooks();
-
 		if ( $this->is_request( 'admin' ) ) {
 			// Load assets.
 			AdminAssets::get_instance();
 
 			SetupWizard::get_instance()->init();
+
 		}
 
 		// init form-builder.

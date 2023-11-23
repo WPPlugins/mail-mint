@@ -174,7 +174,24 @@ class FormAction implements Action {
 		if ( $exist_email ) {
 			$this->process_form_submission_for_existing_contact( $contact, $form_email, $form_id, $form_data, $ids, $allow_multiple );
 			$response['status'] = 'success';
-			return $response;
+
+			/**
+			 * Filter Hook: mailmint_after_form_submit_response
+			 *
+			 * Allows developers to modify the response after a form submission in MailMint.
+			 *
+			 * This filter hook provides the ability to customize or manipulate the response data
+			 * received after a form submission in MailMint before it's processed further or displayed.
+			 *
+			 * @since 1.5.17
+			 *
+			 * @param mixed  $response The response data after form submission in MailMint.
+			 * @param int    $form_id  The ID of the form submitted.
+			 * @param object $contact  The contact object or data associated with the form submission.
+			 *
+			 * @return mixed The modified response data after applying filters.
+			 */
+			return apply_filters( 'mailmint_after_form_submit_response', $response, $form_id, $contact );
 		}
 		do_action( 'mailmint_before_form_submit', $form_id, $contact );
 		$contact_id = ContactModel::insert( $contact );
@@ -218,9 +235,17 @@ class FormAction implements Action {
 			ContactModel::update_meta_fields( $contact_id, $meta_fields );
 
 			$response['status'] = 'success';
-			return $response;
+
+			/**
+			 * This filter was documented in the upper section where it was first initialized
+			 */
+			return apply_filters( 'mailmint_after_form_submit_response', $response, $form_id, $contact );
 		}
-		return $response;
+
+		/**
+		 * This filter was documented in the upper section where it was first initialized
+		 */
+		return apply_filters( 'mailmint_after_form_submit_response', $response, $form_id, $contact );
 	}
 
 	/**

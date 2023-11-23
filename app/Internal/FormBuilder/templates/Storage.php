@@ -59,7 +59,7 @@ class Storage {
 				<!-- /wp:mrmformfield/email-field-block -->
 
                 <!-- wp:mrmformfield/mrm-button-block {"buttonBgColor":"#d68743","buttonBorderRadius":8,"buttonText":"Subscribe Now","buttonWidth":100,"buttonFontSize":18,"paddingTopBottom":20} -->
-                <div class="mrm-form-group submit" style="margin-bottom:12px;text-align:left"><button class="mrm-submit-button mintmrm-btn" type="submit" style="background-color:#d68743;color:;border-radius:8px;padding:20px 20px;line-height:1;letter-spacing:0;border-style:none;font-size:18px;border-width:0;border-color:;width:100%">Subscribe Now</button><div id="mint-google-recaptcha"></div><div class="response"></div></div>
+                <div class="mrm-form-group submit" style="margin-bottom:12px;text-align:left"><button class="mrm-submit-button mintmrm-btn" type="submit" style="background-color:#d68743;color:;border-radius:8px;padding:20px 20px;line-height:1;letter-spacing:0;border-style:none;font-size:18px;border-width:0;border-color:;width:100%">Subscribe Now</button><div id="mint-google-recaptcha" style="padding-top:10px;"></div><div class="response"></div></div>
                 <!-- /wp:mrmformfield/mrm-button-block --></div>
                 <!-- /wp:column --></div>
                 <!-- /wp:columns -->',
@@ -96,7 +96,7 @@ class Storage {
 				<!-- /wp:mrmformfield/email-field-block -->
 
                 <!-- wp:mrmformfield/mrm-button-block {"buttonTextColor":"#FFFFFF","buttonBgColor":"#70a197","buttonBorderRadius":8,"buttonText":"Subscribe Now","buttonWidth":100,"typography":{"openTypography":true,"weight":600,"family":"Arial","type":"sans-serif"},"buttonFontSize":18,"paddingTopBottom":17} -->
-                <div class="mrm-form-group submit" style="margin-bottom:12px;text-align:left"><button class="mrm-submit-button mintmrm-btn" type="submit" style="background-color:#70a197;color:#FFFFFF;border-radius:8px;padding:17px 20px;line-height:1;letter-spacing:0;border-style:none;font-weight:600;font-family:Arial;font-size:18px;border-width:0;border-color:;width:100%">Subscribe Now</button><div id="mint-google-recaptcha"></div><div class="response"></div></div>
+                <div class="mrm-form-group submit" style="margin-bottom:12px;text-align:left"><button class="mrm-submit-button mintmrm-btn" type="submit" style="background-color:#70a197;color:#FFFFFF;border-radius:8px;padding:17px 20px;line-height:1;letter-spacing:0;border-style:none;font-weight:600;font-family:Arial;font-size:18px;border-width:0;border-color:;width:100%">Subscribe Now</button><div id="mint-google-recaptcha" style="padding-top:10px;"></div><div class="response"></div></div>
                 <!-- /wp:mrmformfield/mrm-button-block --></div>
                 <!-- /wp:column --></div>
                 <!-- /wp:columns -->',
@@ -128,7 +128,7 @@ class Storage {
 
                 <!-- wp:column -->
                 <div class="wp-block-column"><!-- wp:mrmformfield/mrm-button-block {"rowSpacing":0,"buttonTextColor":"#FFFFFF","buttonBgColor":"#000000","paddingTopBottom":13} -->
-                <div class="mrm-form-group submit" style="margin-bottom:0px;text-align:left"><button class="mrm-submit-button mintmrm-btn" type="submit" style="background-color:#000000;color:#FFFFFF;border-radius:5px;padding:13px 20px;line-height:1;letter-spacing:0;border-style:none;font-size:15px;border-width:0;border-color:;width:%">Submit</button><div id="mint-google-recaptcha"></div><div class="response"></div></div>
+                <div class="mrm-form-group submit" style="margin-bottom:0px;text-align:left"><button class="mrm-submit-button mintmrm-btn" type="submit" style="background-color:#000000;color:#FFFFFF;border-radius:5px;padding:13px 20px;line-height:1;letter-spacing:0;border-style:none;font-size:15px;border-width:0;border-color:;width:%">Submit</button><div id="mint-google-recaptcha" style="padding-top:10px;"></div><div class="response"></div></div>
                 <!-- /wp:mrmformfield/mrm-button-block --></div>
                 <!-- /wp:column --></div>
                 <!-- /wp:columns --></div>
@@ -169,7 +169,7 @@ class Storage {
 				<!-- /wp:mrmformfield/email-field-block -->
 
                 <!-- wp:mrmformfield/mrm-button-block {"buttonTextColor":"#ffffff","buttonBgColor":"#296763","buttonBorderRadius":8,"buttonText":"Subscribe","buttonAlign":"center","buttonWidth":100,"buttonFontSize":20} -->
-                <div class="mrm-form-group submit" style="margin-bottom:12px;text-align:center"><button class="mrm-submit-button mintmrm-btn" type="submit" style="background-color:#296763;color:#ffffff;border-radius:8px;padding:15px 20px;line-height:1;letter-spacing:0;border-style:none;font-size:20px;border-width:0;border-color:;width:100%">Subscribe</button><div id="mint-google-recaptcha"></div><div class="response"></div></div>
+                <div class="mrm-form-group submit" style="margin-bottom:12px;text-align:center"><button class="mrm-submit-button mintmrm-btn" type="submit" style="background-color:#296763;color:#ffffff;border-radius:8px;padding:15px 20px;line-height:1;letter-spacing:0;border-style:none;font-size:20px;border-width:0;border-color:;width:100%">Subscribe</button><div id="mint-google-recaptcha" style="padding-top:10px;"></div><div class="response"></div></div>
                 <!-- /wp:mrmformfield/mrm-button-block --></div>
                 <!-- /wp:column --></div>
                 <!-- /wp:columns --></div>
@@ -213,7 +213,7 @@ class Storage {
 				<!-- /wp:mrmformfield/email-field-block -->
 
                 <!-- wp:mrmformfield/mrm-button-block {"buttonTextColor":"#ffffff","buttonBgColor":"#6e42d3","buttonBorderRadius":8,"buttonText":"Subscribe","buttonAlign":"center","buttonWidth":100,"typography":{"openTypography":true,"weight":600,"family":"Arial","type":"sans-serif"},"buttonFontSize":20} -->
-                <div class="mrm-form-group submit" style="margin-bottom:12px;text-align:center"><button class="mrm-submit-button mintmrm-btn" type="submit" style="background-color:#6e42d3;color:#ffffff;border-radius:8px;padding:15px 20px;line-height:1;letter-spacing:0;border-style:none;font-weight:600;font-family:Arial;font-size:20px;border-width:0;border-color:;width:100%">Subscribe</button><div id="mint-google-recaptcha"></div><div class="response"></div></div>
+                <div class="mrm-form-group submit" style="margin-bottom:12px;text-align:center"><button class="mrm-submit-button mintmrm-btn" type="submit" style="background-color:#6e42d3;color:#ffffff;border-radius:8px;padding:15px 20px;line-height:1;letter-spacing:0;border-style:none;font-weight:600;font-family:Arial;font-size:20px;border-width:0;border-color:;width:100%">Subscribe</button><div id="mint-google-recaptcha" style="padding-top:10px;"></div><div class="response"></div></div>
                 <!-- /wp:mrmformfield/mrm-button-block --></div>
                 <!-- /wp:column --></div>
                 <!-- /wp:columns --></div>
@@ -290,7 +290,7 @@ class Storage {
 				<!-- /wp:mrmformfield/email-field-block -->
 
                 <!-- wp:mrmformfield/mrm-button-block {"buttonTextColor":"#323232","buttonBgColor":"#ffc82c","buttonBorderRadius":8,"buttonText":"Get Free Shipping","buttonWidth":100,"typography":{"openTypography":true,"weight":600},"buttonFontSize":20} -->
-                <div class="mrm-form-group submit" style="margin-bottom:12px;text-align:left"><button class="mrm-submit-button mintmrm-btn" type="submit" style="background-color:#ffc82c;color:#323232;border-radius:8px;padding:15px 20px;line-height:1;letter-spacing:0;border-style:none;font-weight:600;font-size:20px;border-width:0;border-color:;width:100%">Get Free Shipping</button><div id="mint-google-recaptcha"></div><div class="response"></div></div>
+                <div class="mrm-form-group submit" style="margin-bottom:12px;text-align:left"><button class="mrm-submit-button mintmrm-btn" type="submit" style="background-color:#ffc82c;color:#323232;border-radius:8px;padding:15px 20px;line-height:1;letter-spacing:0;border-style:none;font-weight:600;font-size:20px;border-width:0;border-color:;width:100%">Get Free Shipping</button><div id="mint-google-recaptcha" style="padding-top:10px;"></div><div class="response"></div></div>
                 <!-- /wp:mrmformfield/mrm-button-block --></div>
                 <!-- /wp:column --></div>
                 <!-- /wp:columns -->
@@ -335,7 +335,7 @@ class Storage {
 				<!-- /wp:mrmformfield/email-field-block -->
 
                 <!-- wp:mrmformfield/mrm-button-block {"buttonBgColor":"#1f115e","buttonBorderRadius":8,"buttonText":"Join The Club","buttonWidth":100,"typography":{"openTypography":true,"weight":600},"buttonFontSize":18} -->
-                <div class="mrm-form-group submit" style="margin-bottom:12px;text-align:left"><button class="mrm-submit-button mintmrm-btn" type="submit" style="background-color:#1f115e;color:;border-radius:8px;padding:15px 20px;line-height:1;letter-spacing:0;border-style:none;font-weight:600;font-size:18px;border-width:0;border-color:;width:100%">Join The Club</button><div id="mint-google-recaptcha"></div><div class="response"></div></div>
+                <div class="mrm-form-group submit" style="margin-bottom:12px;text-align:left"><button class="mrm-submit-button mintmrm-btn" type="submit" style="background-color:#1f115e;color:;border-radius:8px;padding:15px 20px;line-height:1;letter-spacing:0;border-style:none;font-weight:600;font-size:18px;border-width:0;border-color:;width:100%">Join The Club</button><div id="mint-google-recaptcha" style="padding-top:10px;"></div><div class="response"></div></div>
                 <!-- /wp:mrmformfield/mrm-button-block --></div>
                 <!-- /wp:column --></div>
                 <!-- /wp:columns -->
@@ -376,7 +376,7 @@ class Storage {
 				<!-- /wp:mrmformfield/email-field-block -->
 
                 <!-- wp:mrmformfield/mrm-button-block {"buttonTextColor":"#ffffff","buttonBgColor":"#701c15","buttonBorderRadius":12,"buttonBorderWidth":0,"buttonText":"Subscribe","buttonWidth":100,"typography":{"openTypography":false},"buttonFontSize":18,"paddingTopBottom":20} -->
-                <div class="mrm-form-group submit" style="margin-bottom:12px;text-align:left"><button class="mrm-submit-button mintmrm-btn" type="submit" style="background-color:#701c15;color:#ffffff;border-radius:12px;padding:20px 20px;line-height:1;letter-spacing:0;border-style:none;font-size:18px;border-width:0;border-color:;width:100%">Subscribe</button><div id="mint-google-recaptcha"></div><div class="response"></div></div>
+                <div class="mrm-form-group submit" style="margin-bottom:12px;text-align:left"><button class="mrm-submit-button mintmrm-btn" type="submit" style="background-color:#701c15;color:#ffffff;border-radius:12px;padding:20px 20px;line-height:1;letter-spacing:0;border-style:none;font-size:18px;border-width:0;border-color:;width:100%">Subscribe</button><div id="mint-google-recaptcha" style="padding-top:10px;"></div><div class="response"></div></div>
                 <!-- /wp:mrmformfield/mrm-button-block -->
 
                 <!-- wp:paragraph {"align":"center","style":{"typography":{"fontStyle":"normal","fontWeight":"400"},"color":{"text":"#af9997"}},"fontSize":"small"} -->
@@ -421,7 +421,7 @@ class Storage {
 
                 <!-- wp:column {"verticalAlignment":"center"} -->
                 <div class="wp-block-column is-vertically-aligned-center"><!-- wp:mrmformfield/mrm-button-block {"buttonBgColor":"#5eacf7","buttonBorderRadius":10,"buttonBorderWidth":0,"buttonText":"Sign UP","buttonFontSize":16,"paddingTopBottom":13,"paddingLeftRight":40} -->
-                <div class="mrm-form-group submit" style="margin-bottom:12px;text-align:left"><button class="mrm-submit-button mintmrm-btn" type="submit" style="background-color:#5eacf7;color:;border-radius:10px;padding:13px 40px;line-height:1;letter-spacing:0;border-style:none;font-size:16px;border-width:0;border-color:;width:%">Sign UP</button><div id="mint-google-recaptcha"></div><div class="response"></div></div>
+                <div class="mrm-form-group submit" style="margin-bottom:12px;text-align:left"><button class="mrm-submit-button mintmrm-btn" type="submit" style="background-color:#5eacf7;color:;border-radius:10px;padding:13px 40px;line-height:1;letter-spacing:0;border-style:none;font-size:16px;border-width:0;border-color:;width:%">Sign UP</button><div id="mint-google-recaptcha" style="padding-top:10px;"></div><div class="response"></div></div>
                 <!-- /wp:mrmformfield/mrm-button-block --></div>
                 <!-- /wp:column --></div>
                 <!-- /wp:columns --></div>
@@ -454,7 +454,7 @@ class Storage {
 				<!-- /wp:mrmformfield/email-field-block -->
 
                 <!-- wp:mrmformfield/mrm-button-block {"buttonTextColor":"#ffffff","buttonBgColor":"#fe533b","buttonBorderRadius":6,"buttonText":"Sign UP","buttonWidth":100,"typography":{"openTypography":false},"buttonFontSize":18,"paddingTopBottom":20} -->
-                <div class="mrm-form-group submit" style="margin-bottom:12px;text-align:left"><button class="mrm-submit-button mintmrm-btn" type="submit" style="background-color:#fe533b;color:#ffffff;border-radius:6px;padding:20px 20px;line-height:1;letter-spacing:0;border-style:none;font-size:18px;border-width:0;border-color:;width:100%">Sign UP</button><div id="mint-google-recaptcha"></div><div class="response"></div></div>
+                <div class="mrm-form-group submit" style="margin-bottom:12px;text-align:left"><button class="mrm-submit-button mintmrm-btn" type="submit" style="background-color:#fe533b;color:#ffffff;border-radius:6px;padding:20px 20px;line-height:1;letter-spacing:0;border-style:none;font-size:18px;border-width:0;border-color:;width:100%">Sign UP</button><div id="mint-google-recaptcha" style="padding-top:10px;"></div><div class="response"></div></div>
                 <!-- /wp:mrmformfield/mrm-button-block -->
 
                 <!-- wp:paragraph {"align":"center","style":{"typography":{"fontStyle":"normal","fontWeight":"400","fontSize":15},"color":{"text":"#dbb5ae"}}} -->
@@ -532,7 +532,7 @@ class Storage {
 		<!-- /wp:mrmformfield/email-field-block -->
 
 		<!-- wp:mrmformfield/mrm-button-block {"buttonBgColor":"#e64d8e","buttonBorderRadius":6,"buttonText":"Count Me In!","buttonWidth":100,"typography":{"openTypography":false},"buttonFontSize":18,"paddingTopBottom":20} -->
-		<div class="mrm-form-group submit" style="margin-bottom:12px;text-align:left"><button class="mrm-submit-button mintmrm-btn" type="submit" style="background-color:#e64d8e;color:;border-radius:6px;padding:20px 20px;line-height:1;letter-spacing:0;border-style:none;font-size:18px;border-width:0;border-color:;width:100%">Count Me In!</button><div id="mint-google-recaptcha"></div><div class="response"></div></div>
+		<div class="mrm-form-group submit" style="margin-bottom:12px;text-align:left"><button class="mrm-submit-button mintmrm-btn" type="submit" style="background-color:#e64d8e;color:;border-radius:6px;padding:20px 20px;line-height:1;letter-spacing:0;border-style:none;font-size:18px;border-width:0;border-color:;width:100%">Count Me In!</button><div id="mint-google-recaptcha" style="padding-top:10px;"></div><div class="response"></div></div>
 		<!-- /wp:mrmformfield/mrm-button-block -->
 
 		<!-- wp:paragraph {"align":"center","style":{"typography":{"fontStyle":"normal","fontWeight":"400","fontSize":15},"color":{"text":"#848484"}}} -->
@@ -578,7 +578,7 @@ class Storage {
 		<!-- /wp:mrmformfield/email-field-block -->
 
 		<!-- wp:mrmformfield/mrm-button-block {"buttonBgColor":"#fd5f32","buttonText":"Sign Up Now","buttonWidth":100} -->
-		<div class="mrm-form-group submit" style="margin-bottom:12px;text-align:left"><button class="mrm-submit-button mintmrm-btn" type="submit" style="background-color:#fd5f32;color:;border-radius:5px;padding:15px 20px;line-height:1;letter-spacing:0;border-style:none;font-size:15px;border-width:0;border-color:;width:100%">Sign Up Now</button><div id="mint-google-recaptcha"></div><div class="response"></div></div>
+		<div class="mrm-form-group submit" style="margin-bottom:12px;text-align:left"><button class="mrm-submit-button mintmrm-btn" type="submit" style="background-color:#fd5f32;color:;border-radius:5px;padding:15px 20px;line-height:1;letter-spacing:0;border-style:none;font-size:15px;border-width:0;border-color:;width:100%">Sign Up Now</button><div id="mint-google-recaptcha" style="padding-top:10px;"></div><div class="response"></div></div>
 		<!-- /wp:mrmformfield/mrm-button-block -->
 
 		<!-- wp:paragraph {"align":"center","textColor":"white"} -->
@@ -624,7 +624,7 @@ class Storage {
 		<!-- /wp:mrmformfield/email-field-block -->
 
 		<!-- wp:mrmformfield/mrm-button-block {"buttonBorderRadius":8,"buttonText":"Subscribe Now","buttonWidth":100} -->
-		<div class="mrm-form-group submit" style="margin-bottom:12px;text-align:left"><button class="mrm-submit-button mintmrm-btn" type="submit" style="background-color:#573bff;color:;border-radius:8px;padding:15px 20px;line-height:1;letter-spacing:0;border-style:none;font-size:15px;border-width:0;border-color:;width:100%">Subscribe Now</button><div id="mint-google-recaptcha"></div><div class="response"></div></div>
+		<div class="mrm-form-group submit" style="margin-bottom:12px;text-align:left"><button class="mrm-submit-button mintmrm-btn" type="submit" style="background-color:#573bff;color:;border-radius:8px;padding:15px 20px;line-height:1;letter-spacing:0;border-style:none;font-size:15px;border-width:0;border-color:;width:100%">Subscribe Now</button><div id="mint-google-recaptcha" style="padding-top:10px;"></div><div class="response"></div></div>
 		<!-- /wp:mrmformfield/mrm-button-block --></div>
 		<!-- /wp:column --></div>
 		<!-- /wp:columns -->
@@ -664,7 +664,7 @@ class Storage {
 		<!-- /wp:mrmformfield/email-field-block -->
 
 		<!-- wp:mrmformfield/mrm-button-block {"buttonBgColor":"#eb5506","buttonBorderRadius":8,"buttonText":"Give Me My Treat","buttonWidth":100} -->
-		<div class="mrm-form-group submit" style="margin-bottom:12px;text-align:left"><button class="mrm-submit-button mintmrm-btn" type="submit" style="background-color:#eb5506;color:;border-radius:8px;padding:15px 20px;line-height:1;letter-spacing:0;border-style:none;font-size:15px;border-width:0;border-color:;width:100%">Give Me My Treat</button><div id="mint-google-recaptcha"></div><div class="response"></div></div>
+		<div class="mrm-form-group submit" style="margin-bottom:12px;text-align:left"><button class="mrm-submit-button mintmrm-btn" type="submit" style="background-color:#eb5506;color:;border-radius:8px;padding:15px 20px;line-height:1;letter-spacing:0;border-style:none;font-size:15px;border-width:0;border-color:;width:100%">Give Me My Treat</button><div id="mint-google-recaptcha" style="padding-top:10px;"></div><div class="response"></div></div>
 		<!-- /wp:mrmformfield/mrm-button-block --></div>
 		<!-- /wp:column --></div>
 		<!-- /wp:columns -->
@@ -704,7 +704,7 @@ class Storage {
 
 		<!-- wp:column -->
 		<div class="wp-block-column"><!-- wp:mrmformfield/mrm-button-block {"rowSpacing":0,"buttonTextColor":"#6c6db5","buttonBgColor":"#ffffff","buttonText":"Subscribe Now"} -->
-		<div class="mrm-form-group submit" style="margin-bottom:0px;text-align:left"><button class="mrm-submit-button mintmrm-btn" type="submit" style="background-color:#ffffff;color:#6c6db5;border-radius:5px;padding:15px 20px;line-height:1;letter-spacing:0;border-style:none;font-size:15px;border-width:0;border-color:;width:%">Subscribe Now</button><div id="mint-google-recaptcha"></div><div class="response"></div></div>
+		<div class="mrm-form-group submit" style="margin-bottom:0px;text-align:left"><button class="mrm-submit-button mintmrm-btn" type="submit" style="background-color:#ffffff;color:#6c6db5;border-radius:5px;padding:15px 20px;line-height:1;letter-spacing:0;border-style:none;font-size:15px;border-width:0;border-color:;width:%">Subscribe Now</button><div id="mint-google-recaptcha" style="padding-top:10px;"></div><div class="response"></div></div>
 		<!-- /wp:mrmformfield/mrm-button-block --></div>
 		<!-- /wp:column --></div>
 		<!-- /wp:columns --></div>

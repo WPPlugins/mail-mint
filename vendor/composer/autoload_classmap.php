@@ -190,6 +190,7 @@ return array(
     'Mint\\MRM\\Internal\\Admin\\Page\\HomeScreen' => $baseDir . '/app/Internal/Admin/Page/HomeScreen.php',
     'Mint\\MRM\\Internal\\Admin\\Page\\PageController' => $baseDir . '/app/Internal/Admin/Page/PageController.php',
     'Mint\\MRM\\Internal\\Admin\\SetupWizard' => $baseDir . '/app/Internal/Admin/Setup-Wizard/SetupWizard.php',
+    'Mint\\MRM\\Internal\\Admin\\SpecialOccasionBanner' => $baseDir . '/app/Internal/Admin/SpecialOccasionBanner.php',
     'Mint\\MRM\\Internal\\Admin\\UserAssignContact' => $baseDir . '/app/Internal/Frontend/UserAssignContact.php',
     'Mint\\MRM\\Internal\\Admin\\WPUserDelete' => $baseDir . '/app/Internal/Admin/WP-User/WPUserDelete.php',
     'Mint\\MRM\\Internal\\Admin\\WooCommerceOrderDetails' => $baseDir . '/app/Internal/Admin/WooCommerce-Order/WooCommerceOrderDetails.php',

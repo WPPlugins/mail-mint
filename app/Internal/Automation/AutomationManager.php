@@ -57,6 +57,22 @@ class AutomationManager {
 						}
 
 						$step_data = HelperFunctions::get_next_step( $automation['id'] );
+
+						if ( isset( $data['trigger_name'] ) && 'wpcf7_submit' === $data['trigger_name'] ) {
+							/**
+							 * Filters the data mapped from Contact Form 7 fields before processing.
+							 *
+							 * This filter allows modification of the data array before it is processed for a specific step in an automation.
+							 *
+							 * @param array $data      The data array mapped from Contact Form 7 fields.
+							 * @param array $step_data Additional data related to the step or automation.
+							 *
+							 * @return array The filtered data array.
+							 * @since 1.5.19
+							 */
+							$data = apply_filters( 'mint_contact_form_7_fields_map', $data, $step_data );
+						}
+
 						if ( is_array( $step_data ) ) {
 							if ( isset( $step_data['step_type'], $step_data['step_id'] ) && 'trigger' === $step_data['step_type'] ) {
 								$maybe_validate_trigger_settings = true;

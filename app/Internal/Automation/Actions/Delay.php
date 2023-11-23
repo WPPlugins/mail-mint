@@ -9,12 +9,10 @@
 
 namespace MintMail\App\Internal\Automation\Action;
 
-use MintMail\App\Internal\Automation\Automation_Connector;
 use Mint\Mrm\Internal\Traits\Singleton;
 use MintMail\App\Internal\Automation\Action\AbstractAutomationAction;
 use MintMail\App\Internal\Automation\HelperFunctions;
 use MintMail\App\Internal\Automation\ActionScheduler;
-use MintMail\App\Internal\Automation\AutomationLogModel;
 
 /**
  * Delay
@@ -136,6 +134,10 @@ class Delay extends AbstractAutomationAction {
 				return $delay * DAY_IN_SECONDS;
 			case 'WEEKS':
 				return $delay * WEEK_IN_SECONDS;
+			case 'MONTH':
+				return $delay * MONTH_IN_SECONDS;
+			case 'YEAR':
+				return $delay * YEAR_IN_SECONDS;
 			default:
 				return 0;
 		}

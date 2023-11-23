@@ -377,6 +377,11 @@ class Constants {
 				'slug'  => 'wp-mail-smtp/wp_mail_smtp.php',
 				'class' => 'wp_mail_smtp',
 			),
+			array(
+				'name'  => 'WP Mail SMTP',
+				'slug'  => 'wp-mail-smtp-pro/wp_mail_smtp.php',
+				'class' => 'wp_mail_smtp',
+			),
 			/**
 			 * Url: https://wordpress.org/plugins/easy-wp-smtp/
 			 */

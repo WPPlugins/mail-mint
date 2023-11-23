@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit4d1bfbaa0bd46b2ca7686f3f3dfcdc91
+class ComposerStaticInita8d93bb40b59551124f6c4e753ca5243
 {
     public static $prefixLengthsPsr4 = array (
         'M' => 
@@ -214,6 +214,7 @@ class ComposerStaticInit4d1bfbaa0bd46b2ca7686f3f3dfcdc91
         'Mint\\MRM\\Internal\\Admin\\Page\\HomeScreen' => __DIR__ . '/../..' . '/app/Internal/Admin/Page/HomeScreen.php',
         'Mint\\MRM\\Internal\\Admin\\Page\\PageController' => __DIR__ . '/../..' . '/app/Internal/Admin/Page/PageController.php',
         'Mint\\MRM\\Internal\\Admin\\SetupWizard' => __DIR__ . '/../..' . '/app/Internal/Admin/Setup-Wizard/SetupWizard.php',
+        'Mint\\MRM\\Internal\\Admin\\SpecialOccasionBanner' => __DIR__ . '/../..' . '/app/Internal/Admin/SpecialOccasionBanner.php',
         'Mint\\MRM\\Internal\\Admin\\UserAssignContact' => __DIR__ . '/../..' . '/app/Internal/Frontend/UserAssignContact.php',
         'Mint\\MRM\\Internal\\Admin\\WPUserDelete' => __DIR__ . '/../..' . '/app/Internal/Admin/WP-User/WPUserDelete.php',
         'Mint\\MRM\\Internal\\Admin\\WooCommerceOrderDetails' => __DIR__ . '/../..' . '/app/Internal/Admin/WooCommerce-Order/WooCommerceOrderDetails.php',
@@ -252,9 +253,9 @@ class ComposerStaticInit4d1bfbaa0bd46b2ca7686f3f3dfcdc91
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit4d1bfbaa0bd46b2ca7686f3f3dfcdc91::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit4d1bfbaa0bd46b2ca7686f3f3dfcdc91::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit4d1bfbaa0bd46b2ca7686f3f3dfcdc91::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInita8d93bb40b59551124f6c4e753ca5243::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInita8d93bb40b59551124f6c4e753ca5243::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInita8d93bb40b59551124f6c4e753ca5243::$classMap;
 
         }, null, ClassLoader::class);
     }

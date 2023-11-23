@@ -1721,17 +1721,78 @@ class HelperFunctions { //phpcs:ignore
 			if ( is_array( $posts ) ) {
 				// Use array_map function to format each form object as an array of options.
 				$formatted_forms[] = array(
+					'value'  => 0,
+					'label'  => __( 'Select a Form', 'mrm' ),
+					'fields' => array(),
+				);
+
+				foreach ( $posts as $post ) {
+					$form        = \WPCF7_ContactForm::get_instance( $post->ID );
+					$form_fields = $form->scan_form_tags();
+					$fields      = array();
+
+					if ( empty( $form_fields ) ) {
+						return $fields;
+					}
+
+					foreach ( $form_fields as $field ) {
+						if ( 'submit' === $field->type || false !== strpos( $field->type, 'file' ) ) {
+							continue;
+						}
+						$fields[] = array(
+							'value' => $field->name,
+							'label' => $field->name,
+						);
+					}
+
+					$formatted_forms[] = array(
+						'value'  => $post->ID,
+						'label'  => $post->post_title,
+						'fields' => $fields,
+					);
+				}
+			}
+			return $formatted_forms;
+		}
+		return false;
+	}
+
+	/**
+	 * Retrieve a list of Tutor LMS courses for use in a select field.
+	 *
+	 * This method checks if Tutor LMS is active, and if so, retrieves a list of published courses
+	 * to be used as options in a select field. Each course is formatted as an associative array with
+	 * 'value' representing the course ID and 'label' representing the course title.
+	 *
+	 * @return array|false An array of formatted courses or false if Tutor LMS is not active.
+	 * @since 1.5.14
+	 */
+	public static function get_tutor_lms_courses() {
+		if ( self::is_tutor_active() ) {
+			$posts = get_posts(
+				array(
+					'post_type'      => 'courses',
+					'posts_per_page' => 99,
+					'orderby'        => 'created_at',
+					'order'          => 'DESC',
+					'post_status'    => 'publish',
+				)
+			);
+
+			if ( is_array( $posts ) ) {
+				// Use array_map function to format each form object as an array of options.
+				$formatted_courses[] = array(
 					'value' => 0,
-					'label' => __( 'Select a Form', 'mrm' ),
+					'label' => __( 'Select course(s)', 'mrm' ),
 				);
 				foreach ( $posts as $post ) {
-					$formatted_forms[] = array(
+					$formatted_courses[] = array(
 						'value' => $post->ID,
 						'label' => $post->post_title,
 					);
 				}
 			}
-			return $formatted_forms;
+			return $formatted_courses;
 		}
 		return false;
 	}
