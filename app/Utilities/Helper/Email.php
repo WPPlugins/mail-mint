@@ -29,54 +29,73 @@ use MRM\Common\MrmCommon;
 class Email {
 
 	/**
-	 * Prepare email header information
+	 * Get email headers for Mail Mint emails.
 	 *
-	 * @param string $from_email Sender email.
-	 * @param string $from_name Sender name.
-	 * @param string $reply_email Sender name.
-	 * @param string $reply_name Sender name.
-	 * @param array  $existing_header previous email header.
-	 * @return array|mixed|string[]
+	 * This function constructs the email headers based on the provided data and
+	 * unsubscribe link. It includes MIME version, content type, 'From' and 'Reply-To'
+	 * addresses, and 'List-Unsubscribe' header if enabled by the filter.
+	 *
+	 * @param array  $data              An associative array containing email data, such as 'from_name',
+	 *                                  'from_email', 'reply_name', 'reply_email'.
+	 * @param string $unsubscribe_link  The unsubscribe link to be included in the 'List-Unsubscribe' header.
+	 *
+	 * @return array An array of email headers.
+	 *
 	 * @since 1.0.0
+	 * @modified 1.8.2 Add List-Unsubscribe on the header.
 	 */
-	public static function get_mail_header( $from_email = '', $from_name = '', $reply_email = '', $reply_name = '', $existing_header = array() ) {
-		if ( ! empty( $existing_header['From'] ) ) {
-			return $existing_header;
-		}
-
+	public static function get_mail_header( $data, $unsubscribe_link ) {
 		$headers = array(
 			'MIME-Version: 1.0',
 			'Content-type: text/html;charset=UTF-8',
 		);
-		static $global_headers;
-		if ( $global_headers ) {
-			return $global_headers;
+
+		if ( $data['from_name'] && $data['from_email'] ) {
+			$headers[] = 'From: ' . $data['from_name'] . ' <' . $data['from_email'] . '>';
+		} elseif ( $data['from_email'] ) {
+			$headers[] = $data['from_email'];
 		}
 
-		// Get email settings from the options table.
-		$global_email_settings = get_option( '_mrm_email_settings', self::default_email_settings() );
-
-		// Prepare sender information.
-		$from_name  = '' === $from_name && isset( $global_email_settings['from_name'] ) ? $global_email_settings['from_name'] : $from_name;
-		$from_email = '' === $from_email && isset( $global_email_settings['from_email'] ) ? $global_email_settings['from_email'] : $from_email;
-
-		if ( $from_name && $from_email ) {
-			$headers[] = 'From: ' . $from_name . ' <' . $from_email . '>';
-		} elseif ( $from_email ) {
-			$headers[] = $from_email;
+		if ( $data['reply_name'] && $data['reply_email'] ) {
+			$headers[] = 'Reply-To: ' . $data['reply_name'] . ' <' . $data['reply_email'] . '>';
+		} elseif ( $data['reply_email'] ) {
+			$headers[] = $data['reply_email'];
 		}
 
-		// Prepare replay to information.
-		$reply_name  = '' === $reply_name && isset( $global_email_settings['reply_name'] ) ? $global_email_settings['reply_name'] : $reply_name;
-		$reply_email = '' === $from_email && isset( $global_email_settings['reply_email'] ) ? $global_email_settings['reply_email'] : $reply_email;
-
-		if ( $reply_name && $reply_email ) {
-			$headers[] = 'Reply-To: ' . $reply_name . ' <' . $reply_email . '>';
-		} elseif ( $reply_email ) {
-			$headers[] = $reply_email;
+		/**
+		 * Filters whether to enable the 'List-Unsubscribe' header in Mail Mint emails.
+		 *
+		 * This filter allows customization of whether to include the 'List-Unsubscribe' header
+		 * in the email headers. By default, it returns true, enabling the header.
+		 *
+		 * @param bool   $enable_header  Whether to enable the 'List-Unsubscribe' header. Default is true.
+		 * @param array  $data           An associative array containing email data, such as 'from_name',
+		 *                               'from_email', 'reply_name', 'reply_email'.
+		 *
+		 * @return bool Whether to enable the 'List-Unsubscribe' header.
+		 *
+		 * @since 1.8.2
+		 */
+		if ( apply_filters( 'mail_mint_enable_unsubscribe_header', true, $data ) ) {
+			$headers[] = 'List-Unsubscribe: <mailto:' . $data['from_email'] . '?subject=Unsubscribe>, <' . $unsubscribe_link . '>';
+			$headers[] = 'List-Unsubscribe-Post: List-Unsubscribe=One-Click';
 		}
 
-		return $global_headers = $headers; //phpcs:ignore
+		/**
+		 * Filters the headers to be included in Mail Mint emails.
+		 *
+		 * This filter allows customization of the email headers before sending the email.
+		 * It receives an array of headers, the email data, and allows modification.
+		 *
+		 * @param array $headers An array of email headers.
+		 * @param array $data    An associative array containing email data, such as 'from_name',
+		 *                       'from_email', 'reply_name', 'reply_email'.
+		 *
+		 * @return array Modified array of email headers.
+		 *
+		 * @since 1.8.2
+		 */
+		return apply_filters( 'mail_mint_email_headers', $headers, $data );
 	}
 
 	/**
@@ -102,6 +121,13 @@ class Email {
 				'emails' => 25,
 				'host'   => '',
 			),
+            'bounce_tracking' => array(
+                'enable' => false,
+                'esp'  => array(
+                    'value' => 'ses',
+                    'label' => 'Amazon SES',
+                ),
+            ),
 		);
 	}
 
@@ -145,7 +171,7 @@ class Email {
 	 * @since 1.0.0
 	 */
 	public static function get_mail_template( $email_body = '', $domain_link = '', $hash = '', $preview_text = '' ) {
-		$is_watermark = apply_filters( 'mail_mint_remove_email_footer_watermark', true );
+		$is_watermark = MrmCommon::is_footer_watermark();
 
 		$watermark_text = '';
 
@@ -401,50 +427,50 @@ class Email {
             margin: 20px 0;
           }
 
-          /* -------------------------------------
-              RESPONSIVE AND MOBILE FRIENDLY STYLES
-          ------------------------------------- */
-          @media only screen and (max-width: 620px) {
-            table.body h1 {
-              font-size: 28px !important;
-              margin-bottom: 10px !important;
+            /* -------------------------------------
+                RESPONSIVE AND MOBILE FRIENDLY STYLES
+            ------------------------------------- */
+            @media only screen and (max-width: 620px) {
+                table.body h1 {
+                    font-size: 28px !important;
+                    margin-bottom: 10px !important;
+                }
+                table.body p,
+                table.body ul,
+                table.body ol,
+                table.body td,
+                table.body span,
+                table.body a {
+                    font-size: 16px !important;
+                }
+                table.body .wrapper,
+                table.body .article {
+                    padding: 10px !important;
+                }
+                table.body .content {
+                    padding: 0 !important;
+                }
+                table.body .container {
+                    padding: 0 !important;
+                    width: 100% !important;
+                }
+                table.body .main {
+                    border-left-width: 0 !important;
+                    border-radius: 0 !important;
+                    border-right-width: 0 !important;
+                }
+                table.body .btn table {
+                    width: 100% !important;
+                }
+                table.body .btn a {
+                    width: 100% !important;
+                }
+                table.body .img-responsive {
+                    height: auto !important;
+                    max-width: 100% !important;
+                    width: auto !important;
+                }
             }
-            table.body p,
-            table.body ul,
-            table.body ol,
-            table.body td,
-            table.body span,
-            table.body a {
-              font-size: 16px !important;
-            }
-            table.body .wrapper,
-            table.body .article {
-              padding: 10px !important;
-            }
-            table.body .content {
-              padding: 0 !important;
-            }
-            table.body .container {
-              padding: 0 !important;
-              width: 100% !important;
-            }
-            table.body .main {
-              border-left-width: 0 !important;
-              border-radius: 0 !important;
-              border-right-width: 0 !important;
-            }
-            table.body .btn table {
-              width: 100% !important;
-            }
-            table.body .btn a {
-              width: 100% !important;
-            }
-            table.body .img-responsive {
-              height: auto !important;
-              max-width: 100% !important;
-              width: auto !important;
-            }
-          }
 
           /* -------------------------------------
               PRESERVE THESE STYLES IN THE HEAD
@@ -554,10 +580,9 @@ class Email {
 	 */
 	public static function inject_preview_text_on_email_body( $preview_text, $email_body ) {
 		$pre_header = '<div class="preheader" style="display:none;font-size:1px;color:#ffffff;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">' . $preview_text . '</div>';
-		if ( strpos( $email_body, '</body>' ) ) {
-			$pattern     = '/<body(.*?)>(.*?)<\/body>/is';
-			$replacement = '<body$1>' . $pre_header . '$2</body>';
-			$email_body  = preg_replace( $pattern, $replacement, $email_body );
+		if ( preg_match( '/<body[^>]*>/i', $email_body, $m, PREG_OFFSET_CAPTURE ) ) {
+			$insert_at  = $m[0][1] + strlen( $m[0][0] );
+			$email_body = substr( $email_body, 0, $insert_at ) . $pre_header . substr( $email_body, $insert_at );
 		} else {
 			$email_body = $pre_header . ' ' . $email_body;
 		}
@@ -578,22 +603,69 @@ class Email {
 	 * @return string The email body with the tracking image injected.
 	 * @since 1.5.14
 	 */
-	public static function inject_tracking_image_on_email_body( $rand_hash, $email_body ) {
-		// Get the site's domain URL.
-		$domain_link = get_site_url();
+	public static function inject_tracking_image_on_email_body( $rand_hash, $email_body, $tracking_mode = 'yes' ) {
+		// Get the site's domain URL. Use the admin-configured scheme so the pixel
+		// stays https:// behind TLS-terminating proxies (e.g. Cloudflare Flexible SSL),
+		// where is_ssl() would otherwise downgrade get_site_url() to http://.
+		$domain_link = MrmCommon::get_site_url_with_configured_scheme();
 
-		// Generate the tracking URL with the random hash.
-		$track_url = add_query_arg(
-			array(
-				'mint'  => 1,
-				'route' => 'open',
-				'hash'  => $rand_hash,
-			),
-			$domain_link . '/wp-json/mrm/v1/analytics/'
+		// Build tracking URL args — bake the mode in so the handler uses send-time consent,
+		// not whatever the global setting happens to be when the pixel fires later.
+		$args = array(
+			'mint'  => 1,
+			'route' => 'open',
+			'hash'  => $rand_hash,
 		);
-		// Create an invisible tracking image and inject it into the email body.
-		$image_url  = "<img width='1' height='1' src= $track_url />";
-		$email_body = $email_body . $image_url;
-		return $email_body;
+		// Always bake the mode — including 'yes' — so changing the global setting later
+		// cannot retroactively affect emails already in recipients' inboxes.
+		$args['tmode'] = $tracking_mode;
+
+		$track_url  = add_query_arg( $args, $domain_link );
+		$image_url  = '<img width="1" height="1" src="' . esc_url( $track_url ) . '" alt="" style="width:1px;height:1px;border:0;outline:none;text-decoration:none;overflow:hidden;" />';
+
+		// Insert the pixel INSIDE the document — just before </body> (or </html> as a
+		// fallback). Appending after </html> puts it outside the body, where Gmail and other
+		// clients strip it, so opens never register. Use the last occurrence to stay safe if
+		// the body contains nested/duplicate closing tags.
+		$body_pos = strripos( $email_body, '</body>' );
+		if ( false !== $body_pos ) {
+			return substr( $email_body, 0, $body_pos ) . $image_url . substr( $email_body, $body_pos );
+		}
+
+		$html_pos = strripos( $email_body, '</html>' );
+		if ( false !== $html_pos ) {
+			return substr( $email_body, 0, $html_pos ) . $image_url . substr( $email_body, $html_pos );
+		}
+
+		return $email_body . $image_url;
 	}
+
+    /**
+     * Check if the email has already been sent to the contact.
+     * 
+     * @param int $automation_id The ID of the automation.
+     * @param string $step_id The ID of the step.
+     * @param string $email_id The ID of the email.
+     * @param int $contact_id The ID of the contact.
+     * @param string $status The status of the email.
+     * 
+     * @return bool True if the email has already been sent, false otherwise.
+     * @since 1.14.2
+     */
+    public static function is_email_already_sent( $automation_id, $step_id, $email_id, $contact_id, $status ){
+        global $wpdb;
+        $broadcast_table = $wpdb->prefix . 'mint_broadcast_emails';
+        // Query the database to check if the email has already been sent.
+        $sent_email = $wpdb->get_row(
+            $wpdb->prepare(
+                "SELECT * FROM $broadcast_table WHERE automation_id = %d AND step_id = %s AND email_id = %s AND contact_id = %d AND status = %s",
+                $automation_id,
+                $step_id,
+                $email_id,
+                $contact_id,
+                $status
+            )
+        );
+        return !is_null($sent_email);
+    }
 }

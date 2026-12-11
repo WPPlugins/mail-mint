@@ -2,73 +2,111 @@
 /**
  * Mail Mint
  *
+ * Campaign analytics route for the Free plugin.
+ *
+ * Registers the regular-campaign analytics overview endpoints that ship with
+ * Mail Mint Free. When Mail Mint Pro is installed it provides the full analytics
+ * route set (overview plus activity/click-performance drill-downs), so this route
+ * stands down entirely to avoid double-registering against any Pro version.
+ *
  * @author [MRM Team]
  * @email [support@getwpfunnels.com]
- * @create date 2022-08-09 11:03:17
- * @modify date 2022-08-09 11:03:17
- * @package /app/API/Routes
+ * @package /app/API/Routes/Admin
+ * @since 1.23.3
  */
 
 namespace Mint\MRM\Admin\API\Routes;
 
-use Mint\MRM\Admin\API\Controllers\AnalyticsController;
-use WP_REST_Server;
+use Mint\MRM\Admin\API\Controllers\CampaignAnalyticsController;
+use Mint\MRM\Utilities\Helper\PermissionManager;
 
 /**
- * Manages Analytics module API
+ * AnalyticsRoute class.
  *
- * @package /app/API/Routes
- * @since 1.0.0
+ * Handles campaign analytics related API callbacks for Mail Mint Free.
+ *
+ * @package /app/API/Routes/Admin
+ * @since 1.23.3
  */
-class AnalyticsRoute extends AdminRoute {
+class AnalyticsRoute {
+
+	/**
+	 * Endpoint namespace.
+	 *
+	 * @var string
+	 * @since 1.23.3
+	 */
+	protected $namespace = 'mrm/v1';
 
 	/**
 	 * Route base.
 	 *
 	 * @var string
-	 * @since 1.0.0
+	 * @since 1.23.3
 	 */
-	protected $rest_base = 'analytics';
-
+	protected $rest_base = 'campaign/analytics';
 
 	/**
-	 * AnalyticsController class object
+	 * Controller instance.
 	 *
-	 * @var AnalyticsController
-	 * @since 1.0.0
+	 * @var CampaignAnalyticsController
+	 * @since 1.23.3
 	 */
 	protected $controller;
 
 	/**
-	 * Initialize responsible controller for this route
-	 */
-	public function __construct() {
-		$this->controller = new AnalyticsController();
-	}
-
-	/**
-	 * Register API endpoints routes for analytics module
+	 * Register API endpoint routes for the campaign analytics module.
+	 *
+	 * Bails out when Mail Mint Pro is present, since Pro registers the full
+	 * analytics route set. The class_exists check detects Pro's route regardless
+	 * of the installed Pro version or plugin update order, preventing duplicate
+	 * route registration.
 	 *
 	 * @return void
-	 * @since 1.0.0
+	 * @since 1.23.3
 	 */
 	public function register_routes() {
+		// Pro ships the complete analytics route set; never double-register against it.
+		if ( class_exists( 'MailMintPro\\Mint\\Admin\\API\\Routes\\AnalyticsRoute' ) ) {
+			return;
+		}
+
+		$this->controller = new CampaignAnalyticsController();
+
+		/**
+		 * Register REST route for retrieving the campaign analytics header
+		 * (campaign record plus its email steps).
+		 *
+		 * @since 1.23.3
+		 */
 		register_rest_route(
 			$this->namespace,
-			$this->rest_base,
+			$this->rest_base . '/(?P<campaign_id>[\d]+)',
 			array(
 				array(
-					'methods'             => WP_REST_Server::READABLE,
-					'callback'            => array(
-						$this->controller,
-						'track_email_open',
-					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					)
+					'methods'             => \WP_REST_Server::READABLE,
+					'callback'            => array( $this->controller, 'handle_campaign_analytics_request' ),
+					'permission_callback' => PermissionManager::current_user_can( 'mint_read_campaigns' ),
 				),
 			)
 		);
+
+		/**
+		 * Register REST route for retrieving the campaign analytics overview metrics.
+		 *
+		 * @since 1.23.3
+		 */
+		register_rest_route(
+			$this->namespace,
+			$this->rest_base . '/(?P<campaign_id>[\d]+)/overview/(?P<email_id>[\d]+)',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::READABLE,
+					'callback'            => array( $this->controller, 'handle_campaign_analytics_overview' ),
+					'permission_callback' => PermissionManager::current_user_can( 'mint_read_campaigns' ),
+				),
+			)
+		);
+
 	}
 }

@@ -120,7 +120,279 @@ class ContactImportController extends AdminBaseController {
 			'status'  => 'success',
 			'data'    => $response,
 			'message' => __('MailChimp headers have been retrieved successfully.', 'mrm'),
-		]); 
+		]);
+	}
+
+    /**
+	 * Summary: Retrieves MailerLite groups and contact attributes.
+     *
+     * Description: Verifies the MailerLite API key and returns its groups and the contact fields to map to.
+     *
+     * @access public
+	 *
+	 * @param WP_REST_Request $request Request object used to generate the response.
+     *
+	 * @return WP_REST_Response Returns a REST response containing the status, data, and message.
+	 * @since 1.32.0
+	 */
+	public function get_mailerlite_groups_attributes( WP_REST_Request $request ) {
+        $params = MrmCommon::get_api_params_values( $request );
+        $key    = isset( $params['key'] ) ? sanitize_text_field( $params['key'] ) : '';
+
+        $response = $this->action->fetch_mailerlite_groups_and_contact_attributes( $key );
+
+        if( isset( $response['status'] ) && 401 === $response['status'] ){
+            return new WP_REST_Response([
+				'status'  => 'failed',
+				'message' => $response['message'],
+			]);
+        }
+
+        return new WP_REST_Response([
+			'status'  => 'success',
+			'data'    => $response,
+			'message' => __('MailerLite groups have been retrieved successfully.', 'mrm'),
+		]);
+	}
+
+    /**
+     * Summary: Handles MailerLite subscriber headers.
+     * Description: Returns the MailerLite subscriber columns and batch plan for the chosen group.
+     *
+     * @access public
+     *
+     * @param WP_REST_Request $request The REST request object.
+     *
+     * @return WP_REST_Response Returns the MailerLite subscriber headers.
+     * @since 1.32.0
+     */
+	public function handle_mailerlite_member_headers( WP_REST_Request $request ) {
+        $params = MrmCommon::get_api_params_values( $request );
+        $params = filter_var_array( $params );
+
+        $response = $this->action->get_mailerlite_member_headers( $params );
+
+        if( isset( $response['status'] ) && 401 === $response['status'] ){
+            return new WP_REST_Response([
+                'status'  => 'failed',
+                'message' => $response['message'],
+            ]);
+        }
+
+        if( empty( $response ) ) {
+            return new WP_REST_Response([
+                'status'  => 'failed',
+                'message' => __('MailerLite headers have not been retrieved successfully.', 'mrm'),
+            ]);
+        }
+
+        return new WP_REST_Response([
+			'status'  => 'success',
+			'data'    => $response,
+			'message' => __('MailerLite headers have been retrieved successfully.', 'mrm'),
+		]);
+	}
+
+    /**
+	 * Summary: Retrieves Drip accounts, tags and contact attributes.
+     *
+     * Description: Verifies the Drip API token and returns its accounts, the chosen account's tags and the contact fields to map to.
+     *
+     * @access public
+	 *
+	 * @param WP_REST_Request $request Request object used to generate the response.
+     *
+	 * @return WP_REST_Response Returns a REST response containing the status, data, and message.
+	 * @since 1.32.0
+	 */
+	public function get_drip_accounts_attributes( WP_REST_Request $request ) {
+        $params     = MrmCommon::get_api_params_values( $request );
+        $token      = isset( $params['token'] ) ? sanitize_text_field( $params['token'] ) : '';
+        $account_id = isset( $params['account_id'] ) ? sanitize_text_field( $params['account_id'] ) : '';
+
+        $response = $this->action->fetch_drip_accounts_and_contact_attributes( $token, $account_id );
+
+        if( isset( $response['status'] ) && 401 === $response['status'] ){
+            return new WP_REST_Response([
+				'status'  => 'failed',
+				'message' => $response['message'],
+			]);
+        }
+
+        return new WP_REST_Response([
+			'status'  => 'success',
+			'data'    => $response,
+			'message' => __('Drip accounts have been retrieved successfully.', 'mrm'),
+		]);
+	}
+
+    /**
+     * Summary: Handles Drip subscriber headers.
+     * Description: Returns the Drip subscriber columns and batch plan for the chosen account and tag.
+     *
+     * @access public
+     *
+     * @param WP_REST_Request $request The REST request object.
+     *
+     * @return WP_REST_Response Returns the Drip subscriber headers.
+     * @since 1.32.0
+     */
+	public function handle_drip_member_headers( WP_REST_Request $request ) {
+        $params = MrmCommon::get_api_params_values( $request );
+        $params = array(
+            'token'      => isset( $params['token'] ) ? sanitize_text_field( $params['token'] ) : '',
+            'account_id' => isset( $params['account_id'] ) ? sanitize_text_field( $params['account_id'] ) : '',
+            'tag'        => isset( $params['tag'] ) ? sanitize_text_field( $params['tag'] ) : '',
+        );
+
+        $response = $this->action->get_drip_member_headers( $params );
+
+        if( isset( $response['status'] ) && 401 === $response['status'] ){
+            return new WP_REST_Response([
+                'status'  => 'failed',
+                'message' => $response['message'],
+            ]);
+        }
+
+        return new WP_REST_Response([
+			'status'  => 'success',
+			'data'    => $response,
+			'message' => __('Drip headers have been retrieved successfully.', 'mrm'),
+		]);
+	}
+
+    /**
+	 * Summary: Retrieves ActiveCampaign lists and contact attributes.
+     *
+     * Description: Verifies the ActiveCampaign API URL and key and returns its lists and the contact fields to map to.
+     *
+     * @access public
+	 *
+	 * @param WP_REST_Request $request Request object used to generate the response.
+     *
+	 * @return WP_REST_Response Returns a REST response containing the status, data, and message.
+	 * @since 1.32.0
+	 */
+	public function get_activecampaign_lists_attributes( WP_REST_Request $request ) {
+        $params  = MrmCommon::get_api_params_values( $request );
+        $api_url = isset( $params['api_url'] ) ? esc_url_raw( trim( $params['api_url'] ) ) : '';
+        $key     = isset( $params['key'] ) ? sanitize_text_field( $params['key'] ) : '';
+
+        $response = $this->action->fetch_activecampaign_lists_and_contact_attributes( $api_url, $key );
+
+        if( isset( $response['status'] ) && 401 === $response['status'] ){
+            return new WP_REST_Response([
+				'status'  => 'failed',
+				'message' => $response['message'],
+			]);
+        }
+
+        return new WP_REST_Response([
+			'status'  => 'success',
+			'data'    => $response,
+			'message' => __('ActiveCampaign lists have been retrieved successfully.', 'mrm'),
+		]);
+	}
+
+    /**
+     * Summary: Handles ActiveCampaign contact headers.
+     * Description: Returns the ActiveCampaign contact columns and batch plan for the chosen list.
+     *
+     * @access public
+     *
+     * @param WP_REST_Request $request The REST request object.
+     *
+     * @return WP_REST_Response Returns the ActiveCampaign contact headers.
+     * @since 1.32.0
+     */
+	public function handle_activecampaign_member_headers( WP_REST_Request $request ) {
+        $params = MrmCommon::get_api_params_values( $request );
+        $params = array(
+            'api_url' => isset( $params['api_url'] ) ? esc_url_raw( trim( $params['api_url'] ) ) : '',
+            'key'     => isset( $params['key'] ) ? sanitize_text_field( $params['key'] ) : '',
+            'list_id' => isset( $params['list_id'] ) ? sanitize_text_field( $params['list_id'] ) : '',
+        );
+
+        $response = $this->action->get_activecampaign_member_headers( $params );
+
+        if( isset( $response['status'] ) && 401 === $response['status'] ){
+            return new WP_REST_Response([
+                'status'  => 'failed',
+                'message' => $response['message'],
+            ]);
+        }
+
+        return new WP_REST_Response([
+			'status'  => 'success',
+			'data'    => $response,
+			'message' => __('ActiveCampaign headers have been retrieved successfully.', 'mrm'),
+		]);
+	}
+
+    /**
+	 * Summary: Retrieves Kit tags and contact attributes.
+     *
+     * Description: Verifies the Kit v4 API key and returns its tags and the contact fields to map to.
+     *
+     * @access public
+	 *
+	 * @param WP_REST_Request $request Request object used to generate the response.
+     *
+	 * @return WP_REST_Response Returns a REST response containing the status, data, and message.
+	 * @since 1.32.0
+	 */
+	public function get_kit_tags_attributes( WP_REST_Request $request ) {
+        $params = MrmCommon::get_api_params_values( $request );
+        $key    = isset( $params['key'] ) ? sanitize_text_field( $params['key'] ) : '';
+
+        $response = $this->action->fetch_kit_tags_and_contact_attributes( $key );
+
+        if( isset( $response['status'] ) && 401 === $response['status'] ){
+            return new WP_REST_Response([
+				'status'  => 'failed',
+				'message' => $response['message'],
+			]);
+        }
+
+        return new WP_REST_Response([
+			'status'  => 'success',
+			'data'    => $response,
+			'message' => __('Kit tags have been retrieved successfully.', 'mrm'),
+		]);
+	}
+
+    /**
+     * Summary: Handles Kit subscriber headers.
+     * Description: Returns the Kit subscriber columns and batch plan for the chosen tag.
+     *
+     * @access public
+     *
+     * @param WP_REST_Request $request The REST request object.
+     *
+     * @return WP_REST_Response Returns the Kit subscriber headers.
+     * @since 1.32.0
+     */
+	public function handle_kit_member_headers( WP_REST_Request $request ) {
+        $params = MrmCommon::get_api_params_values( $request );
+        $params = array(
+            'key'    => isset( $params['key'] ) ? sanitize_text_field( $params['key'] ) : '',
+            'tag_id' => isset( $params['tag_id'] ) ? sanitize_text_field( $params['tag_id'] ) : '',
+        );
+
+        $response = $this->action->get_kit_member_headers( $params );
+
+        if( isset( $response['status'] ) && 401 === $response['status'] ){
+            return new WP_REST_Response([
+                'status'  => 'failed',
+                'message' => $response['message'],
+            ]);
+        }
+
+        return new WP_REST_Response([
+			'status'  => 'success',
+			'data'    => $response,
+			'message' => __('Kit headers have been retrieved successfully.', 'mrm'),
+		]);
 	}
 
     /**
@@ -146,7 +418,7 @@ class ContactImportController extends AdminBaseController {
          * 
          * @since 1.4.9
          */
-        $per_batch = apply_filters( 'mint_import_batch_limit', 500 );
+        $per_batch = apply_filters( 'mint_import_batch_limit', 30 );
 
         return $this->get_success_response( __( 'Total orders has been retrieved successfully.', 'mrm' ), 200, array(
             'total_batch' => ceil( $total / (int) $per_batch )
@@ -238,7 +510,7 @@ class ContactImportController extends AdminBaseController {
      * @return WP_REST_Response The response containing the import process result.
      * @since 1.5.4
      */
-    public function import_contacts_with_native_wp_roles( WP_REST_Request $request ) {
+    public function retrieve_wordpress_user_map_fields( WP_REST_Request $request ) {
         // Define the required parameters for the import process.
         $required_params = array('roles');
 
@@ -334,5 +606,286 @@ class ContactImportController extends AdminBaseController {
 
         // Return the import process result as a REST API response.
 		return new WP_REST_Response( $response );
+    }
+
+    /**
+     * Map contacts with LearnDash.
+     *
+     * Description: Handles the mapping of contacts with LearnDash based on the provided request parameters.
+     *
+     * @param WP_REST_Request $request The REST request object.
+     * @return WP_REST_Response The REST response containing the result of the mapping.
+     * @access public
+     * @since 1.8.0
+     */
+    public function map_contacts_with_learndash( WP_REST_Request $request ) {
+        $params   = MrmCommon::prepare_request_params( $request );
+        $response = $this->action->retrieve_contacts_associated_with_learndash( $params );
+        return new WP_REST_Response( $response );
+    }
+
+    /**
+     * Insert LearnDash Contacts.
+     *
+     * Description: Handles the insertion of contacts from LearnDash based on the provided request parameters.
+     *
+     * @param WP_REST_Request $request The REST request object.
+     * @return WP_REST_Response The REST response containing the result of the insertion.
+     * @access public
+     * @since 1.8.0
+     */
+    public function insert_learndash_contacts( WP_REST_Request $request ) {
+        $params   = MrmCommon::prepare_request_params( $request );
+        $response = $this->action->perform_learndash_user_import( $params );
+		return new WP_REST_Response( $response );
+    }
+
+    /**
+     * Map contacts with Tutor LMS.
+     *
+     * Description: Handles the mapping of contacts with Tutor LMS based on the provided request parameters.
+     *
+     * @param WP_REST_Request $request The REST request object.
+     * @return WP_REST_Response The REST response containing the result of the mapping.
+     * @access public
+     * @since 1.8.0
+     */
+    public function map_contacts_with_tutorlms( WP_REST_Request $request ) {
+        $params   = MrmCommon::prepare_request_params( $request );
+        $response = $this->action->retrieve_contacts_associated_with_tutorlms( $params );
+        return new WP_REST_Response( $response );
+    }
+
+    /**
+     * Insert Tutor LMS Contacts.
+     *
+     * Description: Handles the insertion of contacts from Tutor LMS based on the provided request parameters.
+     *
+     * @param WP_REST_Request $request The REST request object.
+     * @return WP_REST_Response The REST response containing the result of the insertion.
+     * @access public
+     * @since 1.8.0
+     */
+    public function insert_tutorlms_contacts( WP_REST_Request $request ) {
+        $params   = MrmCommon::prepare_request_params( $request );
+        $response = $this->action->perform_tutorlms_user_import( $params );
+		return new WP_REST_Response( $response );
+    }
+
+    /**
+     * Map contacts with MemberPress.
+     *
+     * Description: Handles the mapping of contacts with MemberPress based on the provided request parameters.
+     *
+     * @param WP_REST_Request $request The REST request object.
+     * @return WP_REST_Response The REST response containing the result of the mapping.
+     * @access public
+     * @since 1.8.0
+     */
+    public function map_contacts_with_memberpress( WP_REST_Request $request ) {
+        $params   = MrmCommon::prepare_request_params( $request );
+        $response = $this->action->retrieve_contacts_associated_with_memberpress( $params );
+		return new WP_REST_Response( $response );
+    }
+
+    /**
+     * Insert MemberPress Contacts.
+     *
+     * Description: Handles the insertion of contacts from MemberPress based on the provided request parameters.
+     *
+     * @param WP_REST_Request $request The REST request object.
+     * @return WP_REST_Response The REST response containing the result of the insertion.
+     * @access public
+     * @since 1.8.0
+     */
+    public function insert_memberpress_contacts( WP_REST_Request $request ) {
+        $params   = MrmCommon::prepare_request_params( $request );
+        $response = $this->action->perform_memberpress_user_import( $params );
+		return new WP_REST_Response( $response );
+    }
+
+    /**
+     * Map contacts with LifterLMS.
+     *
+     * Description: Handles the mapping of contacts with LifterLMS based on the provided request parameters.
+     *
+     * @param WP_REST_Request $request The REST request object.
+     * @return WP_REST_Response The REST response containing the result of the mapping.
+     * @access public
+     * @since 1.12.0
+     */
+    public function map_contacts_with_lifterlms( WP_REST_Request $request ) {
+        $params   = MrmCommon::prepare_request_params( $request );
+        $response = $this->action->retrieve_contacts_associated_with_lifterlms( $params );
+        return new WP_REST_Response( $response );
+    }
+
+    /**
+     * Insert LifterLMS Contacts.
+     *
+     * Description: Handles the insertion of contacts from LifterLMS based on the provided request parameters.
+     *
+     * @param WP_REST_Request $request The REST request object.
+     * @return WP_REST_Response The REST response containing the result of the insertion.
+     * @access public
+     * @since 1.12.0
+     */
+    public function insert_lifterlms_contacts( WP_REST_Request $request ) {
+        $params   = MrmCommon::prepare_request_params( $request );
+        $response = $this->action->perform_lifterlms_user_import( $params );
+		return new WP_REST_Response( $response );
+    }
+
+    /**
+     * Map contacts with BuddyPress/BuddyBoss.
+     *
+     * Description: Handles the mapping of contacts with BuddyPress/BuddyBoss based on the provided request parameters.
+     *
+     * @param WP_REST_Request $request The REST request object.
+     * @return WP_REST_Response The REST response containing the result of the mapping.
+     * @access public
+     * @since 1.20.0
+     */
+    public function map_contacts_with_buddypress( WP_REST_Request $request ) {
+        $params   = MrmCommon::prepare_request_params( $request );
+        $response = $this->action->retrieve_contacts_associated_with_buddypress( $params );
+        return new WP_REST_Response( $response );
+    }
+
+    /**
+     * Insert BuddyPress/BuddyBoss Contacts.
+     *
+     * Description: Handles the insertion of contacts from BuddyPress/BuddyBoss based on the provided request parameters.
+     *
+     * @param WP_REST_Request $request The REST request object.
+     * @return WP_REST_Response The REST response containing the result of the insertion.
+     * @access public
+     * @since 1.20.0
+     */
+    public function insert_buddypress_contacts( WP_REST_Request $request ) {
+        $params   = MrmCommon::prepare_request_params( $request );
+        $response = $this->action->perform_buddypress_user_import( $params );
+		return new WP_REST_Response( $response );
+    }
+
+    /**
+     * Retrieve MailPoet contact fields.
+     *
+     * This function retrieves the contact fields from the MailPoet subscribers table,
+     * including both required fields and custom fields.
+     *
+     * @return array Success response containing the total number of batches and the headers.
+     *
+     * @since 1.16.9
+     */
+    public function get_mail_poet_contact_fields(){
+        global $wpdb;
+
+        $subscribers_table   = $wpdb->prefix . 'mailpoet_subscribers';
+        $custom_fields_table = $wpdb->prefix . 'mailpoet_custom_fields';
+
+        $total_subscribers  = $wpdb->get_var("SELECT COUNT(*) FROM $subscribers_table");
+
+        $required_fields = array(
+            'wp_user_id' => 'WP User ID',
+            'first_name' => 'First Name',
+            'last_name'  => 'Last Name',
+            'email'      => 'Email',
+            'status'     => 'Status',
+        );
+
+        $custom_fields = $wpdb->get_results($wpdb->prepare("SELECT id, name FROM $custom_fields_table"), ARRAY_A);
+        foreach ($custom_fields as $custom_field) {
+            $required_fields['cf_' . $custom_field['id']] = $custom_field['name'];
+        }
+
+        /**
+         * Get the import batch limit per operation.
+         *
+         * @param int $per_batch The default import batch limit per operation.
+         * @return int The modified import batch limit per operation.
+         * 
+         * @since 1.4.9
+         */
+        $per_batch = apply_filters('mint_import_batch_limit', 200);
+        return $this->get_success_response(__('MailPoet Contacts has been retrieved successfully.', 'mrm'), 200, array(
+            'total_batch' => ceil($total_subscribers  / (int) $per_batch),
+            'headers'     => $required_fields,
+        ));
+    }
+
+    /**
+     * Inserts MailPoet contacts.
+     *
+     * This method handles the insertion of MailPoet contacts by preparing the request parameters
+     * and performing the MailPoet user import action.
+     *
+     * @param WP_REST_Request $request The request object containing the parameters for the import.
+     * @return WP_REST_Response The response object containing the result of the import action.
+        * @since 1.18.9
+     */
+    public function insert_mail_poet_contacts( WP_REST_Request $request ) {
+        $params   = MrmCommon::prepare_request_params( $request );
+        $response = $this->action->perform_mail_poet_user_import( $params );
+		return new WP_REST_Response( $response );
+    }
+
+    /**
+     * Retrieve FluentBooking customers.
+     *
+     * This function retrieves the total number of bookings and the unique meta keys from the booking meta table.
+     * It excludes certain fields from the result and returns the total number of batches required for import
+     * along with the headers of the booking table and meta keys.
+     *
+     * @global wpdb $wpdb WordPress database abstraction object.
+     *
+     * @return array The response containing the total number of batches and headers.
+     *
+     * @since 1.16.6
+     */
+    public function get_fluentbooking_customers(){
+        global $wpdb;
+
+        $booking_table   = $wpdb->prefix . 'fcal_bookings';
+        $total_bookings  = $wpdb->get_var("SELECT COUNT(*) FROM $booking_table");
+        $booking_columns = array(
+            'email',
+            'first_name',
+            'last_name',
+            'phone',
+            'country',
+        );
+
+        $booking_meta_table = $wpdb->prefix . 'fcal_booking_meta';
+        $meta_keys          = $wpdb->get_col("SELECT DISTINCT meta_key FROM $booking_meta_table ORDER BY meta_key ASC");
+        $all_fields         = array_merge($booking_columns, $meta_keys);
+
+        /**
+         * Get the import batch limit per operation.
+         *
+         * @param int $per_batch The default import batch limit per operation.
+         * @return int The modified import batch limit per operation.
+         * 
+         * @since 1.4.9
+         */
+        $per_batch = apply_filters('mint_import_batch_limit', 100);
+        return $this->get_success_response(__('Total guest has been retrieved successfully.', 'mrm'), 200, array(
+            'total_batch' => ceil($total_bookings  / (int) $per_batch),
+            'headers'     => array_values(array_unique($all_fields)),
+        ));
+    }
+
+    /**
+     * Import contacts from fluentBooking guests
+     *
+     * @param WP_REST_Request $request Request object used to generate the response.
+     *
+     * @return WP_REST_Response
+     * @since 1.16.6
+     */
+    public function import_contacts_fluentbooking(WP_REST_Request $request){
+        $params   = MrmCommon::prepare_request_params($request);
+        $response = $this->action->perform_fluent_booking_import($params);
+        return new WP_REST_Response($response);
     }
 }

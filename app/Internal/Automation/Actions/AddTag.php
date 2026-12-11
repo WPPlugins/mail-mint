@@ -9,14 +9,12 @@
 
 namespace MintMail\App\Internal\Automation\Action;
 
-use Mint\MRM\Admin\API\Controllers\ListController;
 use Mint\Mrm\Internal\Traits\Singleton;
 use MintMail\App\Internal\Automation\Action\AbstractAutomationAction;
 use MintMail\App\Internal\Automation\HelperFunctions;
 use MintMail\App\Internal\Automation\ActionScheduler;
 use Mint\MRM\DataStores\ContactData;
 use Mint\MRM\DataBase\Models\ContactModel;
-use Mint\MRM\Admin\API\Controllers\TagController;
 use Mint\MRM\DataBase\Models\ContactGroupModel;
 use MRM\Common\MrmCommon;
 use Mint\MRM\Admin\API\Controllers\MessageController;
@@ -33,7 +31,7 @@ class AddTag extends AbstractAutomationAction {
 	/**
 	 * Action scheduler.
 	 *
-	 * @var $action_scheduler
+	 * @var object $action_scheduler
 	 */
 	private $action_scheduler;
 
@@ -101,10 +99,13 @@ class AddTag extends AbstractAutomationAction {
 					}
 				} else {
 					$user_data   = array(
-						'first_name' => isset( $data['data']['first_name'] ) ? $data['data']['first_name'] : '',
-						'last_name'  => isset( $data['data']['last_name'] ) ? $data['data']['last_name'] : '',
-						'status'     => MrmCommon::is_double_optin_enable() ? 'pending' : 'subscribed',
-						'source'     => 'Automation',
+						'first_name'  => isset( $data['data']['first_name'] ) ? $data['data']['first_name'] : '',
+						'last_name'   => isset( $data['data']['last_name'] ) ? $data['data']['last_name'] : '',
+						'meta_fields' => array(
+							'phone_number' => isset( $data['data']['phone_number'] ) ? $data['data']['phone_number'] : '',
+						),
+						'status'      => MrmCommon::is_double_optin_enable() ? 'pending' : 'subscribed',
+						'source'      => !empty( $data['connector_name'] ) ? $data['connector_name'] : 'Automation',
 					);
 					$contact     = new ContactData( $email, $user_data );
 					$exist_email = ContactModel::is_contact_exist( $email );
@@ -141,15 +142,10 @@ class AddTag extends AbstractAutomationAction {
 			$next_step = HelperFunctions::get_next_step( $data['automation_id'], $data['step_id'] );
 			HelperFunctions::update_job( $data['automation_id'], isset( $next_step['step_id'] ) ? $next_step['step_id'] : null, isset( $next_step['step_id'] ) ? 'processing' : 'completed' );
 
-			$prev_step = HelperFunctions::get_prev_step( $data['automation_id'], $data['step_id'] );
 			if ( $next_step ) {
 				$next_step['data']       = $data['data'];
 				$next_step['identifier'] = $data['identifier'];
-				$scheduler_data          = array( $next_step );
-				if ( $this->action_scheduler->hasScheduledAction( MINT_PROCESS_AUTOMATION ) ) {
-					return;
-				}
-				$this->action_scheduler->enqueue( MINT_PROCESS_AUTOMATION, $scheduler_data );
+				do_action(MINT_PROCESS_AUTOMATION, $next_step);
 			}
 		}
 	}

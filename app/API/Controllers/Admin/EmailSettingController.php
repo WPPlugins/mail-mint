@@ -12,10 +12,13 @@
 
 namespace Mint\MRM\Admin\API\Controllers;
 
+use Mint\MRM\Internal\Admin\CreateContact;
+use Mint\MRM\Internal\Admin\SendingHealth;
 use Mint\Mrm\Internal\Traits\Singleton;
 use MRM\Common\MrmCommon;
 use WP_REST_Request;
 use Mint\MRM\Utilites\Helper\Email;
+use WP_REST_Response;
 
 /**
  * This is the main class that controls the email setting feature. Its responsibilities are:
@@ -81,15 +84,17 @@ class EmailSettingController extends SettingBaseController {
 		if ( ! is_email( $reply_email ) || empty( $reply_email ) ) {
 			return $this->get_error_response( __( 'Enter a valid email address where to reply email', 'mrm' ) );
 		}
+
         $email_frequency = !empty( $params['email_frequency'] ) ? $params['email_frequency'] : [];
 		$email_settings = array(
-			'from_name'   => $from_name,
-			'from_email'  => $from_email,
-			'reply_name'  => $reply_name,
-			'reply_email' => $reply_email,
-            'email_frequency' => $email_frequency
+			'from_name'       => $from_name,
+			'from_email'      => $from_email,
+			'reply_name'      => $reply_name,
+			'reply_email'     => $reply_email,
+            'email_frequency' => $email_frequency,
+			'bounce_tracking' => !empty( $params['bounce_tracking'] ) ? $params['bounce_tracking'] : array('enable' => false, 'esp'  => array('value' => 'ses', 'label' => 'Amazon SES')),
 		);
-		// enque to wp option table.
+		// enqueue to wp option table.
 		update_option( '_mrm_email_settings', $email_settings );
 		return $this->get_success_response( __( 'Email settings have been successfully saved.', 'mrm' ) );
 	}
@@ -112,6 +117,24 @@ class EmailSettingController extends SettingBaseController {
 			// If it doesn't exist, add the default 'email_frequency' array to $settings.
 			$settings = array_merge($settings, ['email_frequency' => $default['email_frequency']]);
 		}
+
+		// Check if the 'bounce_tracking' key exists in $settings.
+		if (!isset($settings['bounce_tracking'])) {
+			// If it doesn't exist, add the default 'bounce_tracking' array to $settings.
+			$settings = array_merge($settings, ['bounce_tracking' => $default['bounce_tracking']]);
+		}
+
 		return $this->get_success_response_data( $settings );
+	}
+
+	/**
+	 * Return the sending-health checks for the Email Settings page.
+	 *
+	 * @param WP_REST_Request $request Request object used to generate the response.
+	 * @return WP_REST_Response
+	 * @since 1.31.8
+	 */
+	public function get_sending_health( WP_REST_Request $request ) {
+		return $this->get_success_response_data( SendingHealth::get_report() );
 	}
 }

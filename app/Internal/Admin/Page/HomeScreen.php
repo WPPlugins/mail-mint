@@ -11,8 +11,11 @@
 
 namespace Mint\MRM\Internal\Admin\Page;
 
+use Mint\MRM\Internal\Admin\Notices\DBUpgradeNotice;
+use Mint\MRM\Internal\Admin\SetupWizard;
 use Mint\MRM\Internal\Admin\SpecialOccasionBanner;
 use Mint\Mrm\Internal\Traits\Singleton;
+use Mint\MRM\Utilities\Helper\PermissionManager;
 use MRM\Common\MrmCommon;
 
 /**
@@ -40,7 +43,7 @@ class HomeScreen {
 		add_action( 'admin_head', function() {
 			remove_submenu_page( self::MENU_SLUG, 'mint-mail-automation-editor' );
 		} );
-        add_action('activated_plugin', array($this, 'mint_admin_redirects'));
+        // add_action('activated_plugin', array($this, 'mint_admin_redirects'));
 
         add_filter( 'plugin_action_links_' . MAILMINT_BASE_NAME, [ $this, 'plugin_action_links' ] );
         add_action( 'admin_head', array( $this,'hide_update_noticee_to_mailmint' ), 1 );
@@ -56,10 +59,23 @@ class HomeScreen {
 	 * @since 1.0.0
 	 */
 	public function register_page() {
+		$permissions = PermissionManager::current_user_permissions();
+
+		if (!$permissions) {
+			return;
+		}
+
+		$dashboard_permission = 'mint_view_dashboard';
+		$is_admin = false;
+		if (in_array('administrator', $permissions)) {
+			$dashboard_permission = 'manage_options';
+			$is_admin = true;
+		}
+
 		add_menu_page(
 			__( 'Mail Mint', 'mrm' ),
 			__( 'Mail Mint', 'mrm' ),
-			'manage_options',
+			$dashboard_permission,
 			self::MENU_SLUG,
 			array( $this, 'load_wrapper' ),
 			$this->get_menu_icon(),
@@ -70,16 +86,38 @@ class HomeScreen {
 			self::MENU_SLUG,
 			__( 'Dashboard', 'mrm' ),
 			__( 'Dashboard', 'mrm' ),
-			'manage_options',
+			$dashboard_permission,
 			self::MENU_SLUG,
 			array( $this, 'load_wrapper' )
 		);
+
+		// New installs only, until everything on it is done or hidden. Moved
+		// above Dashboard, so the top-level "Mail Mint" link opens it while it
+		// applies. Added after Dashboard so WordPress doesn't insert its own
+		// duplicate parent item.
+		if ( $is_admin && SetupWizard::is_getting_started_active() ) {
+			add_submenu_page(
+				self::MENU_SLUG,
+				__( 'Getting Started', 'mrm' ),
+				__( 'Getting Started', 'mrm' ),
+				'manage_options',
+				'mrm-admin#/getting-started',
+				array( $this, 'load_wrapper' )
+			);
+
+			global $submenu;
+			if ( ! empty( $submenu[ self::MENU_SLUG ] ) ) {
+				$items = array_values( $submenu[ self::MENU_SLUG ] );
+				array_unshift( $items, array_pop( $items ) );
+				$submenu[ self::MENU_SLUG ] = $items; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+			}
+		}
 
 		add_submenu_page(
 			self::MENU_SLUG,
 			__( 'Contacts', 'mrm' ),
 			__( 'Contacts', 'mrm' ),
-			'manage_options',
+			($is_admin) ? $dashboard_permission : 'mint_read_contacts',
 			'mrm-admin#/contacts/',
 			array( $this, 'load_wrapper' )
 		);
@@ -87,18 +125,15 @@ class HomeScreen {
 			self::MENU_SLUG,
 			__( 'Campaigns', 'mrm' ),
 			__( 'Campaigns', 'mrm' ),
-			'manage_options',
-			'mrm-admin#/campaigns/',
-			array(
-				$this,
-				'load_wrapper',
-			)
+			($is_admin) ? $dashboard_permission : 'mint_read_campaigns',
+			'mrm-admin#/campaigns',
+			array($this, 'load_wrapper')
 		);
 		add_submenu_page(
 			self::MENU_SLUG,
 			__( 'Automations', 'mrm' ),
 			__( 'Automations', 'mrm' ),
-			'manage_options',
+			($is_admin) ? $dashboard_permission : 'mint_read_automations',
 			'mrm-admin#/automations/',
 			array($this, 'load_wrapper_automation_editor'),
 		);
@@ -106,7 +141,7 @@ class HomeScreen {
 			self::MENU_SLUG,
 			__( 'Automation', 'mrm' ),
 			__( 'Automation', 'mrm' ),
-			'manage_options',
+			($is_admin) ? $dashboard_permission : 'mint_read_automations',
 			'mint-mail-automation-editor',
 			array($this, 'load_wrapper_automation_editor'),
 		);
@@ -115,8 +150,44 @@ class HomeScreen {
 			self::MENU_SLUG,
 			__( 'Forms', 'mrm' ),
 			__( 'Forms', 'mrm' ),
-			'manage_options',
+			($is_admin) ? $dashboard_permission : 'mint_read_forms',
 			'mrm-admin#/forms/',
+			array(
+				$this,
+				'load_wrapper',
+			)
+		);
+
+		add_submenu_page(
+			self::MENU_SLUG,
+			__( 'Emails', 'mrm' ),
+			__( 'Emails', 'mrm' ),
+			($is_admin) ? $dashboard_permission : 'mint_manage_email_templates',
+			'mrm-admin#/email-templates/',
+			array(
+				$this,
+				'load_wrapper',
+			)
+		);
+
+		add_submenu_page(
+			self::MENU_SLUG,
+			__( 'Tools', 'mrm' ),
+			__( 'Tools', 'mrm' ),
+			($is_admin) ? $dashboard_permission : 'mint_read_tools',
+			'mrm-admin#/tools/link-triggers/',
+			array(
+				$this,
+				'load_wrapper',
+			)
+		);
+
+		add_submenu_page(
+			self::MENU_SLUG,
+			__( 'Analytics', 'mrm' ),
+			__( 'Analytics', 'mrm' ),
+			$dashboard_permission,
+			'mrm-admin#/analytics/',
 			array(
 				$this,
 				'load_wrapper',
@@ -128,7 +199,7 @@ class HomeScreen {
 				self::MENU_SLUG,
 				__( 'Abandoned Cart', 'mrm' ),
 				__( 'Abandoned Cart', 'mrm' ),
-				'manage_options',
+				($is_admin) ? $dashboard_permission : 'mint_manage_settings',
 				'mrm-admin#/abandoned-cart/',
 				array(
 					$this,
@@ -139,10 +210,34 @@ class HomeScreen {
 
 		add_submenu_page(
 			self::MENU_SLUG,
+			__( 'Integrations', 'mrm' ),
+			__( 'Integrations', 'mrm' ),
+			($is_admin) ? $dashboard_permission : 'mint_manage_integrations',
+			'mrm-admin#/integrations/',
+			array(
+				$this,
+				'load_wrapper',
+			)
+		);
+
+		add_submenu_page(
+			self::MENU_SLUG,
 			__( 'Settings', 'mrm' ),
 			__( 'Settings', 'mrm' ),
-			'manage_options',
+			($is_admin) ? $dashboard_permission : 'mint_manage_settings',
 			'mrm-admin#/settings/business-info/',
+			array(
+				$this,
+				'load_wrapper',
+			)
+		);
+
+		add_submenu_page(
+			self::MENU_SLUG,
+			__( 'AI Assistant', 'mrm' ),
+			__( 'AI Assistant', 'mrm' ),
+			$dashboard_permission,
+			'mrm-admin#/ai-assistant',
 			array(
 				$this,
 				'load_wrapper',
@@ -152,7 +247,7 @@ class HomeScreen {
 
 	public function mint_delete_promotional_banner( $payload ){
 		check_ajax_referer( 'promotional_banner_nonce', 'nonce' );
-		update_option( '_is_mint_black_friday_promotion', 'no' );
+		update_option('_is_show_black_friday_26_banner', 'no' );
 		return [
             'success' => true,
         ];
@@ -172,11 +267,11 @@ class HomeScreen {
 			$url = esc_url($url, FILTER_SANITIZE_URL);
 			if ( 'yes' === get_transient('mailmint_show_setup_wizard') ) {
 				delete_transient('mailmint_show_setup_wizard');
-				wp_redirect($url);
-    			exit;
+				// wp_redirect($url);
+    			// exit;
 			}else{
-				wp_redirect(admin_url('/admin.php?page=mrm-admin'));
-    			exit;
+				// wp_redirect(admin_url('/admin.php?page=mrm-admin'));
+    			// exit;
 			}
 		}
 	}
@@ -249,8 +344,7 @@ class HomeScreen {
      * @since 1.0.0
      */
     public function plugin_action_links($links) {
-
-        // settings link
+        // settings link.
         $settings_link = sprintf(
             '<a href="%1$s">%2$s</a>',
             admin_url('admin.php?page=mrm-admin#/settings/business-info'),
@@ -258,6 +352,7 @@ class HomeScreen {
         );
         array_unshift($links, $settings_link);
 
+		// Documentation link.
         if (!defined('MAILMINT_PRO')) {
             $doc_link = sprintf(
                 '<a href="%1$s" target="_blank" style="color: #7742e6;font-weight: bold;">%2$s</a>',
@@ -266,6 +361,14 @@ class HomeScreen {
             );
             $links[] = $doc_link;
         }
+
+		// Dashboard link
+		$dashboard_link = sprintf(
+			'<a href="%1$s">%2$s</a>',
+			admin_url('admin.php?page=mrm-admin'),
+			esc_html__('Dashboard', 'mrm')
+		);
+		array_unshift($links, $dashboard_link);
 
         return $links;
     }
@@ -279,11 +382,23 @@ class HomeScreen {
     public function hide_update_noticee_to_mailmint()
     {
         global $current_screen;
-		new SpecialOccasionBanner('black-friday', '2023-11-23 19:00:00', '2023-12-05 23:59:00');
+
+		if ( current_user_can( 'manage_options' ) ) {
+			new DBUpgradeNotice();
+		}
+
+		new SpecialOccasionBanner('black-friday-2026', '2026-11-21 00:00:00', '2026-12-11 23:59:59');
+
         if( 'toplevel_page_mrm-admin' === $current_screen->base){
             remove_all_actions( 'admin_notices' );
-			new SpecialOccasionBanner('black-friday', '2023-11-23 19:00:00', '2023-12-05 23:59:00');
+
+			if ( current_user_can( 'manage_options' ) ) {
+				new DBUpgradeNotice();
+			}
+
+			new SpecialOccasionBanner('black-friday-2026', '2026-11-21 00:00:00', '2026-12-11 23:59:59');
         }
+
         if( 'mail-mint_page_mint-mail-automation-editor' === $current_screen->base){
             remove_all_actions( 'admin_notices' );
         }

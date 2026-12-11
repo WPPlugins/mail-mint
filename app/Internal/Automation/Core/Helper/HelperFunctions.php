@@ -8,9 +8,8 @@
 namespace MintMail\App\Internal\Automation;
 
 use DateTime;
-use FluentForm\App\Helpers\Helper;
-use Jet_Form_Builder\Classes\Tools;
 use Mint\MRM\DataBase\Models\FormModel;
+use Mint\MRM\Database\Enums\ContactStatus;
 use Mint\MRM\DataBase\Tables\AutomationSchema;
 use Mint\MRM\DataBase\Tables\AutomationStepMetaSchema;
 use Mint\MRM\DataBase\Tables\AutomationStepSchema;
@@ -19,10 +18,12 @@ use Mint\MRM\DataBase\Tables\AutomationLogSchema;
 use Mint\MRM\DataBase\Tables\AutomationMetaSchema;
 use Mint\MRM\DataBase\Tables\EmailMetaSchema;
 use Mint\MRM\DataBase\Tables\EmailSchema;
-use Mint\MRM\DataBase\Models\CampaignModel;
 use Mint\MRM\DataBase\Models\ContactModel;
+use MintMail\App\Internal\Automation\AutomationLogModel;
 use Mint\MRM\DataBase\Tables\CampaignSchema;
 use Mint\MRM\DataBase\Tables\CampaignEmailBuilderSchema;
+use MRM\Common\MrmCommon;
+use MailMintPro\App\Utilities\Helper\MintAutomaticCoupon;
 
 /**
  * Helper functions
@@ -84,35 +85,6 @@ class HelperFunctions { //phpcs:ignore
 		return false;
 	}
 
-
-	/**
-	 * Check the customer is new or recurring
-	 *
-	 * @param int $value user ID.
-	 * @return bool
-	 * @since 1.0.0
-	 */
-	public static function has_bought_product( $value = 0 ) {
-		if ( ! is_user_logged_in() && 0 === $value ) {
-			return false;
-		}
-		global $wpdb;
-		$status = array( 'processing', 'completed' );
-		// Based on user ID (registered users).
-		if ( is_numeric( $value ) ) {
-			$meta_key   = '_customer_user';
-			$meta_value = 0 === $value ? (int) get_current_user_id() : (int) $value;
-		} else {
-			$meta_key   = '_billing_email';
-			$meta_value = sanitize_email( $value );
-		}
-		$paid_order_statuses = array_map( 'esc_sql', $status );
-		$count               = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(p.ID) FROM {$wpdb->prefix}posts AS p INNER JOIN {$wpdb->prefix}postmeta AS pm ON p.ID = pm.post_id WHERE p.post_status IN ( 'wc-" . implode( "','wc-", $paid_order_statuses ) . "' ) AND p.post_type LIKE 'shop_order' AND pm.meta_key = '%s' AND pm.meta_value = %s LIMIT 1", $meta_key, $meta_value ) ); //phpcs:ignore
-		// Return a boolean value based on orders count.
-		return $count > 0;
-	}
-
-
 	/**
 	 * Get all automation step
 	 *
@@ -142,13 +114,19 @@ class HelperFunctions { //phpcs:ignore
 					$results[ $key ]['settings'] = maybe_unserialize( $result['settings'] );
 				}
 				if ( 'logical' === $result['type'] && 'condition' === $result['key'] && isset( $result['next_step_id'] ) ) {
-					$logical_next_step                       = maybe_unserialize( $result['next_step_id'] );
-					$results[ $key ]['next_step_id']         = $logical_next_step['next_step_id'];
-					$results[ $key ]['logical_next_step_id'] = $logical_next_step['logical_next_step_id'];
-					$condition_node                          = maybe_unserialize( $result['meta_value'] );
-					$condition_node_yes                      = $condition_node['yes'];
-					$condition_node_no                       = $condition_node['no'];
-					$results[ $key ]['node_data']            = self::condition_node_step_analysis( $condition_node_yes, $condition_node_no );
+					$logical_next_step = maybe_unserialize( $result['next_step_id'] );
+					if ( is_array( $logical_next_step ) ) {
+						$results[ $key ]['next_step_id']         = $logical_next_step['next_step_id'];
+						$results[ $key ]['logical_next_step_id'] = $logical_next_step['logical_next_step_id'];
+					}
+					$condition_node = maybe_unserialize( $result['meta_value'] );
+					if ( is_array( $condition_node ) ) {
+						$condition_node_yes           = $condition_node['yes'];
+						$condition_node_no            = $condition_node['no'];
+						$results[ $key ]['node_data'] = self::condition_node_step_analysis( $condition_node_yes, $condition_node_no );
+					} else {
+						$results[ $key ]['node_data'] = array( 'yes' => array(), 'no' => array() );
+					}
 				}
 			}
 			$formatted_steps = self::get_formatted_steps( $automation_id, $results );
@@ -208,6 +186,9 @@ class HelperFunctions { //phpcs:ignore
 				$condition_node_no[ $step_key ]['enterance'] = $step_enterance;
 				$condition_node_no[ $step_key ]['completed'] = $step_completed;
 				$condition_node_no[ $step_key ]['exited']    = $step_exited;
+				
+				// Generate metrics for this step
+				$condition_node_no[ $step_key ]['metrics'] = AutomationLogModel::generate_step_metrics_public( $step, $step_enterance, $step_completed, $step_exited );
 			}
 		}
 		if ( !empty( $condition_node_yes ) ) {
@@ -218,6 +199,9 @@ class HelperFunctions { //phpcs:ignore
 				$condition_node_yes[ $step_key ]['enterance'] = $step_enterance;
 				$condition_node_yes[ $step_key ]['completed'] = $step_completed;
 				$condition_node_yes[ $step_key ]['exited']    = $step_exited;
+				
+				// Generate metrics for this step
+				$condition_node_yes[ $step_key ]['metrics'] = AutomationLogModel::generate_step_metrics_public( $step, $step_enterance, $step_completed, $step_exited );
 			}
 		}
 
@@ -236,7 +220,6 @@ class HelperFunctions { //phpcs:ignore
 	 */
 	public static function get_all_step_by_automation_id( $automation_id = '' ) {
 		global $wpdb;
-		$automation_table           = $wpdb->prefix . AutomationSchema::$table_name;
 		$automation_step_table      = $wpdb->prefix . AutomationStepSchema::$table_name;
 		$automation_step_meta_table = $wpdb->prefix . AutomationStepMetaSchema::$table_name;
 		$results                    = $wpdb->get_results(
@@ -246,6 +229,13 @@ class HelperFunctions { //phpcs:ignore
 			),
 			ARRAY_A
 		);
+
+		$results = array_map(function ($item) {
+			if (isset($item['settings'])) {
+				$item['settings'] = maybe_unserialize($item['settings']);
+			}
+			return $item;
+		}, $results);
 
 		return $results;
 	}
@@ -568,39 +558,34 @@ class HelperFunctions { //phpcs:ignore
 	 * @since 1.0.0
 	 */
 	public static function update_log( $payload ) {
+		// Test runs are kept out of the automation log, so they never show in the report or stats.
+		if ( isset( $payload['identifier'] ) && self::is_test_run( $payload['identifier'] ) ) {
+			return;
+		}
 		if ( isset( $payload['automation_id'], $payload['step_id'], $payload['email'], $payload['status'], $payload['identifier'] ) ) {
 			global $wpdb;
 			$table_name = $wpdb->prefix . AutomationLogSchema::$table_name;
-			$results    = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table_name} as log WHERE log.email = %s AND log.step_id = %s AND log.identifier = %s", $payload['email'], $payload['step_id'],$payload['identifier'] ), ARRAY_A ); // phpcs:ignore.
-			if ( count( $results ) ) {
-				if ( isset( $payload['created_at'] ) ) {
-					unset( $payload['created_at'] );
-				}
-				$payload['id']         = !empty( $results[0]['id'] ) ? $results[0]['id'] : '';
-				$payload['count']      = 1;
-				$payload['updated_at'] = current_time( 'mysql' );
+			$now        = current_time( 'mysql' );
 
-				$wpdb->update(
-					$table_name,
-					$payload,
-					array( 'ID' => $payload['id'] )
-				); // db call ok. ; no-cache ok.
-
-			} else {
-				$wpdb->insert(
-					$table_name,
-					array(
-						'automation_id' => $payload['automation_id'],
-						'step_id'       => $payload['step_id'],
-						'email'         => $payload['email'],
-						'count'         => 1,
-						'status'        => $payload['status'],
-						'identifier'    => isset( $payload['identifier'] ) ? $payload['identifier'] : null,
-						'created_at'    => current_time( 'mysql' ),
-						'updated_at'    => current_time( 'mysql' ),
-					)
-				); // db call ok.
-			}
+			$wpdb->query(
+				$wpdb->prepare(
+					"INSERT INTO {$table_name}
+						(automation_id, step_id, email, count, status, identifier, created_at, updated_at)
+					VALUES
+						(%d, %s, %s, 1, %s, %s, %s, %s)
+					ON DUPLICATE KEY UPDATE
+						status     = VALUES(status),
+						count      = 1,
+						updated_at = VALUES(updated_at)",
+					$payload['automation_id'],
+					$payload['step_id'],
+					$payload['email'],
+					$payload['status'],
+					$payload['identifier'],
+					$now,
+					$now
+				)
+			); // db call ok. ; no-cache ok.
 		}
 	}
 
@@ -620,6 +605,23 @@ class HelperFunctions { //phpcs:ignore
 		}
 		return false;
 	}
+
+	/**
+	 * Check if mailpoet is installed
+	 *
+	 * @return bool
+	 * @since  1.18.9
+	 */
+	public static function is_mailpoet_active() {
+		static $is_active = null;
+		
+		if ($is_active === null) {
+			$is_active = defined('MAILPOET_VERSION');
+		}
+
+		return $is_active;
+	}
+
 
 
 	/**
@@ -691,105 +693,305 @@ class HelperFunctions { //phpcs:ignore
 		global $wpdb;
 		$automation_log_table = $wpdb->prefix . AutomationLogSchema::$table_name;
 
-		$select_query = $wpdb->get_results(
+		// A contact is considered "completed" when they have NO steps with status 'processing' or 'pending'
+		// and they have at least one step with status 'completed'
+		$completed = $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT log.email, log.identifier
-				FROM $automation_log_table AS log
-				WHERE log.automation_id = %s
-				GROUP BY log.identifier",
-				$id
-			),
-			ARRAY_A
-		);
-
-		$completed = 0;
-
-		if ( is_array( $select_query ) ) {
-			$identifier_list = array_column( $select_query, 'identifier' );
-
-			$steps     = self::get_automations_steps_to_index( $id );
-			$steps_yes = 0;
-			$steps_no  = 0;
-			foreach ( $steps as $step ) {
-				if ( 'logical' === $step['type'] && 'condition' === $step['key'] && isset( $step['next_step_id'] ) ) {
-					$condition_node = maybe_unserialize( $step['meta_value'] );
-					$steps_yes      = count( $condition_node['yes'] );
-					$steps_no       = count( $condition_node['no'] );
-				}
-			}
-
-			if ( !empty( $identifier_list ) ) {
-				$count_query = $wpdb->get_results(
-					$wpdb->prepare(
-						"SELECT log.identifier, COUNT(log.id) as count
-						FROM $automation_log_table AS log
-						WHERE log.automation_id = %s
-						AND log.identifier IN (" . implode( ',', array_fill( 0, count( $identifier_list ), '%s' ) ) . ')
-						AND log.status = %s
-						GROUP BY log.identifier',
-						array_merge( array( $id ), $identifier_list, array( 'completed' ) )
-					),
-					ARRAY_A
-				);
-
-				if ( is_array( $count_query ) ) {
-					foreach ( $count_query as $data ) {
-						if ( isset( $data['identifier'] ) ) {
-							$total_steps_yes = count( $steps ) + $steps_yes;
-							$total_steps_no  = count( $steps ) + $steps_no;
-							if ( $data['count'] == $total_steps_yes || $data['count'] == $total_steps_no ) { //  phpcs:ignore
-								$completed++;
-							}
-						}
-					}
-				}
-			}
-		}
-
-		return $completed;
-	}
-
-
-	/**
-	 * Count the total number of unique entrances for a specific automation.
-	 *
-	 * @param int $id The ID of the automation.
-	 *
-	 * @return int The total number of unique entrances.
-	 * @since 1.3.1
-	 */
-	public static function count_total_enterance( $id ) {
-		global $wpdb;
-		$automation_log_table = $wpdb->prefix . AutomationLogSchema::$table_name;
-
-		$result = $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT SUM(sub.count) AS total_count
-				FROM (
-					SELECT COUNT(DISTINCT log.identifier) AS count
-					FROM $automation_log_table AS log
-					WHERE log.automation_id = %s
-					GROUP BY log.email
-				) AS sub",
+				"SELECT COUNT(DISTINCT identifier)
+				FROM $automation_log_table
+				WHERE automation_id = %d
+				AND identifier NOT IN (
+					SELECT DISTINCT identifier
+					FROM $automation_log_table
+					WHERE automation_id = %d
+					AND status IN ('processing', 'pending')
+				)
+				AND identifier IN (
+					SELECT DISTINCT identifier
+					FROM $automation_log_table
+					WHERE automation_id = %d
+					AND status = 'completed'
+				)",
+				$id,
+				$id,
 				$id
 			)
 		);
 
-		$enterance = $result ? intval( $result ) : 0;
-		return $enterance;
+		return $completed ? intval( $completed ) : 0;
 	}
 
 
+    /**
+     * Count the total number of unique entrances for a specific automation.
+     *
+     * @param int $id The ID of the automation.
+     *
+     * @return int The total number of unique entrances.
+     * @since 1.3.1
+     */
+    public static function count_total_enterance( $id ) {
+        global $wpdb;
+        $automation_log_table = $wpdb->prefix . AutomationLogSchema::$table_name;
+
+        // Optimized: Direct COUNT DISTINCT on the composite key (email, identifier)
+        // This eliminates the nested subquery and is much faster
+        $result = $wpdb->get_var(
+            $wpdb->prepare(
+                "SELECT COUNT(DISTINCT CONCAT(COALESCE(email, ''), '|', COALESCE(identifier, ''))) 
+                FROM $automation_log_table 
+                WHERE automation_id = %d",
+                $id
+            )
+        );
+
+        return $result ? intval( $result ) : 0;
+    }
+
 	/**
-	 * Count exited autoamtion
+	 * Count processing automation
 	 *
-	 * @param string $id Automation ID.
+	 * This function calculates the number of automation runs that are currently in progress
+	 * by subtracting completed runs from total entries.
+	 *
+	 * @param int $id Automation ID.
+	 * @return int The count of automation runs currently processing.
+	 * @since 1.0.0
 	 */
-	public static function count_exited_automation( $id ) {
+	public static function count_processing_automation( $id ) {
 		$total_enter     = self::count_total_enterance( $id );
 		$total_completed = self::count_completed_automation( $id );
-		$exited          = $total_enter - $total_completed;
-		return $exited;
+		$processing      = $total_enter - $total_completed;
+		return max( 0, $processing ); // Ensure non-negative value
+	}
+
+	/**
+	 * Calculate total orders and revenue for an automation
+	 *
+	 * This function queries the broadcast emails associated with an automation
+	 * and calculates the total number of orders and total revenue from the email meta data.
+	 *
+	 * @param int $automation_id The ID of the automation.
+	 * @return array {
+	 *     @type int    $total_orders  Total number of orders.
+	 *     @type string $total_revenue WooCommerce formatted revenue HTML.
+	 * }
+	 * @since 1.0.0
+	 */
+	public static function get_automation_orders_and_revenue( $automation_id ) {
+		global $wpdb;
+		$broadcast_table      = $wpdb->prefix . 'mint_broadcast_emails';
+		$broadcast_meta_table = $wpdb->prefix . 'mint_broadcast_email_meta';
+
+		// Query to get total orders and revenue for the automation
+		$query = $wpdb->prepare(
+			"SELECT 
+				COUNT(DISTINCT CASE WHEN bem.meta_key = 'order_id' THEN bem.meta_value END) as total_orders,
+				COALESCE(SUM(CASE WHEN bem.meta_key = 'order_total' THEN CAST(bem.meta_value AS DECIMAL(10,2)) END), 0) as total_revenue
+			FROM {$broadcast_table} AS be
+			INNER JOIN {$broadcast_meta_table} AS bem ON be.id = bem.mint_email_id
+			WHERE be.automation_id = %d
+			AND be.email_type = 'automation'
+			AND bem.meta_key IN ('order_id', 'order_total')",
+			$automation_id
+		);
+
+		$result        = $wpdb->get_row( $query, ARRAY_A );
+		$total_revenue = $result ? floatval( $result['total_revenue'] ) : 0.0;
+
+		return array(
+			'total_orders'  => $result ? intval( $result['total_orders'] ) : 0,
+			'total_revenue' => MrmCommon::price_format_with_wc_currency( $total_revenue ),
+		);
+	}
+
+	/**
+	 * Get total email statistics for an automation
+	 *
+	 * This function queries the email table and email meta table to get
+	 * total sent, opened, and clicked emails for a specific automation.
+	 *
+	 * @param int $automation_id The ID of the automation.
+	 * @return array {
+	 *     @type int   $total_sent    Total number of emails sent.
+	 *     @type int   $total_opened  Total number of emails opened.
+	 *     @type int   $total_clicked Total number of emails clicked.
+	 *     @type float $open_rate     Open rate percentage.
+	 *     @type float $click_rate    Click rate percentage.
+	 * }
+	 * @since 1.0.0
+	 */
+	public static function get_automation_email_stats( $automation_id ) {
+		global $wpdb;
+		$email_table      = $wpdb->prefix . EmailSchema::$table_name;
+		$email_meta_table = $wpdb->prefix . EmailMetaSchema::$table_name;
+
+		// Get total sent emails - using automation_id directly
+		$total_sent = $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT COUNT(id) as total_sent 
+				FROM {$email_table} 
+				WHERE automation_id = %d
+				AND email_type = 'automation'",
+				$automation_id
+			)
+		);
+
+		// Get total opened emails
+		$total_opened = $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT COUNT(DISTINCT em.mint_email_id) as total_opened
+				FROM {$email_meta_table} AS em
+				INNER JOIN {$email_table} AS e ON em.mint_email_id = e.id
+				WHERE e.automation_id = %d
+				AND e.email_type = 'automation'
+				AND em.meta_key = 'is_open'
+				AND em.meta_value = '1'",
+				$automation_id
+			)
+		);
+
+		// Get total clicked emails
+		$total_clicked = $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT COUNT(DISTINCT em.mint_email_id) as total_clicked
+				FROM {$email_meta_table} AS em
+				INNER JOIN {$email_table} AS e ON em.mint_email_id = e.id
+				WHERE e.automation_id = %d
+				AND e.email_type = 'automation'
+				AND em.meta_key = 'is_click'
+				AND em.meta_value = '1'",
+				$automation_id
+			)
+		);
+
+		// Get total unsubscribed emails
+		$total_unsubscribed = $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT COUNT(DISTINCT em.mint_email_id) as total_unsubscribed
+				FROM {$email_meta_table} AS em
+				INNER JOIN {$email_table} AS e ON em.mint_email_id = e.id
+				WHERE e.automation_id = %d
+				AND e.email_type = 'automation'
+				AND em.meta_key = 'is_unsubscribe'
+				AND em.meta_value = '1'",
+				$automation_id
+			)
+		);
+
+		$total_sent         = $total_sent ? intval( $total_sent ) : 0;
+		$total_opened       = $total_opened ? intval( $total_opened ) : 0;
+		$total_clicked      = $total_clicked ? intval( $total_clicked ) : 0;
+		$total_unsubscribed = $total_unsubscribed ? intval( $total_unsubscribed ) : 0;
+
+		// Calculate rates
+		$open_rate  = $total_sent > 0 ? ( $total_opened / $total_sent ) * 100 : 0.0;
+		$click_rate = $total_sent > 0 ? ( $total_clicked / $total_sent ) * 100 : 0.0;
+
+		return array(
+			'total_sent'         => $total_sent,
+			'total_opened'       => $total_opened,
+			'total_clicked'      => $total_clicked,
+			'total_unsubscribed' => $total_unsubscribed,
+			'open_rate'          => round( $open_rate, 2 ),
+			'click_rate'         => round( $click_rate, 2 ),
+		);
+	}
+
+	/**
+	 * Get orders and revenue for a specific step (email)
+	 *
+	 * @param int $step_id The step ID.
+	 * @return array Array with total_orders and total_revenue (formatted HTML)
+	 * @since 1.0.0
+	 */
+	public static function get_step_orders_and_revenue( $step_id ) {
+		global $wpdb;
+		$broadcast_table      = $wpdb->prefix . 'mint_broadcast_emails';
+		$broadcast_meta_table = $wpdb->prefix . 'mint_broadcast_email_meta';
+
+		// Get orders and revenue from broadcast_emails linked to this step
+		$results = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT bm.meta_value as order_id
+				FROM {$broadcast_table} AS b
+				INNER JOIN {$broadcast_meta_table} AS bm ON b.id = bm.mint_email_id
+				WHERE b.step_id = %s
+				AND bm.meta_key = 'order_id'",
+				$step_id
+			)
+		);
+
+		$total_orders  = 0;
+		$total_revenue = 0;
+
+		if ( ! empty( $results ) ) {
+			$total_orders = count( $results );
+			
+			foreach ( $results as $result ) {
+				$order = wc_get_order( $result->order_id );
+				if ( $order ) {
+					$total_revenue += $order->get_total();
+				}
+			}
+		}
+
+		return array(
+			'total_orders'  => $total_orders,
+			'total_revenue' => MrmCommon::price_format_with_wc_currency( $total_revenue ),
+		);
+	}
+
+	/**
+	 * Count contacts that took the yes path in a condition step
+	 *
+	 * This counts contacts that entered the first step of the yes branch
+	 *
+	 * @param int   $step_id The condition step ID.
+	 * @param array $yes_steps Array of step IDs in the yes branch.
+	 * @return int Number of contacts that took yes path
+	 * @since 1.0.0
+	 */
+	public static function count_condition_yes_path( $step_id, $yes_steps = array() ) {
+		if ( empty( $yes_steps ) || ! is_array( $yes_steps ) ) {
+			return 0;
+		}
+
+		// Get the first step in the yes branch
+		$first_yes_step_id = isset( $yes_steps[0]['step_id'] ) ? $yes_steps[0]['step_id'] : null;
+		
+		if ( ! $first_yes_step_id ) {
+			return 0;
+		}
+
+		// Count how many contacts entered the first step of yes branch
+		return self::count_total_enterance_in_step( $first_yes_step_id );
+	}
+
+	/**
+	 * Count contacts that took the no path in a condition step
+	 *
+	 * This counts contacts that entered the first step of the no branch
+	 *
+	 * @param int   $step_id The condition step ID.
+	 * @param array $no_steps Array of step IDs in the no branch.
+	 * @return int Number of contacts that took no path
+	 * @since 1.0.0
+	 */
+	public static function count_condition_no_path( $step_id, $no_steps = array() ) {
+		if ( empty( $no_steps ) || ! is_array( $no_steps ) ) {
+			return 0;
+		}
+
+		// Get the first step in the no branch
+		$first_no_step_id = isset( $no_steps[0]['step_id'] ) ? $no_steps[0]['step_id'] : null;
+		
+		if ( ! $first_no_step_id ) {
+			return 0;
+		}
+
+		// Count how many contacts entered the first step of no branch
+		return self::count_total_enterance_in_step( $first_no_step_id );
 	}
 
 
@@ -1231,7 +1433,7 @@ class HelperFunctions { //phpcs:ignore
 
 			return $arr;
 		} elseif ( 'monthly' === $filter ) {
-			$select_query_sent  = $wpdb->get_results( $wpdb->prepare( "SELECT COUNT(`id`) as total_sent, DATE(created_at) as created_at FROM $email_table WHERE automation_id = %d AND email_type = %s AND status = %s AND created_at < CURDATE()+1 AND created_at > DATE_SUB(NOW(), INTERVAL 7 DAY) GROUP BY DATE(created_at) ORDER BY created_at DESC", $id, 'automation', 'sent' ), ARRAY_A ); //  phpcs:ignore
+			$select_query_sent  = $wpdb->get_results( $wpdb->prepare( "SELECT COUNT(`id`) as total_sent, DATE(created_at) as created_at FROM $email_table WHERE automation_id = %d AND email_type = %s AND status = %s AND created_at < CURDATE()+1 AND created_at > DATE_SUB(NOW(), INTERVAL 30 DAY) GROUP BY DATE(created_at) ORDER BY created_at DESC", $id, 'automation', 'sent' ), ARRAY_A ); //  phpcs:ignore
 			$select_query_open  = $wpdb->get_results( $wpdb->prepare( "SELECT COUNT(mail.id) AS total_open, DATE(mail_meta.created_at) as created_at FROM $email_table AS mail INNER JOIN $email_meta_table AS mail_meta ON mail.id=mail_meta.mint_email_id WHERE mail.automation_id = %d AND mail_meta.meta_key = %s AND mail_meta.created_at > DATE_SUB(NOW(), INTERVAL 30 DAY) GROUP BY DATE(mail_meta.created_at)", $id, "is_open" ), ARRAY_A ); //  phpcs:ignore
 			$select_query_click = $wpdb->get_results( $wpdb->prepare( "SELECT COUNT(mail.id) AS total_click, DATE(mail_meta.created_at) as created_at FROM $email_table AS mail INNER JOIN $email_meta_table AS mail_meta ON mail.id=mail_meta.mint_email_id WHERE mail.automation_id = %d AND mail_meta.meta_key = %s AND mail_meta.created_at > DATE_SUB(NOW(), INTERVAL 30 DAY) GROUP BY DATE(mail_meta.created_at)", $id, "is_click" ), ARRAY_A ); //  phpcs:ignore
 
@@ -1409,7 +1611,17 @@ class HelperFunctions { //phpcs:ignore
 
 
 	/**
-	 * Maybe site user
+	 * Whether a contact may be sent an automation email that is NOT marked transactional.
+	 *
+	 * Deliberately narrow: only `subscribed` clears this gate. SendMail evaluates it as
+	 * `$is_transactional_step || maybe_user( $email )`, so the two together give:
+	 *
+	 * - subscribed    — receives every Send Email step.
+	 * - transactional — receives only steps marked "Mark this email as Transactional".
+	 * - pending       — same as transactional; the held step resumes if they confirm.
+	 *
+	 * A blocked send is a *skip*, never a stop: SendMail falls through to the next step
+	 * either way, so a transactional contact still walks the whole automation.
 	 *
 	 * @param string $email Email.
 	 * @return bool
@@ -1417,10 +1629,46 @@ class HelperFunctions { //phpcs:ignore
 	 */
 	public static function maybe_user( $email ) {
 		$contact = ContactModel::get_contact_by_email( $email );
-		if ( isset( $contact['status'] ) && 'subscribed' === $contact['status'] ) {
+		if ( isset( $contact['status'] ) && ContactStatus::SUBSCRIBED === $contact['status'] ) {
 			return true;
 		}
 		return false;
+	}
+
+	/**
+	 * Whether a mail-sending step will actually reach a contact.
+	 *
+	 * The same gate SendMail applies at send time — `$is_transactional_step || maybe_user()`
+	 * — but answerable *before* the step runs, so a preceding Delay can decide whether to
+	 * schedule the wait or skip ahead.
+	 *
+	 * Delay used to ask maybe_user() alone. That reads the contact's status without ever
+	 * looking at the step, so a Send Email marked "Mark this email as Transactional" was
+	 * skipped for exactly the contacts it exists to reach: the `transactional` ones, such as
+	 * every contact abandoned cart capture creates. The Delay then dropped its wait too and
+	 * ran the rest of the automation inline — no scheduled action, no email.
+	 *
+	 * Only `sendMail` carries a transactional flag. `sequence` has no per-step equivalent, so
+	 * it keeps falling through to the contact-status check.
+	 *
+	 * @param array  $step  A step array with at least `automation_id`, `step_id` and `key`,
+	 *                      as returned by get_next_step().
+	 * @param string $email Contact email address.
+	 * @return bool True when the step would send.
+	 * @since 1.31.0
+	 */
+	public static function maybe_send_step( $step, $email ) {
+		if ( self::maybe_user( $email ) ) {
+			return true;
+		}
+
+		if ( empty( $step['key'] ) || 'sendMail' !== $step['key'] || empty( $step['automation_id'] ) || empty( $step['step_id'] ) ) {
+			return false;
+		}
+
+		$step_data = self::get_step_data( $step['automation_id'], $step['step_id'] );
+
+		return ! empty( $step_data['settings']['message_data']['make_transactional'] );
 	}
 
 	/**
@@ -1443,17 +1691,22 @@ class HelperFunctions { //phpcs:ignore
 	 *
 	 * @return bool
 	 * @since  1.0.0
+	 * @since 1.10.7 Added EDD Pro check.
 	 */
 	public static function is_edd_active() {
-        if ( in_array( 'easy-digital-downloads/easy-digital-downloads.php', apply_filters( 'active_plugins', get_option( 'active_plugins' ) ) ) ) { //phpcs:ignore
+        $active_plugins = apply_filters('active_plugins', get_option('active_plugins'));
+		if (in_array('easy-digital-downloads/easy-digital-downloads.php', $active_plugins) || 
+			in_array('easy-digital-downloads-pro/easy-digital-downloads.php', $active_plugins)) { //phpcs:ignore
 			return true;
-		} elseif ( function_exists( 'is_plugin_active' ) ) {
-			if ( is_plugin_active( 'easy-digital-downloads/easy-digital-downloads.php' ) ) {
+		} elseif (function_exists('is_plugin_active')) {
+			if (is_plugin_active('easy-digital-downloads/easy-digital-downloads.php') || 
+				is_plugin_active('easy-digital-downloads-pro/easy-digital-downloads.php')) {
 				return true;
 			}
 		}
 		return false;
 	}
+
 	/**
 	 * Check if tutor lms is installed
 	 *
@@ -1497,21 +1750,21 @@ class HelperFunctions { //phpcs:ignore
 		if ( self::is_gform_active() ) {
 			if ( class_exists( 'GFFormsModel' ) ) {
 				$forms = \GFFormsModel::get_forms( true, 'title', 'ASC', false );
+				$formatted_forms = array(
+					array(
+						'value' => '',
+						'label' => 'Select form',
+						'fields' => array(),
+					),
+				);
+
 				if ( is_array( $forms ) ) {
-					$formatted_forms = array(
-						array(
-							'value' => '',
-							'label' => 'Select Form',
-						),
-					);
-					foreach ( $forms as $form ) {
-						if ( isset( $form->id, $form->title ) ) {
-							$array = array(
-								'value' => $form->id,
-								'label' => $form->title,
-							);
-							array_push( $formatted_forms, $array );
-						}
+					foreach ($forms as $form) {
+						$formatted_forms[] = array(
+							'value' => $form->id,
+							'label' => $form->title,
+							'fields' => self::get_gravity_form_fields($form->id),
+						);
 					}
 					return $formatted_forms;
 				}
@@ -1567,16 +1820,46 @@ class HelperFunctions { //phpcs:ignore
 	}
 
 	/**
-	 * Get automation log data by email
+	 * Get automation log data by email, optionally filtered to specific step keys
+	 * and/or a specific automation.
 	 *
-	 * @param string $email User email.
-	 * @param array  $status Array of status.
+	 * When $step_keys is provided, the query joins against mint_automation_steps so
+	 * only logs whose step matches one of the requested keys are returned. When
+	 * $automation_id is non-zero, results are further restricted to that automation.
+	 * Both filters keep the result set bounded even for contacts that have accumulated
+	 * large numbers of processing/hold log rows.
+	 *
+	 * @param string $email         User email.
+	 * @param array  $status        Array of log statuses (e.g. ['processing','hold']).
+	 * @param array  $step_keys     Optional whitelist of step keys (e.g. ['sendMail','condition']).
+	 * @param int    $automation_id Optional automation id to restrict results.
 	 */
-	public static function get_automaiton_log_data_by_email( $email, $status ) {
+	public static function get_automaiton_log_data_by_email( $email, $status, $step_keys = array(), $automation_id = 0 ) {
 		global $wpdb;
-		$table_name = $wpdb->prefix . AutomationLogSchema::$table_name;
-        $results    = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $table_name as log WHERE log.status IN (" . self::escape_array($status) . ")  AND log.email = %s" , $email ), ARRAY_A ); // phpcs:ignore.
-		return $results;
+
+		if ( empty( $email ) || empty( $status ) ) {
+			return array();
+		}
+
+		$log_table  = $wpdb->prefix . AutomationLogSchema::$table_name;
+		$step_table = $wpdb->prefix . AutomationStepSchema::$table_name;
+
+		$status_sql = self::escape_array( $status );
+		$join_sql   = '';
+		$extra_sql  = '';
+
+		if ( !empty( $step_keys ) ) {
+			$keys_sql = self::escape_array( $step_keys );
+			$join_sql = "INNER JOIN {$step_table} AS step ON step.step_id = log.step_id AND step.`key` IN ({$keys_sql})";
+		}
+
+		if ( $automation_id > 0 ) {
+			$extra_sql = $wpdb->prepare( ' AND log.automation_id = %d', (int) $automation_id );
+		}
+
+		$results = $wpdb->get_results( $wpdb->prepare( "SELECT log.* FROM {$log_table} AS log {$join_sql} WHERE log.email = %s AND log.status IN ({$status_sql}){$extra_sql}", $email ), ARRAY_A ); // phpcs:ignore.
+
+		return is_array( $results ) ? $results : array();
 	}
 
 
@@ -1618,32 +1901,6 @@ class HelperFunctions { //phpcs:ignore
 	}
 
 	/**
-	 * Get all Mail Mint forms
-	 *
-	 * @return array|object|\stdClass[]|\string[][]|null
-	 *
-	 * @since 1.0.0
-	 */
-	public static function get_jetform_forms() {
-		if ( self::is_jetform_active() ) {
-			if ( class_exists( 'Jet_Form_Builder\Classes\Tools' ) ) {
-				$forms       = Tools::get_forms_list_for_js();
-				$forms_merge = array_merge(
-					array(
-						array(
-							'value' => '',
-							'label' => 'Select form',
-						),
-					),
-					$forms
-				);
-				return $forms_merge;
-			}
-		}
-		return false;
-	}
-
-	/**
 	 * Check if the Fluent Forms plugin is active on the WordPress site.
 	 *
 	 * @return bool Returns true if the Fluent Forms plugin is active, false otherwise.
@@ -1653,6 +1910,24 @@ class HelperFunctions { //phpcs:ignore
 		if ( defined( 'FLUENTFORM' ) ) {
 			return true;
 		}
+		return false;
+	}
+
+	/**
+	 * Checks if the Fluent Booking plugin is active.
+	 *
+	 * This function determines whether the Fluent Booking plugin is currently active
+	 * by checking if 'fluent-booking/fluent-booking.php' is listed among the active plugins.
+	 *
+	 * @return bool True if the Fluent Booking plugin is active, false otherwise.
+ 	 * @since  1.16.6
+	 */
+	public static function is_fluent_booking_active() {
+
+		if (in_array('fluent-booking/fluent-booking.php', apply_filters('active_plugins', get_option('active_plugins')))) {
+			return true;
+		}
+
 		return false;
 	}
 
@@ -1670,92 +1945,20 @@ class HelperFunctions { //phpcs:ignore
 	}
 
 	/**
-	 * Retrieves the list of Fluent Forms and formats them as an array of options
-	 * for a dropdown select input
+	 * Check if LearnDash LMS is active.
 	 *
-	 * @return array|false Array of formatted form options or false if Fluent Form plugin is not active
-	 *
-	 * @since 1.2.5
+	 * @return bool True if LearnDash is active, false otherwise.
+	 * @since 1.7.1
 	 */
-	public static function get_fluentform_forms() {
-		if ( self::is_fluentform_active() ) {
-			$forms = Helper::getForms();
-
-			if ( is_array( $forms ) ) {
-				// Use array_map function to format each form object as an array of options.
-				$formatted_forms = array();
-				foreach ( $forms as $key => $value ) {
-					$formatted_forms[] = array(
-						'value' => $key,
-						'label' => $value,
-					);
-				}
-			}
-
-			return $formatted_forms;
+	public static function is_learndash_lms_active() {
+		// Check if LearnDash version constant is defined.
+		if ( defined( 'LEARNDASH_VERSION' ) ) {
+			return true;
 		}
 		return false;
 	}
 
-	/**
-	 * Get Contact Form 7 forms if the Contact Form 7 plugin is active.
-	 *
-	 * This function retrieves a list of Contact Form 7 forms as options if the Contact Form 7 plugin is active.
-	 * Each form is represented as an array with 'value' and 'label' keys.
-	 *
-	 * @return array|bool An array of Contact Form 7 forms with 'value' (form ID) and 'label' (form title) elements if Contact Form 7 is active. Otherwise, it returns false.
-	 * @since 1.5.17
-	 */
-	public static function get_contactform_forms() {
-		if ( self::is_contact_form_7_active() ) {
-			$posts = get_posts(
-				array(
-					'post_type'      => 'wpcf7_contact_form',
-					'posts_per_page' => 99,
-					'orderby'        => 'title',
-					'order'          => 'ASC',
-					'post_status'    => 'publish',
-				)
-			);
 
-			if ( is_array( $posts ) ) {
-				// Use array_map function to format each form object as an array of options.
-				$formatted_forms[] = array(
-					'value'  => 0,
-					'label'  => __( 'Select a Form', 'mrm' ),
-					'fields' => array(),
-				);
-
-				foreach ( $posts as $post ) {
-					$form        = \WPCF7_ContactForm::get_instance( $post->ID );
-					$form_fields = $form->scan_form_tags();
-					$fields      = array();
-
-					if ( empty( $form_fields ) ) {
-						return $fields;
-					}
-
-					foreach ( $form_fields as $field ) {
-						if ( 'submit' === $field->type || false !== strpos( $field->type, 'file' ) ) {
-							continue;
-						}
-						$fields[] = array(
-							'value' => $field->name,
-							'label' => $field->name,
-						);
-					}
-
-					$formatted_forms[] = array(
-						'value'  => $post->ID,
-						'label'  => $post->post_title,
-						'fields' => $fields,
-					);
-				}
-			}
-			return $formatted_forms;
-		}
-		return false;
-	}
 
 	/**
 	 * Retrieve a list of Tutor LMS courses for use in a select field.
@@ -1781,10 +1984,7 @@ class HelperFunctions { //phpcs:ignore
 
 			if ( is_array( $posts ) ) {
 				// Use array_map function to format each form object as an array of options.
-				$formatted_courses[] = array(
-					'value' => 0,
-					'label' => __( 'Select course(s)', 'mrm' ),
-				);
+				$formatted_courses = array();
 				foreach ( $posts as $post ) {
 					$formatted_courses[] = array(
 						'value' => $post->ID,
@@ -1795,6 +1995,152 @@ class HelperFunctions { //phpcs:ignore
 			return $formatted_courses;
 		}
 		return false;
+	}
+
+	/**
+	 * Retrieve a list of Tutor LMS lessons for use in a select field.
+	 *
+	 * This method checks if Tutor LMS is active, and if so, retrieves a list of published lessons
+	 * to be used as options in a select field.
+	 *
+	 * @return array|false An array of formatted lessons or false if Tutor LMS is not active.
+	 * @since 1.8.1
+	 */
+	public static function get_tutor_lms_lessons() {
+		if ( self::is_tutor_active() ) {
+			$posts = get_posts(
+				array(
+					'post_type'   => 'lesson',
+					'numberposts' => -1,
+				)
+			);
+
+			if ( is_array( $posts ) ) {
+				// Use array_map function to format each form object as an array of options.
+				$formatted_courses = array();
+				foreach ( $posts as $post ) {
+					$formatted_courses[] = array(
+						'value' => $post->ID,
+						'label' => $post->post_title,
+					);
+				}
+			}
+			return $formatted_courses;
+		}
+		return false;
+	}
+
+	/**
+	 * Get LearnDash courses as an array of options.
+	 *
+	 * @return array|false An array of formatted course options if LearnDash is active, false otherwise.
+	 * @since 1.7.1
+	 */
+	public static function get_learndash_courses() {
+		if ( self::is_learndash_lms_active() ) {
+			$posts = get_posts(
+				array(
+					'post_type'   => 'sfwd-courses',
+					'numberposts' => -1,
+					'orderby'     => 'created_at',
+					'order'       => 'DESC',
+					'post_status' => 'publish',
+				)
+			);
+
+			if ( is_array( $posts ) ) {
+				// Use array_map function to format each form object as an array of options.
+				$formatted_courses[] = array(
+					'value'   => 0,
+					'label'   => __( 'Select', 'mrm' ),
+					'lessons' => array(),
+				);
+				foreach ( $posts as $post ) {
+					$formatted_courses[] = array(
+						'value'   => $post->ID,
+						'label'   => $post->post_title,
+						'lessons' => self::get_learndash_lessons_by_course( $post->ID ),
+					);
+				}
+			}
+
+			return $formatted_courses;
+		}
+		return false;
+	}
+
+	/**
+	 * Summary: Get WooCommerce coupons.
+	 *
+	 * Description: This static method retrieves WooCommerce coupons using the MintAutomaticCoupon class.
+	 * It checks for the active status of WooCommerce, the activation status of MailMint Pro, and the compatibility of MailMint Pro version.
+	 *
+	 * @access public
+	 *
+	 * @return array Returns an array of WooCommerce coupons if conditions are met; otherwise, an empty array.
+	 *
+	 * @since 1.7.1
+	 */
+	public static function get_woocommerce_coupons() {
+		$wc_active = MrmCommon::is_wc_active();
+		if ( $wc_active && MrmCommon::is_mailmint_pro_active() && MrmCommon::is_mailmint_pro_version_compatible( '1.7.0' ) ) {
+			return MintAutomaticCoupon::get_woocommerce_coupons();
+		} else {
+			return array();
+		}
+	}
+
+	/**
+	 * Get LearnDash lessons for a given course and format them into an array.
+	 *
+	 * @param int $course_id The ID of the LearnDash course.
+	 *
+	 * @return array An array of lessons with 'value' as the lesson ID and 'label' as the lesson title.
+	 * @since 1.6.1
+	 */
+	public static function get_learndash_lessons_by_course( $course_id ) {
+		if ( !$course_id ) {
+			return array();
+		}
+
+		$lessons = learndash_get_lesson_list( $course_id );
+
+		$formatted_lessons = array();
+		foreach ( $lessons as $lesson ) {
+			$formatted_lessons[] = array(
+				'value'  => strval( $lesson->ID ),
+				'label'  => $lesson->post_title,
+				'topics' => self::get_learndash_topics_by_course( $course_id, $lesson->ID ),
+
+			);
+		}
+		return $formatted_lessons;
+	}
+
+	/**
+	 * Get LearnDash topics for a given course and format them into an array.
+	 *
+	 * @param int $course_id The ID of the LearnDash course.
+	 * @param int $lesson_id The ID of the LearnDash lesson.
+	 *
+	 * @return array An array of topics with 'value' as the lesson ID and 'label' as the lesson title.
+	 * @since 1.11.0
+	 */
+	public static function get_learndash_topics_by_course( $course_id, $lesson_id ) {
+		if ( !$course_id || !$lesson_id ) {
+			return array();
+		}
+
+		$topics = learndash_get_topic_list( $lesson_id, $course_id );
+
+		$formatted_topics = array();
+		foreach ( $topics as $topic ) {
+			$formatted_topics[] = array(
+				'value'  => strval( $topic->ID ),
+				'label'  => $topic->post_title,
+			);
+		}
+		return $formatted_topics;
 	}
 
 	/**
@@ -2255,6 +2601,846 @@ class HelperFunctions { //phpcs:ignore
         return false;
     }
 
+	/**
+	 * Get broadcast email information by step ID and contact ID.
+	 *
+	 * @param string $step_id    The step ID associated with the broadcast email.
+	 * @param int    $contact_id The ID of the contact for whom the broadcast email is intended.
+	 * @param int    $broadcast_id The ID of the broadcast email.
+	 *
+	 * @return array|null An associative array containing the broadcast email information, or null if not found.
+	 *
+	 * @since 1.6.2
+	 */
+	public static function get_broadcast_email_by_step_id( $step_id, $contact_id, $broadcast_id ) {
+		global $wpdb;
+		$table_name = $wpdb->prefix . EmailSchema::$table_name;
+		return $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $table_name WHERE step_id = %s AND contact_id = %d AND id = %d ", $step_id, $contact_id, $broadcast_id ), ARRAY_A );  // phpcs:ignore
+	}
+
+	/**
+	 * Check if MemberPress is active.
+	 *
+	 * @return bool True if MemberPress is active, false otherwise.
+	 * @since 1.8.0
+	 */
+	public static function is_memberpress_active() {
+		// Check if LearnDash version constant is defined.
+		if ( defined( 'MEPR_PLUGIN_NAME' ) ) {
+			return true;
+		}
+		return false;
+	}
+
+	/**
+	 * Retrieve formatted MemberPress membership levels.
+	 *
+	 * This function checks if MemberPress is active and retrieves all membership levels,
+	 * formatting them into an array suitable for use in form elements like dropdowns.
+	 *
+	 * @return array|false An array of formatted membership levels with 'value' and 'label' keys.
+	 * @since 1.8.0
+	 */
+	public static function get_mp_membership_levels() {
+		if ( self::is_memberpress_active() ) {
+			$levels           = \MeprCptModel::all( 'MeprProduct' );
+			$formatted_levels = array();
+			foreach ( $levels as $level ) {
+				$formatted_levels[] = array(
+					'value' => strval( $level->ID ),
+					'label' => $level->post_title,
+				);
+			}
+
+			return $formatted_levels;
+		}
+		return false;
+    }
+
+	/**
+	 * Check if BuddyPress or BuddyBoss is active.
+	 *
+	 * Both BuddyPress and BuddyBoss Platform define BP_REQUIRED_PHP_VERSION and the
+	 * \buddypress() function, so this single check covers both plugins.
+	 *
+	 * @return bool True if BuddyPress/BuddyBoss is active, false otherwise.
+	 * @since 1.20.0
+	 */
+	public static function is_buddypress_active() {
+		return defined( 'BP_REQUIRED_PHP_VERSION' ) && function_exists( '\buddypress' );
+	}
+
+	/**
+	 * Retrieve the display label for the active BuddyPress/BuddyBoss plugin.
+	 *
+	 * BuddyBoss Platform additionally defines BP_PLATFORM_VERSION; use it to brand the
+	 * integration as "BuddyBoss" and fall back to "BuddyPress" otherwise.
+	 *
+	 * @return string The display label, either 'BuddyBoss' or 'BuddyPress'.
+	 * @since 1.20.0
+	 */
+	public static function get_buddypress_label() {
+		return defined( 'BP_PLATFORM_VERSION' ) ? 'BuddyBoss' : 'BuddyPress';
+	}
+
+	/**
+	 * Retrieve a list of BuddyPress/BuddyBoss groups for use in a select field.
+	 *
+	 * @return array|false An array of formatted groups with 'value' and 'label' keys, or false if inactive.
+	 * @since 1.20.0
+	 */
+	public static function get_buddypress_groups() {
+		if ( ! self::is_buddypress_active() || ! class_exists( 'BP_Groups_Group' ) ) {
+			return false;
+		}
+
+		$groups = \BP_Groups_Group::get(
+			array(
+				'per_page' => false,
+				'populate_extras' => false,
+			)
+		);
+
+		$formatted_groups = array();
+		if ( ! empty( $groups['groups'] ) ) {
+			foreach ( $groups['groups'] as $group ) {
+				$formatted_groups[] = array(
+					'value' => strval( $group->id ),
+					'label' => $group->name,
+				);
+			}
+		}
+		return $formatted_groups;
+	}
+
+	/**
+	 * Retrieve a list of BuddyPress/BuddyBoss member types for use in a select field.
+	 *
+	 * @return array|false An array of formatted member types with 'value' and 'label' keys, or false if inactive.
+	 * @since 1.20.0
+	 */
+	public static function get_buddypress_member_types() {
+		if ( ! self::is_buddypress_active() || ! function_exists( 'bp_get_member_types' ) ) {
+			return false;
+		}
+
+		$member_types = bp_get_member_types( array(), 'objects' );
+
+		$formatted_types = array();
+		foreach ( $member_types as $slug => $type ) {
+			$formatted_types[] = array(
+				'value' => strval( $slug ),
+				'label' => isset( $type->labels['name'] ) ? $type->labels['name'] : $slug,
+			);
+		}
+		return $formatted_types;
+	}
+
+	/**
+	 * Check if WooCommerce is active.
+	 *
+	 * @return bool True if WooCommerce is active, false otherwise.
+	 * @since 1.10.0
+	 */
+	public static function get_woocommerce_order_statuses() {
+		if ( ! self::is_wc_active() ) {
+			return false;
+		}
+
+		$order_statuses = wc_get_order_statuses();
+
+		$formatted_statuses[] = array(
+			'value'   => 0,
+			'label'   => __( 'Select status', 'mrm' ),
+		);
+		foreach ( $order_statuses as $key => $value ) {
+			$formatted_statuses[] = array(
+				'value' => str_replace( 'wc-', '', $key ),
+				'label' => $value,
+			);
+		}
+
+		return $formatted_statuses;
+	}
+
+	/**
+	 * Check if LifterLMS is active.
+	 *
+	 * @return bool True if LifterLMS is active, false otherwise.
+	 * @since 1.8.0
+	 */
+	public static function is_lifter_lms_active() {
+		// Check if LearnDash version constant is defined.
+		if ( defined( 'LLMS_PLUGIN_FILE' ) ) {
+			return true;
+		}
+		return false;
+	}
+
+	/**
+	 * Retrieve a list of LifterLMS courses for use in a select field.
+	 *
+	 * This method checks if LifterLMS is active, and if so, retrieves a list of published courses
+	 * to be used as options in a select field. Each course is formatted as an associative array with
+	 * 'value' representing the course ID and 'label' representing the course title.
+	 *
+	 * @return array|false An array of formatted courses or false if LifterLMS is not active.
+	 * @since 1.12.0
+	 */
+	public static function get_lifter_lms_courses() {
+		if ( self::is_lifter_lms_active() ) {
+			$courses = get_posts(
+				array(
+					'post_type'   => 'course',
+					'numberposts' => -1,
+					'post_status' => 'publish',
+				)
+			);
+
+			$formatted_courses = array();
+			foreach ( $courses as $course ) {
+				$formatted_courses[] = [
+					'value'    => strval( $course->ID ),
+					'label' => $course->post_title
+				];
+			}
+        	return $formatted_courses;
+		}
+		return false;
+	}
+
+	/**
+	 * Retrieve a list of LifterLMS memberships for use in a select field.
+	 *
+	 * This method checks if LifterLMS is active, and if so, retrieves a list of published memberships
+	 * to be used as options in a select field. Each course is formatted as an associative array with
+	 * 'value' representing the course ID and 'label' representing the course title.
+	 *
+	 * @return array|false An array of formatted memberships or false if LifterLMS is not active.
+	 * @since 1.12.0
+	 */
+	public static function get_lifter_lms_memberships() {
+		if ( self::is_lifter_lms_active() ) {
+			$courses = get_posts(
+				array(
+					'post_type'   => 'llms_membership',
+					'numberposts' => -1,
+					'post_status' => 'publish',
+				)
+			);
+
+			$formatted_courses = array();
+			foreach ( $courses as $course ) {
+				$formatted_courses[] = [
+					'value'    => strval( $course->ID ),
+					'label' => $course->post_title
+				];
+			}
+
+        	return $formatted_courses;
+		}
+		return false;
+	}
+
+
+
+
+	/**
+	 * Get the list of Gravity Form fields.
+	 *
+	 * @param int $form_id The ID of the Gravity Form.
+	 * 
+	 * @return array The list of Gravity Form fields.
+	 * @since 1.15.1
+	 */
+	public static function get_gravity_form_fields($form_id){
+		if (empty($form_id)) {
+			return array();
+		}
+
+		$form = \GFAPI::get_form($form_id);
+
+		if ( empty( $form ) || ! is_array( $form ) || ! isset( $form['fields'] ) ) {
+			return array();
+		}
+
+		$fields = array();
+		foreach ($form['fields'] as $field) {
+			$fields[] = array(
+				'type'  => $field->type,
+				'label' => $field->label,
+				'value' => $field->id
+			);
+		}
+
+		return $fields;
+	}
+
+	/**
+	 * Get automation trigger name by automation ID.
+	 *
+	 * @param int $automation_id The ID of the automation.
+	 * @return string|null The trigger name if found, or null if not found.
+	 */
+	public static function get_automation_trigger_name($automation_id){
+		global $wpdb;
+		$automation_table = $wpdb->prefix . AutomationSchema::$table_name;
+
+		$result = $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT trigger_name FROM $automation_table WHERE id = %d",
+				$automation_id
+			)
+		);
+
+		return $result ? $result : null;
+	}
+
+	/**
+	 * Get automation steps by automation ID.
+	 *
+	 * @param int $automation_id The ID of the automation.
+	 * @return array An array of automation steps or an empty array if no steps are found.
+	 */
+	public static function get_automation_steps_by_id($automation_id)
+	{
+		if (empty($automation_id)) {
+			return array();
+		}
+
+		global $wpdb;
+		$automation_step_table = $wpdb->prefix . AutomationStepSchema::$table_name;
+
+		$results = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT * FROM $automation_step_table WHERE automation_id = %d",
+				$automation_id
+			),
+			ARRAY_A
+		);
+
+		return $results ? $results : array();
+	}
+
+	/**
+	 * Check if a given email is already in the automation log.
+	 *
+	 * @param string $email         The email address to check.
+	 * @param int    $automation_id The ID of the automation.
+	 *
+	 * @return bool True if the email is already in the automation log, false otherwise.
+	 * @since 1.17.12
+	 */
+	public static function if_already_in_automation($email, $automation_id){
+		global $wpdb;
+		$exists = $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT COUNT(*) 
+        	FROM {$wpdb->prefix}mint_automation_log
+        	WHERE email = %s 
+        	AND automation_id = %d",
+				$email,
+				$automation_id
+			)
+		);
+		return $exists > 0;
+	}
+
+	/**
+	 * Check if a contact has exited an automation
+	 *
+	 * @param string $email         The email address to check.
+	 * @param int    $automation_id The ID of the automation.
+	 *
+	 * @return bool True if the contact has exited the automation (not in processing/pending), false otherwise.
+	 * @since 1.17.13
+	 */
+	public static function if_contact_has_exited_automation($email, $automation_id){
+		global $wpdb;
+		$is_active = $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT COUNT(*) 
+        	FROM {$wpdb->prefix}mint_automation_log
+        	WHERE email = %s 
+        	AND automation_id = %d
+        	AND status IN ('processing', 'pending')",
+				$email,
+				$automation_id
+			)
+		);
+
+		return $is_active == 0;
+	}
+
+	/**
+	 * Stop one contact's run of an automation.
+	 *
+	 * A run moves forward through pending Action Scheduler jobs (Delay, Sequence and
+	 * send retries), so the run is stopped by cancelling every pending job that carries
+	 * its identifier. Its unfinished log rows are then marked as exited. The automation
+	 * and the contact's other runs are not touched.
+	 *
+	 * @param int    $automation_id The automation ID.
+	 * @param string $identifier    The run identifier stored on the log rows.
+	 *
+	 * @return array{cancelled_actions:int, exited_steps:int}
+	 * @since 1.32.0
+	 */
+	public static function stop_automation_run( $automation_id, $identifier ) {
+		global $wpdb;
+		$automation_id = (int) $automation_id;
+		$identifier    = (string) $identifier;
+		$result        = array(
+			'cancelled_actions' => 0,
+			'exited_steps'      => 0,
+		);
+
+		if ( ! $automation_id || '' === $identifier ) {
+			return $result;
+		}
+
+		$log_table = $wpdb->prefix . AutomationLogSchema::$table_name;
+		$now       = current_time( 'mysql' );
+		foreach ( self::get_run_pending_actions( $automation_id, $identifier ) as $action_id => $run ) {
+			try {
+				\ActionScheduler::store()->cancel_action( $action_id );
+			} catch ( \Exception $e ) {
+				// The job started or finished between the query and the cancel.
+				continue;
+			}
+			++$result['cancelled_actions'];
+
+			// The step this job would have run may have no log row yet. Record it as exited so the report shows where the run stopped.
+			$email = '';
+			if ( ! empty( $run['data']['user_email'] ) ) {
+				$email = $run['data']['user_email'];
+			} elseif ( ! empty( $run['user_email'] ) ) {
+				$email = $run['user_email'];
+			} elseif ( ! empty( $run['email'] ) ) {
+				$email = $run['email'];
+			}
+			if ( ! empty( $run['step_id'] ) && $email ) {
+				self::update_log(
+					array(
+						'automation_id' => $automation_id,
+						'step_id'       => $run['step_id'],
+						'email'         => $email,
+						'status'        => 'exited',
+						'identifier'    => $identifier,
+					)
+				);
+				++$result['exited_steps'];
+			}
+		}
+
+		$updated = $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$wpdb->prepare(
+				"UPDATE {$log_table}
+				SET status = 'exited', updated_at = %s
+				WHERE automation_id = %d
+				AND identifier = %s
+				AND status IN ( 'processing', 'pending', 'hold' )",
+				$now,
+				$automation_id,
+				$identifier
+			)
+		);
+		$result['exited_steps'] += (int) $updated;
+
+		return $result;
+	}
+
+	/**
+	 * Resume a failed or stopped run from its first unfinished step.
+	 *
+	 * The run keeps its identifier. Its failed and exited log rows go back to processing
+	 * and the step is queued in the background. A Delay the run was waiting on when it
+	 * was stopped is not waited again.
+	 *
+	 * @param int    $automation_id The automation ID.
+	 * @param string $identifier    The run identifier stored on the log rows.
+	 *
+	 * @return array|\WP_Error The queued step ID, or an error.
+	 * @since 1.32.0
+	 */
+	public static function resume_automation_run( $automation_id, $identifier ) {
+		global $wpdb;
+		$automation_id = (int) $automation_id;
+		$identifier    = (string) $identifier;
+		$log_table     = $wpdb->prefix . AutomationLogSchema::$table_name;
+
+		$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$wpdb->prepare( "SELECT step_id, email, status FROM {$log_table} WHERE automation_id = %d AND identifier = %s", $automation_id, $identifier ),
+			ARRAY_A
+		);
+		if ( empty( $rows ) ) {
+			return new \WP_Error( 'run_not_found', __( 'This run was not found.', 'mrm' ) );
+		}
+		if ( ! empty( self::get_run_pending_actions( $automation_id, $identifier ) ) ) {
+			return new \WP_Error( 'run_in_progress', __( 'This run is still in progress.', 'mrm' ) );
+		}
+
+		$statuses = array_column( $rows, 'status', 'step_id' );
+		$email    = $rows[0]['email'];
+
+		// Walk the steps in order from the trigger and stop at the first one this run did not complete.
+		$step  = self::get_next_step( $automation_id );
+		$guard = 0;
+		while ( ! empty( $step['step_id'] ) && isset( $statuses[ $step['step_id'] ] ) && 'completed' === $statuses[ $step['step_id'] ] && $guard++ < 500 ) {
+			$step = self::get_next_step( $automation_id, $step['step_id'] );
+		}
+		if ( empty( $step['step_id'] ) || 'trigger' === $step['step_type'] ) {
+			return new \WP_Error( 'nothing_to_resume', __( 'This run has no unfinished step to resume.', 'mrm' ) );
+		}
+
+		$queued = self::queue_run_step( $step, $identifier, $email );
+		if ( is_wp_error( $queued ) ) {
+			return $queued;
+		}
+
+		$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$wpdb->prepare(
+				"UPDATE {$log_table} SET status = 'processing', updated_at = %s WHERE automation_id = %d AND identifier = %s AND status IN ( 'exited', 'fail' )",
+				current_time( 'mysql' ),
+				$automation_id,
+				$identifier
+			)
+		);
+
+		return array( 'step_id' => $step['step_id'] );
+	}
+
+	/**
+	 * Start a fresh run of an automation for the contact of an earlier run.
+	 *
+	 * The new run starts at the first step after the trigger. It gets the contact's
+	 * email and name only, because the original trigger data is not stored.
+	 *
+	 * @param int    $automation_id The automation ID.
+	 * @param string $identifier    The identifier of the earlier run.
+	 *
+	 * @return array|\WP_Error The new run identifier, or an error.
+	 * @since 1.32.0
+	 */
+	public static function restart_automation_run( $automation_id, $identifier ) {
+		global $wpdb;
+		$automation_id = (int) $automation_id;
+		$email         = $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$wpdb->prepare(
+				"SELECT email FROM {$wpdb->prefix}" . AutomationLogSchema::$table_name . ' WHERE automation_id = %d AND identifier = %s LIMIT 1',
+				$automation_id,
+				(string) $identifier
+			)
+		);
+		if ( empty( $email ) ) {
+			return new \WP_Error( 'run_not_found', __( 'This run was not found.', 'mrm' ) );
+		}
+
+		$trigger = self::get_next_step( $automation_id );
+		$step    = ! empty( $trigger['step_id'] ) ? self::get_next_step( $automation_id, $trigger['step_id'] ) : '';
+		if ( empty( $step['step_id'] ) ) {
+			return new \WP_Error( 'no_steps', __( 'This automation has no steps to run.', 'mrm' ) );
+		}
+
+		$new_identifier = uniqid();
+		$queued         = self::queue_run_step( $step, $new_identifier, $email );
+		if ( is_wp_error( $queued ) ) {
+			return $queued;
+		}
+
+		// Same log rows a trigger creates when a contact enters the automation.
+		self::update_automation_steps_status(
+			$automation_id,
+			array(
+				'status'     => 'processing',
+				'email'      => $email,
+				'identifier' => $new_identifier,
+			)
+		);
+		self::update_log(
+			array(
+				'automation_id' => $automation_id,
+				'step_id'       => $trigger['step_id'],
+				'status'        => 'completed',
+				'email'         => $email,
+				'identifier'    => $new_identifier,
+			)
+		);
+
+		return array( 'identifier' => $new_identifier );
+	}
+
+	/**
+	 * Start a test run of an automation for one recipient.
+	 *
+	 * The run starts at the first step after the trigger and works on draft and paused
+	 * automations too. An email that is not a contact yet becomes a subscribed contact.
+	 * Test runs are not logged, so they stay out of the report and stats.
+	 *
+	 * @param int    $automation_id The automation ID.
+	 * @param string $email         The recipient email.
+	 * @param bool   $skip_delays   Run Delay steps without waiting.
+	 *
+	 * @return array|\WP_Error The test run identifier, or an error.
+	 * @since 1.32.0
+	 */
+	public static function start_test_run( $automation_id, $email, $skip_delays ) {
+		$automation_id = (int) $automation_id;
+		$email         = sanitize_email( $email );
+		if ( ! is_email( $email ) ) {
+			return new \WP_Error( 'invalid_email', __( 'Enter a valid email address.', 'mrm' ) );
+		}
+
+		$trigger = self::get_next_step( $automation_id );
+		$step    = ! empty( $trigger['step_id'] ) ? self::get_next_step( $automation_id, $trigger['step_id'] ) : '';
+		if ( empty( $step['step_id'] ) ) {
+			return new \WP_Error( 'no_steps', __( 'Add a trigger and at least one step before testing.', 'mrm' ) );
+		}
+
+		if ( ! ContactModel::is_contact_exist( $email ) ) {
+			$contact_id = ContactModel::insert( new \Mint\MRM\DataStores\ContactData( $email, array( 'status' => 'subscribed' ) ) );
+			if ( ! $contact_id ) {
+				return new \WP_Error( 'contact_not_created', __( 'Could not create a contact for this email.', 'mrm' ) );
+			}
+		}
+
+		$identifier = 'test_' . uniqid();
+		$queued     = self::queue_run_step(
+			$step,
+			$identifier,
+			$email,
+			array( 'mint_test_run' => array( 'skip_delays' => (bool) $skip_delays ) ),
+			false
+		);
+		if ( is_wp_error( $queued ) ) {
+			return $queued;
+		}
+
+		return array( 'identifier' => $identifier );
+	}
+
+	/**
+	 * Whether a run identifier belongs to a test run.
+	 *
+	 * @param string $identifier The run identifier.
+	 *
+	 * @return bool
+	 * @since 1.32.0
+	 */
+	public static function is_test_run( $identifier ) {
+		return 0 === strpos( (string) $identifier, 'test_' );
+	}
+
+	/**
+	 * Queue one step of a run in the background, with the contact's basic details as trigger data.
+	 *
+	 * @param array  $step           Step from get_next_step().
+	 * @param string $identifier     The run identifier.
+	 * @param string $email          The contact email.
+	 * @param array  $extra_data     More trigger data for the run.
+	 * @param bool   $require_active Refuse when the automation is not active.
+	 *
+	 * @return true|\WP_Error
+	 * @since 1.32.0
+	 */
+	private static function queue_run_step( $step, $identifier, $email, $extra_data = array(), $require_active = true ) {
+		if ( $require_active && ! self::step_exist_with_active_automation( $step['automation_id'], $step['step_id'] ) ) {
+			return new \WP_Error( 'automation_inactive', __( 'Activate the automation first.', 'mrm' ) );
+		}
+
+		$contact            = ContactModel::get_contact_by_email( $email );
+		$step['identifier'] = $identifier;
+		$step['data']       = array_merge(
+			array(
+				'user_email' => $email,
+				'first_name' => isset( $contact['first_name'] ) ? $contact['first_name'] : '',
+				'last_name'  => isset( $contact['last_name'] ) ? $contact['last_name'] : '',
+			),
+			$extra_data
+		);
+		as_enqueue_async_action( MINT_PROCESS_AUTOMATION, array( $step ), MINT_AUTOMATION_GROUP );
+
+		return true;
+	}
+
+	/**
+	 * Get the pending Action Scheduler jobs of one automation run.
+	 *
+	 * A run waiting in a Delay step has only completed log rows, so these jobs are
+	 * the only sign that it is still in progress.
+	 *
+	 * @param int    $automation_id The automation ID.
+	 * @param string $identifier    The run identifier stored on the log rows.
+	 *
+	 * @return array Step payloads keyed by action ID.
+	 * @since 1.32.0
+	 */
+	public static function get_run_pending_actions( $automation_id, $identifier ) {
+		global $wpdb;
+		$automation_id = (int) $automation_id;
+		$identifier    = (string) $identifier;
+		if ( ! $automation_id || '' === $identifier ) {
+			return array();
+		}
+
+		$like = '%' . $wpdb->esc_like( $identifier ) . '%';
+
+		// Short args are stored in `args`, longer ones in `extended_args`.
+		$actions = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$wpdb->prepare(
+				"SELECT a.action_id, a.args, a.extended_args
+				FROM {$wpdb->prefix}actionscheduler_actions a
+				INNER JOIN {$wpdb->prefix}actionscheduler_groups g ON g.group_id = a.group_id
+				WHERE a.status = 'pending'
+				AND g.slug IN ( %s, %s )
+				AND ( a.args LIKE %s OR a.extended_args LIKE %s )",
+				MINT_AUTOMATION_GROUP,
+				'mailmint',
+				$like,
+				$like
+			),
+			ARRAY_A
+		);
+
+		$runs = array();
+		foreach ( (array) $actions as $action ) {
+			$args = json_decode( ! empty( $action['extended_args'] ) ? $action['extended_args'] : $action['args'], true );
+			$run  = self::find_run_payload( $args, $automation_id, $identifier );
+			if ( null !== $run ) {
+				$runs[ (int) $action['action_id'] ] = $run;
+			}
+		}
+		return $runs;
+	}
+
+	/**
+	 * Find the step payload of one automation run inside Action Scheduler job args.
+	 *
+	 * Delay and Sequence jobs keep the payload at the top level, send retries keep it under `log`.
+	 *
+	 * @param mixed  $value         Decoded job args.
+	 * @param int    $automation_id The automation ID.
+	 * @param string $identifier    The run identifier.
+	 *
+	 * @return array|null The payload, or null when the job belongs to another run.
+	 * @since 1.32.0
+	 */
+	private static function find_run_payload( $value, $automation_id, $identifier ) {
+		if ( ! is_array( $value ) ) {
+			return null;
+		}
+		if ( isset( $value['identifier'], $value['automation_id'] ) && (string) $value['identifier'] === $identifier && (int) $value['automation_id'] === $automation_id ) {
+			return $value;
+		}
+		foreach ( $value as $child ) {
+			$found = self::find_run_payload( $child, $automation_id, $identifier );
+			if ( null !== $found ) {
+				return $found;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Check if WooCommerce Subscription is active.
+	 *
+	 * @return bool True if WooCommerce Subscription is active, false otherwise.
+	 * @since 1.22.0
+	 */
+	public static function is_woocommerce_subscription_active() {
+		if ( class_exists( 'WC_Subscriptions' ) && function_exists( 'wcs_get_subscription_statuses' ) ) {
+			return true;
+		}
+		$active_plugins = (array) get_option( 'active_plugins', array() );
+		return in_array( 'woocommerce-subscriptions/woocommerce-subscriptions.php', $active_plugins, true ) || array_key_exists( 'woocommerce-subscriptions/woocommerce-subscriptions.php', $active_plugins );
+	}
+
+	/**
+	 * Check if WooCommerce Membership is active.
+	 *
+	 * @return bool True if WooCommerce Membership is active, false otherwise.
+	 * @since 1.22.0
+	 */
+	public static function is_woocommerce_membership_active() {
+		$active_plugins = (array) get_option( 'active_plugins', array() );
+		return in_array( 'woocommerce-memberships/woocommerce-memberships.php', $active_plugins, true ) || array_key_exists( 'woocommerce-memberships/woocommerce-memberships.php', $active_plugins );
+	}
+
+	/**
+	 * Check if WooCommerce Wishlist is active.
+	 *
+	 * @return bool True if WooCommerce Wishlist is active, false otherwise.
+	 * @since 1.22.0
+	 */
+	public static function is_woocommerce_wishlist_active() {
+		if ( class_exists( 'WC_Wishlists_Plugin' ) ) {
+			return true;
+		}
+
+		$active_plugins = (array) get_option( 'active_plugins', array() );
+		return in_array( 'woocommerce-wishlists/woocommerce-wishlists.php', $active_plugins, true ) || array_key_exists( 'woocommerce-wishlists/woocommerce-wishlists.php', $active_plugins );
+	}
+
+	/**
+	 * Check if Bricks is active.
+	 *
+	 * @return bool True if Bricks is active, false otherwise.
+	 * @since 1.22.0
+	 */
+	public static function is_bricks_active() {
+        return wp_get_theme()->get_template() === 'bricks';
+    }
+
+	/**
+	 * Check if the RexTheme theme is active.
+	 *
+	 * Gates private, theme-holder-only features (e.g. the EDD Upgrade Plan
+	 * email block). Uses get_template() so RexTheme child themes also qualify.
+	 *
+	 * @return bool True if RexTheme (or a RexTheme child theme) is active.
+	 * @since 1.22.0
+	 */
+	public static function is_rextheme_active() {
+        return wp_get_theme()->get_template() === 'rextheme';
+    }
+
+	/**
+	 * Check if Bricksforge is active.
+	 *
+	 * Bricksforge adds its own "Pro Forms" on top of the Bricks builder and defines
+	 * the BRICKSFORGE_VERSION constant on load.
+	 *
+	 * @return bool True if Bricksforge is active, false otherwise.
+	 * @since 1.22.0
+	 */
+	public static function is_bricksforge_active() {
+		return defined( 'BRICKSFORGE_VERSION' );
+	}
+
+	/**
+	 * Check if WPForms is active.
+	 * 
+	 * @return bool
+	 * @since 1.22.0
+	 */
+	public static function is_wp_form_active() {
+        if ( defined( 'WPFORMS_VERSION' ) ) {
+            return true;
+        }
+
+		$active_plugins = (array) get_option( 'active_plugins', array() );
+        return in_array( 'wpforms-lite/wpforms.php', $active_plugins, true ) || array_key_exists( 'wpforms-lite/wpforms.php', $active_plugins );
+	}
+
+	/**
+	 * Check if Elementor Pro is active.
+	 *
+	 * @return bool
+	 * @since 1.22.0
+	 */
+	public static function is_elementor_pro_active() {
+		return class_exists( '\ElementorPro\Plugin' );
+	}
 }
 
 

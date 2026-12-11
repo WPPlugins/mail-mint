@@ -38,6 +38,15 @@ class ContactGroupModel {
 	 *
 	 * @return int|bool
 	 * @since 1.0.0
+	 *
+	 * @deprecated 1.20.0 For list/tag/segment operations, use ContactGroupRepository::create() or SegmentRepository::create().
+	 * @see \Mint\MRM\Database\Repositories\ContactGroupRepository
+	 * @see \MailMintPro\Mint\Database\Repositories\SegmentRepository
+	 *
+	 * Migration Guide:
+	 * Old: ContactGroupModel::insert($group, 'segments');
+	 * New: $repository = new SegmentRepository();
+	 *      $repository->create(['title' => $title, 'data' => serialize($data)]);
 	 */
 	public static function insert( $group, $type ) {
 		global $wpdb;
@@ -69,6 +78,15 @@ class ContactGroupModel {
 	 *
 	 * @return bool
 	 * @since 1.0.0
+	 *
+	 * @deprecated 1.20.0 For list/tag/segment operations, use ContactGroupRepository::update() or SegmentRepository::update().
+	 * @see \Mint\MRM\Database\Repositories\ContactGroupRepository
+	 * @see \MailMintPro\Mint\Database\Repositories\SegmentRepository
+	 *
+	 * Migration Guide:
+	 * Old: ContactGroupModel::update($group, $id, 'segments');
+	 * New: $repository = new SegmentRepository();
+	 *      $repository->update($id, ['title' => $title, 'data' => serialize($data)]);
 	 */
 	public static function update( $group, $id, $type ) {
 		global $wpdb;
@@ -103,42 +121,61 @@ class ContactGroupModel {
 	 *
 	 * @return array
 	 * @since 1.0.0
+	 *
+	 * @deprecated 1.20.0 For list/tag/segment operations, use ContactGroupRepository::list() or SegmentRepository::list().
+	 * @see \Mint\MRM\Database\Repositories\ContactGroupRepository
+	 * @see \MailMintPro\Mint\Database\Repositories\SegmentRepository
+	 *
+	 * Migration Guide:
+	 * Old: ContactGroupModel::get_all('segments', 0, 25, 'search term');
+	 * New: $repository = new SegmentRepository();
+	 *      $repository->list(['page' => 1, 'per_page' => 25, 'search' => 'search term']);
 	 */
 	public static function get_all( $type, $offset = 0, $limit = 20, $search = '', $order_by = 'title', $order_type = 'ASC' ) {
 		global $wpdb;
 		$group_table  = $wpdb->prefix . ContactGroupSchema::$table_name;
 		$pivot_table  = $wpdb->prefix . ContactGroupPivotSchema::$table_name;
-		$search_terms = null;
-		// Search groups by title.
+
+		// Validate order_by to prevent SQL injection.
+		$allowed_order_by = array( 'id', 'title', 'created_at', 'total_contacts' );
+		if ( ! in_array( $order_by, $allowed_order_by, true ) ) {
+			$order_by = 'title';
+		}
+
+		// Validate order_type to prevent SQL injection.
+		$order_type = strtoupper( $order_type );
+		if ( ! in_array( $order_type, array( 'ASC', 'DESC' ), true ) ) {
+			$order_type = 'ASC';
+		}
+
+		// Build WHERE clause for search.
+		$where_clause = $wpdb->prepare( 'WHERE g.type = %s', $type );
 		if ( ! empty( $search ) ) {
-			$search       = $wpdb->esc_like( $search );
-			$search_terms = "AND title LIKE '%%$search%%'";
+			$search_like   = '%' . $wpdb->esc_like( $search ) . '%';
+			$where_clause .= $wpdb->prepare( ' AND g.title LIKE %s', $search_like );
 		}
 
 		// Return groups for list view.
 		try {
-			$query  = 'SELECT COUNT( DISTINCT contact_id,group_id) as total_contacts, g.id, g.title, g.data, g.created_at ';
-			$query .= $wpdb->prepare( 'from %1s as p right join %1s as g ', $pivot_table, $group_table ); //phpcs:ignore
-			$query .= 'on p.group_id = g.id ';
-			$query .= $wpdb->prepare( 'where type = %s ', $type );
-			$query .= "{$search_terms} ";
-			$query .= 'group by g.id, g.title, g.data, g.created_at ';
-			$query .= $wpdb->prepare( sprintf( 'order by %s %s ', $order_by, $order_type ) ); //phpcs:ignore
+			// Main query with optimized LEFT JOIN and COALESCE for contact count.
+			$query  = 'SELECT ';
+			$query .= 'g.id, g.title, g.data, g.created_at, ';
+			$query .= 'COALESCE(COUNT(DISTINCT p.contact_id), 0) as total_contacts ';
+			$query .= $wpdb->prepare( 'FROM %1s as g ', $group_table ); //phpcs:ignore
+			$query .= $wpdb->prepare( 'LEFT JOIN %1s as p ON p.group_id = g.id ', $pivot_table ); //phpcs:ignore
+			$query .= "{$where_clause} ";
+			$query .= 'GROUP BY g.id, g.title, g.data, g.created_at ';
+			$query .= "ORDER BY {$order_by} {$order_type} ";
 			if ( 0 !== $limit ) {
-				$query .= $wpdb->prepare( 'limit %d, %d', $offset, $limit );
+				$query .= $wpdb->prepare( 'LIMIT %d, %d', $offset, $limit );
 			}
 			$query_results = $wpdb->get_results( $query, ARRAY_A ); //phpcs:ignore
 
-			$query  = 'SELECT COUNT(*) as total FROM ( ';
-			$query .= 'SELECT count(group_id) as total_contacts, g.id, g.title, g.data, g.created_at ';
-			$query .= $wpdb->prepare( 'from %1s as p right join %1s as g ', $pivot_table, $group_table ); //phpcs:ignore
-			$query .= 'on p.group_id = g.id ';
-			$query .= $wpdb->prepare( 'where type = %s ', $type );
-			$query .= "{$search_terms} ";
-			$query .= 'group by g.id, g.title, g.data, g.created_at ';
-			$query .= ') as table1 ';
+			// Optimized count query - only count groups, not recalculate everything.
+			$count_query = $wpdb->prepare( 'SELECT COUNT(*) FROM %1s as g ', $group_table ); //phpcs:ignore
+			$count_query .= "{$where_clause}";
 
-			$count_result = $wpdb->get_var( $query ); //phpcs:ignore
+			$count_result = $wpdb->get_var( $count_query ); //phpcs:ignore
 			$count        = (int) $count_result;
 			$total_pages  = 0;
 			if ( 0 !== $limit ) {
@@ -163,6 +200,15 @@ class ContactGroupModel {
 	 *
 	 * @return array
 	 * @since 1.0.0
+	 *
+	 * @deprecated 1.20.0 For list/tag/segment operations, use ContactGroupRepository::allForDropdown() or SegmentRepository::allForDropdown().
+	 * @see \Mint\MRM\Database\Repositories\ContactGroupRepository
+	 * @see \MailMintPro\Mint\Database\Repositories\SegmentRepository
+	 *
+	 * Migration Guide:
+	 * Old: ContactGroupModel::get_all_to_custom_select('segments');
+	 * New: $repository = new SegmentRepository();
+	 *      $repository->allForDropdown();
 	 */
 	public static function get_all_to_custom_select( $type ) {
 		global $wpdb;
@@ -182,6 +228,15 @@ class ContactGroupModel {
 	 *
 	 * @return bool
 	 * @since 1.0.0
+	 *
+	 * @deprecated 1.20.0 For list/tag/segment operations, use ContactGroupRepository::destroy() or SegmentRepository::destroy().
+	 * @see \Mint\MRM\Database\Repositories\ContactGroupRepository
+	 * @see \MailMintPro\Mint\Database\Repositories\SegmentRepository
+	 *
+	 * Migration Guide:
+	 * Old: ContactGroupModel::destroy($segment_id);
+	 * New: $repository = new SegmentRepository();
+	 *      $repository->destroy($segment_id);
 	 */
 	public static function destroy( $id ) {
 		global $wpdb;
@@ -204,6 +259,15 @@ class ContactGroupModel {
 	 *
 	 * @return bool
 	 * @since 1.0.0
+	 *
+	 * @deprecated 1.20.0 For list/tag/segment operations, use ContactGroupRepository::destroyMany() or SegmentRepository::destroyMany().
+	 * @see \Mint\MRM\Database\Repositories\ContactGroupRepository
+	 * @see \MailMintPro\Mint\Database\Repositories\SegmentRepository
+	 *
+	 * Migration Guide:
+	 * Old: ContactGroupModel::destroy_all($segment_ids);
+	 * New: $repository = new SegmentRepository();
+	 *      $repository->destroyMany($segment_ids);
 	 */
 	public static function destroy_all( $ids ) {
 		global $wpdb;
@@ -231,6 +295,17 @@ class ContactGroupModel {
 	 *
 	 * @return array|bool
 	 * @since 1.0.0
+	 *
+	 * @deprecated 1.20.0 For list/tag/segment operations, use ContactGroupRepository::find() or SegmentRepository::find().
+	 * @see \Mint\MRM\Database\Repositories\ContactGroupRepository
+	 * @see \MailMintPro\Mint\Database\Repositories\SegmentRepository
+	 *
+	 * Migration Guide:
+	 * Old: ContactGroupModel::get($segment_id);
+	 * New: $repository = new SegmentRepository();
+	 *      $repository->find($segment_id);
+	 * Or for segments with filters:
+	 *      $repository->findWithFilters($segment_id);
 	 */
 	public static function get( $id ) {
 		global $wpdb;
@@ -578,5 +653,57 @@ class ContactGroupModel {
 		$group_table = $wpdb->prefix . ContactGroupSchema::$table_name;
 
 		return $wpdb->get_results( $wpdb->prepare( "SELECT id, title FROM {$group_table} WHERE type = %s", array( $type ) ), ARRAY_A ); // phpcs:ignore.
+	}
+
+	/**
+	 * Summary: Get or insert a contact group by title.
+	 *
+	 * Description: This method checks if a contact group with the specified title already exists in the database.
+	 * If it exists, the method returns the existing ID and title.
+	 * If it doesn't exist, a new contact group is inserted into the database, and the method returns the newly inserted ID and title.
+	 *
+	 * @access public
+	 *
+	 * @param string $title The title of the contact group.
+	 * @param string $type  The type of the contact group.
+	 *
+	 * @return array Returns an array containing the contact group ID and title.
+	 *
+	 * @since 1.7.1
+	 */
+	public static function get_or_insert_contact_group_by_title( $title, $type ) {
+		if ( empty( $title ) ) {
+			return array();
+		}
+		global $wpdb;
+		$group_table = $wpdb->prefix . ContactGroupSchema::$table_name;
+
+		// Check if the title exists in the database.
+		$existing = $wpdb->get_row( $wpdb->prepare( "SELECT id, title FROM {$group_table} WHERE title = %s", $title ), ARRAY_A ); // phpcs:ignore.
+
+		if ( $existing ) {
+			// If title exists, return ID and title.
+			return $existing;
+		} else {
+			// If title doesn't exist, insert into the database.
+			$wpdb->insert( // phpcs:ignore.
+				$group_table,
+				array(
+					'title'      => $title,
+					'type'       => $type,
+					'data'       => null,
+					'created_at' => current_time( 'mysql' ),
+				)
+			);
+
+			// Get the newly inserted post ID.
+			$new_post_id = $wpdb->insert_id;
+
+			// Return the new ID and title.
+			return array(
+				'id'    => $new_post_id,
+				'title' => $title,
+			);
+		}
 	}
 }

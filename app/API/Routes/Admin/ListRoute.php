@@ -13,6 +13,7 @@ namespace Mint\MRM\Admin\API\Routes;
 
 use Mint\MRM\Admin\API\Controllers\ListController;
 use WP_REST_Server;
+use Mint\MRM\Utilities\Helper\PermissionManager;
 
 /**
  * [Handle List Module related API callbacks]
@@ -66,24 +67,37 @@ class ListRoute extends AdminRoute {
 				array(
 					'methods'             => WP_REST_Server::CREATABLE,
 					'callback'            => array( $this->controller, 'create_or_update' ),
-					'permission_callback' => array( $this->controller, 'rest_permissions_check'),
+					'permission_callback' => PermissionManager::current_user_can( 'mint_manage_contact_cats' ),
 				),
 				array(
 					'methods'             => WP_REST_Server::READABLE,
 					'callback'            => array( $this->controller, 'get_all' ),
-					'permission_callback' => array( $this->controller, 'rest_permissions_check' ),
+					'permission_callback' => PermissionManager::current_user_can( 'mint_read_contacts' ),
 				),
+			)
+		);
+
+		/**
+		 * List delete endpoint
+		 * Get and search lists endpoint
+		 *
+		 * @return void
+		 * @since 1.8.2
+		*/
+		register_rest_route(
+			$this->namespace,
+			$this->rest_base . '/delete',
+			array(
 				array(
-					'methods'             => WP_REST_Server::DELETABLE,
+					'methods'             => WP_REST_Server::CREATABLE,
 					'callback'            => array( $this->controller, 'delete_all' ),
-					'permission_callback' => array( $this->controller, 'rest_permissions_check' ),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_contact_cats_delete'),
 				),
 			)
 		);
 
 		/**
 		 * List update endpoint
-		 * List delete endpoint
 		 * List get endpoint
 		 *
 		 * @return void
@@ -96,7 +110,7 @@ class ListRoute extends AdminRoute {
 				array(
 					'methods'             => WP_REST_Server::EDITABLE,
 					'callback'            => array( $this->controller, 'create_or_update' ),
-					'permission_callback' => array( $this->controller, 'rest_permissions_check' ),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_contact_cats'),
 					'args'                => array(
 						'list_id' => array(
 							'type'     			=> 'integer',
@@ -105,22 +119,23 @@ class ListRoute extends AdminRoute {
 						),
 					),
 				),
+			)
+		);
+
+		/**
+		 * List delete endpoint
+		 *
+		 * @return void
+		 * @since 1.8.2
+		*/
+		register_rest_route(
+			$this->namespace,
+			$this->rest_base  . '/(?P<list_id>[\d]+)/delete',
+			array(
 				array(
-					'methods'             => WP_REST_Server::READABLE,
-					'callback'            => array( $this->controller, 'get_single' ),
-					'permission_callback' => array( $this->controller, 'rest_permissions_check' ),
-					'args'                => array(
-						'list_id' => array(
-							'type'     			=> 'integer',
-							'required' 			=> true,
-							'sanitize_callback' => 'sanitize_text_field',
-						),
-					),
-				),
-				array(
-					'methods'             => WP_REST_Server::DELETABLE,
+					'methods'             => WP_REST_Server::CREATABLE,
 					'callback'            => array( $this->controller, 'delete_single' ),
-					'permission_callback' => array( $this->controller, 'rest_permissions_check' ),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_contact_cats_delete'),
 					'args'                => array(
 						'list_id' => array(
 							'type'     			=> 'integer',
@@ -139,7 +154,7 @@ class ListRoute extends AdminRoute {
 				array(
 					'methods'             => WP_REST_Server::READABLE,
 					'callback'            => array( $this->controller, 'get_lists_for_dropdown' ),
-					'permission_callback' => array( $this->controller, 'rest_permissions_check' ),
+					'permission_callback' => PermissionManager::current_user_can( 'mint_read_contacts' ),
 				),
 			)
 		);

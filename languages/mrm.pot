@@ -1,0 +1,4987 @@
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Email Marketing Automation - Mail Mint\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-03 09:37+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: \n"
+"Language: \n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Loco https://localise.biz/\n"
+"X-Loco-Version: 2.6.6; wp-6.4.2\n"
+"X-Domain: mrm"
+
+#: app/Utilities/Integrations/EmailBounce.php:87
+#: app/Utilities/Integrations/EmailBounce.php:311
+#: build/app/Utilities/Integrations/EmailBounce.php:87
+#: build/app/Utilities/Integrations/EmailBounce.php:311
+msgid " at "
+msgstr ""
+
+#: app/API/Controllers/Admin/GeneralFieldController.php:140
+#: build/app/API/Controllers/Admin/GeneralFieldController.php:140
+msgid " field. No updates applied."
+msgstr ""
+
+#: app/Utilities/Integrations/EmailBounce.php:253
+#: build/app/Utilities/Integrations/EmailBounce.php:253
+msgid " status was set from Postmark Webhook API. Reason: "
+msgstr ""
+
+#: app/Utilities/Integrations/EmailBounce.php:128
+#: app/Utilities/Integrations/EmailBounce.php:398
+#: build/app/Utilities/Integrations/EmailBounce.php:128
+#: build/app/Utilities/Integrations/EmailBounce.php:398
+msgid " status was set from SendGrid Webhook API. Reason: "
+msgstr ""
+
+#: app/Utilities/Integrations/EmailBounce.php:349
+#: build/app/Utilities/Integrations/EmailBounce.php:349
+msgid " status was set from Sparkpost Webhook API. Reason: "
+msgstr ""
+
+#: app/API/Controllers/Admin/GeneralSettingController.php:45
+#: build/app/API/Controllers/Admin/GeneralSettingController.php:45
+msgid " URL is not valid"
+msgstr ""
+
+#: app/Utilities/Integrations/EmailBounce.php:311
+#: build/app/Utilities/Integrations/EmailBounce.php:311
+msgid " was set by brevo webhook api with event name: "
+msgstr ""
+
+#: app/Utilities/Integrations/EmailBounce.php:87
+#: build/app/Utilities/Integrations/EmailBounce.php:87
+msgid " was set by mailgun webhook api with event name: "
+msgstr ""
+
+#. %d: Number of contact lists.
+#: app/Internal/MCP/Tools/ContextTools.php:718
+#: build/app/Internal/MCP/Tools/ContextTools.php:718
+msgid "%d list(s) configured."
+msgstr ""
+
+#. %d: Number of opt-in forms.
+#: app/Internal/MCP/Tools/ContextTools.php:735
+#: build/app/Internal/MCP/Tools/ContextTools.php:735
+msgid "%d opt-in form(s) created."
+msgstr ""
+
+#. %d: Number of contacts.
+#: app/Internal/MCP/Tools/ContextTools.php:701
+#: build/app/Internal/MCP/Tools/ContextTools.php:701
+msgid "%d subscriber contact(s) in your database."
+msgstr ""
+
+#: app/API/Controllers/Admin/EmailHistoryController.php:199
+#: app/API/Controllers/Admin/EmailHistoryController.php:332
+#: app/API/Controllers/Admin/EmailHistoryController.php:477
+#: build/app/API/Controllers/Admin/EmailHistoryController.php:199
+#: build/app/API/Controllers/Admin/EmailHistoryController.php:332
+#: build/app/API/Controllers/Admin/EmailHistoryController.php:477
+msgid "(No Subject)"
+msgstr ""
+
+#: app/Utilities/Integrations/EmailBounce.php:128
+#: app/Utilities/Integrations/EmailBounce.php:253
+#: app/Utilities/Integrations/EmailBounce.php:349
+#: app/Utilities/Integrations/EmailBounce.php:398
+#: build/app/Utilities/Integrations/EmailBounce.php:128
+#: build/app/Utilities/Integrations/EmailBounce.php:253
+#: build/app/Utilities/Integrations/EmailBounce.php:349
+#: build/app/Utilities/Integrations/EmailBounce.php:398
+msgid ". Recorded at: "
+msgstr ""
+
+#: app/Internal/Shortcodes/ContactForm.php:120
+#: app/Internal/FormBuilder/FormBlock/MintFormBlock.php:180
+#: build/app/Internal/Shortcodes/ContactForm.php:120
+#: build/app/Internal/FormBuilder/FormBlock/MintFormBlock.php:180
+msgid "<div>Form ID is not valid</div>"
+msgstr ""
+
+#: app/Internal/Shortcodes/ContactForm.php:100
+#: build/app/Internal/Shortcodes/ContactForm.php:100
+msgid "<div>No form added</div>"
+msgstr ""
+
+#: app/Internal/Shortcodes/ContactForm.php:122
+#: app/Internal/FormBuilder/FormBlock/MintFormBlock.php:182
+#: build/app/Internal/Shortcodes/ContactForm.php:122
+#: build/app/Internal/FormBuilder/FormBlock/MintFormBlock.php:182
+msgid "<div>This form is not active. Please check</div>"
+msgstr ""
+
+#: app/API/Actions/Frontend/FormAction.php:112
+#: build/app/API/Actions/Frontend/FormAction.php:112
+msgid "<p style='color: #F9B333'> Email Field Not found.</p>"
+msgstr ""
+
+#. %s: period label e.g. "This Week"
+#: app/Internal/UsageReport/UsageReportScheduler.php:264
+#: build/app/Internal/UsageReport/UsageReportScheduler.php:264
+#, php-format
+msgid "[Mail Mint] Your %s Usage Report"
+msgstr ""
+
+#. %s: period label
+#: app/Internal/UsageReport/UsageReportScheduler.php:213
+#: build/app/Internal/UsageReport/UsageReportScheduler.php:213
+#, php-format
+msgid "[Test] [Mail Mint] Your %s Usage Report"
+msgstr ""
+
+#: app/API/Controllers/Admin/AIGenerateController.php:911
+#: build/app/API/Controllers/Admin/AIGenerateController.php:911
+msgid "A campaign_id is required."
+msgstr ""
+
+#: app/API/Controllers/Admin/AIGenerateController.php:1319
+#: build/app/API/Controllers/Admin/AIGenerateController.php:1319
+msgid "A contact_id is required."
+msgstr ""
+
+#: app/API/Controllers/Admin/DataCleanupController.php:538
+#: build/app/API/Controllers/Admin/DataCleanupController.php:538
+msgid "A delete job is already in progress."
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignEmailController.php:434
+#: build/app/API/Controllers/Admin/CampaignEmailController.php:434
+msgid "A test email has been sent successfully but some emails are wrong - "
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignEmailController.php:370
+#: build/app/API/Controllers/Admin/CampaignEmailController.php:370
+msgid "A test email has been sent successfully."
+msgstr ""
+
+#: app/API/Controllers/Admin/OnboardingController.php:123
+#: build/app/API/Controllers/Admin/OnboardingController.php:123
+msgid "A valid admin email is required to submit consent."
+msgstr ""
+
+#: app/Internal/MCP/Tools/ContextTools.php:831
+#: build/app/Internal/MCP/Tools/ContextTools.php:831
+msgid "A valid From Email address is required."
+msgstr ""
+
+#: app/API/Controllers/Admin/OnboardingController.php:59
+#: build/app/API/Controllers/Admin/OnboardingController.php:59
+msgid "A valid from email address is required."
+msgstr ""
+
+#: app/Internal/Admin/Page/HomeScreen.php:177
+#: app/Internal/Admin/Page/HomeScreen.php:178
+#: app/Internal/AbandonedCart/Helper/CartCommon.php:1856
+#: build/app/Internal/Admin/Page/HomeScreen.php:177
+#: build/app/Internal/Admin/Page/HomeScreen.php:178
+#: build/app/Internal/AbandonedCart/Helper/CartCommon.php:1856
+msgid "Abandoned Cart"
+msgstr ""
+
+#: app/API/Controllers/Admin/AbandonedCartController.php:136
+#: build/app/API/Controllers/Admin/AbandonedCartController.php:136
+msgid "Abandoned Cart has been deleted successfully."
+msgstr ""
+
+#: app/Internal/Automation/Recipe/AutomationRecipe.php:635
+#: build/app/Internal/Automation/Recipe/AutomationRecipe.php:635
+msgid "Abandoned Cart Recovery Emails"
+msgstr ""
+
+#: app/API/Controllers/Admin/AbandonedCartSettingController.php:75
+#: build/app/API/Controllers/Admin/AbandonedCartSettingController.php:75
+msgid "Abandoned cart settings have been successfully saved."
+msgstr ""
+
+#: app/API/Controllers/Admin/AbandonedCartController.php:157
+#: build/app/API/Controllers/Admin/AbandonedCartController.php:157
+msgid "Abandoned carts has been deleted successfully."
+msgstr ""
+
+#: app/App.php:201 build/app/App.php:201
+msgid "Action failed. Please refresh the page and retry."
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:211
+#: build/app/Internal/AI/ToolGateway.php:211
+msgid "Activity history"
+msgstr ""
+
+#: app/Internal/Automation/Actions/AddList.php:53
+#: build/app/Internal/Automation/Actions/AddList.php:53
+msgid "Add list"
+msgstr ""
+
+#: app/API/Controllers/Admin/AIGenerateController.php:186
+#: build/app/API/Controllers/Admin/AIGenerateController.php:186
+msgid "Add some text to the field first, then let AI refine it."
+msgstr ""
+
+#: app/Internal/Automation/Actions/AddTag.php:53
+#: build/app/Internal/Automation/Actions/AddTag.php:53
+msgid "Add tag"
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:301
+#: build/app/Internal/AI/ToolGateway.php:301
+msgid "Add tag(s)"
+msgstr ""
+
+#: app/API/Controllers/Admin/AIChatController.php:464
+#: build/app/API/Controllers/Admin/AIChatController.php:464
+msgid "Add To List(s)"
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:305
+#: build/app/Internal/AI/ToolGateway.php:305
+msgid "Add to list(s)"
+msgstr ""
+
+#: app/Internal/Frontend/UserAssignContact.php:231
+#: build/app/Internal/Frontend/UserAssignContact.php:231
+msgid "Add to Mintmail list"
+msgstr ""
+
+#: app/Database/models/DashboardModel.php:669
+#: build/app/Database/models/DashboardModel.php:669
+msgid "Add your contacts"
+msgstr ""
+
+#: app/Internal/AbandonedCart/Helper/CartCommon.php:1327
+#: app/Internal/AbandonedCart/Helper/CartCommon.php:1339
+#: build/app/Internal/AbandonedCart/Helper/CartCommon.php:1327
+#: build/app/Internal/AbandonedCart/Helper/CartCommon.php:1339
+msgid "Address 1"
+msgstr ""
+
+#: app/Internal/AbandonedCart/Helper/CartCommon.php:1328
+#: app/Internal/AbandonedCart/Helper/CartCommon.php:1340
+#: build/app/Internal/AbandonedCart/Helper/CartCommon.php:1328
+#: build/app/Internal/AbandonedCart/Helper/CartCommon.php:1340
+msgid "Address 2"
+msgstr ""
+
+#: app/API/Controllers/Admin/BusinessBasicSettingController.php:67
+#: build/app/API/Controllers/Admin/BusinessBasicSettingController.php:67
+msgid "Address info should not contain only special characters."
+msgstr ""
+
+#: app/API/Controllers/Admin/EmailHistoryController.php:200
+#: build/app/API/Controllers/Admin/EmailHistoryController.php:200
+msgid "Admin"
+msgstr ""
+
+#: app/API/Controllers/Admin/AdvancedSettingController.php:48
+#: build/app/API/Controllers/Admin/AdvancedSettingController.php:48
+msgid "Advanced settings have been successfully saved."
+msgstr ""
+
+#: app/Internal/Admin/Page/HomeScreen.php:214
+#: app/Internal/Admin/Page/HomeScreen.php:215
+#: build/app/Internal/Admin/Page/HomeScreen.php:214
+#: build/app/Internal/Admin/Page/HomeScreen.php:215
+msgid "AI Assistant"
+msgstr ""
+
+#: app/API/Controllers/Admin/AISettingController.php:60
+#: build/app/API/Controllers/Admin/AISettingController.php:60
+msgid "AI Assistant disabled."
+msgstr ""
+
+#: app/API/Controllers/Admin/AISettingController.php:59
+#: build/app/API/Controllers/Admin/AISettingController.php:59
+msgid "AI Assistant enabled."
+msgstr ""
+
+#: app/API/Controllers/Admin/AISettingController.php:185
+#: build/app/API/Controllers/Admin/AISettingController.php:185
+msgid "AI connected successfully."
+msgstr ""
+
+#. %s: discount amount, e.g. "40% OFF".
+#: app/Internal/Admin/SpecialOccasionBanner.php:119
+#: build/app/Internal/Admin/SpecialOccasionBanner.php:119
+#, php-format
+msgid "AI Email Engine Is Here — %s on Mail Mint!"
+msgstr ""
+
+#: app/API/Controllers/Admin/ListController.php:355
+#: tests/unit-test/php/actions/admin/test-lists-actions.php:304
+#: tests/unit-test/php/actions/admin/test-lists-actions.php:338
+#: build/app/API/Controllers/Admin/ListController.php:355
+msgid "All lists have been fetched successfully!"
+msgstr ""
+
+#: app/API/Controllers/Admin/TagController.php:329
+#: tests/unit-test/php/actions/admin/test-tags-actions.php:304
+#: tests/unit-test/php/actions/admin/test-tags-actions.php:338
+#: build/app/API/Controllers/Admin/TagController.php:329
+msgid "All tags have been fetched successfully!"
+msgstr ""
+
+#: app/MrmCommon.php:2222 build/app/MrmCommon.php:2195
+msgid "Amazon SES"
+msgstr ""
+
+#: app/MrmCommon.php:2225 build/app/MrmCommon.php:2198
+msgid "Amazon SES Bounce Handler Webhook URL"
+msgstr ""
+
+#: app/API/Controllers/Admin/ContactController.php:1230
+#: build/app/API/Controllers/Admin/ContactController.php:1230
+msgid "An error occurred while updating contact status."
+msgstr ""
+
+#: app/API/Controllers/Admin/DataCleanupController.php:548
+#: build/app/API/Controllers/Admin/DataCleanupController.php:548
+msgid "An export has already completed. Proceed to delete or cancel."
+msgstr ""
+
+#: app/API/Controllers/Admin/DataCleanupController.php:528
+#: build/app/API/Controllers/Admin/DataCleanupController.php:528
+msgid "An export job is already in progress."
+msgstr ""
+
+#: app/Internal/Admin/Page/HomeScreen.php:164
+#: app/Internal/Admin/Page/HomeScreen.php:165
+#: build/app/Internal/Admin/Page/HomeScreen.php:164
+#: build/app/Internal/Admin/Page/HomeScreen.php:165
+msgid "Analytics"
+msgstr ""
+
+#: app/Internal/UsageReport/UsageReportScheduler.php:660
+#: build/app/Internal/UsageReport/UsageReportScheduler.php:660
+msgid "and"
+msgstr ""
+
+#: app/API/Controllers/Admin/AISettingController.php:161
+#: build/app/API/Controllers/Admin/AISettingController.php:161
+msgid "api_key is required to connect this provider."
+msgstr ""
+
+#: app/API/Routes/Admin/DataCleanupRoute.php:113
+#: build/app/API/Routes/Admin/DataCleanupRoute.php:113
+msgid "Array of category keys to clean up (at least one required)."
+msgstr ""
+
+#: app/API/Routes/Admin/DataCleanupRoute.php:74
+#: build/app/API/Routes/Admin/DataCleanupRoute.php:74
+msgid "Array of category keys to preview."
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:409
+#: build/app/Internal/AI/ToolGateway.php:409
+msgid "As soon as it is approved"
+msgstr ""
+
+#: app/Utilities/Helper/PermissionManager.php:41
+#: build/app/Utilities/Helper/PermissionManager.php:41
+msgid "Assign All"
+msgstr ""
+
+#: app/API/Controllers/Admin/AIChatController.php:462
+#: build/app/API/Controllers/Admin/AIChatController.php:462
+msgid "Assign Tag(s)"
+msgstr ""
+
+#: app/API/Controllers/Admin/AIChatController.php:490
+#: build/app/API/Controllers/Admin/AIChatController.php:490
+msgid "Assigned List:"
+msgstr ""
+
+#: app/API/Controllers/Admin/AIChatController.php:486
+#: build/app/API/Controllers/Admin/AIChatController.php:486
+msgid "Assigned Tag:"
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignEmailController.php:323
+#: build/app/API/Controllers/Admin/CampaignEmailController.php:323
+msgid "At least one email address is required."
+msgstr ""
+
+#: app/Internal/UsageReport/UsageReportScheduler.php:601
+#: build/app/Internal/UsageReport/UsageReportScheduler.php:601
+msgid "Audience"
+msgstr ""
+
+#: app/API/Controllers/Admin/WCSettingController.php:56
+#: build/app/API/Controllers/Admin/WCSettingController.php:56
+msgid "auto_coupon_cleanup_number must be a positive integer (>= 1)."
+msgstr ""
+
+#: app/API/Controllers/Admin/WCSettingController.php:67
+#: build/app/API/Controllers/Admin/WCSettingController.php:67
+msgid "auto_coupon_cleanup_unit must be one of: day, week, month."
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:223
+#: app/Internal/Admin/Page/HomeScreen.php:119
+#: app/Internal/Admin/Page/HomeScreen.php:120
+#: build/app/Internal/AI/ToolGateway.php:223
+#: build/app/Internal/Admin/Page/HomeScreen.php:119
+#: build/app/Internal/Admin/Page/HomeScreen.php:120
+msgid "Automation"
+msgstr ""
+
+#: app/Internal/Automation/Core/API/Controllers/AutomationController.php:127
+#: build/app/Internal/Automation/Core/API/Controllers/AutomationController.php:127
+msgid "Automation has been deleted successfully"
+msgstr ""
+
+#: app/Internal/Automation/Core/API/Controllers/AutomationController.php:456
+#: build/app/Internal/Automation/Core/API/Controllers/AutomationController.php:456
+msgid "Automation has been duplicate successfully"
+msgstr ""
+
+#: app/Internal/Automation/Core/API/Controllers/AutomationController.php:310
+#: build/app/Internal/Automation/Core/API/Controllers/AutomationController.php:310
+msgid "Automation has been duplicated successfully"
+msgstr ""
+
+#: app/Internal/Automation/Core/API/Controllers/AutomationController.php:83
+#: build/app/Internal/Automation/Core/API/Controllers/AutomationController.php:83
+msgid "Automation has been saved successfully"
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignController.php:933
+#: build/app/API/Controllers/Admin/CampaignController.php:933
+msgid "Automation Sequence"
+msgstr ""
+
+#: app/Internal/Automation/Core/API/Controllers/AutomationController.php:107
+#: build/app/Internal/Automation/Core/API/Controllers/AutomationController.php:107
+msgid "Automation status been saved successfully"
+msgstr ""
+
+#: app/Internal/Automation/Core/API/Controllers/AutomationJobController.php:65
+#: app/Internal/Automation/Core/API/Controllers/AutomationStepController.php:65
+#: build/app/Internal/Automation/Core/API/Controllers/AutomationJobController.php:65
+#: build/app/Internal/Automation/Core/API/Controllers/AutomationStepController.php:65
+msgid "Automation Steps has been saved successfully"
+msgstr ""
+
+#: app/API/Controllers/Admin/AIChatController.php:330
+#: build/app/API/Controllers/Admin/AIChatController.php:330
+msgid "automation_id is required."
+msgstr ""
+
+#: app/Internal/Admin/Page/HomeScreen.php:111
+#: app/Internal/Admin/Page/HomeScreen.php:112
+#: build/app/Internal/Admin/Page/HomeScreen.php:111
+#: build/app/Internal/Admin/Page/HomeScreen.php:112
+msgid "Automations"
+msgstr ""
+
+#: app/Internal/Automation/Core/API/Controllers/AutomationController.php:149
+#: build/app/Internal/Automation/Core/API/Controllers/AutomationController.php:149
+msgid "Automations has been deleted successfully"
+msgstr ""
+
+#: app/API/Controllers/Admin/BusinessBasicSettingController.php:96
+#: build/app/API/Controllers/Admin/BusinessBasicSettingController.php:96
+msgid "Basic settings has been successfully saved."
+msgstr ""
+
+#: app/Internal/FormBuilder/FormBuilderHelper.php:247
+#: build/app/Internal/FormBuilder/FormBuilderHelper.php:247
+msgid "Black"
+msgstr ""
+
+#: app/Internal/UsageReport/UsageReportScheduler.php:647
+#: build/app/Internal/UsageReport/UsageReportScheduler.php:647
+msgid "Boost Your Stats"
+msgstr ""
+
+#: app/Utilities/Integrations/EmailBounce.php:470
+#: build/app/Utilities/Integrations/EmailBounce.php:470
+#, php-format
+msgid "Bounced via Elastic Email Webhook with Category: %s"
+msgstr ""
+
+#: app/MrmCommon.php:2250 build/app/MrmCommon.php:2223
+msgid "Brevo (Sendinblue)"
+msgstr ""
+
+#: app/MrmCommon.php:2253 build/app/MrmCommon.php:2226
+msgid "Brevo Bounce Handler Webhook URL"
+msgstr ""
+
+#. %s: time of day
+#: app/Utilities/Helper/Campaign.php:117
+#: build/app/Utilities/Helper/Campaign.php:117
+#, php-format
+msgid "Broadcasts daily at %s"
+msgstr ""
+
+#. %1$d: number of days, %2$s: time of day
+#: app/Utilities/Helper/Campaign.php:114
+#: build/app/Utilities/Helper/Campaign.php:114
+#, php-format
+msgid "Broadcasts every %1$d days at %2$s"
+msgstr ""
+
+#. %1$d: number of months, %2$s: days of month, %3$s: time of day
+#: app/Utilities/Helper/Campaign.php:148
+#: build/app/Utilities/Helper/Campaign.php:148
+#, php-format
+msgid "Broadcasts every %1$d months on the %2$s at %3$s"
+msgstr ""
+
+#. %1$d: number of weeks, %2$s: days of week, %3$s: time of day
+#: app/Utilities/Helper/Campaign.php:124
+#: build/app/Utilities/Helper/Campaign.php:124
+#, php-format
+msgid "Broadcasts every %1$d weeks on %2$s at %3$s"
+msgstr ""
+
+#. %1$s: days of month, %2$s: time of day
+#: app/Utilities/Helper/Campaign.php:151
+#: build/app/Utilities/Helper/Campaign.php:151
+#, php-format
+msgid "Broadcasts monthly on the %1$s at %2$s"
+msgstr ""
+
+#. %1$s: days of week, %2$s: time of day
+#: app/Utilities/Helper/Campaign.php:127
+#: build/app/Utilities/Helper/Campaign.php:127
+#, php-format
+msgid "Broadcasts weekly on %1$s at %2$s"
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:277
+#: build/app/Internal/AI/ToolGateway.php:277
+msgid "Build this automation"
+msgstr ""
+
+#: app/Internal/MCP/Tools/ContextTools.php:899
+#: build/app/Internal/MCP/Tools/ContextTools.php:899
+msgid "Business info settings updated successfully."
+msgstr ""
+
+#: app/API/Controllers/Admin/BusinessBasicSettingController.php:62
+#: build/app/API/Controllers/Admin/BusinessBasicSettingController.php:62
+msgid "Business name should not contain only special characters."
+msgstr ""
+
+#: app/Internal/MCP/Tools/ContextTools.php:655
+#: app/Internal/MCP/Tools/ContextTools.php:663
+#: build/app/Internal/MCP/Tools/ContextTools.php:655
+#: build/app/Internal/MCP/Tools/ContextTools.php:663
+msgid "Business Physical Address"
+msgstr ""
+
+#. %s: Business name.
+#: app/Internal/MCP/Tools/ContextTools.php:666
+#: build/app/Internal/MCP/Tools/ContextTools.php:666
+#, php-format
+msgid "Business physical address configured for %s."
+msgstr ""
+
+#: app/Internal/MCP/Tools/ContextTools.php:657
+#: build/app/Internal/MCP/Tools/ContextTools.php:657
+msgid ""
+"Business physical address is missing or incomplete in Mail Mint Settings."
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:408 app/Internal/AI/ToolGateway.php:417
+#: app/Internal/AI/ToolGateway.php:424 app/Internal/AI/ToolGateway.php:431
+#: app/Internal/AI/ToolGateway.php:438 app/Internal/AI/ToolGateway.php:453
+#: build/app/Internal/AI/ToolGateway.php:408
+#: build/app/Internal/AI/ToolGateway.php:417
+#: build/app/Internal/AI/ToolGateway.php:424
+#: build/app/Internal/AI/ToolGateway.php:431
+#: build/app/Internal/AI/ToolGateway.php:438
+#: build/app/Internal/AI/ToolGateway.php:453
+msgid "Campaign"
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignController.php:2243
+#: build/app/API/Controllers/Admin/CampaignController.php:2243
+msgid "Campaign Actions could not be processed."
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignController.php:2224
+#: build/app/API/Controllers/Admin/CampaignController.php:2224
+msgid "Campaign Actions requires Mail Mint Pro."
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignController.php:210
+#: build/app/API/Controllers/Admin/CampaignController.php:210
+msgid "Campaign added to the archive."
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignController.php:757
+#: build/app/API/Controllers/Admin/CampaignController.php:757
+msgid "Campaign email has been deleted successfully"
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignController.php:733
+#: app/API/Controllers/Admin/CampaignController.php:803
+#: build/app/API/Controllers/Admin/CampaignController.php:733
+#: build/app/API/Controllers/Admin/CampaignController.php:803
+msgid "Campaign has been deleted successfully"
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignController.php:636
+#: app/API/Controllers/Admin/CampaignController.php:668
+#: build/app/API/Controllers/Admin/CampaignController.php:636
+#: build/app/API/Controllers/Admin/CampaignController.php:668
+msgid "Campaign has been saved successfully"
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignController.php:650
+#: app/API/Controllers/Admin/CampaignController.php:665
+#: build/app/API/Controllers/Admin/CampaignController.php:650
+#: build/app/API/Controllers/Admin/CampaignController.php:665
+msgid "Campaign has been scheduled successfully."
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignController.php:643
+#: build/app/API/Controllers/Admin/CampaignController.php:643
+msgid "Campaign has been started successfully."
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignController.php:1629
+#: build/app/API/Controllers/Admin/CampaignController.php:1629
+msgid "Campaign ID is required."
+msgstr ""
+
+#: app/API/Controllers/Admin/AIChatController.php:257
+#: app/API/Controllers/Admin/CampaignController.php:202
+#: app/API/Controllers/Admin/CampaignController.php:236
+#: build/app/API/Controllers/Admin/AIChatController.php:257
+#: build/app/API/Controllers/Admin/CampaignController.php:202
+#: build/app/API/Controllers/Admin/CampaignController.php:236
+msgid "Campaign not found."
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignController.php:1696
+#: build/app/API/Controllers/Admin/CampaignController.php:1696
+msgid "Campaign progress fetched successfully."
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignController.php:211
+#: build/app/API/Controllers/Admin/CampaignController.php:211
+msgid "Campaign removed from the archive."
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignController.php:932
+#: build/app/API/Controllers/Admin/CampaignController.php:932
+msgid "Campaign Sequence"
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignController.php:1317
+#: build/app/API/Controllers/Admin/CampaignController.php:1317
+msgid "Campaign status has been updated successfully"
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignController.php:81
+#: build/app/API/Controllers/Admin/CampaignController.php:81
+msgid "Campaign title character limit exceeded 150 characters"
+msgstr ""
+
+#: app/API/Controllers/Admin/AIChatController.php:251
+#: build/app/API/Controllers/Admin/AIChatController.php:251
+msgid "campaign_id is required."
+msgstr ""
+
+#: app/Internal/Admin/Page/HomeScreen.php:103
+#: app/Internal/Admin/Page/HomeScreen.php:104
+#: build/app/Internal/Admin/Page/HomeScreen.php:103
+#: build/app/Internal/Admin/Page/HomeScreen.php:104
+msgid "Campaigns"
+msgstr ""
+
+#: app/Internal/MCP/Tools/ContextTools.php:658
+#: build/app/Internal/MCP/Tools/ContextTools.php:658
+msgid ""
+"CAN-SPAM and GDPR laws require a physical mailing address in every "
+"commercial email footer. Missing addresses significantly increase spam flag "
+"risks. Complete your physical address in Mail Mint > Settings > Business "
+"Info."
+msgstr ""
+
+#: app/Internal/Shortcodes/UnsubscribeConfirmation.php:70
+#: build/app/Internal/Shortcodes/UnsubscribeConfirmation.php:70
+msgid "Cancel"
+msgstr ""
+
+#: app/Utilities/Helper/PermissionManager.php:38
+#: build/app/Utilities/Helper/PermissionManager.php:38
+msgid "Capabilities"
+msgstr ""
+
+#: app/API/Controllers/Frontend/AbandonedCartController.php:242
+#: build/app/API/Controllers/Frontend/AbandonedCartController.php:242
+msgid "Cart has been opted out successfully."
+msgstr ""
+
+#: app/API/Controllers/Frontend/AbandonedCartController.php:178
+#: build/app/API/Controllers/Frontend/AbandonedCartController.php:178
+msgid "Cart has been tracked successfully."
+msgstr ""
+
+#: app/API/Controllers/Admin/AbandonedCartController.php:116
+#: build/app/API/Controllers/Admin/AbandonedCartController.php:116
+msgid "Cart not found."
+msgstr ""
+
+#: app/API/Controllers/Frontend/AbandonedCartController.php:72
+#: build/app/API/Controllers/Frontend/AbandonedCartController.php:72
+msgid "Cart tracking has been opted out successfully."
+msgstr ""
+
+#: app/API/Controllers/Frontend/AbandonedCartController.php:62
+#: build/app/API/Controllers/Frontend/AbandonedCartController.php:62
+msgid "Cart tracking is disabled."
+msgstr ""
+
+#: mail-mint.php:495 build/mail-mint.php:495
+msgid "Caused a fatal error or conflict with another plugin"
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:450
+#: build/app/Internal/AI/ToolGateway.php:450
+msgid "Change a campaign status"
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:242
+#: build/app/Internal/AI/ToolGateway.php:242
+msgid "Change an automation status"
+msgstr ""
+
+#: app/Internal/Shortcodes/UnsubscribeSurvey.php:153
+#: build/app/Internal/Shortcodes/UnsubscribeSurvey.php:153
+msgid "Changed your mind?"
+msgstr ""
+
+#: app/API/Controllers/Admin/AIChatController.php:415
+#: build/app/API/Controllers/Admin/AIChatController.php:415
+msgid "Check Condition"
+msgstr ""
+
+#. 1: bold admin name, 2: "weekly" or "monthly"
+#: app/Internal/UsageReport/UsageReportScheduler.php:567
+#: build/app/Internal/UsageReport/UsageReportScheduler.php:567
+#, php-format
+msgid ""
+"Check out %1$s's %2$s performance summary and see how you compared to the "
+"previous %2$s."
+msgstr ""
+
+#: app/Internal/MCP/Tools/ContextTools.php:49
+#: build/app/Internal/MCP/Tools/ContextTools.php:49
+msgid "Check Site Setup & Deliverability Status"
+msgstr ""
+
+#: app/API/Controllers/Frontend/AbandonedCartController.php:195
+#: build/app/API/Controllers/Frontend/AbandonedCartController.php:195
+msgid "Checkout data has been updated."
+msgstr ""
+
+#: app/Internal/Shortcodes/PreferencePage.php:488
+#: app/Internal/Shortcodes/PreferencePage.php:555
+msgid "CHOOSE LIST"
+msgstr ""
+
+#: app/Internal/AbandonedCart/Helper/CartCommon.php:1329
+#: app/Internal/AbandonedCart/Helper/CartCommon.php:1341
+#: build/app/Internal/AbandonedCart/Helper/CartCommon.php:1329
+#: build/app/Internal/AbandonedCart/Helper/CartCommon.php:1341
+msgid "City"
+msgstr ""
+
+#: app/Internal/Admin/SpecialOccasionBanner.php:144
+#: build/app/Internal/Admin/SpecialOccasionBanner.php:144
+msgid "Claim Discount"
+msgstr ""
+
+#: app/Internal/Admin/SpecialOccasionBanner.php:143
+#: build/app/Internal/Admin/SpecialOccasionBanner.php:143
+msgid "Claim the discount"
+msgstr ""
+
+#: app/API/Routes/Admin/DataCleanupRoute.php:103
+#: build/app/API/Routes/Admin/DataCleanupRoute.php:103
+msgid "Cleanup action: export_then_delete or delete_only."
+msgstr ""
+
+#: app/Internal/UsageReport/UsageReportScheduler.php:589
+#: build/app/Internal/UsageReport/UsageReportScheduler.php:589
+msgid "Click Rate"
+msgstr ""
+
+#: app/Internal/Automation/Core/DataStore/AutomationLogStore.php:354
+#: build/app/Internal/Automation/Core/DataStore/AutomationLogStore.php:354
+msgid "Clicked"
+msgstr ""
+
+#: app/API/Controllers/Admin/SegmentController.php:206
+#: build/app/API/Controllers/Admin/SegmentController.php:206
+msgid "Clicked Link"
+msgstr ""
+
+#: includes/MailMint.php:145 build/includes/MailMint.php:145
+#: app/Internal/Traits/Singleton.php:62
+#: build/app/Internal/Traits/Singleton.php:62
+msgid "Cloning is forbidden."
+msgstr ""
+
+#: app/API/Controllers/Admin/ContactController.php:952
+#: build/app/API/Controllers/Admin/ContactController.php:952
+msgid "Columns has been saved successfully"
+msgstr ""
+
+#: app/Internal/AbandonedCart/Helper/CartCommon.php:1326
+#: app/Internal/AbandonedCart/Helper/CartCommon.php:1338
+#: build/app/Internal/AbandonedCart/Helper/CartCommon.php:1326
+#: build/app/Internal/AbandonedCart/Helper/CartCommon.php:1338
+msgid "Company"
+msgstr ""
+
+#: app/API/Controllers/Admin/ComplianceSettingController.php:58
+#: build/app/API/Controllers/Admin/ComplianceSettingController.php:58
+msgid "compliance settings have been successfully saved."
+msgstr ""
+
+#: app/Internal/MCP/Tools/ContextTools.php:804
+#: build/app/Internal/MCP/Tools/ContextTools.php:804
+msgid ""
+"Configure WooCommerce integration in Mail Mint > Settings > WooCommerce to "
+"sync customer orders and abandoned carts."
+msgstr ""
+
+#: app/API/Controllers/Admin/OptinSettingController.php:71
+#: build/app/API/Controllers/Admin/OptinSettingController.php:71
+msgid "Confirmation message is empty"
+msgstr ""
+
+#: app/API/Controllers/Admin/AISettingController.php:102
+#: build/app/API/Controllers/Admin/AISettingController.php:102
+msgid "Connect this provider before changing its model."
+msgstr ""
+
+#: app/API/Controllers/Admin/AISettingController.php:93
+#: build/app/API/Controllers/Admin/AISettingController.php:93
+msgid "Connect this provider before making it active."
+msgstr ""
+
+#: app/API/Controllers/Admin/AISettingController.php:129
+#: build/app/API/Controllers/Admin/AISettingController.php:129
+msgid "Connection is working."
+msgstr ""
+
+#. %s: provider error detail
+#: app/API/Controllers/Admin/AISettingController.php:123
+#: build/app/API/Controllers/Admin/AISettingController.php:123
+#, php-format
+msgid "Connection test failed: %s"
+msgstr ""
+
+#: app/API/Controllers/Admin/OnboardingController.php:134
+#: build/app/API/Controllers/Admin/OnboardingController.php:134
+msgid "Consent accepted and contact has been sent successfully."
+msgstr ""
+
+#: app/API/Controllers/Admin/OnboardingController.php:113
+#: build/app/API/Controllers/Admin/OnboardingController.php:113
+msgid "Consent was not accepted. Contact was not sent."
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:210
+#: build/app/Internal/AI/ToolGateway.php:210
+msgid "Contact"
+msgstr ""
+
+#: app/API/Controllers/Admin/MessageController.php:209
+#: build/app/API/Controllers/Admin/MessageController.php:209
+msgid "Contact Already Subscribed"
+msgstr ""
+
+#: app/API/Controllers/Admin/ContactController.php:1170
+#: build/app/API/Controllers/Admin/ContactController.php:1170
+msgid "Contact avatar has been uploaded successfully."
+msgstr ""
+
+#: app/API/Controllers/Admin/ContactController.php:425
+#: build/app/API/Controllers/Admin/ContactController.php:425
+msgid "Contact has been deleted successfully"
+msgstr ""
+
+#: app/API/Controllers/Admin/ContactController.php:207
+#: build/app/API/Controllers/Admin/ContactController.php:207
+msgid "Contact has been saved successfully"
+msgstr ""
+
+#: app/API/Controllers/Admin/ContactController.php:1194
+#: build/app/API/Controllers/Admin/ContactController.php:1194
+msgid "Contact ID is required."
+msgstr ""
+
+#: app/API/Controllers/Admin/ContactController.php:211
+#: build/app/API/Controllers/Admin/ContactController.php:211
+msgid "Contact is not valid"
+msgstr ""
+
+#: app/Internal/MCP/Tools/ContextTools.php:708
+#: app/Internal/MCP/Tools/ContextTools.php:715
+#: build/app/Internal/MCP/Tools/ContextTools.php:708
+#: build/app/Internal/MCP/Tools/ContextTools.php:715
+msgid "Contact Lists"
+msgstr ""
+
+#: app/API/Controllers/Frontend/UnsubscribeSurveyController.php:65
+#: app/API/Controllers/Frontend/ResubscribeController.php:75
+#: app/API/Controllers/Admin/ContactController.php:1206
+#: build/app/API/Controllers/Frontend/UnsubscribeSurveyController.php:65
+#: build/app/API/Controllers/Frontend/ResubscribeController.php:75
+#: build/app/API/Controllers/Admin/ContactController.php:1206
+msgid "Contact not found."
+msgstr ""
+
+#: app/Internal/Actions/Hooks.php:431 app/Internal/Actions/Hooks.php:572
+#: build/app/Internal/Actions/Hooks.php:431
+#: build/app/Internal/Actions/Hooks.php:572
+msgid "Contact Profile"
+msgstr ""
+
+#: app/API/Controllers/Admin/ContactController.php:1219
+#: build/app/API/Controllers/Admin/ContactController.php:1219
+msgid "Contact status updated successfully."
+msgstr ""
+
+#: app/API/Actions/Admin/Contact/ContactImportAction.php:1348
+#: app/API/Actions/Admin/Contact/ContactImportAction.php:1460
+#: build/app/API/Actions/Admin/Contact/ContactImportAction.php:1348
+#: build/app/API/Actions/Admin/Contact/ContactImportAction.php:1460
+msgid "Contact(s) has been successfully imported."
+msgstr ""
+
+#: app/API/Actions/Admin/Contact/ContactImportAction.php:1679
+#: build/app/API/Actions/Admin/Contact/ContactImportAction.php:1679
+msgid "Contact(s) import has been successful."
+msgstr ""
+
+#: app/Internal/Admin/Page/HomeScreen.php:95
+#: app/Internal/Admin/Page/HomeScreen.php:96
+#: build/app/Internal/Admin/Page/HomeScreen.php:95
+#: build/app/Internal/Admin/Page/HomeScreen.php:96
+msgid "Contacts"
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:362
+#: build/app/Internal/AI/ToolGateway.php:362
+msgid "Contacts already in it stay where they are."
+msgstr ""
+
+#: app/Internal/Automation/Core/DataStore/AutomationLogStore.php:305
+#: build/app/Internal/Automation/Core/DataStore/AutomationLogStore.php:305
+msgid "Contacts entered"
+msgstr ""
+
+#: app/API/Controllers/Admin/ContactController.php:455
+#: build/app/API/Controllers/Admin/ContactController.php:455
+msgid "Contacts has been deleted successfully"
+msgstr ""
+
+#: app/API/Controllers/Admin/AIChatController.php:539
+#: build/app/API/Controllers/Admin/AIChatController.php:539
+msgid "Conversation not found."
+msgstr ""
+
+#: app/Views/email_browser_view.php:243
+#: app/Internal/Admin/SpecialOccasionBanner.php:137
+#: build/app/Views/email_browser_view.php:243
+#: build/app/Internal/Admin/SpecialOccasionBanner.php:137
+msgid "Copied!"
+msgstr ""
+
+#. %s: coupon code.
+#: app/Internal/Admin/SpecialOccasionBanner.php:132
+#: build/app/Internal/Admin/SpecialOccasionBanner.php:132
+#, php-format
+msgid "Copy coupon code %s"
+msgstr ""
+
+#: app/Views/email_browser_view.php:176 app/Views/email_browser_view.php:246
+#: build/app/Views/email_browser_view.php:176
+#: build/app/Views/email_browser_view.php:246
+msgid "Copy link"
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:445
+#: build/app/Internal/AI/ToolGateway.php:445
+msgid "Copy of"
+msgstr ""
+
+#: app/Views/email_browser_view.php:163
+#: build/app/Views/email_browser_view.php:163
+msgid "Copy the public link or share it on your favorite channel."
+msgstr ""
+
+#. %s: provider error detail
+#: app/API/Controllers/Admin/AISettingController.php:145
+#: app/API/Controllers/Admin/AISettingController.php:171
+#: build/app/API/Controllers/Admin/AISettingController.php:145
+#: build/app/API/Controllers/Admin/AISettingController.php:171
+#, php-format
+msgid "Could not connect: %s"
+msgstr ""
+
+#: app/Internal/AI/Providers/WordPressAIProvider.php:203
+#: build/app/Internal/AI/Providers/WordPressAIProvider.php:203
+msgid "Could not load a WordPress AI model."
+msgstr ""
+
+#: app/API/Controllers/Admin/AIGenerateController.php:938
+#: build/app/API/Controllers/Admin/AIGenerateController.php:938
+msgid "Could not load the data to summarize."
+msgstr ""
+
+#: app/API/Controllers/Admin/AIGenerateController.php:1018
+#: build/app/API/Controllers/Admin/AIGenerateController.php:1018
+msgid "Could not reach that website. Check the URL and try again."
+msgstr ""
+
+#: app/API/Controllers/Admin/AIGenerateController.php:1178
+#: build/app/API/Controllers/Admin/AIGenerateController.php:1178
+msgid ""
+"Could not read business details from that website. Try entering them "
+"manually."
+msgstr ""
+
+#: app/Internal/AbandonedCart/Helper/CartCommon.php:1332
+#: app/Internal/AbandonedCart/Helper/CartCommon.php:1344
+#: build/app/Internal/AbandonedCart/Helper/CartCommon.php:1332
+#: build/app/Internal/AbandonedCart/Helper/CartCommon.php:1344
+msgid "Country"
+msgstr ""
+
+#: app/Internal/Admin/SpecialOccasionBanner.php:130
+#: build/app/Internal/Admin/SpecialOccasionBanner.php:130
+msgid "Coupon"
+msgstr ""
+
+#: app/Database/models/DashboardModel.php:684
+#: build/app/Database/models/DashboardModel.php:684
+msgid "Create a form"
+msgstr ""
+
+#. %s: list or tag.
+#: app/Internal/AI/ToolGateway.php:375
+#: build/app/Internal/AI/ToolGateway.php:375
+#, php-format
+msgid "Create a new %s"
+msgstr ""
+
+#: app/Internal/MCP/Tools/ContextTools.php:728
+#: build/app/Internal/MCP/Tools/ContextTools.php:728
+msgid ""
+"Create an opt-in form under Mail Mint > Forms to capture leads directly from "
+"your site."
+msgstr ""
+
+#: app/Internal/MCP/Tools/ContextTools.php:711
+#: build/app/Internal/MCP/Tools/ContextTools.php:711
+msgid ""
+"Create at least one list (e.g. \"Newsletter\" or \"Main List\") to group "
+"contacts before creating email campaigns."
+msgstr ""
+
+#: app/Database/models/DashboardModel.php:674
+#: build/app/Database/models/DashboardModel.php:674
+msgid "Create your first email"
+msgstr ""
+
+#: app/API/Controllers/Admin/ContactController.php:1122
+#: build/app/API/Controllers/Admin/ContactController.php:1122
+msgid "Custom field has been successfully updated for the chosen contacts."
+msgstr ""
+
+#: app/API/Controllers/Admin/CustomFieldController.php:166
+#: build/app/API/Controllers/Admin/CustomFieldController.php:166
+msgid "Custom Field is not valid"
+msgstr ""
+
+#: app/API/Controllers/Admin/AISettingController.php:70
+#: build/app/API/Controllers/Admin/AISettingController.php:70
+msgid "Custom instructions saved."
+msgstr ""
+
+#: app/Internal/MCP/Tools/ContextTools.php:542
+#: build/app/Internal/MCP/Tools/ContextTools.php:542
+msgid "Custom SMTP configuration detected in WordPress."
+msgstr ""
+
+#: app/Internal/FormBuilder/FormBuilderHelper.php:252
+#: build/app/Internal/FormBuilder/FormBuilderHelper.php:252
+msgid "Cyan bluish gray"
+msgstr ""
+
+#: app/Internal/Admin/Page/HomeScreen.php:86
+#: app/Internal/Admin/Page/HomeScreen.php:87
+#: app/Internal/Admin/Page/HomeScreen.php:346
+#: build/app/Internal/Admin/Page/HomeScreen.php:86
+#: build/app/Internal/Admin/Page/HomeScreen.php:87
+#: build/app/Internal/Admin/Page/HomeScreen.php:346
+msgid "Dashboard"
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignAnalyticsController.php:74
+#: app/API/Controllers/Admin/CampaignAnalyticsController.php:96
+#: build/app/API/Controllers/Admin/CampaignAnalyticsController.php:74
+#: build/app/API/Controllers/Admin/CampaignAnalyticsController.php:96
+msgid "Data has been retrieved successfully."
+msgstr ""
+
+#: app/API/Actions/Admin/Contact/ContactImportAction.php:288
+#: tests/unit-test/php/actions/admin/test-contact-import.php:904
+#: build/app/API/Actions/Admin/Contact/ContactImportAction.php:288
+msgid "Data has been successfully uploaded and processed."
+msgstr ""
+
+#: app/API/Routes/Admin/Contact/ContactImportRoute.php:241
+#: app/API/Routes/Admin/Contact/ContactImportRoute.php:279
+#: build/app/API/Routes/Admin/Contact/ContactImportRoute.php:241
+#: build/app/API/Routes/Admin/Contact/ContactImportRoute.php:279
+msgid "Data of the imported content."
+msgstr ""
+
+#: app/API/Actions/Admin/Contact/ContactImportAction.php:716
+#: app/API/Actions/Admin/Contact/ContactImportAction.php:966
+#: app/API/Actions/Admin/Contact/ContactImportAction.php:1071
+#: app/API/Actions/Admin/Contact/ContactImportAction.php:1176
+#: app/API/Actions/Admin/Contact/ContactImportAction.php:1281
+#: app/API/Actions/Admin/Contact/ContactImportAction.php:1390
+#: build/app/API/Actions/Admin/Contact/ContactImportAction.php:716
+#: build/app/API/Actions/Admin/Contact/ContactImportAction.php:966
+#: build/app/API/Actions/Admin/Contact/ContactImportAction.php:1071
+#: build/app/API/Actions/Admin/Contact/ContactImportAction.php:1176
+#: build/app/API/Actions/Admin/Contact/ContactImportAction.php:1281
+#: build/app/API/Actions/Admin/Contact/ContactImportAction.php:1390
+#: tests/unit-test/php/actions/admin/contact/import/test-wp-roles-import.php:357
+#: tests/unit-test/php/actions/admin/contact/import/test-wp-roles-import.php:385
+#: tests/unit-test/php/actions/admin/contact/import/test-tutor-user-import.php:230
+#: tests/unit-test/php/actions/admin/contact/import/test-tutor-user-import.php:272
+#: tests/unit-test/php/actions/admin/contact/import/test-tutor-user-import.php:317
+#: tests/unit-test/php/actions/admin/contact/import/test-learndash-user-import.php:230
+#: tests/unit-test/php/actions/admin/contact/import/test-learndash-user-import.php:272
+#: tests/unit-test/php/actions/admin/contact/import/test-learndash-user-import.php:317
+msgid "Data retrieval and processing completed successfully."
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignEmailController.php:293
+#: build/app/API/Controllers/Admin/CampaignEmailController.php:293
+msgid "Data successfully saved"
+msgstr ""
+
+#: app/Database/QueryBuilder.php:465 build/app/Database/QueryBuilder.php:465
+msgid "Database batch insert query failed."
+msgstr ""
+
+#: app/Database/QueryBuilder.php:545 build/app/Database/QueryBuilder.php:545
+msgid "Database delete query failed."
+msgstr ""
+
+#: app/Database/QueryBuilder.php:410 build/app/Database/QueryBuilder.php:410
+msgid "Database insert query failed."
+msgstr ""
+
+#: app/Database/QueryBuilder.php:518 build/app/Database/QueryBuilder.php:518
+msgid "Database update query failed."
+msgstr ""
+
+#: app/Internal/Automation/Actions/Delay.php:50
+#: build/app/Internal/Automation/Actions/Delay.php:50
+msgid "Delay"
+msgstr ""
+
+#: app/Internal/Frontend/FrontendAssets.php:113
+#: app/Internal/Shortcodes/PreferencePage.php:466
+#: app/Internal/Shortcodes/PreferencePage.php:533
+msgid "Delete"
+msgstr ""
+
+#. %s: list or tag.
+#: app/Internal/AI/ToolGateway.php:347
+#: build/app/Internal/AI/ToolGateway.php:347
+#, php-format
+msgid "Delete a %s"
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:421
+#: build/app/Internal/AI/ToolGateway.php:421
+msgid "Delete a campaign"
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:203
+#: build/app/Internal/AI/ToolGateway.php:203
+msgid "Delete a contact"
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:250
+#: build/app/Internal/AI/ToolGateway.php:250
+msgid "Delete a contact note"
+msgstr ""
+
+#: app/API/Controllers/Admin/DataCleanupController.php:595
+#: build/app/API/Controllers/Admin/DataCleanupController.php:595
+msgid "Delete job started successfully."
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:211
+#: build/app/Internal/AI/ToolGateway.php:211
+msgid "Deleted as well"
+msgstr ""
+
+#: app/API/Controllers/Admin/AIGenerateController.php:194
+#: app/API/Controllers/Admin/AIGenerateController.php:904
+#: build/app/API/Controllers/Admin/AIGenerateController.php:194
+#: build/app/API/Controllers/Admin/AIGenerateController.php:904
+msgid "Describe the campaign or give an instruction first."
+msgstr ""
+
+#: app/API/Controllers/Admin/AIGenerateController.php:609
+#: build/app/API/Controllers/Admin/AIGenerateController.php:609
+msgid "Describe the email you want the AI to write."
+msgstr ""
+
+#: app/Internal/Actions/Hooks.php:225 build/app/Internal/Actions/Hooks.php:225
+#: build/app/Internal/Actions/Hooks.php:225
+msgid "Developer Docs"
+msgstr ""
+
+#: app/Internal/Admin/Notices/views/html-notice-db-updated.php:22
+#: build/app/Internal/Admin/Notices/views/html-notice-db-updated.php:22
+msgid "Dismiss"
+msgstr ""
+
+#: app/Internal/Shortcodes/UnsubscribeConfirmation.php:67
+#: build/app/Internal/Shortcodes/UnsubscribeConfirmation.php:67
+msgid "Do you want to unsubscribe?"
+msgstr ""
+
+#: app/Internal/Actions/Hooks.php:224 build/app/Internal/Actions/Hooks.php:224
+msgid "Docs & FAQs"
+msgstr ""
+
+#: app/Internal/Actions/Hooks.php:224 build/app/Internal/Actions/Hooks.php:224
+msgid "Documentation"
+msgstr ""
+
+#: app/API/Controllers/Admin/AIChatController.php:559
+#: build/app/API/Controllers/Admin/AIChatController.php:559
+msgid "Done"
+msgstr ""
+
+#: app/API/Controllers/Admin/OptinSettingController.php:85
+#: build/app/API/Controllers/Admin/OptinSettingController.php:85
+msgid "Double opt-in settings have been successfully saved."
+msgstr ""
+
+#: app/API/Controllers/Admin/ContactController.php:756
+#: build/app/API/Controllers/Admin/ContactController.php:756
+msgid "Double opt-in subscription process is disable"
+msgstr ""
+
+#: app/API/Controllers/Admin/ContactController.php:1030
+#: build/app/API/Controllers/Admin/ContactController.php:1030
+msgid "Double optin have been successfully dispatched to the chosen contacts."
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:442
+#: build/app/Internal/AI/ToolGateway.php:442
+msgid "Duplicate a campaign"
+msgstr ""
+
+#. Description of the plugin
+msgid ""
+"Effortless 📧 email marketing automation tool to collect & manage leads, run "
+"email campaigns, and initiate basic email automation."
+msgstr ""
+
+#: app/MrmCommon.php:2278 build/app/MrmCommon.php:2251
+msgid "Elastic Email"
+msgstr ""
+
+#: app/MrmCommon.php:2281 build/app/MrmCommon.php:2254
+msgid "Elastic Email Bounce Handler Webhook URL"
+msgstr ""
+
+#: app/Internal/FormBuilder/FormBlockBuilder.php:104
+#: app/API/Controllers/Admin/FormController.php:574
+#: build/app/Internal/FormBuilder/FormBlockBuilder.php:104
+#: build/app/API/Controllers/Admin/FormController.php:574
+msgid "Email"
+msgstr ""
+
+#: app/Internal/AbandonedCart/Helper/CartCommon.php:1334
+#: build/app/Internal/AbandonedCart/Helper/CartCommon.php:1334
+msgid "Email Address"
+msgstr ""
+
+#: app/API/Controllers/Admin/ContactController.php:131
+#: app/API/Controllers/Admin/ContactController.php:137
+#: build/app/API/Controllers/Admin/ContactController.php:131
+#: build/app/API/Controllers/Admin/ContactController.php:137
+msgid "Email address already assigned to another contact."
+msgstr ""
+
+#: app/API/Controllers/Admin/ContactController.php:96
+#: app/API/Controllers/Admin/MessageController.php:91
+#: build/app/API/Controllers/Admin/ContactController.php:96
+#: build/app/API/Controllers/Admin/MessageController.php:91
+msgid "Email address is mandatory"
+msgstr ""
+
+#: app/API/Controllers/Admin/OptinSettingController.php:67
+#: build/app/API/Controllers/Admin/OptinSettingController.php:67
+msgid "Email body is empty"
+msgstr ""
+
+#: app/API/Controllers/Admin/MessageController.php:101
+#: build/app/API/Controllers/Admin/MessageController.php:101
+msgid "Email body is mandatory"
+msgstr ""
+
+#: app/API/Controllers/Admin/OnboardingController.php:71
+#: build/app/API/Controllers/Admin/OnboardingController.php:71
+msgid "Email body is required."
+msgstr ""
+
+#: app/API/Controllers/Admin/EmailHistoryController.php:412
+#: build/app/API/Controllers/Admin/EmailHistoryController.php:412
+msgid "Email body not found. Cannot resend."
+msgstr ""
+
+#: app/API/Controllers/Admin/SegmentController.php:231
+#: build/app/API/Controllers/Admin/SegmentController.php:231
+msgid "Email Bounced"
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignEmailController.php:138
+#: build/app/API/Controllers/Admin/CampaignEmailController.php:138
+msgid "Email builder content has been saved successfully."
+msgstr ""
+
+#: app/API/Controllers/Admin/OnboardingController.php:92
+#: build/app/API/Controllers/Admin/OnboardingController.php:92
+msgid "Email could not be sent. Consider installing an SMTP plugin."
+msgstr ""
+
+#: app/Internal/UsageReport/UsageReportScheduler.php:578
+#: build/app/Internal/UsageReport/UsageReportScheduler.php:578
+msgid "Email Engagement"
+msgstr ""
+
+#: app/API/Actions/Admin/Contact/ContactProfileAction.php:294
+#: build/app/API/Actions/Admin/Contact/ContactProfileAction.php:294
+msgid "Email has been deleted successfully."
+msgstr ""
+
+#: app/API/Controllers/Admin/MessageController.php:132
+#: build/app/API/Controllers/Admin/MessageController.php:132
+msgid "Email has been sent successfully"
+msgstr ""
+
+#: app/API/Controllers/Admin/EmailHistoryController.php:211
+#: build/app/API/Controllers/Admin/EmailHistoryController.php:211
+msgid "Email history retrieved successfully."
+msgstr ""
+
+#: app/API/Controllers/Frontend/AbandonedCartController.php:112
+#: build/app/API/Controllers/Frontend/AbandonedCartController.php:112
+msgid "Email is blacklisted from cart tracking."
+msgstr ""
+
+#. Name of the plugin
+msgid "Email Marketing Automation - Mail Mint"
+msgstr ""
+
+#: app/API/Controllers/Admin/MessageController.php:136
+#: build/app/API/Controllers/Admin/MessageController.php:136
+msgid "Email not sent"
+msgstr ""
+
+#. %d email index
+#: app/API/Controllers/Admin/CampaignController.php:108
+#: build/app/API/Controllers/Admin/CampaignController.php:108
+msgid "Email preview text character limit exceeded 190 characters on email %d."
+msgstr ""
+
+#: app/API/Controllers/Admin/EmailHistoryController.php:243
+#: build/app/API/Controllers/Admin/EmailHistoryController.php:243
+msgid "Email record deleted successfully."
+msgstr ""
+
+#: app/API/Controllers/Admin/EmailHistoryController.php:288
+#: app/API/Controllers/Admin/EmailHistoryController.php:377
+#: build/app/API/Controllers/Admin/EmailHistoryController.php:288
+#: build/app/API/Controllers/Admin/EmailHistoryController.php:377
+msgid "Email record not found."
+msgstr ""
+
+#: app/API/Controllers/Admin/EmailHistoryController.php:325
+#: build/app/API/Controllers/Admin/EmailHistoryController.php:325
+msgid "Email record retrieved successfully."
+msgstr ""
+
+#: app/API/Controllers/Admin/EmailHistoryController.php:528
+#: build/app/API/Controllers/Admin/EmailHistoryController.php:528
+msgid "Email records deleted successfully."
+msgstr ""
+
+#: app/API/Controllers/Admin/EmailHistoryController.php:501
+#: build/app/API/Controllers/Admin/EmailHistoryController.php:501
+msgid "Email resent successfully."
+msgstr ""
+
+#: app/Internal/Automation/Core/DataStore/AutomationLogStore.php:344
+#: build/app/Internal/Automation/Core/DataStore/AutomationLogStore.php:344
+msgid "Email Sent"
+msgstr ""
+
+#: app/API/Controllers/Admin/EmailSettingController.php:98
+#: build/app/API/Controllers/Admin/EmailSettingController.php:98
+msgid "Email settings have been successfully saved."
+msgstr ""
+
+#: app/Internal/MCP/Tools/ContextTools.php:850
+#: build/app/Internal/MCP/Tools/ContextTools.php:850
+msgid "Email settings updated successfully."
+msgstr ""
+
+#. %d email index
+#: app/API/Controllers/Admin/CampaignController.php:103
+#: build/app/API/Controllers/Admin/CampaignController.php:103
+msgid "Email subject character limit exceeded 190 characters on email %d."
+msgstr ""
+
+#: app/API/Controllers/Admin/MessageController.php:96
+#: build/app/API/Controllers/Admin/MessageController.php:96
+msgid "Email subject is mandatory"
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignEmailController.php:564
+#: build/app/API/Controllers/Admin/CampaignEmailController.php:564
+msgid "Email template has been saved successfully."
+msgstr ""
+
+#: tests/unit-test/php/actions/admin/test-analytics-actions.php:96
+msgid "Email traced successfully"
+msgstr ""
+
+#: app/API/Controllers/Admin/SegmentController.php:211
+#: build/app/API/Controllers/Admin/SegmentController.php:211
+msgid "Email Was Sent"
+msgstr ""
+
+#: app/Internal/Admin/Page/HomeScreen.php:140
+#: app/Internal/Admin/Page/HomeScreen.php:141
+#: build/app/Internal/Admin/Page/HomeScreen.php:140
+#: build/app/Internal/Admin/Page/HomeScreen.php:141
+msgid "Emails"
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignController.php:1667
+#: build/app/API/Controllers/Admin/CampaignController.php:1667
+msgid "Emails are being sent"
+msgstr ""
+
+#: mail-mint.php:485 build/mail-mint.php:485
+msgid "Emails are not sending"
+msgstr ""
+
+#: app/API/Actions/Admin/Contact/ContactProfileAction.php:320
+#: build/app/API/Actions/Admin/Contact/ContactProfileAction.php:320
+msgid "Emails has been deleted successfully."
+msgstr ""
+
+#: app/API/Controllers/Admin/Contact/ContactProfileController.php:111
+#: build/app/API/Controllers/Admin/Contact/ContactProfileController.php:111
+msgid "Emails has been retrieved successfully."
+msgstr ""
+
+#: app/API/Controllers/Admin/SegmentController.php:226
+#: build/app/API/Controllers/Admin/SegmentController.php:226
+msgid "Emails Received"
+msgstr ""
+
+#: app/Internal/UsageReport/UsageReportScheduler.php:587
+#: build/app/Internal/UsageReport/UsageReportScheduler.php:587
+msgid "Emails Sent"
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignController.php:1660
+#: build/app/API/Controllers/Admin/CampaignController.php:1660
+msgid "Emails sent successfully"
+msgstr ""
+
+#: app/Internal/MCP/Tools/ContextTools.php:770
+#: build/app/Internal/MCP/Tools/ContextTools.php:770
+msgid ""
+"Ensure your Unsubscribe & Preference page is assigned in Mail Mint > "
+"Settings > General."
+msgstr ""
+
+#: app/API/Controllers/Admin/ContactController.php:100
+#: build/app/API/Controllers/Admin/ContactController.php:100
+msgid "Enter a valid email address"
+msgstr ""
+
+#: app/API/Controllers/Admin/EmailSettingController.php:67
+#: build/app/API/Controllers/Admin/EmailSettingController.php:67
+msgid "Enter a valid email address from where to send email"
+msgstr ""
+
+#: app/API/Controllers/Admin/EmailSettingController.php:84
+#: build/app/API/Controllers/Admin/EmailSettingController.php:84
+msgid "Enter a valid email address where to reply email"
+msgstr ""
+
+#: app/API/Controllers/Admin/AIGenerateController.php:961
+#: build/app/API/Controllers/Admin/AIGenerateController.php:961
+msgid "Enter a valid website URL."
+msgstr ""
+
+#: app/Internal/Shortcodes/PreferencePage.php:265
+#: build/app/Internal/Shortcodes/PreferencePage.php:265
+msgid "Enter first name"
+msgstr ""
+
+#: app/Internal/Shortcodes/PreferencePage.php:272
+#: build/app/Internal/Shortcodes/PreferencePage.php:272
+msgid "Enter last name"
+msgstr ""
+
+#: app/Internal/Automation/Core/DataStore/AutomationLogStore.php:431
+#: build/app/Internal/Automation/Core/DataStore/AutomationLogStore.php:431
+msgid "Entered"
+msgstr ""
+
+#: app/API/Controllers/Traits/CrudControllerTrait.php:219
+#: app/API/Controllers/Traits/CrudControllerTrait.php:332
+#: app/API/Controllers/Traits/CrudControllerTrait.php:381
+#: build/app/API/Controllers/Traits/CrudControllerTrait.php:219
+#: build/app/API/Controllers/Traits/CrudControllerTrait.php:332
+#: build/app/API/Controllers/Traits/CrudControllerTrait.php:381
+msgid "Entity not found."
+msgstr ""
+
+#: app/API/Controllers/Admin/FormController.php:763
+#: build/app/API/Controllers/Admin/FormController.php:763
+msgid "Entries deleted successfully."
+msgstr ""
+
+#: app/API/Controllers/Admin/FormController.php:700
+#: build/app/API/Controllers/Admin/FormController.php:700
+msgid "Entry marked as read."
+msgstr ""
+
+#: app/API/Controllers/Admin/FormController.php:638
+#: build/app/API/Controllers/Admin/FormController.php:638
+msgid "Entry not found"
+msgstr ""
+
+#: app/API/Controllers/Admin/FormController.php:732
+#: build/app/API/Controllers/Admin/FormController.php:732
+msgid "Entry status updated."
+msgstr ""
+
+#: app/API/Controllers/Admin/ListController.php:360
+#: build/app/API/Controllers/Admin/ListController.php:360
+msgid "Error while fetching the lists"
+msgstr ""
+
+#: app/API/Controllers/Admin/TagController.php:334
+#: build/app/API/Controllers/Admin/TagController.php:334
+msgid "Error while fetching the tags"
+msgstr ""
+
+#. %1$s: Frequency, %2$s: Daily, %3$s: Recurring at
+#: app/Utilities/Helper/Campaign.php:54
+#: build/app/Utilities/Helper/Campaign.php:54
+#, php-format
+msgid "Every %1$s %2$s at %3$s"
+msgstr ""
+
+#. %1$s: Frequency, %2$s: Weekly, %3$s: Days of week, %4$s: Recurring at
+#. %1$s: Frequency, %2$s: Monthly, %3$s: Recurring on, %4$s: Recurring at
+#: app/Utilities/Helper/Campaign.php:62 app/Utilities/Helper/Campaign.php:83
+#: build/app/Utilities/Helper/Campaign.php:62
+#: build/app/Utilities/Helper/Campaign.php:83
+#, php-format
+msgid "Every %1$s %2$s, on the %3$s at %4$s"
+msgstr ""
+
+#: app/API/Controllers/Admin/DataCleanupController.php:592
+#: build/app/API/Controllers/Admin/DataCleanupController.php:592
+msgid "Export job started successfully."
+msgstr ""
+
+#: app/API/Controllers/Admin/ContactController.php:275
+#: build/app/API/Controllers/Admin/ContactController.php:275
+msgid "External Source"
+msgstr ""
+
+#: app/API/Controllers/Admin/ContactController.php:514
+#: build/app/API/Controllers/Admin/ContactController.php:514
+msgid "Failed to add"
+msgstr ""
+
+#: app/API/Controllers/Traits/CrudControllerTrait.php:258
+#: app/API/Controllers/Traits/CrudControllerTrait.php:266
+#: build/app/API/Controllers/Traits/CrudControllerTrait.php:258
+#: build/app/API/Controllers/Traits/CrudControllerTrait.php:266
+msgid "Failed to create entity."
+msgstr ""
+
+#: app/API/Controllers/Admin/ContactController.php:457
+#: app/API/Controllers/Admin/CampaignController.php:736
+#: app/API/Controllers/Admin/CampaignController.php:759
+#: build/app/API/Controllers/Admin/ContactController.php:457
+#: build/app/API/Controllers/Admin/CampaignController.php:736
+#: build/app/API/Controllers/Admin/CampaignController.php:759
+#: app/Internal/Automation/Core/API/Controllers/AutomationJobController.php:84
+#: app/Internal/Automation/Core/API/Controllers/AutomationStepController.php:84
+#: build/app/Internal/Automation/Core/API/Controllers/AutomationJobController.php:84
+#: build/app/Internal/Automation/Core/API/Controllers/AutomationStepController.php:84
+msgid "Failed to Delete"
+msgstr ""
+
+#: app/API/Controllers/Admin/CustomFieldController.php:194
+#: app/API/Controllers/Admin/CustomFieldController.php:213
+#: app/API/Controllers/Admin/ContactController.php:427
+#: app/API/Controllers/Admin/FormController.php:268
+#: app/API/Controllers/Admin/FormController.php:290
+#: app/API/Controllers/Admin/CampaignController.php:806
+#: build/app/API/Controllers/Admin/CustomFieldController.php:194
+#: build/app/API/Controllers/Admin/CustomFieldController.php:213
+#: build/app/API/Controllers/Admin/ContactController.php:427
+#: build/app/API/Controllers/Admin/FormController.php:268
+#: build/app/API/Controllers/Admin/FormController.php:290
+#: build/app/API/Controllers/Admin/CampaignController.php:806
+#: app/Internal/Automation/Core/API/Controllers/AutomationJobController.php:98
+#: app/Internal/Automation/Core/API/Controllers/AutomationController.php:131
+#: app/Internal/Automation/Core/API/Controllers/AutomationController.php:153
+#: app/Internal/Automation/Core/API/Controllers/AutomationStepController.php:98
+#: build/app/Internal/Automation/Core/API/Controllers/AutomationJobController.php:98
+#: build/app/Internal/Automation/Core/API/Controllers/AutomationController.php:131
+#: build/app/Internal/Automation/Core/API/Controllers/AutomationController.php:153
+#: build/app/Internal/Automation/Core/API/Controllers/AutomationStepController.php:98
+msgid "Failed to delete"
+msgstr ""
+
+#: app/API/Controllers/Admin/EmailHistoryController.php:240
+#: build/app/API/Controllers/Admin/EmailHistoryController.php:240
+msgid "Failed to delete email record."
+msgstr ""
+
+#: app/API/Controllers/Traits/CrudControllerTrait.php:428
+#: build/app/API/Controllers/Traits/CrudControllerTrait.php:428
+msgid "Failed to delete entities."
+msgstr ""
+
+#: app/API/Controllers/Traits/CrudControllerTrait.php:373
+#: build/app/API/Controllers/Traits/CrudControllerTrait.php:373
+msgid "Failed to delete entity."
+msgstr ""
+
+#: app/API/Controllers/Admin/FormController.php:760
+#: build/app/API/Controllers/Admin/FormController.php:760
+msgid "Failed to delete entries."
+msgstr ""
+
+#: app/API/Controllers/Admin/ListController.php:248
+#: build/app/API/Controllers/Admin/ListController.php:248
+msgid "Failed to delete list."
+msgstr ""
+
+#: app/API/Controllers/Admin/ListController.php:299
+#: build/app/API/Controllers/Admin/ListController.php:299
+msgid "Failed to delete lists."
+msgstr ""
+
+#: app/API/Controllers/Admin/TagController.php:248
+#: build/app/API/Controllers/Admin/TagController.php:248
+msgid "Failed to delete tag."
+msgstr ""
+
+#: app/API/Controllers/Admin/TagController.php:299
+#: build/app/API/Controllers/Admin/TagController.php:299
+msgid "Failed to delete tags."
+msgstr ""
+
+#: app/API/Controllers/Admin/AbandonedCartController.php:140
+#: app/API/Controllers/Admin/AbandonedCartController.php:161
+#: build/app/API/Controllers/Admin/AbandonedCartController.php:140
+#: build/app/API/Controllers/Admin/AbandonedCartController.php:161
+msgid "Failed to delete."
+msgstr ""
+
+#: app/Internal/Automation/Core/API/Controllers/AutomationController.php:295
+#: build/app/Internal/Automation/Core/API/Controllers/AutomationController.php:295
+msgid "Failed to duplicate"
+msgstr ""
+
+#: app/API/Controllers/Admin/FormController.php:447
+#: build/app/API/Controllers/Admin/FormController.php:447
+msgid "Failed to duplicate form data."
+msgstr ""
+
+#: app/API/Controllers/Admin/CustomFieldController.php:280
+#: app/API/Controllers/Admin/CustomFieldController.php:305
+#: app/API/Controllers/Admin/BusinessBasicSettingController.php:99
+#: app/API/Controllers/Admin/BusinessSocialSettingController.php:94
+#: app/API/Controllers/Admin/ContactController.php:827
+#: app/API/Controllers/Admin/FormController.php:182
+#: app/API/Controllers/Admin/FormController.php:218
+#: app/API/Controllers/Admin/CampaignController.php:858
+#: build/app/API/Controllers/Admin/CustomFieldController.php:280
+#: build/app/API/Controllers/Admin/CustomFieldController.php:305
+#: build/app/API/Controllers/Admin/BusinessBasicSettingController.php:99
+#: build/app/API/Controllers/Admin/BusinessSocialSettingController.php:94
+#: build/app/API/Controllers/Admin/ContactController.php:827
+#: build/app/API/Controllers/Admin/FormController.php:182
+#: build/app/API/Controllers/Admin/FormController.php:218
+#: build/app/API/Controllers/Admin/CampaignController.php:858
+#: app/Internal/Automation/Core/API/Controllers/AutomationJobController.php:111
+#: app/Internal/Automation/Core/API/Controllers/AutomationController.php:203
+#: app/Internal/Automation/Core/API/Controllers/AutomationStepController.php:113
+#: build/app/Internal/Automation/Core/API/Controllers/AutomationJobController.php:111
+#: build/app/Internal/Automation/Core/API/Controllers/AutomationController.php:203
+#: build/app/Internal/Automation/Core/API/Controllers/AutomationStepController.php:113
+msgid "Failed to get data"
+msgstr ""
+
+#: app/API/Controllers/Admin/FormController.php:336
+#: app/API/Controllers/Admin/FormController.php:359
+#: app/API/Controllers/Admin/FormController.php:379
+#: app/API/Controllers/Admin/FormController.php:467
+#: app/API/Controllers/Admin/AbandonedCartController.php:53
+#: app/API/Controllers/Admin/AbandonedCartController.php:72
+#: app/API/Controllers/Admin/AbandonedCartController.php:91
+#: build/app/API/Controllers/Admin/FormController.php:336
+#: build/app/API/Controllers/Admin/FormController.php:359
+#: build/app/API/Controllers/Admin/FormController.php:379
+#: build/app/API/Controllers/Admin/FormController.php:467
+#: build/app/API/Controllers/Admin/AbandonedCartController.php:53
+#: build/app/API/Controllers/Admin/AbandonedCartController.php:72
+#: build/app/API/Controllers/Admin/AbandonedCartController.php:91
+msgid "Failed to get data."
+msgstr ""
+
+#: app/API/Controllers/Admin/FormController.php:697
+#: build/app/API/Controllers/Admin/FormController.php:697
+msgid "Failed to mark entry as read."
+msgstr ""
+
+#: app/API/Controllers/Admin/ContactController.php:474
+#: build/app/API/Controllers/Admin/ContactController.php:474
+msgid "Failed to Remove"
+msgstr ""
+
+#: app/API/Controllers/Admin/CustomFieldController.php:242
+#: build/app/API/Controllers/Admin/CustomFieldController.php:242
+msgid "Failed to reorder fields"
+msgstr ""
+
+#: app/API/Controllers/Admin/EmailHistoryController.php:480
+#: build/app/API/Controllers/Admin/EmailHistoryController.php:480
+msgid "Failed to resend email."
+msgstr ""
+
+#: app/API/Controllers/Admin/FormController.php:240
+#: app/API/Controllers/Admin/FormController.php:420
+#: build/app/API/Controllers/Admin/FormController.php:240
+#: build/app/API/Controllers/Admin/FormController.php:420
+msgid "Failed to retrieve form data."
+msgstr ""
+
+#: app/API/Controllers/Admin/CustomFieldController.php:164
+#: app/API/Controllers/Admin/ContactController.php:209
+#: app/API/Controllers/Admin/FormController.php:106
+#: app/API/Controllers/Admin/CampaignController.php:176
+#: build/app/API/Controllers/Admin/CustomFieldController.php:164
+#: build/app/API/Controllers/Admin/ContactController.php:209
+#: build/app/API/Controllers/Admin/FormController.php:106
+#: build/app/API/Controllers/Admin/CampaignController.php:176
+#: app/Internal/Automation/Core/API/Controllers/AutomationJobController.php:67
+#: app/Internal/Automation/Core/API/Controllers/AutomationController.php:85
+#: app/Internal/Automation/Core/API/Controllers/AutomationController.php:109
+#: app/Internal/Automation/Core/API/Controllers/AutomationStepController.php:67
+#: build/app/Internal/Automation/Core/API/Controllers/AutomationJobController.php:67
+#: build/app/Internal/Automation/Core/API/Controllers/AutomationController.php:85
+#: build/app/Internal/Automation/Core/API/Controllers/AutomationController.php:109
+#: build/app/Internal/Automation/Core/API/Controllers/AutomationStepController.php:67
+msgid "Failed to save"
+msgstr ""
+
+#: app/Internal/Automation/Core/API/Controllers/AutomationJobController.php:69
+#: app/Internal/Automation/Core/API/Controllers/AutomationStepController.php:69
+#: build/app/Internal/Automation/Core/API/Controllers/AutomationJobController.php:69
+#: build/app/Internal/Automation/Core/API/Controllers/AutomationStepController.php:69
+msgid "Failed to save automation step"
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignController.php:181
+#: build/app/API/Controllers/Admin/CampaignController.php:181
+msgid "Failed to save campaign"
+msgstr ""
+
+#: app/API/Controllers/Admin/ContactController.php:954
+#: build/app/API/Controllers/Admin/ContactController.php:954
+msgid "Failed to save columns"
+msgstr ""
+
+#: app/API/Controllers/Admin/ListController.php:181
+#: app/API/Controllers/Admin/ListController.php:205
+#: app/API/Controllers/Admin/ListController.php:212
+#: build/app/API/Controllers/Admin/ListController.php:181
+#: build/app/API/Controllers/Admin/ListController.php:205
+#: build/app/API/Controllers/Admin/ListController.php:212
+msgid "Failed to save list."
+msgstr ""
+
+#: app/API/Controllers/Admin/TagController.php:181
+#: app/API/Controllers/Admin/TagController.php:205
+#: app/API/Controllers/Admin/TagController.php:212
+#: build/app/API/Controllers/Admin/TagController.php:181
+#: build/app/API/Controllers/Admin/TagController.php:205
+#: build/app/API/Controllers/Admin/TagController.php:212
+msgid "Failed to save tag."
+msgstr ""
+
+#: app/API/Controllers/Admin/UsageReportSettingController.php:181
+#: build/app/API/Controllers/Admin/UsageReportSettingController.php:181
+msgid "Failed to send test report. Please check your email configuration."
+msgstr ""
+
+#: app/API/Controllers/Frontend/AbandonedCartController.php:167
+#: build/app/API/Controllers/Frontend/AbandonedCartController.php:167
+msgid "Failed to track the cart."
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignController.php:1319
+#: build/app/API/Controllers/Admin/CampaignController.php:1319
+msgid "Failed to update campaign status"
+msgstr ""
+
+#: app/API/Controllers/Admin/ContactController.php:1227
+#: build/app/API/Controllers/Admin/ContactController.php:1227
+msgid "Failed to update contact status."
+msgstr ""
+
+#: app/API/Controllers/Traits/CrudControllerTrait.php:229
+#: build/app/API/Controllers/Traits/CrudControllerTrait.php:229
+msgid "Failed to update entity."
+msgstr ""
+
+#: app/API/Controllers/Admin/FormController.php:729
+#: build/app/API/Controllers/Admin/FormController.php:729
+msgid "Failed to update entry status."
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignController.php:1589
+#: build/app/API/Controllers/Admin/CampaignController.php:1589
+msgid "Failed to update notice status"
+msgstr ""
+
+#: app/API/Controllers/Admin/CustomFieldController.php:191
+#: build/app/API/Controllers/Admin/CustomFieldController.php:191
+msgid "Field has been deleted successfully"
+msgstr ""
+
+#: app/API/Controllers/Admin/CustomFieldController.php:162
+#: build/app/API/Controllers/Admin/CustomFieldController.php:162
+msgid "Field has been saved successfully"
+msgstr ""
+
+#: app/API/Controllers/Admin/CustomFieldController.php:74
+#: app/API/Controllers/Admin/CustomFieldController.php:79
+#: build/app/API/Controllers/Admin/CustomFieldController.php:74
+#: build/app/API/Controllers/Admin/CustomFieldController.php:79
+msgid "Field is already available, Can not Save."
+msgstr ""
+
+#: app/API/Controllers/Admin/CustomFieldController.php:86
+#: build/app/API/Controllers/Admin/CustomFieldController.php:86
+msgid "Field is already available."
+msgstr ""
+
+#: app/API/Controllers/Admin/CustomFieldController.php:59
+#: build/app/API/Controllers/Admin/CustomFieldController.php:59
+msgid "Field name is mandatory."
+msgstr ""
+
+#: app/API/Controllers/Admin/GeneralFieldController.php:123
+#: build/app/API/Controllers/Admin/GeneralFieldController.php:123
+msgid "Field Title or Label is empty. No updates applied."
+msgstr ""
+
+#: app/API/Controllers/Admin/SegmentController.php:108
+#: build/app/API/Controllers/Admin/SegmentController.php:108
+msgid "Field types have been retrieved successfully."
+msgstr ""
+
+#: app/API/Controllers/Admin/CustomFieldController.php:223
+#: build/app/API/Controllers/Admin/CustomFieldController.php:223
+msgid "Fields have been deleted successfully"
+msgstr ""
+
+#: app/API/Controllers/Admin/CustomFieldController.php:249
+#: build/app/API/Controllers/Admin/CustomFieldController.php:249
+msgid "Fields have been reordered successfully"
+msgstr ""
+
+#: app/API/Actions/Admin/Contact/ContactImportAction.php:202
+#: build/app/API/Actions/Admin/Contact/ContactImportAction.php:202
+msgid "File has been uploaded successfully."
+msgstr ""
+
+#: app/Internal/Admin/Segmentation/SegmentFilterService.php:257
+#: build/app/Internal/Admin/Segmentation/SegmentFilterService.php:257
+msgid "Filter rule must contain name, condition, and value fields."
+msgstr ""
+
+#: app/Internal/Shortcodes/PreferencePage.php:264
+#: app/Internal/FormBuilder/FormBlockBuilder.php:105
+#: app/Internal/AbandonedCart/Helper/CartCommon.php:1324
+#: app/Internal/AbandonedCart/Helper/CartCommon.php:1336
+#: app/API/Controllers/Admin/FormController.php:564
+#: build/app/Internal/Shortcodes/PreferencePage.php:264
+#: build/app/Internal/FormBuilder/FormBlockBuilder.php:105
+#: build/app/Internal/AbandonedCart/Helper/CartCommon.php:1324
+#: build/app/Internal/AbandonedCart/Helper/CartCommon.php:1336
+#: build/app/API/Controllers/Admin/FormController.php:564
+msgid "First Name"
+msgstr ""
+
+#: app/API/Actions/Frontend/CookieAction.php:47
+#: tests/unit-test/php/actions/frontend/test-cookie-for-form.php:58
+#: tests/unit-test/php/actions/frontend/test-cookie-for-form.php:80
+#: tests/unit-test/php/actions/frontend/test-cookie-for-form.php:186
+#: build/app/API/Actions/Frontend/CookieAction.php:47
+msgid "Form cookie set successfully"
+msgstr ""
+
+#: app/API/Controllers/Admin/FormController.php:246
+#: build/app/API/Controllers/Admin/FormController.php:246
+msgid "Form data has been retrieved successfully."
+msgstr ""
+
+#: app/API/Controllers/Admin/FormController.php:264
+#: build/app/API/Controllers/Admin/FormController.php:264
+msgid "Form has been deleted successfully"
+msgstr ""
+
+#: app/API/Actions/Admin/Contact/ContactProfileAction.php:67
+#: build/app/API/Actions/Admin/Contact/ContactProfileAction.php:67
+msgid "Form has been deleted successfully."
+msgstr ""
+
+#: app/API/Controllers/Admin/FormController.php:440
+#: build/app/API/Controllers/Admin/FormController.php:440
+msgid "Form has been duplicated successfully."
+msgstr ""
+
+#: app/API/Controllers/Admin/FormController.php:104
+#: build/app/API/Controllers/Admin/FormController.php:104
+msgid "Form has been saved successfully"
+msgstr ""
+
+#: app/API/Controllers/Admin/FormController.php:108
+#: build/app/API/Controllers/Admin/FormController.php:108
+msgid "Form is not valid"
+msgstr ""
+
+#: app/API/Controllers/Admin/FormController.php:71
+#: build/app/API/Controllers/Admin/FormController.php:71
+msgid "Form name is mandatory"
+msgstr ""
+
+#: app/API/Controllers/Admin/FormController.php:312
+#: build/app/API/Controllers/Admin/FormController.php:312
+msgid "Form status has been updated successfully."
+msgstr ""
+
+#: app/API/Controllers/Admin/FormController.php:314
+#: build/app/API/Controllers/Admin/FormController.php:314
+msgid "Form status has not been updated."
+msgstr ""
+
+#: app/Internal/MCP/Tools/FormTools.php:307
+#: build/app/Internal/MCP/Tools/FormTools.php:307
+msgid "Form submitted successfully."
+msgstr ""
+
+#: app/API/Controllers/Admin/FormController.php:80
+#: build/app/API/Controllers/Admin/FormController.php:80
+msgid "Form title character limit exceeded 150 characters"
+msgstr ""
+
+#: app/API/Controllers/Admin/AIChatController.php:294
+#: build/app/API/Controllers/Admin/AIChatController.php:294
+msgid "form_id is required."
+msgstr ""
+
+#: app/Internal/Admin/Page/HomeScreen.php:128
+#: app/Internal/Admin/Page/HomeScreen.php:129
+#: build/app/Internal/Admin/Page/HomeScreen.php:128
+#: build/app/Internal/Admin/Page/HomeScreen.php:129
+msgid "Forms"
+msgstr ""
+
+#: app/API/Controllers/Admin/FormController.php:286
+#: build/app/API/Controllers/Admin/FormController.php:286
+msgid "Forms has been deleted successfully"
+msgstr ""
+
+#: app/Internal/MCP/Tools/ContextTools.php:597
+#: build/app/Internal/MCP/Tools/ContextTools.php:597
+msgid ""
+"Free webmail domains fail DMARC/SPF authentication when sending bulk emails. "
+"Major mailbox providers (Gmail, Yahoo, Outlook) reject these emails or send "
+"them to SPAM. Use an email address from your custom domain (e.g. "
+"info@yourdomain.com)."
+msgstr ""
+
+#: app/Internal/UsageReport/UsageReportScheduler.php:484
+#: app/Internal/UsageReport/UsageReportScheduler.php:486
+#: build/app/Internal/UsageReport/UsageReportScheduler.php:484
+#: build/app/Internal/UsageReport/UsageReportScheduler.php:486
+msgid "From email-attributed orders"
+msgstr ""
+
+#: app/API/Controllers/Admin/EmailSettingController.php:57
+#: app/API/Controllers/Admin/EmailSettingController.php:74
+#: build/app/API/Controllers/Admin/EmailSettingController.php:57
+#: build/app/API/Controllers/Admin/EmailSettingController.php:74
+msgid "From name character limit exceeded 150 characters"
+msgstr ""
+
+#: app/API/Controllers/Admin/EmailSettingController.php:61
+#: build/app/API/Controllers/Admin/EmailSettingController.php:61
+msgid "From name is required"
+msgstr ""
+
+#: app/Internal/MCP/Tools/ContextTools.php:824
+#: app/API/Controllers/Admin/OnboardingController.php:51
+#: build/app/Internal/MCP/Tools/ContextTools.php:824
+#: build/app/API/Controllers/Admin/OnboardingController.php:51
+msgid "From name is required."
+msgstr ""
+
+#: app/API/Controllers/Admin/OnboardingController.php:55
+#: build/app/API/Controllers/Admin/OnboardingController.php:55
+msgid "From name must be 150 characters or fewer."
+msgstr ""
+
+#: app/API/Controllers/Admin/GeneralFieldController.php:134
+#: build/app/API/Controllers/Admin/GeneralFieldController.php:134
+msgid "General field has been saved successfully."
+msgstr ""
+
+#: app/API/Controllers/Admin/GeneralFieldController.php:89
+#: build/app/API/Controllers/Admin/GeneralFieldController.php:89
+msgid "General field not found."
+msgstr ""
+
+#: app/API/Controllers/Admin/GeneralFieldController.php:96
+#: build/app/API/Controllers/Admin/GeneralFieldController.php:96
+msgid "General field retrieved successfully."
+msgstr ""
+
+#: app/API/Controllers/Admin/GeneralFieldController.php:61
+#: build/app/API/Controllers/Admin/GeneralFieldController.php:61
+msgid "General fields retrieved successfully"
+msgstr ""
+
+#: app/API/Controllers/Admin/GeneralSettingController.php:51
+#: build/app/API/Controllers/Admin/GeneralSettingController.php:51
+msgid "General settings have been successfully saved."
+msgstr ""
+
+#: app/Internal/MCP/Tools/ContextTools.php:27
+#: build/app/Internal/MCP/Tools/ContextTools.php:27
+msgid "Get CRM Context"
+msgstr ""
+
+#: app/Internal/MCP/Tools/ContextTools.php:569
+#: build/app/Internal/MCP/Tools/ContextTools.php:569
+msgid ""
+"Go to Mail Mint > Settings > Email Settings and set a valid From Email "
+"address."
+msgstr ""
+
+#: app/Internal/UsageReport/UsageReportScheduler.php:659
+#: build/app/Internal/UsageReport/UsageReportScheduler.php:659
+msgid "grow your audience"
+msgstr ""
+
+#: app/Internal/UsageReport/UsageReportScheduler.php:657
+#: build/app/Internal/UsageReport/UsageReportScheduler.php:657
+msgid "Guides &amp; Tutorials"
+msgstr ""
+
+#: app/App.php:238 build/app/App.php:238
+msgid "Heads up, Please backup before upgrade!"
+msgstr ""
+
+#. Author URI of the plugin
+msgid "https://getwpfunnels.com/"
+msgstr ""
+
+#. URI of the plugin
+msgid "https://getwpfunnels.com/email-marketing-automation-mail-mint/"
+msgstr ""
+
+#: app/Internal/Optin/UnsubscribeReasons.php:37
+#: build/app/Internal/Optin/UnsubscribeReasons.php:37
+msgid "I never signed up for this list"
+msgstr ""
+
+#: app/Internal/Optin/UnsubscribeReasons.php:35
+#: build/app/Internal/Optin/UnsubscribeReasons.php:35
+msgid "I no longer want to receive these emails"
+msgstr ""
+
+#: app/Internal/Optin/UnsubscribeReasons.php:36
+#: build/app/Internal/Optin/UnsubscribeReasons.php:36
+msgid "I receive too many emails"
+msgstr ""
+
+#: app/Internal/Frontend/WooCommerceCheckoutContact.php:107
+#: build/app/Internal/Frontend/WooCommerceCheckoutContact.php:107
+msgid ""
+"I would like to receive exclusive emails with discounts and product "
+"information."
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:319
+#: build/app/Internal/AI/ToolGateway.php:319
+msgid "If / else branch"
+msgstr ""
+
+#: app/Internal/Shortcodes/UnsubscribeConfirmation.php:68
+#: build/app/Internal/Shortcodes/UnsubscribeConfirmation.php:68
+msgid "If you unsubscribe, you will no longer receive our weekly newsletter."
+msgstr ""
+
+#: app/API/Controllers/Admin/BusinessBasicSettingController.php:87
+#: build/app/API/Controllers/Admin/BusinessBasicSettingController.php:87
+#, php-format
+msgid "Image type %s is not supported"
+msgstr ""
+
+#: app/API/Controllers/Admin/ContactController.php:704
+#: build/app/API/Controllers/Admin/ContactController.php:704
+msgid "Import contact from mailchimp has been successful."
+msgstr ""
+
+#: app/API/Controllers/Admin/ContactController.php:709
+#: build/app/API/Controllers/Admin/ContactController.php:709
+msgid "Import contact from mailchimp has not been successful."
+msgstr ""
+
+#: app/API/Actions/Admin/Contact/ContactImportAction.php:359
+#: app/API/Actions/Admin/Contact/ContactImportAction.php:828
+#: app/API/Actions/Admin/Contact/ContactImportAction.php:1033
+#: app/API/Actions/Admin/Contact/ContactImportAction.php:1138
+#: app/API/Actions/Admin/Contact/ContactImportAction.php:1243
+#: app/API/Actions/Admin/Contact/ContactImportAction.php:1538
+#: build/app/API/Actions/Admin/Contact/ContactImportAction.php:359
+#: build/app/API/Actions/Admin/Contact/ContactImportAction.php:828
+#: build/app/API/Actions/Admin/Contact/ContactImportAction.php:1033
+#: build/app/API/Actions/Admin/Contact/ContactImportAction.php:1138
+#: build/app/API/Actions/Admin/Contact/ContactImportAction.php:1243
+#: build/app/API/Actions/Admin/Contact/ContactImportAction.php:1538
+#: tests/unit-test/php/actions/admin/contact/import/test-wp-user-insert.php:102
+#: tests/unit-test/php/actions/admin/contact/import/test-wp-user-insert.php:133
+msgid "Import contact has been successful."
+msgstr ""
+
+#: app/Internal/MCP/Tools/ContextTools.php:694
+#: build/app/Internal/MCP/Tools/ContextTools.php:694
+msgid ""
+"Import existing contacts CSV or publish an opt-in form to start building "
+"your audience."
+msgstr ""
+
+#: app/API/Controllers/Admin/ContactController.php:615
+#: app/API/Controllers/Admin/ContactController.php:733
+#: build/app/API/Controllers/Admin/ContactController.php:615
+#: build/app/API/Controllers/Admin/ContactController.php:733
+msgid "Import has been successful"
+msgstr ""
+
+#: app/API/Controllers/Admin/ContactController.php:617
+#: app/API/Controllers/Admin/ContactController.php:735
+#: build/app/API/Controllers/Admin/ContactController.php:617
+#: build/app/API/Controllers/Admin/ContactController.php:735
+msgid "Import has not been successful"
+msgstr ""
+
+#: app/Internal/MCP/Tools/ContextTools.php:551
+#: build/app/Internal/MCP/Tools/ContextTools.php:551
+msgid ""
+"Install and configure an SMTP plugin to ensure reliable email deliverability."
+msgstr ""
+
+#: app/Internal/Admin/Page/HomeScreen.php:190
+#: app/Internal/Admin/Page/HomeScreen.php:191
+#: build/app/Internal/Admin/Page/HomeScreen.php:190
+#: build/app/Internal/Admin/Page/HomeScreen.php:191
+msgid "Integrations"
+msgstr ""
+
+#: app/API/Controllers/Admin/DataCleanupController.php:508
+#: build/app/API/Controllers/Admin/DataCleanupController.php:508
+msgid "Invalid action. Must be export_then_delete or delete_only."
+msgstr ""
+
+#: app/Internal/Optin/CampaignArchiveView.php:61
+#: build/app/Internal/Optin/CampaignArchiveView.php:61
+msgid "Invalid archive link."
+msgstr ""
+
+#: app/Database/Repositories/CampaignRepository.php:2228
+#: build/app/Database/Repositories/CampaignRepository.php:2228
+#, php-format
+msgid "Invalid broadcast status: %s"
+msgstr ""
+
+#. %s: The invalid status string.
+#: app/Database/Repositories/CampaignRepository.php:742
+#: build/app/Database/Repositories/CampaignRepository.php:742
+#, php-format
+msgid "Invalid campaign email status: %s"
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignController.php:2182
+#: app/API/Controllers/Admin/CampaignController.php:2217
+#: build/app/API/Controllers/Admin/CampaignController.php:2182
+#: build/app/API/Controllers/Admin/CampaignController.php:2217
+msgid "Invalid campaign ID."
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignController.php:118
+#: build/app/API/Controllers/Admin/CampaignController.php:118
+msgid "Invalid campaign status"
+msgstr ""
+
+#. %s: The invalid status string.
+#: app/Database/Repositories/CampaignRepository.php:713
+#: build/app/Database/Repositories/CampaignRepository.php:713
+#, php-format
+msgid "Invalid campaign status: %s"
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignController.php:114
+#: build/app/API/Controllers/Admin/CampaignController.php:114
+msgid "Invalid campaign type"
+msgstr ""
+
+#: app/API/Controllers/Admin/AbandonedCartController.php:110
+#: build/app/API/Controllers/Admin/AbandonedCartController.php:110
+msgid "Invalid cart ID."
+msgstr ""
+
+#. %s: invalid category key
+#: app/API/Controllers/Admin/DataCleanupController.php:179
+#: build/app/API/Controllers/Admin/DataCleanupController.php:179
+#, php-format
+msgid "Invalid category: %s"
+msgstr ""
+
+#: app/API/Actions/Admin/Contact/ContactProfileAction.php:113
+#: build/app/API/Actions/Admin/Contact/ContactProfileAction.php:113
+msgid "Invalid contact ID."
+msgstr ""
+
+#: app/API/Controllers/Frontend/BounceHandlerController.php:106
+#: build/app/API/Controllers/Frontend/BounceHandlerController.php:106
+msgid "Invalid Data or Security Code."
+msgstr ""
+
+#: app/API/Controllers/Admin/FormController.php:718
+#: build/app/API/Controllers/Admin/FormController.php:718
+msgid "Invalid entry ID."
+msgstr ""
+
+#: app/API/Actions/Admin/Contact/ContactImportAction.php:148
+#: build/app/API/Actions/Admin/Contact/ContactImportAction.php:148
+msgid "Invalid file type. Only CSV files are allowed."
+msgstr ""
+
+#: app/API/Controllers/Admin/FormController.php:126
+#: app/API/Controllers/Admin/FormController.php:503
+#: app/API/Controllers/Admin/FormController.php:750
+#: build/app/API/Controllers/Admin/FormController.php:126
+#: build/app/API/Controllers/Admin/FormController.php:503
+#: build/app/API/Controllers/Admin/FormController.php:750
+msgid "Invalid form ID"
+msgstr ""
+
+#: app/API/Controllers/Admin/FormController.php:632
+#: build/app/API/Controllers/Admin/FormController.php:632
+msgid "Invalid form or entry ID"
+msgstr ""
+
+#: app/Internal/Optin/EmailPreview.php:61
+#: build/app/Internal/Optin/EmailPreview.php:61
+msgid "Invalid preview link."
+msgstr ""
+
+#: app/API/Controllers/Frontend/UnsubscribeSurveyController.php:103
+#: build/app/API/Controllers/Frontend/UnsubscribeSurveyController.php:103
+msgid "Invalid reason selected."
+msgstr ""
+
+#: app/API/Controllers/Frontend/UnsubscribeSurveyController.php:50
+#: app/API/Controllers/Frontend/ResubscribeController.php:48
+#: build/app/API/Controllers/Frontend/UnsubscribeSurveyController.php:50
+#: build/app/API/Controllers/Frontend/ResubscribeController.php:48
+msgid "Invalid request."
+msgstr ""
+
+#: app/API/Actions/Admin/Contact/ContactProfileAction.php:91
+#: app/API/Actions/Admin/Contact/ContactProfileAction.php:193
+#: build/app/API/Actions/Admin/Contact/ContactProfileAction.php:91
+#: build/app/API/Actions/Admin/Contact/ContactProfileAction.php:193
+msgid "Invalid security token."
+msgstr ""
+
+#: app/API/Controllers/Admin/ContactController.php:1072
+#: app/API/Controllers/Admin/ContactController.php:1200
+#: build/app/API/Controllers/Admin/ContactController.php:1072
+#: build/app/API/Controllers/Admin/ContactController.php:1200
+msgid "Invalid status provided."
+msgstr ""
+
+#: app/API/Controllers/Admin/FormController.php:723
+#: build/app/API/Controllers/Admin/FormController.php:723
+msgid "Invalid status value."
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:415
+#: build/app/Internal/AI/ToolGateway.php:415
+msgid "It can start sending to real contacts right away."
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:436
+#: build/app/Internal/AI/ToolGateway.php:436
+msgid "It goes back to draft and will not send."
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:349
+#: build/app/Internal/AI/ToolGateway.php:349
+msgid ""
+"It is removed from every contact it was applied to. This cannot be undone."
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:230
+#: build/app/Internal/AI/ToolGateway.php:230
+msgid "It starts reacting to live site activity and can send real emails."
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:237
+#: build/app/Internal/AI/ToolGateway.php:237
+msgid "It stops reacting to new activity. You can turn it back on any time."
+msgstr ""
+
+#: app/API/Controllers/Admin/DataCleanupController.php:662
+#: build/app/API/Controllers/Admin/DataCleanupController.php:662
+msgid "Job cancelled successfully."
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:211
+#: build/app/Internal/AI/ToolGateway.php:211
+msgid "Kept"
+msgstr ""
+
+#: app/Internal/FormBuilder/FormBuilderHelper.php:321
+#: build/app/Internal/FormBuilder/FormBuilderHelper.php:321
+msgid "Large"
+msgstr ""
+
+#: app/Internal/FormBuilder/FormBuilderHelper.php:327
+#: build/app/Internal/FormBuilder/FormBuilderHelper.php:327
+msgid "Larger"
+msgstr ""
+
+#: app/Internal/Shortcodes/PreferencePage.php:271
+#: app/Internal/FormBuilder/FormBlockBuilder.php:106
+#: app/Internal/AbandonedCart/Helper/CartCommon.php:1325
+#: app/Internal/AbandonedCart/Helper/CartCommon.php:1337
+#: app/API/Controllers/Admin/FormController.php:569
+#: build/app/Internal/Shortcodes/PreferencePage.php:271
+#: build/app/Internal/FormBuilder/FormBlockBuilder.php:106
+#: build/app/Internal/AbandonedCart/Helper/CartCommon.php:1325
+#: build/app/Internal/AbandonedCart/Helper/CartCommon.php:1337
+#: build/app/API/Controllers/Admin/FormController.php:569
+msgid "Last Name"
+msgstr ""
+
+#: app/Internal/FormBuilder/FormBuilderHelper.php:277
+#: build/app/Internal/FormBuilder/FormBuilderHelper.php:277
+msgid "Light green cyan"
+msgstr ""
+
+#: app/Internal/Admin/SpecialOccasionBanner.php:125
+#: build/app/Internal/Admin/SpecialOccasionBanner.php:125
+msgid "Limited time deal · Use the code at checkout"
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:340
+#: build/app/Internal/AI/ToolGateway.php:340
+msgid "list"
+msgstr ""
+
+#: app/API/Controllers/Admin/ContactController.php:512
+#: build/app/API/Controllers/Admin/ContactController.php:512
+msgid "List added Successfully"
+msgstr ""
+
+#: app/API/Controllers/Admin/ContactController.php:546
+#: build/app/API/Controllers/Admin/ContactController.php:546
+msgid "List has been added successfully."
+msgstr ""
+
+#: app/API/Controllers/Admin/ContactController.php:588
+#: build/app/API/Controllers/Admin/ContactController.php:588
+msgid "List has been removed successfully"
+msgstr ""
+
+#: app/API/Controllers/Admin/ListController.php:197
+#: app/API/Controllers/Admin/ListController.php:221
+#: build/app/API/Controllers/Admin/ListController.php:197
+#: build/app/API/Controllers/Admin/ListController.php:221
+msgid "List has been saved successfully"
+msgstr ""
+
+#: app/API/Controllers/Admin/ListController.php:73
+#: build/app/API/Controllers/Admin/ListController.php:73
+msgid "List name is required"
+msgstr ""
+
+#: app/API/Controllers/Admin/ListController.php:255
+#: app/API/Controllers/Admin/ListController.php:330
+#: build/app/API/Controllers/Admin/ListController.php:255
+#: build/app/API/Controllers/Admin/ListController.php:330
+msgid "List not found."
+msgstr ""
+
+#: app/API/Controllers/Admin/ListController.php:270
+#: app/API/Controllers/Admin/ListController.php:311
+#: build/app/API/Controllers/Admin/ListController.php:270
+#: build/app/API/Controllers/Admin/ListController.php:311
+msgid "Lists has been deleted successfully"
+msgstr ""
+
+#: app/Internal/UsageReport/UsageReportScheduler.php:667
+#: build/app/Internal/UsageReport/UsageReportScheduler.php:667
+msgid "Log in to Mail Mint"
+msgstr ""
+
+#: app/Internal/FormBuilder/FormBuilderHelper.php:272
+#: build/app/Internal/FormBuilder/FormBuilderHelper.php:272
+msgid "Luminous vivid amber"
+msgstr ""
+
+#: app/Internal/FormBuilder/FormBuilderHelper.php:267
+#: build/app/Internal/FormBuilder/FormBuilderHelper.php:267
+msgid "Luminous vivid orange"
+msgstr ""
+
+#: app/Internal/UsageReport/UsageReportScheduler.php:542
+#: app/Internal/UsageReport/UsageReportScheduler.php:544
+#: app/Internal/Admin/Page/HomeScreen.php:75
+#: app/Internal/Admin/Page/HomeScreen.php:76
+#: build/app/Internal/UsageReport/UsageReportScheduler.php:542
+#: build/app/Internal/UsageReport/UsageReportScheduler.php:544
+#: build/app/Internal/Admin/Page/HomeScreen.php:75
+#: build/app/Internal/Admin/Page/HomeScreen.php:76
+msgid "Mail Mint"
+msgstr ""
+
+#: app/Internal/Admin/WP-Privacy/MrmPrivacyExporter.php:44
+#: app/Internal/Admin/WP-Privacy/MrmPrivacyEraser.php:46
+#: build/app/Internal/Admin/WP-Privacy/MrmPrivacyExporter.php:44
+#: build/app/Internal/Admin/WP-Privacy/MrmPrivacyEraser.php:46
+msgid "Mail Mint Data"
+msgstr ""
+
+#: app/Internal/Admin/Notices/views/html-notice-db-updating.php:11
+#: build/app/Internal/Admin/Notices/views/html-notice-db-updating.php:11
+msgid "Mail Mint database update"
+msgstr ""
+
+#: app/Internal/Admin/Notices/views/html-notice-db-updated.php:24
+#: build/app/Internal/Admin/Notices/views/html-notice-db-updated.php:24
+msgid ""
+"Mail Mint database update complete. Thank you for updating to the latest "
+"version!"
+msgstr ""
+
+#: app/Internal/Admin/Notices/views/html-notice-db-update.php:16
+#: build/app/Internal/Admin/Notices/views/html-notice-db-update.php:16
+msgid "Mail Mint database update required"
+msgstr ""
+
+#: app/Internal/Admin/Notices/views/html-notice-db-updating.php:12
+#: build/app/Internal/Admin/Notices/views/html-notice-db-updating.php:12
+msgid ""
+"Mail Mint is updating the database in the background. The database update "
+"process may take a little while, so please be patient."
+msgstr ""
+
+#. %s: Mailer name.
+#: app/Internal/MCP/Tools/ContextTools.php:533
+#: build/app/Internal/MCP/Tools/ContextTools.php:533
+#, php-format
+msgid "Mail Mint mailer configured (%s)."
+msgstr ""
+
+#: app/Internal/Admin/WP-Privacy/MrmPrivacyExporter.php:208
+#: build/app/Internal/Admin/WP-Privacy/MrmPrivacyExporter.php:208
+msgid "Mail Mint — Abandoned Carts"
+msgstr ""
+
+#: app/Internal/Admin/WP-Privacy/MrmPrivacyExporter.php:187
+#: build/app/Internal/Admin/WP-Privacy/MrmPrivacyExporter.php:187
+msgid "Mail Mint — Automation History"
+msgstr ""
+
+#: app/Internal/Admin/WP-Privacy/MrmPrivacyExporter.php:91
+#: build/app/Internal/Admin/WP-Privacy/MrmPrivacyExporter.php:91
+msgid "Mail Mint — Contact"
+msgstr ""
+
+#: app/Internal/Admin/WP-Privacy/MrmPrivacyExporter.php:115
+#: build/app/Internal/Admin/WP-Privacy/MrmPrivacyExporter.php:115
+msgid "Mail Mint — Contact Meta"
+msgstr ""
+
+#: app/Internal/Admin/WP-Privacy/MrmPrivacyExporter.php:230
+#: build/app/Internal/Admin/WP-Privacy/MrmPrivacyExporter.php:230
+msgid "Mail Mint — Download Tracking"
+msgstr ""
+
+#: app/Internal/Admin/WP-Privacy/MrmPrivacyExporter.php:140
+#: build/app/Internal/Admin/WP-Privacy/MrmPrivacyExporter.php:140
+msgid "Mail Mint — Email History"
+msgstr ""
+
+#: app/Internal/Admin/WP-Privacy/MrmPrivacyExporter.php:164
+#: build/app/Internal/Admin/WP-Privacy/MrmPrivacyExporter.php:164
+msgid "Mail Mint — Form Submissions"
+msgstr ""
+
+#: app/API/Controllers/Admin/Contact/ContactImportController.php:122
+#: build/app/API/Controllers/Admin/Contact/ContactImportController.php:122
+msgid "MailChimp headers have been retrieved successfully."
+msgstr ""
+
+#: app/API/Controllers/Admin/Contact/ContactImportController.php:115
+#: build/app/API/Controllers/Admin/Contact/ContactImportController.php:115
+msgid "MailChimp headers have not been retrieved successfully."
+msgstr ""
+
+#: app/API/Controllers/Admin/Contact/ContactImportController.php:90
+#: build/app/API/Controllers/Admin/Contact/ContactImportController.php:90
+msgid "MailChimp lists have been retrieved successfully."
+msgstr ""
+
+#: app/MrmCommon.php:2229 build/app/MrmCommon.php:2202
+msgid "Mailgun"
+msgstr ""
+
+#: app/MrmCommon.php:2232 build/app/MrmCommon.php:2205
+msgid "Mailgun Bounce Handler Webhook URL"
+msgstr ""
+
+#: app/MrmCommon.php:2271 build/app/MrmCommon.php:2244
+msgid "Mailjet"
+msgstr ""
+
+#: app/MrmCommon.php:2274 build/app/MrmCommon.php:2247
+msgid "Mailjet Bounce Handler Webhook URL"
+msgstr ""
+
+#: app/API/Controllers/Admin/Contact/ContactImportController.php:539
+#: build/app/API/Controllers/Admin/Contact/ContactImportController.php:539
+msgid "MailPoet Contacts has been retrieved successfully."
+msgstr ""
+
+#: app/Internal/UsageReport/UsageReportScheduler.php:661
+#: build/app/Internal/UsageReport/UsageReportScheduler.php:661
+msgid "maximize subscriber engagement"
+msgstr ""
+
+#: app/Internal/FormBuilder/FormBuilderHelper.php:315
+#: build/app/Internal/FormBuilder/FormBuilderHelper.php:315
+msgid "Medium"
+msgstr ""
+
+#: app/Internal/FormBuilder/FormBlockBuilder.php:108
+#: build/app/Internal/FormBuilder/FormBlockBuilder.php:108
+msgid "Message"
+msgstr ""
+
+#: app/API/Controllers/Admin/AIChatController.php:67
+#: app/API/Controllers/Admin/AIChatController.php:207
+#: build/app/API/Controllers/Admin/AIChatController.php:67
+#: build/app/API/Controllers/Admin/AIChatController.php:207
+msgid "message is required."
+msgstr ""
+
+#: app/API/Controllers/Admin/DataCleanupController.php:69
+#: app/API/Controllers/Admin/DataCleanupController.php:80
+#: build/app/API/Controllers/Admin/DataCleanupController.php:69
+#: build/app/API/Controllers/Admin/DataCleanupController.php:80
+msgid "Method not allowed."
+msgstr ""
+
+#: app/Internal/Admin/Page/PageController.php:50
+#: build/app/Internal/Admin/Page/PageController.php:50
+msgid "Mint Mail Page"
+msgstr ""
+
+#: app/Internal/FormBuilder/FormBuilderHelper.php:413
+#: build/app/Internal/FormBuilder/FormBuilderHelper.php:413
+msgid "Mint mail Page"
+msgstr ""
+
+#: app/Internal/FormBuilder/FormBuilderHelper.php:412
+#: build/app/Internal/FormBuilder/FormBuilderHelper.php:412
+msgid "Mint mail Page "
+msgstr ""
+
+#: app/Internal/FormBuilder/FormBuilderHelper.php:442
+#: build/app/Internal/FormBuilder/FormBuilderHelper.php:442
+msgid "Mintmail Preview Page"
+msgstr ""
+
+#: mail-mint.php:520 build/mail-mint.php:520
+msgid "Missing a feature I need"
+msgstr ""
+
+#: mail-mint.php:500 build/mail-mint.php:500
+msgid "Missing a integration I need"
+msgstr ""
+
+#: app/API/Controllers/Admin/AbandonedCartSettingController.php:52
+#: build/app/API/Controllers/Admin/AbandonedCartSettingController.php:52
+msgid "Missing or empty parameters"
+msgstr ""
+
+#. %s: parameter name
+#: app/API/Controllers/Traits/CrudControllerTrait.php:320
+#: app/API/Controllers/Traits/CrudControllerTrait.php:360
+#: build/app/API/Controllers/Traits/CrudControllerTrait.php:320
+#: build/app/API/Controllers/Traits/CrudControllerTrait.php:360
+#, php-format
+msgid "Missing required parameter: %s"
+msgstr ""
+
+#: app/API/Controllers/Traits/CrudControllerTrait.php:416
+#: build/app/API/Controllers/Traits/CrudControllerTrait.php:416
+msgid "Missing required parameter: ids"
+msgstr ""
+
+#: app/API/Controllers/Admin/AISettingController.php:105
+#: build/app/API/Controllers/Admin/AISettingController.php:105
+msgid "Model updated."
+msgstr ""
+
+#: app/Internal/UsageReport/UsageReportScheduler.php:207
+#: app/Internal/UsageReport/UsageReportScheduler.php:258
+#: build/app/Internal/UsageReport/UsageReportScheduler.php:207
+#: build/app/Internal/UsageReport/UsageReportScheduler.php:258
+msgid "Monthly"
+msgstr ""
+
+#: app/Internal/UsageReport/UsageReportScheduler.php:457
+#: build/app/Internal/UsageReport/UsageReportScheduler.php:457
+msgid "monthly"
+msgstr ""
+
+#: app/Internal/UsageReport/UsageReportScheduler.php:456
+#: build/app/Internal/UsageReport/UsageReportScheduler.php:456
+msgid "Monthly Summary"
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:379
+#: build/app/Internal/AI/ToolGateway.php:379
+msgid "Name"
+msgstr ""
+
+#: app/API/Controllers/Admin/TagController.php:80
+#: app/API/Controllers/Admin/ListController.php:80
+#: build/app/API/Controllers/Admin/TagController.php:80
+#: build/app/API/Controllers/Admin/ListController.php:80
+msgid "Name must be no longer than 60 characters"
+msgstr ""
+
+#: app/Internal/UsageReport/UsageReportScheduler.php:612
+#: build/app/Internal/UsageReport/UsageReportScheduler.php:612
+msgid "New Contacts"
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:366
+#: build/app/Internal/AI/ToolGateway.php:366
+msgid "New name"
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:224 app/Internal/AI/ToolGateway.php:454
+#: build/app/Internal/AI/ToolGateway.php:224
+#: build/app/Internal/AI/ToolGateway.php:454
+msgid "New status"
+msgstr ""
+
+#: app/Internal/Admin/DefaultListsCreator.php:84
+#: build/app/Internal/Admin/DefaultListsCreator.php:84
+msgid "Newsletter mailing list"
+msgstr ""
+
+#: app/Internal/Admin/WooCommerce-Order/WooCommerceOrderDetails.php:58
+#: build/app/Internal/Admin/WooCommerce-Order/WooCommerceOrderDetails.php:58
+msgid "Newsletter subscription:"
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignController.php:1346
+#: build/app/API/Controllers/Admin/CampaignController.php:1346
+msgid "Next run resolved."
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:495
+#: build/app/Internal/AI/ToolGateway.php:495
+msgid "No"
+msgstr ""
+
+#: app/API/Controllers/Admin/AIChatController.php:76
+#: build/app/API/Controllers/Admin/AIChatController.php:76
+msgid "No AI provider connected. Connect one first."
+msgstr ""
+
+#: app/API/Actions/Admin/Contact/ContactImportAction.php:1431
+#: build/app/API/Actions/Admin/Contact/ContactImportAction.php:1431
+msgid "No BuddyPress user available to import."
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignController.php:780
+#: build/app/API/Controllers/Admin/CampaignController.php:780
+msgid "No campaigns selected"
+msgstr ""
+
+#: app/API/Controllers/Admin/GeneralSettingController.php:53
+#: app/API/Controllers/Admin/ComplianceSettingController.php:60
+#: app/API/Controllers/Admin/AdvancedSettingController.php:50
+#: app/API/Controllers/Admin/WCSettingController.php:88
+#: build/app/API/Controllers/Admin/GeneralSettingController.php:53
+#: build/app/API/Controllers/Admin/ComplianceSettingController.php:60
+#: build/app/API/Controllers/Admin/AdvancedSettingController.php:50
+#: build/app/API/Controllers/Admin/WCSettingController.php:88
+msgid "No changes have been made."
+msgstr ""
+
+#: app/Internal/MCP/Tools/ContextTools.php:710
+#: build/app/Internal/MCP/Tools/ContextTools.php:710
+msgid "No contact lists created to organize subscribers."
+msgstr ""
+
+#: app/Internal/MCP/Tools/ContextTools.php:693
+#: build/app/Internal/MCP/Tools/ContextTools.php:693
+msgid "No contacts found in Mail Mint."
+msgstr ""
+
+#: app/API/Controllers/Admin/SegmentController.php:55
+#: app/API/Controllers/Admin/SegmentController.php:83
+#: build/app/API/Controllers/Admin/SegmentController.php:55
+#: build/app/API/Controllers/Admin/SegmentController.php:83
+msgid "No contacts matched."
+msgstr ""
+
+#: app/API/Controllers/Admin/FormController.php:754
+#: build/app/API/Controllers/Admin/FormController.php:754
+msgid "No entry IDs provided."
+msgstr ""
+
+#: app/API/Controllers/Admin/EmailHistoryController.php:519
+#: build/app/API/Controllers/Admin/EmailHistoryController.php:519
+msgid "No IDs provided."
+msgstr ""
+
+#: app/Internal/Frontend/FrontendAssets.php:112
+msgid "No items found"
+msgstr ""
+
+#: app/API/Actions/Admin/Contact/ContactImportAction.php:1004
+#: build/app/API/Actions/Admin/Contact/ContactImportAction.php:1004
+msgid "No LearnDash user available to import."
+msgstr ""
+
+#: app/API/Actions/Admin/Contact/ContactImportAction.php:1319
+#: build/app/API/Actions/Admin/Contact/ContactImportAction.php:1319
+msgid "No LifterLMS user available to import."
+msgstr ""
+
+#: app/Internal/Shortcodes/PreferencePage.php:475
+#: app/Internal/Shortcodes/PreferencePage.php:542
+#: build/app/Internal/Shortcodes/PreferencePage.php:475
+#: build/app/Internal/Shortcodes/PreferencePage.php:542
+msgid "No lists selected"
+msgstr ""
+
+#: mail-mint.php:510 build/mail-mint.php:510
+msgid "No longer need email marketing"
+msgstr ""
+
+#: app/API/Actions/Admin/Contact/ContactImportAction.php:1575
+#: build/app/API/Actions/Admin/Contact/ContactImportAction.php:1575
+msgid "No MailPoet user available to import."
+msgstr ""
+
+#: app/API/Actions/Admin/Contact/ContactImportAction.php:1214
+#: build/app/API/Actions/Admin/Contact/ContactImportAction.php:1214
+msgid "No MemberPress user available to import."
+msgstr ""
+
+#: app/Internal/MCP/Tools/ContextTools.php:727
+#: build/app/Internal/MCP/Tools/ContextTools.php:727
+msgid "No opt-in forms created."
+msgstr ""
+
+#: app/Internal/Automation/Core/DataStore/AutomationLogStore.php:421
+#: build/app/Internal/Automation/Core/DataStore/AutomationLogStore.php:421
+msgid "No Path"
+msgstr ""
+
+#: app/Internal/MCP/Tools/ContextTools.php:568
+#: build/app/Internal/MCP/Tools/ContextTools.php:568
+msgid "No sender email address configured."
+msgstr ""
+
+#: app/API/Controllers/Admin/UsageReportSettingController.php:80
+#: build/app/API/Controllers/Admin/UsageReportSettingController.php:80
+msgid "No settings data was provided."
+msgstr ""
+
+#: app/API/Controllers/Admin/AbandonedCartSettingController.php:186
+#: build/app/API/Controllers/Admin/AbandonedCartSettingController.php:186
+msgid "No settings found"
+msgstr ""
+
+#: app/Internal/MCP/Tools/ContextTools.php:550
+#: build/app/Internal/MCP/Tools/ContextTools.php:550
+msgid ""
+"No SMTP plugin or custom mailer detected. Emails are using default WordPress "
+"wp_mail() / PHP mail(), which frequently fails or gets flagged as SPAM."
+msgstr ""
+
+#: app/API/Actions/Admin/Contact/ContactImportAction.php:1109
+#: build/app/API/Actions/Admin/Contact/ContactImportAction.php:1109
+msgid "No Tutor LMS user available to import."
+msgstr ""
+
+#: app/API/Actions/Admin/Contact/ContactImportAction.php:1507
+#: build/app/API/Actions/Admin/Contact/ContactImportAction.php:1507
+msgid "No user available to import."
+msgstr ""
+
+#: app/Internal/AI/Providers/WordPressAIProvider.php:190
+#: build/app/Internal/AI/Providers/WordPressAIProvider.php:190
+msgid "No WordPress AI service is available."
+msgstr ""
+
+#: app/API/Actions/Admin/Contact/ContactImportAction.php:797
+#: build/app/API/Actions/Admin/Contact/ContactImportAction.php:797
+msgid "No WordPress user available to import."
+msgstr ""
+
+#: app/API/Controllers/Frontend/PreferenceController.php:54
+#: build/app/API/Controllers/Frontend/PreferenceController.php:54
+msgid "Nonce verification failed."
+msgstr ""
+
+#: app/API/Actions/Admin/Contact/ContactProfileAction.php:121
+#: build/app/API/Actions/Admin/Contact/ContactProfileAction.php:121
+msgid "Note description is required."
+msgstr ""
+
+#: app/API/Actions/Admin/Contact/ContactProfileAction.php:203
+#: build/app/API/Actions/Admin/Contact/ContactProfileAction.php:203
+msgid "Note has been deleted successfully."
+msgstr ""
+
+#: app/API/Actions/Admin/Contact/ContactProfileAction.php:135
+#: build/app/API/Actions/Admin/Contact/ContactProfileAction.php:135
+msgid "Note has been saved successfully."
+msgstr ""
+
+#: app/API/Actions/Admin/Contact/ContactProfileAction.php:140
+#: build/app/API/Actions/Admin/Contact/ContactProfileAction.php:140
+msgid "Note has not been saved."
+msgstr ""
+
+#: app/API/Controllers/Admin/Contact/ContactProfileController.php:146
+#: build/app/API/Controllers/Admin/Contact/ContactProfileController.php:146
+msgid "Notes has been retrieved successfully."
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:377
+#: build/app/Internal/AI/ToolGateway.php:377
+msgid "Nothing existing changes; it starts empty."
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignController.php:1587
+#: build/app/API/Controllers/Admin/CampaignController.php:1587
+msgid "Notice updated successfully"
+msgstr ""
+
+#: app/API/Routes/Admin/DataCleanupRoute.php:81
+#: app/API/Routes/Admin/DataCleanupRoute.php:120
+#: build/app/API/Routes/Admin/DataCleanupRoute.php:81
+#: build/app/API/Routes/Admin/DataCleanupRoute.php:120
+msgid "Number of days of data to retain (minimum 30)."
+msgstr ""
+
+#: app/Internal/UsageReport/UsageReportScheduler.php:62
+#: build/app/Internal/UsageReport/UsageReportScheduler.php:62
+msgid "Once Monthly (Mail Mint)"
+msgstr ""
+
+#: app/Internal/UsageReport/UsageReportScheduler.php:55
+#: build/app/Internal/UsageReport/UsageReportScheduler.php:55
+msgid "Once Weekly (Mail Mint)"
+msgstr ""
+
+#: app/Internal/Shortcodes/CampaignArchive.php:95
+#: build/app/Internal/Shortcodes/CampaignArchive.php:95
+msgid "Oops! There are no emails to display."
+msgstr ""
+
+#: app/Internal/UsageReport/UsageReportScheduler.php:588
+#: build/app/Internal/UsageReport/UsageReportScheduler.php:588
+msgid "Open Rate"
+msgstr ""
+
+#: app/Internal/Automation/Core/DataStore/AutomationLogStore.php:349
+#: build/app/Internal/Automation/Core/DataStore/AutomationLogStore.php:349
+msgid "Opened"
+msgstr ""
+
+#: app/API/Controllers/Admin/SegmentController.php:201
+#: build/app/API/Controllers/Admin/SegmentController.php:201
+msgid "Opened Email"
+msgstr ""
+
+#: app/Internal/MCP/Tools/ContextTools.php:725
+#: app/Internal/MCP/Tools/ContextTools.php:732
+#: build/app/Internal/MCP/Tools/ContextTools.php:725
+#: build/app/Internal/MCP/Tools/ContextTools.php:732
+msgid "Opt-in Forms"
+msgstr ""
+
+#: app/Utilities/Constants.php:699 build/app/Utilities/Constants.php:699
+msgid "Or deactivate \"SMTP\" module in Branda > Emails > SMTP."
+msgstr ""
+
+#: app/Utilities/Constants.php:654 build/app/Utilities/Constants.php:654
+msgid ""
+"Or disable the Sendinblue email sending setting in WooCommerce > Settings > "
+"Sendinblue (tab) > Email Options (tab) > Enable Sendinblue to send "
+"WooCommerce emails."
+msgstr ""
+
+#: app/Utilities/Constants.php:686 build/app/Utilities/Constants.php:686
+msgid ""
+"Or enable \"Do not change email sender by default\" setting in Settings > "
+"Email template > Sender (tab)."
+msgstr ""
+
+#: app/Internal/Optin/UnsubscribeReasons.php:39
+#: build/app/Internal/Optin/UnsubscribeReasons.php:39
+msgid "Other"
+msgstr ""
+
+#: includes/MrmActivator.php:270 build/includes/MrmActivator.php:270
+msgctxt "Page slug"
+msgid "optin_confirmation"
+msgstr ""
+
+#: includes/MrmActivator.php:277 build/includes/MrmActivator.php:277
+msgctxt "Page slug"
+msgid "preference_page"
+msgstr ""
+
+#: includes/MrmActivator.php:284 build/includes/MrmActivator.php:284
+msgctxt "Page slug"
+msgid "unsubscribe_confirmation"
+msgstr ""
+
+#: includes/MrmActivator.php:291 build/includes/MrmActivator.php:291
+msgctxt "Page slug"
+msgid "unsubscribe_survey"
+msgstr ""
+
+#: includes/MrmActivator.php:271 build/includes/MrmActivator.php:271
+msgctxt "Page title"
+msgid "Mint Mail Opt-in Confirmation"
+msgstr ""
+
+#: includes/MrmActivator.php:278 build/includes/MrmActivator.php:278
+msgctxt "Page title"
+msgid "Mint Mail Preference"
+msgstr ""
+
+#: includes/MrmActivator.php:285 build/includes/MrmActivator.php:285
+msgctxt "Page title"
+msgid "Mint Mail Unsubscribe Confirmation"
+msgstr ""
+
+#: includes/MrmActivator.php:292 build/includes/MrmActivator.php:292
+#: app/Database/Migrations/DatabaseMigrator.php:965
+#: build/app/Database/Migrations/DatabaseMigrator.php:965
+msgctxt "Page title"
+msgid "Mint Mail Unsubscribe Survey"
+msgstr ""
+
+#: app/Internal/FormBuilder/FormBuilderHelper.php:287
+#: build/app/Internal/FormBuilder/FormBuilderHelper.php:287
+msgid "Pale cyan blue"
+msgstr ""
+
+#: app/Internal/FormBuilder/FormBuilderHelper.php:262
+#: build/app/Internal/FormBuilder/FormBuilderHelper.php:262
+msgid "Pale pink"
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:428
+#: build/app/Internal/AI/ToolGateway.php:428
+msgid "Pause a campaign"
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:236
+#: build/app/Internal/AI/ToolGateway.php:236
+msgid "Pause an automation"
+msgstr ""
+
+#: app/Internal/AbandonedCart/Helper/CartCommon.php:1348
+#: build/app/Internal/AbandonedCart/Helper/CartCommon.php:1348
+msgid "Payment Method"
+msgstr ""
+
+#: app/MrmCommon.php:2264 build/app/MrmCommon.php:2237
+msgid "Pepipost"
+msgstr ""
+
+#: app/MrmCommon.php:2267 build/app/MrmCommon.php:2240
+msgid "Pepipost Bounce Handler Webhook URL"
+msgstr ""
+
+#: app/Internal/AbandonedCart/Helper/CartCommon.php:1345
+#: app/API/Controllers/Admin/FormController.php:579
+#: build/app/Internal/AbandonedCart/Helper/CartCommon.php:1345
+#: build/app/API/Controllers/Admin/FormController.php:579
+msgid "Phone"
+msgstr ""
+
+#: app/Internal/AbandonedCart/Helper/CartCommon.php:1333
+#: build/app/Internal/AbandonedCart/Helper/CartCommon.php:1333
+msgid "Phone Number"
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignEmailController.php:315
+#: build/app/API/Controllers/Admin/CampaignEmailController.php:315
+msgid "Please enter a subject for the test email."
+msgstr ""
+
+#: app/Internal/Frontend/FrontendAssets.php:106
+msgid "Please enter a valid email address"
+msgstr ""
+
+#: app/Internal/Frontend/FrontendAssets.php:107
+msgid "Please enter a valid value"
+msgstr ""
+
+#: app/API/Actions/Admin/Contact/ContactImportAction.php:225
+#: tests/unit-test/php/actions/admin/test-contact-import.php:887
+#: build/app/API/Actions/Admin/Contact/ContactImportAction.php:225
+msgid "Please enter data into the textarea for processing."
+msgstr ""
+
+#: app/Internal/Frontend/FrontendAssets.php:109
+msgid "Please fill out this field correctly"
+msgstr ""
+
+#: app/Internal/Import/ImportService.php:98
+#: app/Internal/Import/ImportService.php:229
+#: app/Internal/Import/ImportService.php:387
+#: build/app/Internal/Import/ImportService.php:98
+#: build/app/Internal/Import/ImportService.php:229
+#: build/app/Internal/Import/ImportService.php:387
+#: app/API/Actions/Admin/Contact/ContactImportAction.php:321
+#: app/API/Actions/Admin/Contact/ContactImportAction.php:778
+#: app/API/Actions/Admin/Contact/ContactImportAction.php:1488
+#: app/API/Actions/Admin/Contact/ContactImportAction.php:1564
+#: build/app/API/Actions/Admin/Contact/ContactImportAction.php:321
+#: build/app/API/Actions/Admin/Contact/ContactImportAction.php:778
+#: build/app/API/Actions/Admin/Contact/ContactImportAction.php:1488
+#: build/app/API/Actions/Admin/Contact/ContactImportAction.php:1564
+msgid "Please map at least one field for importing."
+msgstr ""
+
+#: app/Internal/Frontend/FrontendAssets.php:108
+msgid "Please match the requested format"
+msgstr ""
+
+#: app/MrmCommon.php:2254 build/app/MrmCommon.php:2227
+msgid ""
+"Please paste this URL into your Brevo's Webhook settings to enable Bounce "
+"Handling with Mail Mint."
+msgstr ""
+
+#: app/MrmCommon.php:2282 build/app/MrmCommon.php:2255
+msgid ""
+"Please paste this URL into your Elastic Email's Webhook settings to enable "
+"Bounce Handling with Mail Mint."
+msgstr ""
+
+#: app/MrmCommon.php:2233 build/app/MrmCommon.php:2206
+msgid ""
+"Please paste this URL into your Mailgun's Webhook settings to enable Bounce "
+"Handling with Mail Mint."
+msgstr ""
+
+#: app/MrmCommon.php:2275 build/app/MrmCommon.php:2248
+msgid ""
+"Please paste this URL into your Mailjet's Webhook settings to enable Bounce "
+"Handling with Mail Mint."
+msgstr ""
+
+#: app/MrmCommon.php:2268 build/app/MrmCommon.php:2241
+msgid ""
+"Please paste this URL into your Pepipost's Webhook settings to enable Bounce "
+"Handling with Mail Mint."
+msgstr ""
+
+#: app/MrmCommon.php:2289 build/app/MrmCommon.php:2262
+msgid ""
+"Please paste this URL into your Postal Server's Webhook settings to enable "
+"Bounce Handling with Mail Mint."
+msgstr ""
+
+#: app/MrmCommon.php:2247 build/app/MrmCommon.php:2220
+msgid ""
+"Please paste this URL into your Postmark's Webhook settings to enable Bounce "
+"Handling with Mail Mint."
+msgstr ""
+
+#: app/MrmCommon.php:2240 build/app/MrmCommon.php:2213
+msgid ""
+"Please paste this URL into your SendGrid's Webhook settings to enable Bounce "
+"Handling with Mail Mint."
+msgstr ""
+
+#: app/MrmCommon.php:2296 build/app/MrmCommon.php:2269
+msgid ""
+"Please paste this URL into your SMTP2GO's Webhook settings to enable Bounce "
+"Handling with Mail Mint."
+msgstr ""
+
+#: app/MrmCommon.php:2261 build/app/MrmCommon.php:2234
+msgid ""
+"Please paste this URL into your SparkPost's Webhook settings to enable "
+"Bounce Handling with Mail Mint."
+msgstr ""
+
+#: app/API/Controllers/Admin/BusinessBasicSettingController.php:72
+#: build/app/API/Controllers/Admin/BusinessBasicSettingController.php:72
+msgid "Please provide a valid phone number."
+msgstr ""
+
+#: app/API/Controllers/Admin/UsageReportSettingController.php:161
+#: build/app/API/Controllers/Admin/UsageReportSettingController.php:161
+msgid "Please provide at least one valid email address."
+msgstr ""
+
+#: app/API/Controllers/Admin/BusinessSocialSettingController.php:83
+#: build/app/API/Controllers/Admin/BusinessSocialSettingController.php:83
+msgid "Please provide valid URL(s)."
+msgstr ""
+
+#: app/API/Controllers/Admin/FormController.php:76
+#: build/app/API/Controllers/Admin/FormController.php:76
+msgid "Please select a list or tag"
+msgstr ""
+
+#: app/Internal/Shortcodes/UnsubscribeSurvey.php:191
+#: build/app/Internal/Shortcodes/UnsubscribeSurvey.php:191
+msgid "Please select a reason."
+msgstr ""
+
+#: app/API/Controllers/Admin/ContactController.php:493
+#: app/API/Controllers/Admin/ContactController.php:501
+#: build/app/API/Controllers/Admin/ContactController.php:493
+#: build/app/API/Controllers/Admin/ContactController.php:501
+msgid "Please select an item first"
+msgstr ""
+
+#: app/API/Controllers/Admin/ContactController.php:1023
+#: app/API/Controllers/Admin/ContactController.php:1062
+#: app/API/Controllers/Admin/ContactController.php:1080
+#: app/API/Controllers/Admin/ContactController.php:1107
+#: build/app/API/Controllers/Admin/ContactController.php:1023
+#: build/app/API/Controllers/Admin/ContactController.php:1062
+#: build/app/API/Controllers/Admin/ContactController.php:1080
+#: build/app/API/Controllers/Admin/ContactController.php:1107
+msgid "Please select an item first."
+msgstr ""
+
+#: app/API/Controllers/Admin/DataCleanupController.php:172
+#: build/app/API/Controllers/Admin/DataCleanupController.php:172
+msgid "Please select at least one category."
+msgstr ""
+
+#: app/API/Controllers/Admin/ContactController.php:548
+#: app/API/Controllers/Admin/ContactController.php:593
+#: build/app/API/Controllers/Admin/ContactController.php:548
+#: build/app/API/Controllers/Admin/ContactController.php:593
+msgid "Please select at least one item to proceed."
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignEmailController.php:503
+#: build/app/API/Controllers/Admin/CampaignEmailController.php:503
+msgid "Please set a template title."
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignEmailController.php:506
+#: build/app/API/Controllers/Admin/CampaignEmailController.php:506
+msgid "Please set content to set as template."
+msgstr ""
+
+#: app/API/Actions/Admin/Contact/ContactImportAction.php:673
+#: build/app/API/Actions/Admin/Contact/ContactImportAction.php:673
+#: tests/unit-test/php/actions/admin/contact/import/test-wp-roles-import.php:329
+msgid "Please specify the roles attribute to continue."
+msgstr ""
+
+#: app/API/Actions/Admin/Contact/ContactImportAction.php:137
+#: build/app/API/Actions/Admin/Contact/ContactImportAction.php:137
+msgid "Please upload a file first."
+msgstr ""
+
+#: app/API/Actions/Admin/Contact/ContactImportAction.php:172
+#: build/app/API/Actions/Admin/Contact/ContactImportAction.php:172
+msgid "Please upload a properly formatted CSV file."
+msgstr ""
+
+#: app/API/Actions/Admin/Contact/ContactImportAction.php:182
+#: build/app/API/Actions/Admin/Contact/ContactImportAction.php:182
+msgid "Please upload a valid CSV first."
+msgstr ""
+
+#: app/MrmCommon.php:2226 build/app/MrmCommon.php:2199
+msgid ""
+"Please use this bounce handler url in your Amazon SES + SNS settings to "
+"enable Bounce Handling with Mail Mint."
+msgstr ""
+
+#: app/Internal/Frontend/UserAssignContact.php:134
+#: build/app/Internal/Frontend/UserAssignContact.php:134
+msgid "Post Comment"
+msgstr ""
+
+#: app/MrmCommon.php:2285 build/app/MrmCommon.php:2258
+msgid "Postal Server"
+msgstr ""
+
+#: app/MrmCommon.php:2288 build/app/MrmCommon.php:2261
+msgid "Postal Server Bounce Handler Webhook URL"
+msgstr ""
+
+#: app/Internal/AbandonedCart/Helper/CartCommon.php:1330
+#: app/Internal/AbandonedCart/Helper/CartCommon.php:1342
+#: build/app/Internal/AbandonedCart/Helper/CartCommon.php:1330
+#: build/app/Internal/AbandonedCart/Helper/CartCommon.php:1342
+msgid "Postal/Zip Code"
+msgstr ""
+
+#: app/MrmCommon.php:2243 build/app/MrmCommon.php:2216
+msgid "Postmark"
+msgstr ""
+
+#: app/MrmCommon.php:2246 build/app/MrmCommon.php:2219
+msgid "Postmark Bounce Handler Webhook URL"
+msgstr ""
+
+#: app/API/Actions/Frontend/FormAction.php:508
+#: build/app/API/Actions/Frontend/FormAction.php:508
+msgid "Powered by : Mail Mint"
+msgstr ""
+
+#: app/API/Actions/Frontend/PreferenceAction.php:125
+#: build/app/API/Actions/Frontend/PreferenceAction.php:125
+msgid "Preference Has Been Updated Successfully."
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignController.php:1681
+#: build/app/API/Controllers/Admin/CampaignController.php:1681
+msgid "Preparing campaign"
+msgstr ""
+
+#: app/API/Controllers/Admin/FormController.php:138
+#: build/app/API/Controllers/Admin/FormController.php:138
+msgid "Preview data saved"
+msgstr ""
+
+#: app/Internal/Shortcodes/FormPreview.php:129
+#: build/app/Internal/Shortcodes/FormPreview.php:129
+msgid "Preview is not available. Please try again."
+msgstr ""
+
+#: app/Internal/AbandonedCart/Helper/CartCommon.php:1470
+#: build/app/Internal/AbandonedCart/Helper/CartCommon.php:1470
+msgid "Price"
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignController.php:1673
+#: build/app/API/Controllers/Admin/CampaignController.php:1673
+msgid "Processing emails for sending"
+msgstr ""
+
+#: app/Internal/Parser/MergeTagParser.php:654
+#: app/Internal/AbandonedCart/Helper/CartCommon.php:1450
+#: build/app/Internal/Parser/MergeTagParser.php:654
+#: build/app/Internal/AbandonedCart/Helper/CartCommon.php:1450
+msgid "Product"
+msgstr ""
+
+#: app/Internal/Frontend/UserAssignContact.php:136
+#: build/app/Internal/Frontend/UserAssignContact.php:136
+msgid "Product Review"
+msgstr ""
+
+#: app/Internal/Automation/Core/DataStore/AutomationLogStore.php:310
+#: app/Internal/Automation/Core/DataStore/AutomationLogStore.php:436
+#: build/app/Internal/Automation/Core/DataStore/AutomationLogStore.php:310
+#: build/app/Internal/Automation/Core/DataStore/AutomationLogStore.php:436
+msgid "Progressed"
+msgstr ""
+
+#: app/API/Controllers/Admin/AISettingController.php:86
+#: build/app/API/Controllers/Admin/AISettingController.php:86
+msgid "Provider disconnected."
+msgstr ""
+
+#: app/API/Controllers/Admin/AISettingController.php:112
+#: build/app/API/Controllers/Admin/AISettingController.php:112
+msgid "Provider is not connected."
+msgstr ""
+
+#. %s: comma-separated valid provider slugs
+#: app/API/Controllers/Admin/AISettingController.php:78
+#: build/app/API/Controllers/Admin/AISettingController.php:78
+#, php-format
+msgid "provider must be one of: %s."
+msgstr ""
+
+#: app/Internal/AbandonedCart/Helper/CartCommon.php:1460
+#: build/app/Internal/AbandonedCart/Helper/CartCommon.php:1460
+msgid "Quantity"
+msgstr ""
+
+#: app/API/Controllers/Admin/ContactController.php:857
+#: app/API/Controllers/Admin/FormController.php:513
+#: app/API/Controllers/Admin/FormController.php:653
+#: build/app/API/Controllers/Admin/ContactController.php:857
+#: build/app/API/Controllers/Admin/FormController.php:513
+#: build/app/API/Controllers/Admin/FormController.php:653
+#: app/Internal/Automation/Core/API/Controllers/AutomationController.php:240
+#: build/app/Internal/Automation/Core/API/Controllers/AutomationController.php:240
+msgid "Query Successful"
+msgstr ""
+
+#: app/API/Controllers/Admin/FormController.php:334
+#: app/API/Controllers/Admin/FormController.php:357
+#: app/API/Controllers/Admin/FormController.php:377
+#: app/API/Controllers/Admin/FormController.php:464
+#: app/API/Controllers/Admin/AbandonedCartController.php:50
+#: app/API/Controllers/Admin/AbandonedCartController.php:69
+#: app/API/Controllers/Admin/AbandonedCartController.php:88
+#: app/API/Controllers/Admin/AbandonedCartController.php:119
+#: build/app/API/Controllers/Admin/FormController.php:334
+#: build/app/API/Controllers/Admin/FormController.php:357
+#: build/app/API/Controllers/Admin/FormController.php:377
+#: build/app/API/Controllers/Admin/FormController.php:464
+#: build/app/API/Controllers/Admin/AbandonedCartController.php:50
+#: build/app/API/Controllers/Admin/AbandonedCartController.php:69
+#: build/app/API/Controllers/Admin/AbandonedCartController.php:88
+#: build/app/API/Controllers/Admin/AbandonedCartController.php:119
+msgid "Query Successful."
+msgstr ""
+
+#: app/API/Controllers/Admin/CustomFieldController.php:278
+#: app/API/Controllers/Admin/CustomFieldController.php:303
+#: app/API/Controllers/Admin/ContactController.php:393
+#: app/API/Controllers/Admin/ContactController.php:825
+#: app/API/Controllers/Admin/FormController.php:180
+#: app/API/Controllers/Admin/FormController.php:216
+#: app/API/Controllers/Admin/TagController.php:135
+#: app/API/Controllers/Admin/ListController.php:135
+#: app/API/Controllers/Admin/ListController.php:336
+#: app/API/Controllers/Admin/Contact/ContactProfileController.php:76
+#: build/app/API/Controllers/Admin/CustomFieldController.php:278
+#: build/app/API/Controllers/Admin/CustomFieldController.php:303
+#: build/app/API/Controllers/Admin/ContactController.php:393
+#: build/app/API/Controllers/Admin/ContactController.php:825
+#: build/app/API/Controllers/Admin/FormController.php:180
+#: build/app/API/Controllers/Admin/FormController.php:216
+#: build/app/API/Controllers/Admin/TagController.php:135
+#: build/app/API/Controllers/Admin/ListController.php:135
+#: build/app/API/Controllers/Admin/ListController.php:336
+#: app/Internal/Automation/Core/API/Controllers/AutomationController.php:263
+#: app/Internal/Automation/Core/API/Controllers/AutomationController.php:334
+#: build/app/API/Controllers/Admin/Contact/ContactProfileController.php:76
+#: build/app/Internal/Automation/Core/API/Controllers/AutomationController.php:263
+#: build/app/Internal/Automation/Core/API/Controllers/AutomationController.php:334
+msgid "Query Successfull"
+msgstr ""
+
+#: app/Internal/Automation/Core/API/Controllers/AutomationLogController.php:65
+#: build/app/Internal/Automation/Core/API/Controllers/AutomationLogController.php:65
+msgid "Query Successfulls"
+msgstr ""
+
+#: app/Internal/Automation/Core/API/Controllers/AutomationController.php:200
+#: build/app/Internal/Automation/Core/API/Controllers/AutomationController.php:200
+msgid "Query Successfully"
+msgstr ""
+
+#: app/API/Controllers/Admin/ContactController.php:971
+#: build/app/API/Controllers/Admin/ContactController.php:971
+msgid "Query successfully"
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:405
+#: build/app/Internal/AI/ToolGateway.php:405
+msgid "Real contacts will receive this email. Sending cannot be undone."
+msgstr ""
+
+#: app/API/Controllers/Admin/reCaptchaSettingController.php:73
+#: app/API/Controllers/Admin/reCaptchaSettingController.php:81
+#: build/app/API/Controllers/Admin/reCaptchaSettingController.php:73
+#: build/app/API/Controllers/Admin/reCaptchaSettingController.php:81
+msgid "reCAPTCHA secret key is empty"
+msgstr ""
+
+#: app/API/Controllers/Admin/reCaptchaSettingController.php:97
+#: build/app/API/Controllers/Admin/reCaptchaSettingController.php:97
+msgid "reCAPTCHA settings have been successfully saved."
+msgstr ""
+
+#: app/API/Controllers/Admin/reCaptchaSettingController.php:69
+#: app/API/Controllers/Admin/reCaptchaSettingController.php:77
+#: build/app/API/Controllers/Admin/reCaptchaSettingController.php:69
+#: build/app/API/Controllers/Admin/reCaptchaSettingController.php:77
+msgid "reCAPTCHA site key is empty"
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignController.php:1916
+#: build/app/API/Controllers/Admin/CampaignController.php:1916
+msgid "Recipient lists fetched successfully."
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignController.php:2015
+#: build/app/API/Controllers/Admin/CampaignController.php:2015
+msgid "Recipient segments fetched successfully."
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignController.php:1937
+#: build/app/API/Controllers/Admin/CampaignController.php:1937
+msgid "Recipient tags fetched successfully."
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignController.php:931
+#: build/app/API/Controllers/Admin/CampaignController.php:931
+msgid "Recurring Campaign"
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignController.php:1396
+#: build/app/API/Controllers/Admin/CampaignController.php:1396
+msgid "Recurring run history retrieved."
+msgstr ""
+
+#: app/API/Controllers/Admin/OptinSettingController.php:81
+#: build/app/API/Controllers/Admin/OptinSettingController.php:81
+msgid "Redirect URL is missing"
+msgstr ""
+
+#: app/API/Controllers/Admin/OptinSettingController.php:77
+#: build/app/API/Controllers/Admin/OptinSettingController.php:77
+msgid "Redirect URL is not valid"
+msgstr ""
+
+#: app/Internal/Frontend/FrontendAssets.php:110
+msgid "Redirect URL not found"
+msgstr ""
+
+#: app/Internal/Frontend/WooCommerceCheckoutContact.php:75
+#: build/app/Internal/Frontend/WooCommerceCheckoutContact.php:75
+msgid "Register me as a contact after checkout."
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignController.php:930
+#: build/app/API/Controllers/Admin/CampaignController.php:930
+msgid "Regular Campaign"
+msgstr ""
+
+#: app/API/Controllers/Admin/AIChatController.php:465
+#: build/app/API/Controllers/Admin/AIChatController.php:465
+msgid "Remove From List(s)"
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:307
+#: build/app/Internal/AI/ToolGateway.php:307
+msgid "Remove from list(s)"
+msgstr ""
+
+#: app/API/Controllers/Admin/AIChatController.php:463
+#: build/app/API/Controllers/Admin/AIChatController.php:463
+msgid "Remove Tag(s)"
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:303
+#: build/app/Internal/AI/ToolGateway.php:303
+msgid "Remove tag(s)"
+msgstr ""
+
+#: app/API/Controllers/Admin/AIChatController.php:490
+#: build/app/API/Controllers/Admin/AIChatController.php:490
+msgid "Removed List:"
+msgstr ""
+
+#: app/API/Controllers/Admin/ContactController.php:472
+#: build/app/API/Controllers/Admin/ContactController.php:472
+msgid "Removed Successfully"
+msgstr ""
+
+#: app/API/Controllers/Admin/AIChatController.php:486
+#: build/app/API/Controllers/Admin/AIChatController.php:486
+msgid "Removed Tag:"
+msgstr ""
+
+#. %s: list or tag.
+#: app/Internal/AI/ToolGateway.php:360
+#: build/app/Internal/AI/ToolGateway.php:360
+#, php-format
+msgid "Rename a %s"
+msgstr ""
+
+#: app/API/Controllers/Admin/EmailSettingController.php:78
+#: build/app/API/Controllers/Admin/EmailSettingController.php:78
+msgid "Reply name is required"
+msgstr ""
+
+#: app/API/Controllers/Admin/AIChatController.php:201
+#: build/app/API/Controllers/Admin/AIChatController.php:201
+msgid "Resolve the pending confirmation first."
+msgstr ""
+
+#: app/Internal/Shortcodes/UnsubscribeSurvey.php:155
+#: build/app/Internal/Shortcodes/UnsubscribeSurvey.php:155
+msgid "Resubscribe"
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:414
+#: build/app/Internal/AI/ToolGateway.php:414
+msgid "Resume a campaign"
+msgstr ""
+
+#: app/API/Controllers/Admin/DataCleanupController.php:168
+#: build/app/API/Controllers/Admin/DataCleanupController.php:168
+msgid "Retention period must be at least 1 day."
+msgstr ""
+
+#: app/Internal/Automation/Core/DataStore/AutomationLogStore.php:363
+#: build/app/Internal/Automation/Core/DataStore/AutomationLogStore.php:363
+msgid "Revenue"
+msgstr ""
+
+#: app/Internal/UsageReport/UsageReportScheduler.php:623
+#: build/app/Internal/UsageReport/UsageReportScheduler.php:623
+msgid "Revenue Attributed"
+msgstr ""
+
+#: app/API/Actions/Admin/Contact/ContactImportAction.php:652
+#: build/app/API/Actions/Admin/Contact/ContactImportAction.php:652
+#: tests/unit-test/php/actions/admin/contact/import/test-wp-roles-import.php:90
+#: tests/unit-test/php/actions/admin/contact/import/test-wp-roles-import.php:127
+msgid "Roles have been successfully retrieved."
+msgstr ""
+
+#: app/API/Controllers/Admin/CustomFieldController.php:92
+#: app/API/Controllers/Admin/CustomFieldController.php:99
+#: build/app/API/Controllers/Admin/CustomFieldController.php:92
+#: build/app/API/Controllers/Admin/CustomFieldController.php:99
+msgid "Same slug has been assigned to another Field, Can not Save."
+msgstr ""
+
+#: app/Internal/Shortcodes/FormPreview.php:163
+#: build/app/Internal/Shortcodes/FormPreview.php:163
+msgid "Sample page to preview your form"
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:279
+#: build/app/Internal/AI/ToolGateway.php:279
+msgid ""
+"Saved as a draft — review the flow, then turn it on when ready. Nothing "
+"sends until you do."
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:404
+#: build/app/Internal/AI/ToolGateway.php:404
+msgid "Schedule a campaign to send"
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignController.php:1130
+#: build/app/API/Controllers/Admin/CampaignController.php:1130
+#, php-format
+msgid "Schedule at %s"
+msgstr ""
+
+#: app/Internal/Shortcodes/PreferencePage.php:485
+#: app/Internal/Shortcodes/PreferencePage.php:552
+msgid "Search or create"
+msgstr ""
+
+#: app/API/Controllers/Frontend/FormSubmissionController.php:54
+#: build/app/API/Controllers/Frontend/FormSubmissionController.php:54
+msgid "Seems like you are a bot! Try again later"
+msgstr ""
+
+#: app/Internal/Shortcodes/PreferencePage.php:493
+#: app/Internal/Shortcodes/PreferencePage.php:560
+msgid "Select All Items"
+msgstr ""
+
+#: app/API/Controllers/Admin/AIGenerateController.php:416
+#: build/app/API/Controllers/Admin/AIGenerateController.php:416
+msgid "Select some text for the AI to work on first."
+msgstr ""
+
+#: app/Internal/Frontend/FrontendAssets.php:111
+msgid "Select Tag"
+msgstr ""
+
+#: app/API/Controllers/Admin/ContactController.php:1111
+#: build/app/API/Controllers/Admin/ContactController.php:1111
+msgid "Selected custom field does not exist."
+msgstr ""
+
+#: app/API/Controllers/Admin/AIChatController.php:461
+#: build/app/API/Controllers/Admin/AIChatController.php:461
+msgid "Send An Email"
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:317
+#: build/app/Internal/AI/ToolGateway.php:317
+msgid "Send an email"
+msgstr ""
+
+#. %s: email subject line.
+#: app/Internal/AI/ToolGateway.php:317
+#: build/app/Internal/AI/ToolGateway.php:317
+#, php-format
+msgid "Send email: %s"
+msgstr ""
+
+#: app/Database/models/DashboardModel.php:679
+#: build/app/Database/models/DashboardModel.php:679
+msgid "Send your first campaign"
+msgstr ""
+
+#. 1: Sender email address, 2: Domain name.
+#: app/Internal/MCP/Tools/ContextTools.php:596
+#: build/app/Internal/MCP/Tools/ContextTools.php:596
+#, php-format
+msgid "Sender email (%1$s) uses a free webmail domain (@%2$s)."
+msgstr ""
+
+#: app/Internal/MCP/Tools/ContextTools.php:566
+#: app/Internal/MCP/Tools/ContextTools.php:592
+#: app/Internal/MCP/Tools/ContextTools.php:602
+#: build/app/Internal/MCP/Tools/ContextTools.php:566
+#: build/app/Internal/MCP/Tools/ContextTools.php:592
+#: build/app/Internal/MCP/Tools/ContextTools.php:602
+msgid "Sender Email Address"
+msgstr ""
+
+#. %d email index
+#: app/API/Controllers/Admin/CampaignController.php:98
+#: build/app/API/Controllers/Admin/CampaignController.php:98
+msgid "Sender Email Address is not valid on email %d."
+msgstr ""
+
+#. %s: Sender email address.
+#: app/Internal/MCP/Tools/ContextTools.php:606
+#: build/app/Internal/MCP/Tools/ContextTools.php:606
+#, php-format
+msgid "Sender email is configured with custom domain (%s)."
+msgstr ""
+
+#. %d email index
+#: app/API/Controllers/Admin/CampaignController.php:94
+#: build/app/API/Controllers/Admin/CampaignController.php:94
+msgid "Sender email is missing on email %d"
+msgstr ""
+
+#: app/Internal/MCP/Tools/ContextTools.php:622
+#: app/Internal/MCP/Tools/ContextTools.php:630
+#: build/app/Internal/MCP/Tools/ContextTools.php:622
+#: build/app/Internal/MCP/Tools/ContextTools.php:630
+msgid "Sender Name"
+msgstr ""
+
+#. %s: Sender name.
+#: app/Internal/MCP/Tools/ContextTools.php:634
+#: build/app/Internal/MCP/Tools/ContextTools.php:634
+#, php-format
+msgid "Sender name is configured (\"%s\")."
+msgstr ""
+
+#: app/Internal/MCP/Tools/ContextTools.php:624
+#: build/app/Internal/MCP/Tools/ContextTools.php:624
+msgid "Sender name is empty or using default \"WordPress\"."
+msgstr ""
+
+#: app/MrmCommon.php:2236 build/app/MrmCommon.php:2209
+msgid "SendGrid"
+msgstr ""
+
+#: app/MrmCommon.php:2239 build/app/MrmCommon.php:2212
+msgid "SendGrid Bounce Handler Webhook URL"
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:429
+#: build/app/Internal/AI/ToolGateway.php:429
+msgid "Sending stops and the campaign moves to archived."
+msgstr ""
+
+#: app/Internal/Automation/Actions/SendMail.php:60
+#: build/app/Internal/Automation/Actions/SendMail.php:60
+msgid "SendMail"
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:409
+#: build/app/Internal/AI/ToolGateway.php:409
+msgid "Sends"
+msgstr ""
+
+#: app/API/Controllers/Admin/MessageController.php:627
+#: app/API/Controllers/Admin/MessageController.php:898
+#: build/app/API/Controllers/Admin/MessageController.php:627
+#: build/app/API/Controllers/Admin/MessageController.php:898
+msgid "Sent"
+msgstr ""
+
+#: app/Internal/MCP/Tools/ContextTools.php:625
+#: build/app/Internal/MCP/Tools/ContextTools.php:625
+msgid ""
+"Set a recognizable brand or sender name in Mail Mint Email Settings to "
+"improve open rates."
+msgstr ""
+
+#: app/Database/models/DashboardModel.php:689
+#: build/app/Database/models/DashboardModel.php:689
+msgid "Set up automation"
+msgstr ""
+
+#: app/Internal/Admin/Page/HomeScreen.php:202
+#: app/Internal/Admin/Page/HomeScreen.php:203
+#: app/Internal/Admin/Page/HomeScreen.php:328
+#: build/app/Internal/Admin/Page/HomeScreen.php:202
+#: build/app/Internal/Admin/Page/HomeScreen.php:203
+#: build/app/Internal/Admin/Page/HomeScreen.php:328
+msgid "Settings"
+msgstr ""
+
+#: app/Views/email_browser_view.php:162
+#: build/app/Views/email_browser_view.php:162
+msgid "Share this email"
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignController.php:250
+#: build/app/API/Controllers/Admin/CampaignController.php:250
+msgid "Share visibility updated."
+msgstr ""
+
+#: app/Internal/Shortcodes/UnsubscribeSurvey.php:56
+#: build/app/Internal/Shortcodes/UnsubscribeSurvey.php:56
+msgid "Skip"
+msgstr ""
+
+#: app/Internal/FormBuilder/FormBuilderHelper.php:309
+#: build/app/Internal/FormBuilder/FormBuilderHelper.php:309
+msgid "Small"
+msgstr ""
+
+#: app/Internal/MCP/Tools/ContextTools.php:520
+#: app/Internal/MCP/Tools/ContextTools.php:530
+#: app/Internal/MCP/Tools/ContextTools.php:540
+#: app/Internal/MCP/Tools/ContextTools.php:548
+#: build/app/Internal/MCP/Tools/ContextTools.php:520
+#: build/app/Internal/MCP/Tools/ContextTools.php:530
+#: build/app/Internal/MCP/Tools/ContextTools.php:540
+#: build/app/Internal/MCP/Tools/ContextTools.php:548
+msgid "SMTP / Mailer Configuration"
+msgstr ""
+
+#. %s: SMTP plugin name.
+#: app/Internal/MCP/Tools/ContextTools.php:523
+#: build/app/Internal/MCP/Tools/ContextTools.php:523
+#, php-format
+msgid "SMTP plugin detected (%s). Mail delivery is configured."
+msgstr ""
+
+#: app/MrmCommon.php:2292 build/app/MrmCommon.php:2265
+msgid "SMTP2GO"
+msgstr ""
+
+#: app/MrmCommon.php:2295 build/app/MrmCommon.php:2268
+msgid "SMTP2GO Bounce Handler Webhook URL"
+msgstr ""
+
+#. %s mimes type
+#: app/API/Controllers/Admin/BusinessSocialSettingController.php:76
+#: build/app/API/Controllers/Admin/BusinessSocialSettingController.php:76
+#, php-format
+msgid "Social media image type %s is not supported"
+msgstr ""
+
+#: app/API/Controllers/Admin/BusinessSocialSettingController.php:91
+#: build/app/API/Controllers/Admin/BusinessSocialSettingController.php:91
+msgid "Social Media settings has been successfully saved."
+msgstr ""
+
+#: app/API/Actions/Frontend/CookieAction.php:52
+#: tests/unit-test/php/actions/frontend/test-cookie-for-form.php:101
+#: tests/unit-test/php/actions/frontend/test-cookie-for-form.php:122
+#: tests/unit-test/php/actions/frontend/test-cookie-for-form.php:143
+#: tests/unit-test/php/actions/frontend/test-cookie-for-form.php:164
+#: build/app/API/Actions/Frontend/CookieAction.php:52
+msgid "Something went wrong. Please try again"
+msgstr ""
+
+#: app/API/Controllers/Admin/TagController.php:240
+#: app/API/Controllers/Admin/TagController.php:289
+#: app/API/Controllers/Admin/ListController.php:240
+#: app/API/Controllers/Admin/ListController.php:289
+#: build/app/API/Controllers/Admin/TagController.php:240
+#: build/app/API/Controllers/Admin/TagController.php:289
+#: build/app/API/Controllers/Admin/ListController.php:240
+#: build/app/API/Controllers/Admin/ListController.php:289
+msgid "Something went wrong. Please try again!"
+msgstr ""
+
+#: app/Internal/Frontend/FrontendAssets.php:101
+#: app/Internal/Shortcodes/UnsubscribeSurvey.php:228
+#: app/Internal/Shortcodes/UnsubscribeSurvey.php:233
+#: build/app/Internal/Frontend/FrontendAssets.php:101
+#: build/app/Internal/Shortcodes/UnsubscribeSurvey.php:228
+#: build/app/Internal/Shortcodes/UnsubscribeSurvey.php:233
+msgid "Something went wrong. Please try again."
+msgstr ""
+
+#: app/Utilities/Helper/PermissionManager.php:471
+#: app/Utilities/Helper/PermissionManager.php:492
+#: app/Utilities/Helper/PermissionManager.php:521
+#: app/API/Controllers/Admin/SettingBaseController.php:103
+#: app/API/Controllers/Admin/AdminBaseController.php:35
+#: build/app/Utilities/Helper/PermissionManager.php:471
+#: build/app/Utilities/Helper/PermissionManager.php:492
+#: build/app/Utilities/Helper/PermissionManager.php:521
+#: build/app/API/Controllers/Admin/SettingBaseController.php:103
+#: build/app/API/Controllers/Admin/AdminBaseController.php:35
+msgid "Sorry, you are not authorized to perform this action."
+msgstr ""
+
+#: app/MrmCommon.php:2257 build/app/MrmCommon.php:2230
+msgid "SparkPost"
+msgstr ""
+
+#: app/MrmCommon.php:2260 build/app/MrmCommon.php:2233
+msgid "SparkPost Bounce Handler Webhook URL"
+msgstr ""
+
+#: app/Internal/AbandonedCart/Helper/CartCommon.php:1331
+#: app/Internal/AbandonedCart/Helper/CartCommon.php:1343
+#: build/app/Internal/AbandonedCart/Helper/CartCommon.php:1331
+#: build/app/Internal/AbandonedCart/Helper/CartCommon.php:1343
+msgid "State"
+msgstr ""
+
+#: app/Internal/Shortcodes/PreferencePage.php:277
+#: build/app/Internal/Shortcodes/PreferencePage.php:277
+msgid "Status"
+msgstr ""
+
+#: app/API/Controllers/Admin/ContactController.php:1078
+#: build/app/API/Controllers/Admin/ContactController.php:1078
+msgid "Status have been successfully changed to the chosen contacts."
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:321
+#: build/app/Internal/AI/ToolGateway.php:321
+msgid "Step"
+msgstr ""
+
+#. %d: step position in the flow.
+#: app/Internal/AI/ToolGateway.php:269
+#: build/app/Internal/AI/ToolGateway.php:269
+msgid "Step %d"
+msgstr ""
+
+#: app/API/Controllers/Admin/OnboardingController.php:63
+#: build/app/API/Controllers/Admin/OnboardingController.php:63
+msgid "Subject is required."
+msgstr ""
+
+#: app/API/Controllers/Admin/OnboardingController.php:67
+#: build/app/API/Controllers/Admin/OnboardingController.php:67
+msgid "Subject must be 200 characters or fewer."
+msgstr ""
+
+#: app/Internal/Shortcodes/PreferencePage.php:169
+#: app/Internal/Shortcodes/PreferencePage.php:199
+#: app/Internal/Shortcodes/PreferencePage.php:227
+#: build/app/Internal/Shortcodes/PreferencePage.php:169
+#: build/app/Internal/Shortcodes/PreferencePage.php:199
+#: build/app/Internal/Shortcodes/PreferencePage.php:227
+msgid "Submit"
+msgstr ""
+
+#: app/Internal/Shortcodes/UnsubscribeSurvey.php:55
+#: build/app/Internal/Shortcodes/UnsubscribeSurvey.php:55
+msgid "Submit Feedback"
+msgstr ""
+
+#: app/Internal/Shortcodes/PreferencePage.php:434
+#: app/Internal/FormBuilder/FormBlockBuilder.php:80
+#: build/app/Internal/Shortcodes/PreferencePage.php:434
+#: build/app/Internal/FormBuilder/FormBlockBuilder.php:80
+msgid "Subscribe"
+msgstr ""
+
+#: app/Internal/Shortcodes/PreferencePage.php:459
+#: app/Internal/Shortcodes/PreferencePage.php:526
+#: build/app/Internal/Shortcodes/PreferencePage.php:459
+#: build/app/Internal/Shortcodes/PreferencePage.php:526
+msgid "Subscribed Lists"
+msgstr ""
+
+#: app/Internal/Optin/OptinConfirmation.php:90
+#: build/app/Internal/Optin/OptinConfirmation.php:90
+msgid "Subscriber confirmed double opt-in"
+msgstr ""
+
+#: app/Internal/Optin/OptinConfirmation.php:89
+#: build/app/Internal/Optin/OptinConfirmation.php:89
+msgid "Subscriber double opt-in confirmed"
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignController.php:1509
+#: app/API/Controllers/Admin/CampaignController.php:1572
+#: build/app/API/Controllers/Admin/CampaignController.php:1509
+#: build/app/API/Controllers/Admin/CampaignController.php:1572
+msgid "Subscriber list count successfully fetched."
+msgstr ""
+
+#: app/Internal/MCP/Tools/ContextTools.php:691
+#: app/Internal/MCP/Tools/ContextTools.php:698
+#: build/app/Internal/MCP/Tools/ContextTools.php:691
+#: build/app/Internal/MCP/Tools/ContextTools.php:698
+msgid "Subscribers / Contacts"
+msgstr ""
+
+#: app/Utilities/Integrations/EmailBounce.php:176
+#: build/app/Utilities/Integrations/EmailBounce.php:176
+msgid "success"
+msgstr ""
+
+#: app/Internal/Automation/Recipe/AutomationRecipe.php:645
+#: build/app/Internal/Automation/Recipe/AutomationRecipe.php:645
+msgid "Successful Cart Recovery"
+msgstr ""
+
+#: app/API/Controllers/Admin/SegmentController.php:80
+#: build/app/API/Controllers/Admin/SegmentController.php:80
+msgid "Successfully fetched segment contacts!"
+msgstr ""
+
+#: mail-mint.php:505 build/mail-mint.php:505
+msgid "Switching to another plugin"
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:340
+#: build/app/Internal/AI/ToolGateway.php:340
+msgid "tag"
+msgstr ""
+
+#: app/API/Controllers/Admin/ContactController.php:510
+#: build/app/API/Controllers/Admin/ContactController.php:510
+msgid "Tag added Successfully"
+msgstr ""
+
+#: app/API/Controllers/Admin/ContactController.php:508
+#: build/app/API/Controllers/Admin/ContactController.php:508
+msgid "Tag and List added Successfully"
+msgstr ""
+
+#: app/API/Controllers/Admin/ContactController.php:542
+#: build/app/API/Controllers/Admin/ContactController.php:542
+msgid "Tag and List has been added successfully."
+msgstr ""
+
+#: app/API/Controllers/Admin/ContactController.php:584
+#: build/app/API/Controllers/Admin/ContactController.php:584
+msgid "Tag and List have been removed successfully."
+msgstr ""
+
+#: app/API/Controllers/Admin/ContactController.php:544
+#: build/app/API/Controllers/Admin/ContactController.php:544
+msgid "Tag has been added successfully."
+msgstr ""
+
+#: app/API/Controllers/Admin/TagController.php:270
+#: build/app/API/Controllers/Admin/TagController.php:270
+msgid "Tag has been deleted successfully"
+msgstr ""
+
+#: app/API/Controllers/Admin/ContactController.php:586
+#: build/app/API/Controllers/Admin/ContactController.php:586
+msgid "Tag has been removed successfully"
+msgstr ""
+
+#: app/API/Controllers/Admin/TagController.php:197
+#: app/API/Controllers/Admin/TagController.php:221
+#: build/app/API/Controllers/Admin/TagController.php:197
+#: build/app/API/Controllers/Admin/TagController.php:221
+msgid "Tag has been saved successfully"
+msgstr ""
+
+#: app/API/Controllers/Admin/TagController.php:73
+#: build/app/API/Controllers/Admin/TagController.php:73
+msgid "Tag name is required"
+msgstr ""
+
+#: app/API/Controllers/Admin/TagController.php:255
+#: build/app/API/Controllers/Admin/TagController.php:255
+msgid "Tag not found."
+msgstr ""
+
+#: app/API/Controllers/Admin/TagController.php:311
+#: build/app/API/Controllers/Admin/TagController.php:311
+msgid "Tags has been deleted successfully"
+msgstr ""
+
+#: app/Internal/Shortcodes/UnsubscribeSurvey.php:128
+#: build/app/Internal/Shortcodes/UnsubscribeSurvey.php:128
+msgid "Tell us more (optional)&hellip;"
+msgstr ""
+
+#: app/Internal/Shortcodes/UnsubscribeSurvey.php:53
+#: build/app/Internal/Shortcodes/UnsubscribeSurvey.php:53
+msgid "Tell us why you unsubscribed"
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignEmailController.php:692
+#: build/app/API/Controllers/Admin/CampaignEmailController.php:692
+msgid "Template could be deleted."
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignEmailController.php:552
+#: build/app/API/Controllers/Admin/CampaignEmailController.php:552
+msgid "Template could not be saved."
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignEmailController.php:712
+#: app/API/Controllers/Admin/CampaignEmailController.php:729
+#: build/app/API/Controllers/Admin/CampaignEmailController.php:712
+#: build/app/API/Controllers/Admin/CampaignEmailController.php:729
+msgid "Template fetched successfully."
+msgstr ""
+
+#: app/API/Controllers/Admin/Email/TemplateController.php:102
+#: build/app/API/Controllers/Admin/Email/TemplateController.php:102
+msgid "Template has been deleted successfully."
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignEmailController.php:689
+#: build/app/API/Controllers/Admin/CampaignEmailController.php:689
+msgid "Template has been successfully deleted."
+msgstr ""
+
+#: app/API/Controllers/Admin/Email/TemplateController.php:115
+#: build/app/API/Controllers/Admin/Email/TemplateController.php:115
+msgid "Template has been updated successfully."
+msgstr ""
+
+#: app/API/Controllers/Admin/CampaignEmailController.php:733
+#: build/app/API/Controllers/Admin/CampaignEmailController.php:733
+msgid "Template not found."
+msgstr ""
+
+#: app/API/Controllers/Admin/Email/TemplateController.php:76
+#: build/app/API/Controllers/Admin/Email/TemplateController.php:76
+msgid "Templates has been retrieved successfully."
+msgstr ""
+
+#: mail-mint.php:515 build/mail-mint.php:515
+msgid "Temporarily deactivating"
+msgstr ""
+
+#: app/API/Controllers/Admin/OnboardingController.php:85
+#: build/app/API/Controllers/Admin/OnboardingController.php:85
+msgid "Test email sent successfully."
+msgstr ""
+
+#. %s: comma-separated recipient email addresses
+#: app/API/Controllers/Admin/UsageReportSettingController.php:176
+#: build/app/API/Controllers/Admin/UsageReportSettingController.php:176
+#, php-format
+msgid "Test report sent to %s."
+msgstr ""
+
+#: app/Internal/FormBuilder/FormBlockBuilder.php:107
+#: build/app/Internal/FormBuilder/FormBlockBuilder.php:107
+msgid "Text"
+msgstr ""
+
+#: app/Internal/Shortcodes/OptinConfirmation.php:67
+#: build/app/Internal/Shortcodes/OptinConfirmation.php:67
+msgid "Thank You"
+msgstr ""
+
+#: app/Internal/Shortcodes/UnsubscribeSurvey.php:211
+#: build/app/Internal/Shortcodes/UnsubscribeSurvey.php:211
+msgid "Thank you for your feedback!"
+msgstr ""
+
+#: app/API/Controllers/Admin/AIGenerateController.php:1023
+#: build/app/API/Controllers/Admin/AIGenerateController.php:1023
+msgid "That website could not be loaded. Check the URL and try again."
+msgstr ""
+
+#: app/API/Controllers/Admin/AIGenerateController.php:1028
+#: build/app/API/Controllers/Admin/AIGenerateController.php:1028
+msgid "That website returned no content to read."
+msgstr ""
+
+#: app/API/Controllers/Admin/AIChatController.php:71
+#: build/app/API/Controllers/Admin/AIChatController.php:71
+msgid "The AI Assistant is turned off. Enable it under Settings → AI."
+msgstr ""
+
+#: app/API/Controllers/Admin/AIGenerateController.php:652
+#: build/app/API/Controllers/Admin/AIGenerateController.php:652
+msgid ""
+"The AI could not apply that change to this email. Try describing the block "
+"you want changed."
+msgstr ""
+
+#: app/API/Controllers/Admin/AIGenerateController.php:683
+#: app/API/Controllers/Admin/AIGenerateController.php:870
+#: build/app/API/Controllers/Admin/AIGenerateController.php:683
+#: build/app/API/Controllers/Admin/AIGenerateController.php:870
+msgid "The AI returned an email we could not read. Please try again."
+msgstr ""
+
+#: app/Internal/AI/SingleShotAIService.php:55
+#: build/app/Internal/AI/SingleShotAIService.php:55
+msgid "The AI returned no content. Please try again."
+msgstr ""
+
+#: app/API/Controllers/Admin/AIGenerateController.php:209
+#: build/app/API/Controllers/Admin/AIGenerateController.php:209
+msgid "The AI returned no usable suggestions. Please try again."
+msgstr ""
+
+#: app/API/Controllers/Admin/AIGenerateController.php:434
+#: build/app/API/Controllers/Admin/AIGenerateController.php:434
+msgid "The AI returned nothing usable. Please try again."
+msgstr ""
+
+#: app/Internal/Optin/UnsubscribeReasons.php:38
+#: build/app/Internal/Optin/UnsubscribeReasons.php:38
+msgid "The content is not relevant to me"
+msgstr ""
+
+#: app/API/Actions/Admin/Contact/ContactImportAction.php:240
+#: app/API/Actions/Admin/Contact/ContactImportAction.php:249
+#: build/app/API/Actions/Admin/Contact/ContactImportAction.php:240
+#: build/app/API/Actions/Admin/Contact/ContactImportAction.php:249
+msgid "The data provided does not match the selected delimiter format."
+msgstr ""
+
+#: app/Internal/Admin/Notices/views/html-notice-db-update.php:22
+#: build/app/Internal/Admin/Notices/views/html-notice-db-update.php:22
+msgid ""
+"The database update process runs in the background and may take a little "
+"while, so please be patient."
+msgstr ""
+
+#: app/API/Routes/Admin/Contact/ContactImportRoute.php:126
+#: build/app/API/Routes/Admin/Contact/ContactImportRoute.php:126
+msgid "The delimiter used to separate values in the CSV file being imported."
+msgstr ""
+
+#: app/API/Routes/Admin/Contact/ContactImportRoute.php:152
+#: build/app/API/Routes/Admin/Contact/ContactImportRoute.php:152
+msgid "The delimiter used to separate values in the data being imported."
+msgstr ""
+
+#: app/API/Routes/Admin/Contact/ContactImportRoute.php:539
+#: app/API/Routes/Admin/Contact/ContactImportRoute.php:571
+#: build/app/API/Routes/Admin/Contact/ContactImportRoute.php:539
+#: build/app/API/Routes/Admin/Contact/ContactImportRoute.php:571
+msgid "The dimension to import by, either member_group or member_type."
+msgstr ""
+
+#: app/API/Actions/Frontend/FormAction.php:134
+#: app/API/Controllers/Admin/ContactController.php:120
+#: build/app/API/Actions/Frontend/FormAction.php:134
+#: build/app/API/Controllers/Admin/ContactController.php:120
+msgid ""
+"The email address does not exist. Please check the spelling and try again."
+msgstr ""
+
+#: app/Internal/Import/ImportService.php:135
+#: app/Internal/Import/ImportService.php:281
+#: app/Internal/Import/ImportService.php:423
+#: build/app/Internal/Import/ImportService.php:135
+#: build/app/Internal/Import/ImportService.php:281
+#: build/app/Internal/Import/ImportService.php:423
+#: app/API/Actions/Admin/Contact/ContactImportAction.php:336
+#: app/API/Actions/Admin/Contact/ContactImportAction.php:1617
+#: build/app/API/Actions/Admin/Contact/ContactImportAction.php:336
+#: build/app/API/Actions/Admin/Contact/ContactImportAction.php:1617
+msgid "The email field is required."
+msgstr ""
+
+#: app/Utilities/Helper/Import.php:113 app/Utilities/Helper/Import.php:410
+#: build/app/Utilities/Helper/Import.php:113
+#: build/app/Utilities/Helper/Import.php:410
+msgid "The File is not found on this server."
+msgstr ""
+
+#: app/API/Routes/Admin/Contact/ContactImportRoute.php:235
+#: app/API/Routes/Admin/Contact/ContactImportRoute.php:273
+#: build/app/API/Routes/Admin/Contact/ContactImportRoute.php:235
+#: build/app/API/Routes/Admin/Contact/ContactImportRoute.php:273
+msgid "The header fields in the imported content."
+msgstr ""
+
+#: app/API/Routes/Admin/Contact/ContactImportRoute.php:223
+#: app/API/Routes/Admin/Contact/ContactImportRoute.php:267
+#: build/app/API/Routes/Admin/Contact/ContactImportRoute.php:223
+#: build/app/API/Routes/Admin/Contact/ContactImportRoute.php:267
+msgid "The mapping of data fields in the imported content."
+msgstr ""
+
+#: app/API/Routes/Admin/Contact/ContactImportRoute.php:197
+#: build/app/API/Routes/Admin/Contact/ContactImportRoute.php:197
+msgid "The mapping of WordPress user roles for the imported content."
+msgstr ""
+
+#: app/API/Routes/Admin/Contact/ContactImportRoute.php:331
+#: app/API/Routes/Admin/Contact/ContactImportRoute.php:357
+#: app/API/Routes/Admin/Contact/ContactImportRoute.php:383
+#: app/API/Routes/Admin/Contact/ContactImportRoute.php:409
+#: app/API/Routes/Admin/Contact/ContactImportRoute.php:487
+#: app/API/Routes/Admin/Contact/ContactImportRoute.php:513
+#: build/app/API/Routes/Admin/Contact/ContactImportRoute.php:331
+#: build/app/API/Routes/Admin/Contact/ContactImportRoute.php:357
+#: build/app/API/Routes/Admin/Contact/ContactImportRoute.php:383
+#: build/app/API/Routes/Admin/Contact/ContactImportRoute.php:409
+#: build/app/API/Routes/Admin/Contact/ContactImportRoute.php:487
+#: build/app/API/Routes/Admin/Contact/ContactImportRoute.php:513
+msgid "The selected courses from which to import contacts."
+msgstr ""
+
+#: app/API/Routes/Admin/Contact/ContactImportRoute.php:545
+#: app/API/Routes/Admin/Contact/ContactImportRoute.php:577
+#: build/app/API/Routes/Admin/Contact/ContactImportRoute.php:545
+#: build/app/API/Routes/Admin/Contact/ContactImportRoute.php:577
+msgid "The selected groups or member types from which to import contacts."
+msgstr ""
+
+#: app/API/Routes/Admin/Contact/ContactImportRoute.php:435
+#: app/API/Routes/Admin/Contact/ContactImportRoute.php:461
+#: build/app/API/Routes/Admin/Contact/ContactImportRoute.php:435
+#: build/app/API/Routes/Admin/Contact/ContactImportRoute.php:461
+msgid "The selected level from which to import contacts."
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:556
+#: build/app/Internal/AI/ToolGateway.php:556
+msgid "the selected record"
+msgstr ""
+
+#: app/API/Routes/Admin/Contact/ContactImportRoute.php:229
+#: build/app/API/Routes/Admin/Contact/ContactImportRoute.php:229
+msgid "The uploaded file name to import content."
+msgstr ""
+
+#: app/API/Routes/Admin/Contact/ContactImportRoute.php:305
+#: build/app/API/Routes/Admin/Contact/ContactImportRoute.php:305
+msgid "The WordPress roles in the imported content."
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:206
+#: build/app/Internal/AI/ToolGateway.php:206
+msgid "Their activity history goes too. This cannot be undone."
+msgstr ""
+
+#: app/Internal/UsageReport/UsageReportScheduler.php:662
+#: build/app/Internal/UsageReport/UsageReportScheduler.php:662
+msgid ""
+"Then check out your Dashboard to get a more complete view of your account "
+"health."
+msgstr ""
+
+#: app/Internal/AI/SingleShotAIService.php:31
+#: build/app/Internal/AI/SingleShotAIService.php:31
+msgid "There is nothing for the AI to work with."
+msgstr ""
+
+#: app/API/Controllers/Frontend/UnsubscribeSurveyController.php:91
+#: app/API/Controllers/Frontend/ResubscribeController.php:59
+#: app/API/Controllers/Frontend/ResubscribeController.php:86
+#: build/app/API/Controllers/Frontend/UnsubscribeSurveyController.php:91
+#: build/app/API/Controllers/Frontend/ResubscribeController.php:59
+#: build/app/API/Controllers/Frontend/ResubscribeController.php:86
+msgid "This action is not allowed."
+msgstr ""
+
+#: app/Internal/Optin/CampaignArchiveView.php:73
+#: app/Internal/Optin/CampaignArchiveView.php:84
+#: build/app/Internal/Optin/CampaignArchiveView.php:73
+#: build/app/Internal/Optin/CampaignArchiveView.php:84
+msgid "This archived email is no longer available."
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:207 app/Internal/AI/ToolGateway.php:251
+#: app/Internal/AI/ToolGateway.php:422
+#: build/app/Internal/AI/ToolGateway.php:207
+#: build/app/Internal/AI/ToolGateway.php:251
+#: build/app/Internal/AI/ToolGateway.php:422
+msgid "This cannot be undone."
+msgstr ""
+
+#: app/Internal/Frontend/FrontendAssets.php:105
+msgid "This field is required"
+msgstr ""
+
+#: app/Internal/Admin/DefaultListsCreator.php:96
+#: build/app/Internal/Admin/DefaultListsCreator.php:96
+msgid "This list contains all of your WooCommerce customers."
+msgstr ""
+
+#: app/Internal/Admin/DefaultListsCreator.php:89
+#: build/app/Internal/Admin/DefaultListsCreator.php:89
+msgid "This list contains all of your WordPress users."
+msgstr ""
+
+#: app/Internal/Admin/DefaultListsCreator.php:85
+#: build/app/Internal/Admin/DefaultListsCreator.php:85
+msgid "This list is automatically created when you install Mail Mint."
+msgstr ""
+
+#: app/Internal/UsageReport/UsageReportScheduler.php:195
+#: app/Internal/UsageReport/UsageReportScheduler.php:256
+#: build/app/Internal/UsageReport/UsageReportScheduler.php:195
+#: build/app/Internal/UsageReport/UsageReportScheduler.php:256
+msgid "This Month"
+msgstr ""
+
+#. 1: site name, 2: date range
+#: app/Internal/UsageReport/UsageReportScheduler.php:681
+#: build/app/Internal/UsageReport/UsageReportScheduler.php:681
+#, php-format
+msgid ""
+"This performance report email was sent from your site %1$s for period %2$s."
+msgstr ""
+
+#: app/Internal/Optin/EmailPreview.php:67
+#: app/Internal/Optin/EmailPreview.php:75
+#: app/Internal/Optin/EmailPreview.php:106
+#: app/Internal/Optin/EmailPreview.php:112
+#: build/app/Internal/Optin/EmailPreview.php:67
+#: build/app/Internal/Optin/EmailPreview.php:75
+#: build/app/Internal/Optin/EmailPreview.php:106
+#: build/app/Internal/Optin/EmailPreview.php:112
+msgid "This preview link is no longer valid."
+msgstr ""
+
+#: app/Internal/UsageReport/UsageReportScheduler.php:195
+#: app/Internal/UsageReport/UsageReportScheduler.php:256
+#: build/app/Internal/UsageReport/UsageReportScheduler.php:195
+#: build/app/Internal/UsageReport/UsageReportScheduler.php:256
+msgid "This Week"
+msgstr ""
+
+#: app/API/Controllers/Admin/AIChatController.php:460
+#: build/app/API/Controllers/Admin/AIChatController.php:460
+msgid "Time Delay"
+msgstr ""
+
+#: app/API/Controllers/Admin/AIChatController.php:172
+#: build/app/API/Controllers/Admin/AIChatController.php:172
+msgid "title is required."
+msgstr ""
+
+#: app/Internal/UsageReport/UsageReportScheduler.php:658
+#: build/app/Internal/UsageReport/UsageReportScheduler.php:658
+msgid "to learn how to"
+msgstr ""
+
+#: mail-mint.php:490 build/mail-mint.php:490
+msgid "Too complex to get started"
+msgstr ""
+
+#: app/Internal/Admin/Page/HomeScreen.php:152
+#: app/Internal/Admin/Page/HomeScreen.php:153
+#: build/app/Internal/Admin/Page/HomeScreen.php:152
+#: build/app/Internal/Admin/Page/HomeScreen.php:153
+msgid "Tools"
+msgstr ""
+
+#: app/Internal/Parser/MergeTagParser.php:655
+#: build/app/Internal/Parser/MergeTagParser.php:655
+msgid "Total"
+msgstr ""
+
+#: app/Internal/UsageReport/UsageReportScheduler.php:614
+#: build/app/Internal/UsageReport/UsageReportScheduler.php:614
+msgid "Total Audience"
+msgstr ""
+
+#: app/API/Controllers/Admin/SegmentController.php:221
+#: build/app/API/Controllers/Admin/SegmentController.php:221
+msgid "Total Clicks Count"
+msgstr ""
+
+#: app/API/Controllers/Admin/Contact/ContactImportController.php:600
+#: build/app/API/Controllers/Admin/Contact/ContactImportController.php:600
+msgid "Total guest has been retrieved successfully."
+msgstr ""
+
+#: app/API/Controllers/Admin/SegmentController.php:216
+#: build/app/API/Controllers/Admin/SegmentController.php:216
+msgid "Total Opens Count"
+msgstr ""
+
+#: app/API/Controllers/Admin/ContactController.php:672
+#: app/API/Controllers/Admin/Contact/ContactImportController.php:151
+#: build/app/API/Controllers/Admin/ContactController.php:672
+#: build/app/API/Controllers/Admin/Contact/ContactImportController.php:151
+msgid "Total orders has been retrieved successfully."
+msgstr ""
+
+#: app/Internal/AbandonedCart/Helper/CartCommon.php:1540
+#: build/app/Internal/AbandonedCart/Helper/CartCommon.php:1540
+msgid "Total:"
+msgstr ""
+
+#: app/API/Controllers/Admin/AdvancedSettingController.php:88
+#: build/app/API/Controllers/Admin/AdvancedSettingController.php:88
+msgid "Transients have been successfully cleared."
+msgstr ""
+
+#: app/API/Controllers/Admin/AIChatController.php:404
+#: build/app/API/Controllers/Admin/AIChatController.php:404
+msgid "Trigger"
+msgstr ""
+
+#: app/Internal/UsageReport/UsageReportScheduler.php:688
+#: build/app/Internal/UsageReport/UsageReportScheduler.php:688
+msgid "Turn off Notification"
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:229
+#: build/app/Internal/AI/ToolGateway.php:229
+msgid "Turn on an automation"
+msgstr ""
+
+#: app/API/Controllers/Admin/AIGenerateController.php:190
+#: app/API/Controllers/Admin/AIGenerateController.php:419
+#: build/app/API/Controllers/Admin/AIGenerateController.php:190
+#: build/app/API/Controllers/Admin/AIGenerateController.php:419
+msgid "Type an instruction for the AI to follow."
+msgstr ""
+
+#: app/API/Controllers/Admin/CustomFieldController.php:107
+#: build/app/API/Controllers/Admin/CustomFieldController.php:107
+msgid "Type is mandatory, Can not Save."
+msgstr ""
+
+#: app/API/Actions/Admin/Contact/ContactImportAction.php:159
+#: build/app/API/Actions/Admin/Contact/ContactImportAction.php:159
+msgid "Unable to upload CSV file."
+msgstr ""
+
+#: app/MrmCommon.php:916 build/app/MrmCommon.php:916
+msgid "UNKNOWN"
+msgstr ""
+
+#: app/API/Controllers/Admin/AISettingController.php:116
+#: build/app/API/Controllers/Admin/AISettingController.php:116
+msgid "Unknown provider."
+msgstr ""
+
+#: app/Utilities/Integrations/EmailBounce.php:505
+#: app/Utilities/Integrations/EmailBounce.php:569
+#: build/app/Utilities/Integrations/EmailBounce.php:505
+#: build/app/Utilities/Integrations/EmailBounce.php:569
+msgid "Unknown Reason"
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:435
+#: build/app/Internal/AI/ToolGateway.php:435
+msgid "Unschedule a campaign"
+msgstr ""
+
+#: includes/MailMint.php:154 build/includes/MailMint.php:154
+#: app/Internal/Traits/Singleton.php:71
+#: build/app/Internal/Traits/Singleton.php:71
+msgid "Unserializing instances of this class is forbidden."
+msgstr ""
+
+#: app/Internal/Shortcodes/UnsubscribeConfirmation.php:69
+#: app/Internal/Shortcodes/PreferencePage.php:438
+#: build/app/Internal/Shortcodes/UnsubscribeConfirmation.php:69
+#: build/app/Internal/Shortcodes/PreferencePage.php:438
+msgid "Unsubscribe"
+msgstr ""
+
+#: app/Internal/MCP/Tools/ContextTools.php:761
+#: build/app/Internal/MCP/Tools/ContextTools.php:761
+msgid "Unsubscribe / Email Preference page is set up."
+msgstr ""
+
+#: app/Internal/MCP/Tools/ContextTools.php:759
+#: app/Internal/MCP/Tools/ContextTools.php:767
+#: build/app/Internal/MCP/Tools/ContextTools.php:759
+#: build/app/Internal/MCP/Tools/ContextTools.php:767
+msgid "Unsubscribe / Preference Page"
+msgstr ""
+
+#: app/Internal/MCP/Tools/ContextTools.php:769
+#: build/app/Internal/MCP/Tools/ContextTools.php:769
+msgid "Unsubscribe / Preference page uses default unassigned page."
+msgstr ""
+
+#: app/API/Controllers/Admin/MessageController.php:213
+#: build/app/API/Controllers/Admin/MessageController.php:213
+msgid "Unsubscribed contacts will not receive the double optin email."
+msgstr ""
+
+#: app/Utilities/Integrations/EmailBounce.php:460
+#: build/app/Utilities/Integrations/EmailBounce.php:460
+msgid "Unsubscribed from Elastic Email Webhook API"
+msgstr ""
+
+#: app/Internal/UsageReport/UsageReportScheduler.php:613
+#: build/app/Internal/UsageReport/UsageReportScheduler.php:613
+msgid "Unsubscribes &amp; Bounces"
+msgstr ""
+
+#: app/API/Controllers/Admin/AIGenerateController.php:126
+#: build/app/API/Controllers/Admin/AIGenerateController.php:126
+msgid "Unsupported or missing task."
+msgstr ""
+
+#: app/API/Controllers/Admin/AIGenerateController.php:923
+#: build/app/API/Controllers/Admin/AIGenerateController.php:923
+msgid "Unsupported task."
+msgstr ""
+
+#: app/Internal/MCP/Tools/ContextTools.php:111
+#: build/app/Internal/MCP/Tools/ContextTools.php:111
+msgid "Update Business Basic Settings"
+msgstr ""
+
+#: app/Internal/MCP/Tools/ContextTools.php:71
+#: build/app/Internal/MCP/Tools/ContextTools.php:71
+msgid "Update Email Settings"
+msgstr ""
+
+#: app/Internal/Admin/Notices/views/html-notice-db-update.php:27
+#: build/app/Internal/Admin/Notices/views/html-notice-db-update.php:27
+msgid "Update Mail Mint Database"
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:277
+#: build/app/Internal/AI/ToolGateway.php:277
+msgid "Update this automation"
+msgstr ""
+
+#: app/Internal/Admin/Page/HomeScreen.php:337
+#: build/app/Internal/Admin/Page/HomeScreen.php:337
+msgid "Upgrade to Pro"
+msgstr ""
+
+#: app/API/Controllers/Admin/UsageReportSettingController.php:141
+#: build/app/API/Controllers/Admin/UsageReportSettingController.php:141
+msgid "Usage report settings have been saved successfully."
+msgstr ""
+
+#: app/API/Controllers/Admin/TrackingSettingController.php:70
+#: build/app/API/Controllers/Admin/TrackingSettingController.php:70
+msgid "Usage tracking setting has been saved."
+msgstr ""
+
+#: app/API/Controllers/Frontend/AbandonedCartController.php:103
+#: build/app/API/Controllers/Frontend/AbandonedCartController.php:103
+msgid "User role is disabled to track abandoned cart."
+msgstr ""
+
+#: app/Internal/Admin/Notices/views/html-notice-db-updating.php:13
+#: build/app/Internal/Admin/Notices/views/html-notice-db-updating.php:13
+msgid "View Progress"
+msgstr ""
+
+#: app/Internal/UsageReport/UsageReportScheduler.php:593
+#: build/app/Internal/UsageReport/UsageReportScheduler.php:593
+msgid "View Reporting Dashboard"
+msgstr ""
+
+#: app/Internal/UsageReport/UsageReportScheduler.php:654
+#: build/app/Internal/UsageReport/UsageReportScheduler.php:654
+msgid "Visit our"
+msgstr ""
+
+#: app/Internal/FormBuilder/FormBuilderHelper.php:292
+#: build/app/Internal/FormBuilder/FormBuilderHelper.php:292
+msgid "Vivid cyan blue"
+msgstr ""
+
+#: app/Internal/FormBuilder/FormBuilderHelper.php:282
+#: build/app/Internal/FormBuilder/FormBuilderHelper.php:282
+msgid "Vivid green cyan"
+msgstr ""
+
+#: app/Internal/FormBuilder/FormBuilderHelper.php:297
+#: build/app/Internal/FormBuilder/FormBuilderHelper.php:297
+msgid "Vivid purple"
+msgstr ""
+
+#: app/Internal/UsageReport/UsageReportScheduler.php:484
+#: build/app/Internal/UsageReport/UsageReportScheduler.php:484
+msgid "vs last"
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:313
+#: build/app/Internal/AI/ToolGateway.php:313
+msgid "Wait"
+msgstr ""
+
+#. 1: amount, 2: unit (minutes/hours/days/weeks).
+#: app/Internal/AI/ToolGateway.php:313
+#: build/app/Internal/AI/ToolGateway.php:313
+#, php-format
+msgid "Wait %1$d %2$s"
+msgstr ""
+
+#: app/API/Controllers/Admin/AIChatController.php:480
+#: build/app/API/Controllers/Admin/AIChatController.php:480
+#, php-format
+msgid "Wait for %1$d %2$s"
+msgstr ""
+
+#: app/Internal/UsageReport/UsageReportScheduler.php:523
+#: build/app/Internal/UsageReport/UsageReportScheduler.php:523
+msgid "We ran the numbers. Here are the latest stats..."
+msgstr ""
+
+#: app/Internal/Admin/Notices/views/html-notice-db-update.php:20
+#: build/app/Internal/Admin/Notices/views/html-notice-db-update.php:20
+msgid ""
+"We're delighted to announce the latest update for Mail Mint! In order to "
+"ensure a seamlessly optimized experience, we need to bring your database up "
+"to the latest version."
+msgstr ""
+
+#: app/Internal/UsageReport/UsageReportScheduler.php:207
+#: app/Internal/UsageReport/UsageReportScheduler.php:258
+#: build/app/Internal/UsageReport/UsageReportScheduler.php:207
+#: build/app/Internal/UsageReport/UsageReportScheduler.php:258
+msgid "Weekly"
+msgstr ""
+
+#: app/Internal/UsageReport/UsageReportScheduler.php:457
+#: build/app/Internal/UsageReport/UsageReportScheduler.php:457
+msgid "weekly"
+msgstr ""
+
+#: app/Internal/UsageReport/UsageReportScheduler.php:456
+#: build/app/Internal/UsageReport/UsageReportScheduler.php:456
+msgid "Weekly Summary"
+msgstr ""
+
+#: app/Internal/Shortcodes/FormPreview.php:232
+#: app/Internal/Shortcodes/FormPreview.php:241
+#: build/app/Internal/Shortcodes/FormPreview.php:232
+#: build/app/Internal/Shortcodes/FormPreview.php:241
+msgid ""
+"Welcome to WordPress. This is your first post. Edit or delete it, then start "
+"writing!"
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:264
+#: build/app/Internal/AI/ToolGateway.php:264
+msgid "When"
+msgstr ""
+
+#: app/Internal/Automation/Recipe/AutomationRecipe.php:636
+#: build/app/Internal/Automation/Recipe/AutomationRecipe.php:636
+msgid ""
+"When a user abandons their cart, send recovery emails to guide them to "
+"purchase their desired items with attractive Offer."
+msgstr ""
+
+#: app/Internal/Automation/Recipe/AutomationRecipe.php:646
+#: build/app/Internal/Automation/Recipe/AutomationRecipe.php:646
+msgid ""
+"When a user completes their order via the cart recovery emails, send them a "
+"thank you email and confirm that their cart has been successfully recovered."
+msgstr ""
+
+#: app/Internal/FormBuilder/FormBuilderHelper.php:257
+#: build/app/Internal/FormBuilder/FormBuilderHelper.php:257
+msgid "White"
+msgstr ""
+
+#: app/API/Controllers/Admin/reCaptchaSettingController.php:93
+#: build/app/API/Controllers/Admin/reCaptchaSettingController.php:93
+msgid "Whitespace is not allowed in the secret key for reCAPTCHA v2"
+msgstr ""
+
+#: app/API/Controllers/Admin/reCaptchaSettingController.php:87
+#: build/app/API/Controllers/Admin/reCaptchaSettingController.php:87
+msgid "Whitespace is not allowed in the secret key for reCAPTCHA v3"
+msgstr ""
+
+#: app/API/Controllers/Admin/reCaptchaSettingController.php:90
+#: build/app/API/Controllers/Admin/reCaptchaSettingController.php:90
+msgid "Whitespace is not allowed in the site key for reCAPTCHA v2."
+msgstr ""
+
+#: app/API/Controllers/Admin/reCaptchaSettingController.php:84
+#: build/app/API/Controllers/Admin/reCaptchaSettingController.php:84
+msgid "Whitespace is not allowed in the site key for reCAPTCHA v3."
+msgstr ""
+
+#: app/API/Controllers/Admin/OnboardingController.php:184
+#: build/app/API/Controllers/Admin/OnboardingController.php:184
+msgid "Wizard completed."
+msgstr ""
+
+#: app/Internal/Frontend/WooCommerceCheckoutContact.php:218
+#: app/API/Controllers/Admin/ContactController.php:273
+#: build/app/Internal/Frontend/WooCommerceCheckoutContact.php:218
+#: build/app/API/Controllers/Admin/ContactController.php:273
+msgid "WooCommerce Checkout"
+msgstr ""
+
+#: app/API/Controllers/Admin/WCSettingController.php:141
+#: build/app/API/Controllers/Admin/WCSettingController.php:141
+msgid ""
+"WooCommerce customer sync has been started. It will complete in the "
+"background."
+msgstr ""
+
+#: app/Internal/Admin/DefaultListsCreator.php:95
+#: build/app/Internal/Admin/DefaultListsCreator.php:95
+msgid "WooCommerce Customers"
+msgstr ""
+
+#: app/API/Controllers/Admin/Email/TemplateController.php:140
+#: build/app/API/Controllers/Admin/Email/TemplateController.php:140
+msgid "WooCommerce email template has been retrieved successfully."
+msgstr ""
+
+#: app/Internal/MCP/Tools/ContextTools.php:793
+#: app/Internal/MCP/Tools/ContextTools.php:801
+#: build/app/Internal/MCP/Tools/ContextTools.php:793
+#: build/app/Internal/MCP/Tools/ContextTools.php:801
+msgid "WooCommerce Integration"
+msgstr ""
+
+#: app/Internal/MCP/Tools/ContextTools.php:795
+#: build/app/Internal/MCP/Tools/ContextTools.php:795
+msgid "WooCommerce integration is active and customer sync is enabled."
+msgstr ""
+
+#: app/Internal/MCP/Tools/ContextTools.php:803
+#: build/app/Internal/MCP/Tools/ContextTools.php:803
+msgid ""
+"WooCommerce is installed but customer sync / checkout opt-in is not fully "
+"configured in Mail Mint."
+msgstr ""
+
+#: app/API/Controllers/Frontend/AbandonedCartController.php:52
+#: app/API/Controllers/Frontend/AbandonedCartController.php:213
+#: app/API/Controllers/Admin/WCSettingController.php:129
+#: build/app/API/Controllers/Frontend/AbandonedCartController.php:52
+#: build/app/API/Controllers/Frontend/AbandonedCartController.php:213
+#: build/app/API/Controllers/Admin/WCSettingController.php:129
+msgid "WooCommerce is not active."
+msgstr ""
+
+#: app/API/Controllers/Admin/WCSettingController.php:86
+#: build/app/API/Controllers/Admin/WCSettingController.php:86
+msgid "WooCommerce settings have been successfully saved."
+msgstr ""
+
+#: app/API/Controllers/Admin/AISettingController.php:156
+#: build/app/API/Controllers/Admin/AISettingController.php:156
+msgid "WordPress AI connected successfully."
+msgstr ""
+
+#: app/Internal/AI/Providers/WordPressAIProvider.php:50
+#: build/app/Internal/AI/Providers/WordPressAIProvider.php:50
+msgid ""
+"WordPress AI is available but no provider is configured under it. Add one "
+"under Settings → Connectors (or your hosting panel)."
+msgstr ""
+
+#: app/Internal/AI/Providers/WordPressAIProvider.php:74
+#: build/app/Internal/AI/Providers/WordPressAIProvider.php:74
+msgid ""
+"WordPress AI is installed but no AI provider is configured under it. Add one "
+"under Settings → AI Services (or your hosting panel)."
+msgstr ""
+
+#: app/Internal/AI/Providers/WordPressAIProvider.php:134
+#: build/app/Internal/AI/Providers/WordPressAIProvider.php:134
+msgid ""
+"WordPress AI is installed but no provider is configured for text generation."
+msgstr ""
+
+#: app/Internal/AI/Providers/WordPressAIProvider.php:63
+#: build/app/Internal/AI/Providers/WordPressAIProvider.php:63
+msgid ""
+"WordPress AI is not available on this site. Install the AI Services plugin "
+"(wordpress.org/plugins/ai-services) or use hosting that provides the "
+"WordPress AI Client API."
+msgstr ""
+
+#: app/Internal/AI/Providers/WordPressAIProvider.php:105
+#: build/app/Internal/AI/Providers/WordPressAIProvider.php:105
+msgid "WordPress AI is not available."
+msgstr ""
+
+#: app/Internal/AI/Providers/WordPressAIProvider.php:143
+#: app/Internal/AI/Providers/WordPressAIProvider.php:221
+#: build/app/Internal/AI/Providers/WordPressAIProvider.php:143
+#: build/app/Internal/AI/Providers/WordPressAIProvider.php:221
+msgid "WordPress AI returned no response."
+msgstr ""
+
+#: app/Internal/AbandonedCart/Helper/CartCommon.php:1347
+#: build/app/Internal/AbandonedCart/Helper/CartCommon.php:1347
+msgid "WordPress Page ID"
+msgstr ""
+
+#: app/Internal/Admin/DefaultListsCreator.php:88
+#: build/app/Internal/Admin/DefaultListsCreator.php:88
+msgid "WordPress Users"
+msgstr ""
+
+#: app/Internal/Mailers/WPMailMailer.php:83
+#: build/app/Internal/Mailers/WPMailMailer.php:83
+msgid "WP Mail Error: Unknown"
+msgstr ""
+
+#. Author of the plugin
+msgid "WPFunnels Team"
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:495
+#: build/app/Internal/AI/ToolGateway.php:495
+msgid "Yes"
+msgstr ""
+
+#: app/Internal/Automation/Core/DataStore/AutomationLogStore.php:415
+#: build/app/Internal/Automation/Core/DataStore/AutomationLogStore.php:415
+msgid "Yes Path"
+msgstr ""
+
+#: app/API/Controllers/Admin/ProductContoller.php:53
+#: build/app/API/Controllers/Admin/ProductContoller.php:53
+msgid "You cannot view the category resource."
+msgstr ""
+
+#: app/Internal/FormBuilder/FormBlock/MintFormBlock.php:119
+#: build/app/Internal/FormBuilder/FormBlock/MintFormBlock.php:119
+msgid "You do not have permission to access this resource."
+msgstr ""
+
+#: app/App.php:207 build/app/App.php:207
+msgid "You don&#8217;t have permission to do this."
+msgstr ""
+
+#: app/Internal/AI/ToolGateway.php:443
+#: build/app/Internal/AI/ToolGateway.php:443
+msgid "You get a new draft copy. Nothing sends."
+msgstr ""
+
+#: app/Utilities/Helper/PermissionManager.php:458
+#: build/app/Utilities/Helper/PermissionManager.php:458
+msgid "You must be logged in."
+msgstr ""
+
+#: app/API/Controllers/Frontend/UnsubscribeSurveyController.php:81
+#: build/app/API/Controllers/Frontend/UnsubscribeSurveyController.php:81
+msgid "You're already resubscribed - no need to tell us why you left!"
+msgstr ""
+
+#: app/Internal/Shortcodes/UnsubscribeSurvey.php:221
+#: build/app/Internal/Shortcodes/UnsubscribeSurvey.php:221
+msgid "You're already resubscribed."
+msgstr ""
+
+#: app/Internal/Shortcodes/UnsubscribeSurvey.php:259
+#: build/app/Internal/Shortcodes/UnsubscribeSurvey.php:259
+msgid "You've been resubscribed."
+msgstr ""
+
+#: app/Internal/Import/ImportService.php:234
+#: app/Internal/Import/ImportService.php:239
+#: build/app/Internal/Import/ImportService.php:234
+#: build/app/Internal/Import/ImportService.php:239
+msgid ""
+"Your API key may be invalid, or you've attempted to access the wrong "
+"datacenter."
+msgstr ""
+
+#: app/Internal/Shortcodes/UnsubscribeSurvey.php:54
+#: build/app/Internal/Shortcodes/UnsubscribeSurvey.php:54
+msgid "Your feedback helps us improve. This is optional."
+msgstr ""
+
+#: app/Internal/Shortcodes/OptinConfirmation.php:68
+#: build/app/Internal/Shortcodes/OptinConfirmation.php:68
+msgid "Your subscription is now successfully confirmed."
+msgstr ""

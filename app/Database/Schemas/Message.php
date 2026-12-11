@@ -11,8 +11,6 @@
 
 namespace Mint\MRM\DataBase\Tables;
 
-require_once MRM_DIR_PATH . 'app/Interfaces/Schema.php';
-
 use Mint\MRM\Interfaces\Schema;
 
 /**
@@ -53,12 +51,7 @@ class EmailSchema implements Schema {
                 `email_type` ENUM('campaign', 'automation', 'regular'),
                 `email_address` VARCHAR(192) NOT NULL,
                 `email_hash` VARCHAR(192) NULL,
-                `email_subject` VARCHAR(192) NULL,
-                `email_preview_text` VARCHAR(192) NULL,
-                `email_body` LONGTEXT NULL,
                 `email_headers` TEXT NULL,
-    			`sender_email` varchar(192) NULL,
-    			`sender_name` varchar(192) NULL,
                 `status` VARCHAR(50) NOT NULL COMMENT 'scheduled, sent, failed',
                 `scheduled_at` TIMESTAMP NULL,
                 `created_at` TIMESTAMP NULL,

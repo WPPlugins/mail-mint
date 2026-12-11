@@ -16,6 +16,8 @@ use Mint\Mrm\Internal\Traits\Singleton;
 use Mint\MRM\DataBase\Tables\AutomationStepSchema;
 use Mint\MRM\DataBase\Tables\AutomationLogSchema;
 use Mint\MRM\DataBase\Tables\AutomationStepMetaSchema;
+use Mint\MRM\DataBase\Tables\EmailSchema;
+use MRM\Common\MrmCommon;
 use wpdb;
 
 /**
@@ -75,7 +77,7 @@ class AutomationStepModel {
 		try {
 			if ( 'sendEmail' === $payload['key'] ) {
 				if ( isset( $payload['settings']['message_data']['body'] ) ) {
-					$payload['settings']['message_data']['body'] = html_entity_decode( $payload['settings']['message_data']['body'] ); //phpcs:ignore
+					$payload['settings']['message_data']['body'] = MrmCommon::safe_html_entity_decode( $payload['settings']['message_data']['body'] );
 				}
 			}
 			$wpdb->insert(
@@ -125,24 +127,36 @@ class AutomationStepModel {
 			if ( 'sendMail' === $payload['key'] ) {
 				$settings = maybe_unserialize( $payload['settings'] );
 				if ( isset( $settings['message_data']['body'] ) ) {
-					$settings['message_data']['body'] = html_entity_decode( $settings['message_data']['body'] ); //phpcs:ignore
+					$settings['message_data']['body'] = MrmCommon::safe_html_entity_decode( $settings['message_data']['body'] );
 					$payload['settings']              = serialize( $settings ); //phpcs:ignore
 				}
 			}
+			// Callers hand over whole step objects that carry editor-only keys
+			// (`node_data`, `popover_type`, `enterance`, ...). Anything that is not a
+			// column would make MySQL reject the statement with "Unknown column".
+			$columns = self::table_columns( $automation_step_table );
+			$data    = $columns ? array_intersect_key( $payload, array_flip( $columns ) ) : $payload;
+			unset( $data['id'] );
+
 			$updated = $wpdb->update(
 				$automation_step_table,
-				$payload,
+				$data,
 				array( 'id' => $payload['id'] )
 			); // db call ok. ; no-cache ok.
 			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery
 			// phpcs:disable WordPress.DB.DirectDatabaseQuery.NoCaching
-			if ( $updated ) {
-				$updated_id = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $automation_step_table WHERE id = %d", $payload['id'] ) );
-				return $updated_id;
-			} else {
+			// `0` affected rows is not a failure: it means the step is already stored
+			// exactly as sent (a re-save with no edits, or two saves inside the same
+			// second). Only `false` is a real database error. Returning false here used
+			// to drop the step id, which for a conditional branch got written into the
+			// `conditional_node_step` meta in place of the real id.
+			if ( false === $updated ) {
 				return false;
 			}
+
+			$updated_id = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM $automation_step_table WHERE id = %d", $payload['id'] ) );
+			return $updated_id;
 			// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery
 			// phpcs:enable WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -150,6 +164,25 @@ class AutomationStepModel {
 			return false;
 		}
 	}
+
+	/**
+	 * Column names of a table, cached per request.
+	 *
+	 * @param string $table Fully prefixed table name.
+	 * @return array Column names, empty when the lookup fails.
+	 * @since 1.31.1
+	 */
+	private static function table_columns( $table ) {
+		global $wpdb;
+		static $columns = array();
+
+		if ( ! isset( $columns[ $table ] ) ) {
+			$columns[ $table ] = $wpdb->get_col( "SHOW COLUMNS FROM `$table`" ); // phpcs:ignore
+		}
+
+		return is_array( $columns[ $table ] ) ? $columns[ $table ] : array();
+	}
+
 
 	/**
 	 * Delete step by id
@@ -316,4 +349,21 @@ class AutomationStepModel {
 		return $step_ids;
 	}
 
+	/**
+	 * Get the total number of recipients for an automation email.
+	 *
+	 * This function retrieves the total number of recipients to whom the specified
+	 * automation email has been sent.
+	 *
+	 * @param int $email_id The ID of the automation email for which to retrieve the
+	 *                      total number of recipients.
+	 *
+	 * @return int The total number of recipients to whom the automation email has been sent.
+	 * @since 1.6.4
+	 */
+	public static function get_total_recipients_for_automation_email( $email_id ) {
+		global $wpdb;
+		$email_table = $wpdb->prefix . EmailSchema::$table_name;
+		return $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(`id`) as total_sent FROM $email_table WHERE email_id = %d",$email_id ) );//  phpcs:ignore
+	}
 }

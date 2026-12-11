@@ -12,6 +12,8 @@
 namespace Mint\MRM\Admin\API\Routes;
 
 use Mint\MRM\Admin\API\Controllers\ContactController;
+use Mint\MRM\Database\Enums\ContactStatus;
+use Mint\MRM\Utilities\Helper\PermissionManager;
 
 /**
  * [Handle Contact Module related API callbacks]
@@ -60,7 +62,6 @@ class ContactRoute {
 		/**
 		 * Contact create endpoint
 		 * Contact get all endpoint
-		 * Contact delete all endpoint
 		 *
 		 * @return void
 		 * @since 1.0.0
@@ -75,10 +76,7 @@ class ContactRoute {
 						$this->controller,
 						'create_or_update',
 					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_contacts'),
 				),
 				array(
 					'methods'             => \WP_REST_Server::READABLE,
@@ -86,28 +84,34 @@ class ContactRoute {
 						$this->controller,
 						'get_all',
 					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
-				),
+					'permission_callback' => PermissionManager::current_user_can( 'mint_read_contacts' ),
+				)
+			)
+		);
+
+		/**
+		 * Register the REST API route to delete multiple contacts.
+		 *
+		 * @return void
+		 * @since 1.8.2
+		*/
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/delete',
+			array(
 				array(
-					'methods'             => \WP_REST_Server::DELETABLE,
+					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => array(
 						$this->controller,
 						'delete_all',
 					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_contacts_delete'),
 				),
 			)
 		);
 
 		/**
 		 * Contact update endpoint
-		 * Contact delete endpoint
 		 * Single contact endpoint
 		 *
 		 * @return void
@@ -123,21 +127,7 @@ class ContactRoute {
 						$this->controller,
 						'create_or_update',
 					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
-				),
-				array(
-					'methods'             => \WP_REST_Server::DELETABLE,
-					'callback'            => array(
-						$this->controller,
-						'delete_single',
-					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_contacts'),
 				),
 				array(
 					'methods'             => \WP_REST_Server::READABLE,
@@ -145,16 +135,61 @@ class ContactRoute {
 						$this->controller,
 						'get_single',
 					),
-					'permission_callback' => array(
+					'permission_callback' => PermissionManager::current_user_can('mint_read_contacts'),
+				),
+			)
+		);
+
+		/**
+		 * Register the REST API route to update a single contact's status.
+		 *
+		 * @since 1.18.4
+		 */
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/(?P<contact_id>[\d]+)/status',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::EDITABLE,
+					'callback'            => array(
 						$this->controller,
-						'rest_permissions_check',
+						'update_status',
+					),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_contacts'),
+					'args'                => array(
+						'status' => array(
+							'type'        => 'string',
+							'required'    => true,
+							'enum'        => ContactStatus::all(),
+							'description' => 'The new status for the contact',
+						),
 					),
 				),
 			)
 		);
 
 		/**
-		 * Remove tags, lists, and segments from contact
+		 * Register the REST API route to delete a single contact.
+		 *
+		 * @since 1.8.2
+		*/
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/(?P<contact_id>[\d]+)/delete',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::CREATABLE,
+					'callback'            => array(
+						$this->controller,
+						'delete_single',
+					),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_contacts_delete'),
+				)
+			)
+		);
+
+		/**
+		 * Add tags, lists, and segments from contact
 		 *
 		 * @return void
 		 * @since 1.0.0
@@ -164,26 +199,32 @@ class ContactRoute {
 			'/' . $this->rest_base . '/(?P<contact_id>[\d]+)/groups',
 			array(
 				array(
-					'methods'             => \WP_REST_Server::DELETABLE,
-					'callback'            => array(
-						$this->controller,
-						'delete_groups',
-					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
-				),
-				array(
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => array(
 						$this->controller,
 						'set_groups',
 					),
-					'permission_callback' => array(
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_contacts'),
+				),
+			)
+		);
+
+		/**
+		 * Register the REST API route to delete contacts groups.
+		 *
+		 * @since 1.8.2
+		*/
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/(?P<contact_id>[\d]+)/groups/delete',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::CREATABLE,
+					'callback'            => array(
 						$this->controller,
-						'rest_permissions_check',
+						'delete_groups',
 					),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_contacts'),
 				),
 			)
 		);
@@ -203,10 +244,7 @@ class ContactRoute {
 						$this->controller,
 						'update_contact_avatar',
 					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_contacts'),
 				),
 			)
 		);
@@ -227,10 +265,7 @@ class ContactRoute {
 						$this->controller,
 						'set_groups_to_multiple',
 					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_contacts'),
 				),
 				array(
 					'methods'             => \WP_REST_Server::READABLE,
@@ -238,10 +273,7 @@ class ContactRoute {
 						$this->controller,
 						'get_contact_groups_count',
 					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
+					'permission_callback' => PermissionManager::current_user_can('mint_read_contacts'),
 				),
 			)
 		);
@@ -262,10 +294,7 @@ class ContactRoute {
 						$this->controller,
 						'remove_groups_from_multiple_contacts',
 					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_contacts'),
 					'args'                => array(
 						'tags' => array(
 							'type'     => 'array',
@@ -300,10 +329,7 @@ class ContactRoute {
 						$this->controller,
 						'import_contacts_native_wc',
 					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_contacts'),
 				),
 			)
 		);
@@ -324,10 +350,7 @@ class ContactRoute {
 						$this->controller,
 						'get_native_wc_customers',
 					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
+					'permission_callback' => PermissionManager::current_user_can('mint_read_contacts'),
 				),
 			)
 		);
@@ -348,10 +371,7 @@ class ContactRoute {
 						$this->controller,
 						'import_contacts_native_edd',
 					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_contacts'),
 				),
 			)
 		);
@@ -372,58 +392,7 @@ class ContactRoute {
 						$this->controller,
 						'send_double_opt_in',
 					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
-				),
-			)
-		);
-
-		/**
-		 * Get all message for a contact
-		 *
-		 * @return void
-		 * @since 1.0.0
-		*/
-		register_rest_route(
-			$this->namespace,
-			'/' . $this->rest_base . '/(?P<contact_id>[\d]+)/get-emails',
-			array(
-				array(
-					'methods'             => \WP_REST_Server::READABLE,
-					'callback'            => array(
-						$this->controller,
-						'get_all_emails',
-					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
-				),
-			)
-		);
-
-		/**
-		 * Emails list for a contact
-		 *
-		 * @return void
-		 * @since 1.0.0
-		*/
-		register_rest_route(
-			$this->namespace,
-			'/' . $this->rest_base . '/(?P<contact_id>[\d]+)/emails',
-			array(
-				array(
-					'methods'             => \WP_REST_Server::READABLE,
-					'callback'            => array(
-						$this->controller,
-						'get_all_emails',
-					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_contacts'),
 				),
 			)
 		);
@@ -444,37 +413,11 @@ class ContactRoute {
 						$this->controller,
 						'get_filtered_contacts',
 					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
+					'permission_callback' => PermissionManager::current_user_can('mint_read_contacts'),
 				),
 			)
 		);
 
-		/**
-		 * Total Contact Result for of contact index page
-		 *
-		 * @return void
-		 * @since 1.0.0
-		*/
-		register_rest_route(
-			$this->namespace,
-			'/' . $this->rest_base . '/total-count',
-			array(
-				array(
-					'methods'             => \WP_REST_Server::READABLE,
-					'callback'            => array(
-						$this->controller,
-						'get_total_count',
-					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
-				),
-			)
-		);
 
 		/**
 		 * Contact import endpoint
@@ -490,7 +433,79 @@ class ContactRoute {
 				array(
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => array( $this->controller, 'import_contacts_mailchimp' ),
-					'permission_callback' => array( $this->controller, 'rest_permissions_check' ),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_contacts'),
+				),
+			)
+		);
+
+		/**
+		 * Contact import endpoint for MailerLite subscribers
+		 *
+		 * @return void
+		 * @since 1.32.0
+		*/
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/import/mailerlite',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::CREATABLE,
+					'callback'            => array( $this->controller, 'import_contacts_mailerlite' ),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_contacts'),
+				),
+			)
+		);
+
+		/**
+		 * Contact import endpoint for Drip subscribers
+		 *
+		 * @return void
+		 * @since 1.32.0
+		*/
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/import/drip',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::CREATABLE,
+					'callback'            => array( $this->controller, 'import_contacts_drip' ),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_contacts'),
+				),
+			)
+		);
+
+		/**
+		 * Contact import endpoint for ActiveCampaign contacts
+		 *
+		 * @return void
+		 * @since 1.32.0
+		*/
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/import/activecampaign',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::CREATABLE,
+					'callback'            => array( $this->controller, 'import_contacts_activecampaign' ),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_contacts'),
+				),
+			)
+		);
+
+		/**
+		 * Contact import endpoint for Kit subscribers
+		 *
+		 * @return void
+		 * @since 1.32.0
+		*/
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/import/kit',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::CREATABLE,
+					'callback'            => array( $this->controller, 'import_contacts_kit' ),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_contacts'),
 				),
 			)
 		);
@@ -511,10 +526,7 @@ class ContactRoute {
 						$this->controller,
 						'send_double_optin_to_multiple_contacts',
 					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_contacts'),
 					'args'                => array(
 						'contact_ids' => array(
 							'type'     => 'array',
@@ -541,10 +553,7 @@ class ContactRoute {
 						$this->controller,
 						'change_status_to_multiple_contacts',
 					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_contacts'),
 					'args'                => array(
 						'contact_ids' => array(
 							'type'     => 'array',
@@ -552,6 +561,40 @@ class ContactRoute {
 						),
 						'status' => array(
 							'type'     => 'string',
+							'required' => true,
+						),
+					),
+				),
+			)
+		);
+
+		/**
+		 * Bulk-update a single custom field's value for multiple contacts
+		 *
+		 * @return void
+		 * @since 1.24.5
+		*/
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/update-custom-field',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::CREATABLE,
+					'callback'            => array(
+						$this->controller,
+						'update_custom_field_to_multiple_contacts',
+					),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_contacts'),
+					'args'                => array(
+						'contact_ids' => array(
+							'type'     => 'array',
+							'required' => true,
+						),
+						'field_slug' => array(
+							'type'     => 'string',
+							'required' => true,
+						),
+						'value' => array(
 							'required' => true,
 						),
 					),

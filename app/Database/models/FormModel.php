@@ -12,10 +12,8 @@
 
 namespace Mint\MRM\DataBase\Models;
 
-use Error;
 use Exception;
 use Mint\MRM\DataBase\Tables\ContactMetaSchema;
-use Mint\MRM\DataBase\Tables\ContactSchema;
 use Mint\MRM\DataBase\Tables\FormSchema;
 use Mint\MRM\DataBase\Tables\FormMetaSchema;
 use Mint\MRM\DataStores\FormData;
@@ -70,7 +68,6 @@ class FormModel {
 	public static function insert( FormData $form ) {
 		global $wpdb;
 		$form_table = $wpdb->prefix . FormSchema::$table_name;
-
 		try {
 			$wpdb->insert(
 				$form_table,
@@ -210,6 +207,14 @@ class FormModel {
 		$form_table = $wpdb->prefix . FormSchema::$table_name;
 		$meta_table = $wpdb->prefix . FormMetaSchema::$table_name;
 
+		// Validate order_by against whitelist
+		$allowed_order_by = array( 'id', 'title', 'created_at', 'status' );
+		$order_by         = in_array( $order_by, $allowed_order_by, true ) ? $order_by : 'id';
+
+		// Validate order_type against whitelist (ASC or DESC only)
+		$allowed_order_types = array( 'asc', 'desc', 'ASC', 'DESC' );
+		$order_type          = in_array( $order_type, $allowed_order_types, true ) ? strtoupper( $order_type ) : 'DESC';
+
 		// Prepare search terms for query.
 		$search_terms = array();
 		if ( ! empty( $search ) ) {
@@ -227,9 +232,9 @@ class FormModel {
 			$where = 'WHERE ' . implode( ' AND ', array_merge( $search_terms, $status_terms ) );
 		}
 
-		// Prepare sql results for list view.
+		// Prepare sql results for list view with validated ORDER BY clause.
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$results     = $wpdb->get_results( $wpdb->prepare( "SELECT f.id, f.title, f.group_ids, f.status, f.created_at, IFNULL(m.meta_value, 0) AS entries FROM $form_table AS f LEFT JOIN $meta_table AS m ON f.id = m.form_id AND m.meta_key = 'entries' {$where} ORDER BY $order_by $order_type LIMIT %d, %d", array( $offset, $limit ) ), ARRAY_A ); // db call ok. ; no-cache ok.
+		$results     = $wpdb->get_results( $wpdb->prepare( "SELECT f.id, f.title, f.group_ids, f.status, f.created_at, IFNULL(m.meta_value, 0) AS entries FROM $form_table AS f LEFT JOIN $meta_table AS m ON f.id = m.form_id AND m.meta_key = 'entries' {$where} ORDER BY {$order_by} {$order_type} LIMIT %d, %d", array( $offset, $limit ) ), ARRAY_A ); // db call ok. ; no-cache ok.
 		$count_query = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) as total FROM $form_table $where" ) ); // db call ok. ; no-cache ok.
 		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$count       = (int) $count_query;
@@ -566,7 +571,134 @@ class FormModel {
 	public static function get_all_forms( $fields = '*' ) {
 		global $wpdb;
 		$form_table = $wpdb->prefix . FormSchema::$table_name;
-		return $wpdb->get_results( $wpdb->prepare( "SELECT {$fields} FROM %1s", $form_table ), ARRAY_A ); //phpcs:ignore
+		return $wpdb->get_results( $wpdb->prepare( "SELECT {$fields} FROM %1s WHERE status = %s", $form_table, 'published' ), ARRAY_A ); //phpcs:ignore
 	}
 
+	/**
+	 * Get forms associated with a contact's profile.
+	 *
+	 * Retrieves a list of forms linked to a contact's profile based on the provided offset and limit.
+	 *
+	 * @param int $offset      The offset for pagination.
+	 * @param int $limit       The number of forms to retrieve per page.
+	 * @param int $contact_id  The ID of the contact for whom to retrieve forms.
+	 *
+	 * @return array An array containing:
+	 *               - 'forms' (array): An array of forms associated with the contact.
+	 *               - 'total_pages' (int): The total number of pages for pagination.
+	 *               - 'total_count' (int): The total count of forms associated with the contact.
+	 * @since 1.8.0
+	 */
+	public static function get_forms_to_contact_profile( $offset, $limit, $contact_id ) {
+		global $wpdb;
+		// Table names with proper schema classes.
+		$table      = $wpdb->prefix . ContactMetaSchema::$table_name;
+		$form_table = $wpdb->prefix . FormSchema::$table_name;
+
+		// Retrieve form data from the database.
+		$results = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT cm.id as contact_meta_id, cm.meta_value, cm.created_at, f.id as form_id, f.title, f.status
+				FROM {$table} as cm
+				LEFT JOIN {$form_table} as f ON cm.meta_value = f.id
+				WHERE cm.meta_key = '_form_id' AND cm.contact_id = %d
+				LIMIT %d, %d",
+				array( $contact_id, $offset, $limit )
+			),
+			ARRAY_A
+		);
+
+		// Prepare an array to store the formatted form data.
+		$forms = array();
+		foreach ( $results as $result ) {
+			// Add the result to the output array.
+			if ( ! empty( $result['form_id'] ) ) {
+				$form                 = $result;
+				$form['submitted_at'] = MrmCommon::date_time_format_with_core( $result['created_at'] );
+				unset( $form['created_at'] );
+				$forms[] = $form;
+			}
+		}
+
+		// Count total forms associated with the contact profile for pagination.
+		$count = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) as total FROM {$table} WHERE meta_key = '_form_id' AND contact_id = %d", array( $contact_id ) ) ); // db call ok. ; no-cache ok.
+
+		$total_pages = ( 0 !== $limit ) ? ceil( $count / $limit ) : 0;
+
+		// Return the result array.
+		return array(
+			'forms'       => $forms,
+			'total_pages' => $total_pages,
+			'total_count' => $count,
+		);
+	}
+
+	/**
+	 * Delete a form association from a contact profile based on the contact meta ID.
+	 *
+	 * @param int $contact_meta_id The ID of the contact meta entry associated with the form.
+	 *
+	 * @return bool True on success, false on failure.
+	 *
+	 * @since 1.8.0
+	 */
+	public static function destroy_form_from_contact_profile( $contact_meta_id ) {
+		global $wpdb;
+		$table = $wpdb->prefix . ContactMetaSchema::$table_name;
+		return $wpdb->delete( $table, array( 'id' => $contact_meta_id ) ); // db call ok. ; no-cache ok.
+	}
+
+	/**
+	 * Get form title by form id
+	 *
+	 * @param int $id Form ID.
+	 *
+	 * @return string
+	 * @since 1.15.3
+	 */
+	public static function get_form_title( $id) {
+		global $wpdb;
+		$form_table = $wpdb->prefix . FormSchema::$table_name;
+		$form_query = $wpdb->prepare("SELECT `title` FROM $form_table WHERE id = %d", array($id));
+		return $wpdb->get_var($form_query);
+	}
+
+	/**
+	 * Batch-fetch titles for multiple forms in a single query.
+	 *
+	 * @param array $ids Array of form IDs.
+	 * @return array Keyed by form ID; values are title strings.
+	 * @since 1.0.0
+	 */
+	public static function get_form_titles_by_ids( array $ids ) {
+		if ( empty( $ids ) ) {
+			return array();
+		}
+
+		global $wpdb;
+		$form_table = $wpdb->prefix . FormSchema::$table_name;
+
+		$ids          = array_unique( array_filter( array_map( 'absint', $ids ) ) );
+		$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$rows = $wpdb->get_results(
+			$wpdb->prepare( "SELECT id, title FROM $form_table WHERE id IN ($placeholders)", $ids ), // db call ok. ; no-cache ok.
+			ARRAY_A
+		);
+
+		$map = array();
+		foreach ( $rows as $row ) {
+			$map[ (int) $row['id'] ] = $row['title'];
+		}
+
+		return $map;
+	}
+
+	public static function get_form_count(){
+		global $wpdb;
+		$table_name = $wpdb->prefix . FormSchema::$table_name;
+
+		return absint($wpdb->get_var($wpdb->prepare('SELECT COUNT(`id`) FROM %1s', $table_name))); //phpcs:ignore
+	}
 }

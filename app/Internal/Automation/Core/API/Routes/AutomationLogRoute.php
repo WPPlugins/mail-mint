@@ -14,6 +14,7 @@ namespace Mint\MRM\Admin\API\Routes;
 
 use Mint\MRM\Admin\API\Controllers\AutomationController;
 use Mint\MRM\Admin\API\Controllers\AutomationLogController;
+use Mint\MRM\Utilities\Helper\PermissionManager;
 use WP_REST_Server;
 
 /**
@@ -80,59 +81,32 @@ class AutomationLogRoute {
 						$this->controller,
 						'get_single',
 					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
+					'permission_callback' => PermissionManager::current_user_can('mint_read_automations'),
 				),
 			)
 		);
 
 		/**
-		 * Automation single interaction report endpoints
+		 * Stop, resume or restart one contact's run, or start a test run, of an automation
 		 *
-		 * @since 1.0.0
+		 * @since 1.32.0
 		*/
-		register_rest_route(
-			$this->namespace,
-			'/' . $this->rest_base . '/performance/(?P<id>[\d]+)',
-			array(
+		foreach ( array( 'stop', 'resume', 'restart', 'test' ) as $run_action ) {
+			register_rest_route(
+				$this->namespace,
+				'/' . $this->rest_base . '/(?P<id>[\d]+)/' . $run_action . '-run',
 				array(
-					'methods'             => WP_REST_Server::READABLE,
-					'callback'            => array(
-						$this->controller,
-						'get_automation_performance_analytics',
+					array(
+						'methods'             => WP_REST_Server::CREATABLE,
+						'callback'            => array(
+							$this->controller,
+							$run_action . '_run',
+						),
+						'permission_callback' => PermissionManager::current_user_can('mint_manage_automations'),
 					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
-				),
-			)
-		);
-
-		/**
-		 * Automation single interaction report endpoints
-		 *
-		 * @since 1.0.0
-		*/
-		register_rest_route(
-			$this->namespace,
-			'/' . $this->rest_base . '/overall/(?P<id>[\d]+)',
-			array(
-				array(
-					'methods'             => WP_REST_Server::READABLE,
-					'callback'            => array(
-						$this->controller,
-						'get_automation_overall_analytics',
-					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
-				),
-			)
-		);
+				)
+			);
+		}
 	}
 
 }

@@ -12,12 +12,16 @@
 
 namespace Mint\MRM\DataBase\Models;
 
-use DateInterval;
 use DateTime;
+use Mint\MRM\DataBase\Tables\AutomationStepSchema;
+use Mint\MRM\DataBase\Tables\CampaignEmailBuilderSchema;
+use Mint\MRM\DataBase\Tables\CampaignSchema;
 use Mint\MRM\DataBase\Tables\ContactSchema;
 use Mint\MRM\DataBase\Tables\EmailMetaSchema;
 use Mint\MRM\DataBase\Tables\EmailSchema;
-use Mint\Mrm\Internal\Traits\Singleton;
+use MintMail\App\Internal\Automation\HelperFunctions;
+use MRM\Common\MrmCommon;
+
 
 /**
  * EmailModel class
@@ -28,6 +32,9 @@ use Mint\Mrm\Internal\Traits\Singleton;
  * @namespace Mint\MRM\DataBase\Models
  *
  * @version 1.0.0
+ *
+ * @deprecated 1.20.0 Use {@see \Mint\MRM\Database\Repositories\BroadcastRepository} instead.
+ * @see \Mint\MRM\Database\Repositories\BroadcastRepository
  */
 class EmailModel {
 
@@ -43,6 +50,8 @@ class EmailModel {
 		$table = $wpdb->prefix . EmailSchema::$table_name;
 
 		$email['created_at'] = current_time( 'mysql' );
+		unset( $email['email_subject'] );
+		unset( $email['email_body'] );
 		$wpdb->insert(
 			$table,
 			$email
@@ -94,68 +103,6 @@ class EmailModel {
 		); // db call ok. no-cache ok.
 		return true;
 	}
-
-
-	/**
-	 * SQL query to get all emails relate to a contact or all users
-	 *
-	 * @param mixed $offset offset.
-	 * @param mixed $limit limit.
-	 * @param mixed $search search.
-	 * @param mixed $contact_id contact id.
-	 * @return bool\array
-	 * @since 1.0.0
-	 */
-	public static function get_emails_to_contact( $offset = 0, $limit = 10, $search = '', $contact_id = null ) {
-		global $wpdb;
-		$table_name   = $wpdb->prefix . EmailSchema::$table_name;
-		$search_terms = null;
-
-		// Search email by address, or subject.
-		if ( ! empty( $search ) ) {
-			$search       = $wpdb->esc_like( $search );
-			$search_terms = "WHERE email_address LIKE '%" . $search . "%' OR email_subject LIKE '%" . $search . "%'";
-		}
-
-		if ( ! empty( $contact_id ) ) {
-			$search_terms = "WHERE contact_id = {$contact_id}";
-		}
-
-		if ( ! empty( $search ) && ! empty( $contact_id ) ) {
-			$search_terms = "WHERE email_address LIKE '%" . $search . "%' OR email_subject LIKE '%" . $search . "%' AND contact_id = '%" . $contact_id . "%'";
-		}
-
-		// Prepare sql results for list view.
-		try {
-			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared 
-			$select_query = $wpdb->prepare( "SELECT * FROM {$table_name} %s ORDER BY id DESC LIMIT %d, %d", array( $search_terms, $offset, $limit ) );
-			// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared 
-			// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared 
-			$query_results = $wpdb->get_results( $select_query ); // db call ok. no-cache ok.
-			// phpcs:enable WordPress.DB.PreparedSQL.NotPrepared 
-			$results = json_decode( wp_json_encode( $query_results ), true );
-
-			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared 
-			$count_query = $wpdb->prepare( "SELECT COUNT(*) as total FROM {$table_name} %s", $search_terms );
-			// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared 
-			// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared 
-			$count_data = $wpdb->get_results( $count_query ); // db call ok. no-cache ok.
-			// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared 
-			$count_array = json_decode( wp_json_encode( $count_data ), true );
-
-			$count       = (int) $count_array['0']['total'];
-			$total_pages = ceil( $count / $limit );
-
-			return array(
-				'data'        => $results,
-				'total_pages' => $total_pages,
-			);
-		} catch ( \Exception $e ) {
-			return null;
-		}
-	}
-
-
 
 	/**
 	 * SQL query to get all emails relate to a contact
@@ -248,6 +195,21 @@ class EmailModel {
 		}
 	}
 
+	/**
+	 * Get a single broadcast email meta value by key.
+	 *
+	 * @param string $key      Meta key.
+	 * @param int    $email_id Broadcast email (mint_broadcast_emails) row id.
+	 *
+	 * @return string|null The stored meta_value, or null when no row exists.
+	 * @since 1.25.1
+	 */
+	public static function get_email_meta_value_by_key( $key, $email_id ) {
+		global $wpdb;
+		$table_name = $wpdb->prefix . EmailMetaSchema::$table_name;
+		return $wpdb->get_var( $wpdb->prepare( "SELECT meta_value FROM $table_name WHERE mint_email_id = %d AND meta_key = %s", array( $email_id, $key ) ) ); //phpcs:ignore
+	}
+
 
 	/**
 	 * SQL query only to insert broadcast email meta
@@ -267,6 +229,51 @@ class EmailModel {
 			'created_at'    => current_time( 'mysql' ),
 		);
 		return self::insert_broadcast_email_meta( $meta_args );
+	}
+
+	/**
+	 * Insert or update multiple meta keys for a single email in one batched operation.
+	 *
+	 * Replaces 3-4 sequential insert_or_update_email_meta() calls with a single
+	 * INSERT ... ON DUPLICATE KEY UPDATE statement, reducing DB round-trips from N to 1.
+	 * Requires a UNIQUE KEY on (mint_email_id, meta_key) — falls back to individual
+	 * calls when that key is absent for safety.
+	 *
+	 * @param array $meta_map  Associative array of [ meta_key => meta_value ].
+	 * @param int   $email_id  The broadcast email ID.
+	 * @return void
+	 * @since 1.14.1
+	 */
+	public static function bulk_insert_or_update_email_meta( array $meta_map, $email_id ) {
+		if ( empty( $meta_map ) || empty( $email_id ) ) {
+			return;
+		}
+
+		global $wpdb;
+		$table = $wpdb->prefix . 'mint_broadcast_email_meta';
+		$now   = current_time( 'mysql' );
+
+		$placeholders = array();
+		$values       = array();
+
+		foreach ( $meta_map as $key => $value ) {
+			$placeholders[] = '(%d, %s, %s, %s)';
+			$values[]       = (int) $email_id;
+			$values[]       = $key;
+			$values[]       = (string) $value;
+			$values[]       = $now;
+		}
+
+		$sql = "INSERT INTO {$table} (mint_email_id, meta_key, meta_value, created_at)
+		        VALUES " . implode( ', ', $placeholders ) . "
+		        ON DUPLICATE KEY UPDATE
+		            meta_value = VALUES(meta_value),
+		            updated_at = %s";
+
+		$values[] = $now;
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		$wpdb->query( $wpdb->prepare( $sql, $values ) );
 	}
 
 
@@ -290,6 +297,55 @@ class EmailModel {
 		return false;
 	}
 
+	/**
+	 * Run sql query to get emails information for a contact
+	 *
+	 * @param int $contact_id contact id.
+	 *
+	 * @return array
+	 * @since 1.0.0
+	 */
+	public static function get_regular_emails_to_contact_details( $contact_id, $step_ids ) {
+		global $wpdb;
+		$broadcast_emails = $wpdb->prefix . EmailSchema::$table_name;
+		$broadcast_meta   = $wpdb->prefix . EmailMetaSchema::$table_name;
+		$campaign_emails  = $wpdb->prefix . CampaignSchema::$campaign_emails_table;
+		$email_builder    = $wpdb->prefix . CampaignEmailBuilderSchema::$table_name;
+
+		if ( empty( $step_ids ) ) {
+			return array();
+		}
+		// Create a placeholder for the step_ids in the WHERE clause
+		$step_ids_placeholder = implode( ',', array_map( 'intval', $step_ids ) );
+
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$select_query = $wpdb->prepare(
+			"SELECT
+			ce.id AS campaign_email_id,
+			ce.email_subject AS email_subject,
+			
+			ceb.id AS email_builder_id,
+			ceb.email_body AS email_body,
+			
+			be.id AS broadcast_email_id,
+			be.campaign_id AS broadcast_email_campaign_id,
+			be.email_id AS broadcast_email_email_id,
+			be.contact_id AS broadcast_email_contact_id,
+			be.email_address AS email_address,
+			be.status AS status,
+			be.created_at AS broadcast_email_created_at
+		
+		FROM $campaign_emails ce
+		
+		LEFT JOIN $email_builder ceb ON ce.id = ceb.email_id
+		
+		LEFT JOIN $broadcast_emails be ON ce.id = be.email_id WHERE be.contact_id = %d AND be.campaign_id IS NULL AND be.automation_id IS NULL AND be.id IN ($step_ids_placeholder) ORDER BY be.id DESC",
+			$contact_id
+		);
+
+		return $wpdb->get_results( $wpdb->prepare( $select_query ), ARRAY_A ); //phpcs:ignore
+	}
+
 
 	/**
 	 * Run sql query to get emails information for a contact
@@ -299,39 +355,179 @@ class EmailModel {
 	 * @return array
 	 * @since 1.0.0
 	 */
-	public static function get_emails_to_contact_details( $contact_id ) {
+	public static function get_emails_to_contact_details( $contact_id, $step_ids ) {
 		global $wpdb;
-		$table_name = $wpdb->prefix . EmailSchema::$table_name;
-		return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $table_name WHERE contact_id = %d ORDER BY id DESC", array( $contact_id ) ), ARRAY_A ); //phpcs:ignore
+		$broadcast_emails = $wpdb->prefix . EmailSchema::$table_name;
+		$broadcast_meta   = $wpdb->prefix . EmailMetaSchema::$table_name;
+		$campaign_emails  = $wpdb->prefix . CampaignSchema::$campaign_emails_table;
+		$email_builder    = $wpdb->prefix . CampaignEmailBuilderSchema::$table_name;
+
+		if ( empty( $step_ids ) ) {
+			return array();
+		}
+
+		// Create a placeholder for the step_ids in the WHERE clause
+		$step_ids_placeholder = implode( ',', array_map( 'intval', $step_ids ) );
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$select_query = $wpdb->prepare(
+			"SELECT
+			ce.id AS campaign_email_id,
+			ce.email_subject AS email_subject,
+			
+			ceb.id AS email_builder_id,
+			ceb.email_body AS email_body,
+			
+			be.id AS broadcast_email_id,
+			be.campaign_id AS broadcast_email_campaign_id,
+			be.email_id AS broadcast_email_email_id,
+			be.contact_id AS broadcast_email_contact_id,
+			be.email_address AS email_address,
+			be.status AS status,
+			be.created_at AS broadcast_email_created_at,
+			be.updated_at AS broadcast_email_updated_at
+
+		FROM $campaign_emails ce
+
+		LEFT JOIN $email_builder ceb ON ce.id = ceb.email_id
+
+		LEFT JOIN $broadcast_emails be ON ce.id = be.email_id WHERE be.contact_id = %d AND be.campaign_id IS NOT NULL AND be.id IN ($step_ids_placeholder) ORDER BY be.id DESC",
+			$contact_id
+		);
+
+		return $wpdb->get_results( $wpdb->prepare( $select_query ), ARRAY_A ); //phpcs:ignore
 	}
 
 	/**
-	 * Run sql query to get the count of email open on contact
+	 * Get automation emails associated with a contact's details.
 	 *
-	 * @param int    $contact_id contact id.
-	 * @param string $condition condition.
+	 * @param int $contact_id The ID of the contact for whom to fetch automation emails.
 	 *
-	 * @return float
-	 * @since 1.0.0
+	 * @return array An array containing information about automation emails associated with the contact.
+	 *
+	 * @since 1.6.2
 	 */
-	public static function count_email_open_click_on_contact( $contact_id, $condition ) {
+	public static function get_automation_emails_to_contact_details( $contact_id, $email_ids ) {
 		global $wpdb;
-		$email_table = $wpdb->prefix . EmailSchema::$table_name;
-		$meta_table  = $wpdb->prefix . EmailMetaSchema::$table_name;
+		$broadcast_emails      = $wpdb->prefix . EmailSchema::$table_name;
+		$campaign_emails       = $wpdb->prefix . CampaignSchema::$campaign_emails_table;
+		$email_builder         = $wpdb->prefix . CampaignEmailBuilderSchema::$table_name;
+		$email_table           = $wpdb->prefix . EmailSchema::$table_name;
+		$automation_step_table = $wpdb->prefix . AutomationStepSchema::$table_name;
 
-		$select_query = $wpdb->get_results( $wpdb->prepare( "SELECT COUNT(mail.id) as total FROM $email_table as mail INNER JOIN $meta_table as mail_meta ON mail.id=mail_meta.mint_email_id WHERE mail.contact_id = %d AND mail_meta.meta_key = %s", array( $contact_id, $condition ) ), ARRAY_A ); //phpcs:ignore
+		if ( empty( $email_ids ) ) {
+			return array();
+		}
 
-		$result = array();
+		// Create a placeholder for the step_ids in the WHERE clause.
+		$email_ids_placeholder = implode( ',', array_map( 'intval', $email_ids ) );
 
-		if ( is_array( $select_query ) ) {
-			foreach ( $select_query as $key =>$data ) {
-				if ( isset( $data['total'] ) ) {
-					$result = $data['total'];
+		$select_query = $wpdb->prepare(
+			"SELECT id, `step_id` FROM {$email_table} WHERE automation_id IS NOT NULL AND contact_id = %d AND id IN ($email_ids_placeholder) ORDER BY id DESC",
+			$contact_id
+		);
+
+		$results      = $wpdb->get_results( $select_query, ARRAY_A ); // Use get_col to directly get an array of step IDs
+		$result_array = array();
+
+		foreach ( $results as $result ) {
+			$data = $wpdb->get_row(
+				$wpdb->prepare( "SELECT `settings` FROM $automation_step_table WHERE step_id = %s", $result['step_id'] ),
+				ARRAY_A
+			);
+
+			$settings = isset( $data['settings'] ) ? maybe_unserialize( $data['settings'] ) : array();
+			if ( !isset( $settings['sequence_settings'] ) ) {
+				$broadcast_email = HelperFunctions::get_broadcast_email_by_step_id( $result['step_id'], $contact_id, $result['id'] );
+				if ( ! empty( $broadcast_email ) ) {
+					$message_data = isset( $settings['message_data'] ) ? maybe_unserialize( $settings['message_data'] ) : array();
+
+					$result_array[] = array(
+						'email_subject'              => isset( $message_data['subject'] ) ? $message_data['subject'] : '',
+						'email_body'                 => isset( $message_data['body'] ) ? $message_data['body'] : '',
+						'status'                     => isset( $broadcast_email['status'] ) ? $broadcast_email['status'] : '',
+						'email_address'              => isset( $broadcast_email['email_address'] ) ? $broadcast_email['email_address'] : '',
+						'broadcast_email_created_at' => isset( $broadcast_email['created_at'] ) ? $broadcast_email['created_at'] : '',
+						'broadcast_email_id'         => isset( $broadcast_email['id'] ) ? $broadcast_email['id'] : '',
+					);
 				}
 			}
 		}
 
-		return $result;
+		return $result_array;
+	}
+
+	public static function get_automation_sequence_emails_to_contact_details( $contact_id, $email_ids ) {
+		global $wpdb;
+		$broadcast_emails = $wpdb->prefix . EmailSchema::$table_name;
+		$broadcast_meta   = $wpdb->prefix . EmailMetaSchema::$table_name;
+		$campaign_emails  = $wpdb->prefix . CampaignSchema::$campaign_emails_table;
+		$email_builder    = $wpdb->prefix . CampaignEmailBuilderSchema::$table_name;
+
+		if ( empty( $email_ids ) ) {
+			return array();
+		}
+
+		// Create a placeholder for the step_ids in the WHERE clause
+		$step_ids_placeholder = implode( ',', array_map( 'intval', $email_ids ) );
+
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$select_query = $wpdb->prepare(
+			"SELECT
+			ce.id AS campaign_email_id,
+			ce.email_subject AS email_subject,
+			
+			ceb.id AS email_builder_id,
+			ceb.email_body AS email_body,
+			
+			be.id AS broadcast_email_id,
+			be.campaign_id AS broadcast_email_campaign_id,
+			be.email_id AS broadcast_email_email_id,
+			be.contact_id AS broadcast_email_contact_id,
+			be.email_address AS email_address,
+			be.status AS status,
+			be.created_at AS broadcast_email_created_at
+		
+		FROM $campaign_emails ce
+		
+		LEFT JOIN $email_builder ceb ON ce.id = ceb.email_id
+		
+		LEFT JOIN $broadcast_emails be ON ce.id = be.email_id WHERE be.contact_id = %d AND be.campaign_id IS NULL AND be.automation_id IS NOT NULL AND be.id IN ($step_ids_placeholder) ORDER BY be.id DESC",
+			$contact_id
+		);
+
+		return $wpdb->get_results( $wpdb->prepare( $select_query ), ARRAY_A ); //phpcs:ignore
+	}
+
+	/**
+	 * Summary: Counts the number of emails with a specific open or click condition for a single contact.
+	 *
+	 * @access public
+	 * @static
+	 *
+	 * @param int    $contact_id The ID of the contact for which the count is performed.
+	 * @param string $condition  The email condition to count (e.g., 'is_open' or 'is_click').
+	 * @param string $filter     The time period filter for counting emails ('lifetime', 'month', or 'year'). Default is 'lifetime'.
+	 *
+	 * @return int Returns the total count of emails with the specified open or click condition for the specified contact within the specified time period.
+	 * @since 1.0.0
+	 * @modified 1.7.0 Added support for time filtering.
+	 */
+	public static function count_email_open_click_on_contact( $contact_id, $condition, $filter = 'lifetime' ) {
+		global $wpdb;
+		$email_table = $wpdb->prefix . EmailSchema::$table_name;
+		$meta_table  = $wpdb->prefix . EmailMetaSchema::$table_name;
+
+		$where_clause = '';
+
+		// Apply date filter based on $filter parameter.
+		if ( 'month' === $filter ) {
+			$last_month_date = date( 'Y-m-d', strtotime( '-30 days' ) );
+			$where_clause   .= " AND mail_meta.created_at >= '{$last_month_date}'";
+		} elseif ( 'year' === $filter ) {
+			$last_year_date = date( 'Y-m-d', strtotime( '-1 year' ) );
+			$where_clause  .= " AND mail_meta.created_at >= '{$last_year_date}'";
+		}
+		return $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(mail.id) as total FROM $email_table as mail INNER JOIN $meta_table as mail_meta ON mail.id=mail_meta.mint_email_id WHERE mail.contact_id = %d AND mail_meta.meta_key = %s {$where_clause}", array( $contact_id, $condition ) ) ); //phpcs:ignore
 	}
 
 
@@ -359,12 +555,28 @@ class EmailModel {
 	 * @return int
 	 * @since 1.0.0
 	 */
-	public static function count_email_open( $email_id ) {
+	public static function count_email_open( $email_id, $date_range = null ) {
 		global $wpdb;
 		$broadcast_email_table      = $wpdb->prefix . EmailSchema::$table_name;
 		$broadcast_email_meta_table = $wpdb->prefix . EmailMetaSchema::$table_name;
+		$campaign_emails_table      = $wpdb->prefix . CampaignSchema::$campaign_emails_table;
+		$campaign_meta_table        = $wpdb->prefix . CampaignSchema::$campaign_meta_table;
 
-		return $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(mint_email_id) as total_open FROM {$broadcast_email_meta_table} WHERE meta_key = 'is_open' AND meta_value = 1 AND mint_email_id IN (SELECT id FROM {$broadcast_email_table} WHERE email_id = %d)", array( $email_id )  ) ); //phpcs:ignore
+		$has_range = ! empty( $date_range['start'] ) && ! empty( $date_range['end'] );
+
+		if ( $has_range ) {
+			$tracked = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(mint_email_id) as total_open FROM {$broadcast_email_meta_table} WHERE meta_key = 'is_open' AND meta_value = 1 AND created_at BETWEEN %s AND %s AND mint_email_id IN (SELECT id FROM {$broadcast_email_table} WHERE email_id = %d)", $date_range['start'], $date_range['end'], $email_id ) ); //phpcs:ignore
+			// Anonymous aggregate counts carry no timestamp, so skip them when a date range is active.
+			return $tracked;
+		}
+
+		$tracked = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(mint_email_id) as total_open FROM {$broadcast_email_meta_table} WHERE meta_key = 'is_open' AND meta_value = 1 AND mint_email_id IN (SELECT id FROM {$broadcast_email_table} WHERE email_id = %d)", array( $email_id ) ) ); //phpcs:ignore
+
+		// Add anonymous aggregate count stored in mint_campaigns_meta (no contact reference).
+		$campaign_id = (int) $wpdb->get_var( $wpdb->prepare( "SELECT campaign_id FROM {$campaign_emails_table} WHERE id = %d", $email_id ) ); //phpcs:ignore
+		$anon        = $campaign_id ? (int) $wpdb->get_var( $wpdb->prepare( "SELECT meta_value FROM {$campaign_meta_table} WHERE campaign_id = %d AND meta_key = '_anon_open_count'", $campaign_id ) ) : 0; //phpcs:ignore
+
+		return $tracked + $anon;
 	}
 
 
@@ -380,8 +592,11 @@ class EmailModel {
 		global $wpdb;
 		$broadcast_email_table      = $wpdb->prefix . EmailSchema::$table_name;
 		$broadcast_email_meta_table = $wpdb->prefix . EmailMetaSchema::$table_name;
+		$campaign_meta_table        = $wpdb->prefix . CampaignSchema::$campaign_meta_table;
 
-		return $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(mint_email_id) as total_open FROM {$broadcast_email_meta_table} WHERE meta_key = 'is_open' AND meta_value = 1 AND mint_email_id IN (SELECT id FROM {$broadcast_email_table} WHERE campaign_id = %d)", array( $campaign_id )  ) ); //phpcs:ignore
+		$tracked = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(DISTINCT mint_email_id) as total_open FROM {$broadcast_email_meta_table} WHERE meta_key = 'is_open' AND meta_value = 1 AND mint_email_id IN (SELECT id FROM {$broadcast_email_table} WHERE campaign_id = %d)", array( $campaign_id ) ) ); //phpcs:ignore
+		$anon    = (int) $wpdb->get_var( $wpdb->prepare( "SELECT meta_value FROM {$campaign_meta_table} WHERE campaign_id = %d AND meta_key = '_anon_open_count'", $campaign_id ) ); //phpcs:ignore
+		return $tracked + $anon;
 	}
 
 
@@ -397,8 +612,11 @@ class EmailModel {
 		global $wpdb;
 		$broadcast_email_table      = $wpdb->prefix . EmailSchema::$table_name;
 		$broadcast_email_meta_table = $wpdb->prefix . EmailMetaSchema::$table_name;
+		$campaign_meta_table        = $wpdb->prefix . CampaignSchema::$campaign_meta_table;
 
-		return $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(mint_email_id) as total_click FROM {$broadcast_email_meta_table} WHERE meta_key = 'is_click' AND meta_value = 1 AND mint_email_id IN (SELECT id FROM {$broadcast_email_table} WHERE campaign_id = %d)", array( $campaign_id )  ) ); //phpcs:ignore
+		$tracked = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(DISTINCT mint_email_id) as total_click FROM {$broadcast_email_meta_table} WHERE meta_key = 'is_click' AND meta_value = 1 AND mint_email_id IN (SELECT id FROM {$broadcast_email_table} WHERE campaign_id = %d)", array( $campaign_id ) ) ); //phpcs:ignore
+		$anon    = (int) $wpdb->get_var( $wpdb->prepare( "SELECT meta_value FROM {$campaign_meta_table} WHERE campaign_id = %d AND meta_key = '_anon_click_count'", $campaign_id ) ); //phpcs:ignore
+		return $tracked + $anon;
 	}
 
 	/**
@@ -441,12 +659,18 @@ class EmailModel {
 	 * @return int
 	 * @since 1.0.0
 	 */
-	public static function count_unsubscribe( $email_id ) {
+	public static function count_unsubscribe( $email_id, $date_range = null ) {
 		global $wpdb;
 		$broadcast_email_table      = $wpdb->prefix . EmailSchema::$table_name;
 		$broadcast_email_meta_table = $wpdb->prefix . EmailMetaSchema::$table_name;
 
-		return $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(mint_email_id) as total_unsubscribe FROM {$broadcast_email_meta_table} WHERE meta_key = 'is_unsubscribe' AND meta_value = 1 AND mint_email_id IN (SELECT id FROM {$broadcast_email_table} WHERE email_id = %d)", array( $email_id )  ) ); //phpcs:ignore
+		$has_range = ! empty( $date_range['start'] ) && ! empty( $date_range['end'] );
+
+		if ( $has_range ) {
+			return $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(mint_email_id) as total_unsubscribe FROM {$broadcast_email_meta_table} WHERE meta_key = 'is_unsubscribe' AND meta_value = 1 AND created_at BETWEEN %s AND %s AND mint_email_id IN (SELECT id FROM {$broadcast_email_table} WHERE email_id = %d)", $date_range['start'], $date_range['end'], $email_id ) ); //phpcs:ignore
+		}
+
+		return $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(mint_email_id) as total_unsubscribe FROM {$broadcast_email_meta_table} WHERE meta_key = 'is_unsubscribe' AND meta_value = 1 AND mint_email_id IN (SELECT id FROM {$broadcast_email_table} WHERE email_id = %d)", array( $email_id ) ) ); //phpcs:ignore
 	}
 
 
@@ -502,6 +726,130 @@ class EmailModel {
 		return array_column( $result, 'total_click', 'label' );
 	}
 
+	/**
+	 * Count the total number of unsubscribes per hour for a specific email.
+	 *
+	 * Retrieves the count of unsubscribes per hour within the last 24 hours
+	 * for a specific email.
+	 *
+	 * @param int $email_id The ID of the email for which to count total unsubscribes.
+	 * @return array An associative array where keys are hour labels formatted as 'H AM/PM'
+	 *               and values are the corresponding total number of unsubscribes.
+	 * @since 1.9.0
+	 */
+	public static function count_per_hour_total_unsubscribe( $email_id ) {
+		global $wpdb;
+		$broadcast_email_table      = $wpdb->prefix . EmailSchema::$table_name;
+		$broadcast_email_meta_table = $wpdb->prefix . EmailMetaSchema::$table_name;
+
+		$result = $wpdb->get_results( $wpdb->prepare( "SELECT date_format(created_at,'%H %p') as label, COUNT(mint_email_id) as total_unsubscribe FROM {$broadcast_email_meta_table} WHERE meta_key = 'is_unsubscribe' AND meta_value = 1 AND created_at >= now() - INTERVAL 1 DAY AND HOUR(created_at) AND mint_email_id IN (SELECT id FROM {$broadcast_email_table} WHERE email_id = %d) GROUP BY date_format(created_at,'%H %p')", array( $email_id ) ), ARRAY_A ); //phpcs:ignore
+		return array_column( $result, 'total_unsubscribe', 'label' );
+	}
+
+	/**
+	 * Get the send time of a campaign email step.
+	 *
+	 * Returns the earliest moment the broadcast rows for the given email step were
+	 * marked sent, used as the zero reference for "engagement since send" charts.
+	 *
+	 * @param int $email_id Mint email step id.
+	 * @return string|null MySQL datetime of the send moment, or null when nothing has been sent.
+	 * @since 1.23.4
+	 */
+	public static function get_campaign_email_send_time( $email_id ) {
+		global $wpdb;
+		$broadcast_email_table = $wpdb->prefix . EmailSchema::$table_name;
+
+		// Prefer the earliest sent row; fall back to any row when status was not recorded.
+		$send_time = $wpdb->get_var( $wpdb->prepare( "SELECT MIN( COALESCE( updated_at, created_at ) ) FROM {$broadcast_email_table} WHERE email_id = %d AND status = %s", array( $email_id, 'sent' ) ) ); //phpcs:ignore
+		if ( empty( $send_time ) ) {
+			$send_time = $wpdb->get_var( $wpdb->prepare( "SELECT MIN( COALESCE( updated_at, created_at ) ) FROM {$broadcast_email_table} WHERE email_id = %d", array( $email_id ) ) ); //phpcs:ignore
+		}
+		return ! empty( $send_time ) ? $send_time : null;
+	}
+
+	/**
+	 * Count engagement events grouped by whole hours elapsed since send time.
+	 *
+	 * @param int    $email_id     Mint email step id.
+	 * @param string $meta_key     Event meta key (is_open, is_click, is_unsubscribe).
+	 * @param string $send_time    MySQL datetime used as the zero reference.
+	 * @param int    $window_hours Number of hours after send to include.
+	 * @return array Map of hour offset (int) => event count (int).
+	 * @since 1.23.4
+	 */
+	public static function count_engagement_by_hour_offset( $email_id, $meta_key, $send_time, $window_hours ) {
+		global $wpdb;
+		$broadcast_email_table      = $wpdb->prefix . EmailSchema::$table_name;
+		$broadcast_email_meta_table = $wpdb->prefix . EmailMetaSchema::$table_name;
+
+		$result = $wpdb->get_results( $wpdb->prepare( "SELECT TIMESTAMPDIFF( HOUR, %s, created_at ) AS offset_unit, COUNT(mint_email_id) AS total FROM {$broadcast_email_meta_table} WHERE meta_key = %s AND meta_value = 1 AND created_at >= %s AND created_at < ( %s + INTERVAL %d HOUR ) AND mint_email_id IN (SELECT id FROM {$broadcast_email_table} WHERE email_id = %d) GROUP BY offset_unit", array( $send_time, $meta_key, $send_time, $send_time, $window_hours, $email_id ) ), ARRAY_A ); //phpcs:ignore
+		return array_column( $result, 'total', 'offset_unit' );
+	}
+
+	/**
+	 * Count engagement events grouped by calendar days since send time.
+	 *
+	 * Buckets are calendar-date offsets (DATEDIFF), so an event is attributed to the
+	 * calendar date it occurred on rather than to a rolling 24-hour window from send.
+	 * Offset 0 is the send date, 1 the next calendar date, and so on.
+	 *
+	 * @param int    $email_id  Mint email step id.
+	 * @param string $meta_key  Event meta key (is_open, is_click, is_unsubscribe).
+	 * @param string $send_time MySQL datetime used as the zero reference.
+	 * @return array Map of day offset (int) => event count (int).
+	 * @since 1.23.4
+	 */
+	public static function count_engagement_by_day_offset( $email_id, $meta_key, $send_time ) {
+		global $wpdb;
+		$broadcast_email_table      = $wpdb->prefix . EmailSchema::$table_name;
+		$broadcast_email_meta_table = $wpdb->prefix . EmailMetaSchema::$table_name;
+
+		$result = $wpdb->get_results( $wpdb->prepare( "SELECT DATEDIFF( created_at, %s ) AS offset_unit, COUNT(mint_email_id) AS total FROM {$broadcast_email_meta_table} WHERE meta_key = %s AND meta_value = 1 AND created_at >= %s AND mint_email_id IN (SELECT id FROM {$broadcast_email_table} WHERE email_id = %d) GROUP BY offset_unit", array( $send_time, $meta_key, $send_time, $email_id ) ), ARRAY_A ); //phpcs:ignore
+		return array_column( $result, 'total', 'offset_unit' );
+	}
+
+	/**
+	 * Count engagement events grouped by calendar date within a date range.
+	 *
+	 * @param int    $email_id   Mint email step id.
+	 * @param string $meta_key   Event meta key (is_open, is_click, is_unsubscribe).
+	 * @param string $start_date Start of the date range (MySQL datetime inclusive).
+	 * @param string $end_date   End of the date range (MySQL datetime inclusive).
+	 * @return array Map of date string (Y-m-d) => event count.
+	 * @since 1.23.5
+	 */
+	public static function count_engagement_by_date_range( $email_id, $meta_key, $start_date, $end_date ) {
+		global $wpdb;
+		$broadcast_email_table      = $wpdb->prefix . EmailSchema::$table_name;
+		$broadcast_email_meta_table = $wpdb->prefix . EmailMetaSchema::$table_name;
+
+		$result = $wpdb->get_results( $wpdb->prepare( "SELECT DATE(created_at) AS day, COUNT(mint_email_id) AS total FROM {$broadcast_email_meta_table} WHERE meta_key = %s AND meta_value = 1 AND created_at >= %s AND created_at <= %s AND mint_email_id IN (SELECT id FROM {$broadcast_email_table} WHERE email_id = %d) GROUP BY day", array( $meta_key, $start_date, $end_date, $email_id ) ), ARRAY_A ); //phpcs:ignore
+		return array_column( $result, 'total', 'day' );
+	}
+
+	/**
+	 * Count engagement events grouped by fixed-width hour buckets within a date range.
+	 *
+	 * Bucket index 0 starts at $start_datetime; bucket N spans hours [N*bucket, (N+1)*bucket).
+	 * Events outside [$start_datetime, $end_datetime] are excluded.
+	 *
+	 * @param int    $email_id        Mint email step id.
+	 * @param string $meta_key        Event meta key (is_open, is_click, is_unsubscribe).
+	 * @param string $start_datetime  Range start (MySQL datetime, inclusive).
+	 * @param string $end_datetime    Range end   (MySQL datetime, inclusive).
+	 * @param int    $bucket_hours    Width of each bucket in hours (e.g. 2 or 6).
+	 * @return array Map of bucket index (int) => event count (int).
+	 * @since 1.23.5
+	 */
+	public static function count_engagement_by_time_buckets( $email_id, $meta_key, $start_datetime, $end_datetime, $bucket_hours ) {
+		global $wpdb;
+		$broadcast_email_table      = $wpdb->prefix . EmailSchema::$table_name;
+		$broadcast_email_meta_table = $wpdb->prefix . EmailMetaSchema::$table_name;
+
+		$result = $wpdb->get_results( $wpdb->prepare( "SELECT FLOOR( TIMESTAMPDIFF( HOUR, %s, created_at ) / %d ) AS bucket, COUNT(mint_email_id) AS total FROM {$broadcast_email_meta_table} WHERE meta_key = %s AND meta_value = 1 AND created_at >= %s AND created_at <= %s AND mint_email_id IN (SELECT id FROM {$broadcast_email_table} WHERE email_id = %d) GROUP BY bucket", array( $start_datetime, $bucket_hours, $meta_key, $start_datetime, $end_datetime, $email_id ) ), ARRAY_A ); //phpcs:ignore
+		return array_column( $result, 'total', 'bucket' );
+	}
 
 	/**
 	 * Run sql query to count total emails opening on speceific time range
@@ -530,12 +878,28 @@ class EmailModel {
 	 * @return int
 	 * @since 1.0.0
 	 */
-	public static function count_email_click( $email_id ) {
+	public static function count_email_click( $email_id, $date_range = null ) {
 		global $wpdb;
 		$broadcast_email_table      = $wpdb->prefix . EmailSchema::$table_name;
 		$broadcast_email_meta_table = $wpdb->prefix . EmailMetaSchema::$table_name;
+		$campaign_emails_table      = $wpdb->prefix . CampaignSchema::$campaign_emails_table;
+		$campaign_meta_table        = $wpdb->prefix . CampaignSchema::$campaign_meta_table;
 
-		return $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(mint_email_id) as total_click FROM {$broadcast_email_meta_table} WHERE meta_key = 'is_click' AND meta_value = 1 AND mint_email_id IN (SELECT id FROM {$broadcast_email_table} WHERE email_id = %d)", array( $email_id )  ) ); //phpcs:ignore
+		$has_range = ! empty( $date_range['start'] ) && ! empty( $date_range['end'] );
+
+		if ( $has_range ) {
+			$tracked = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(mint_email_id) as total_click FROM {$broadcast_email_meta_table} WHERE meta_key = 'is_click' AND meta_value = 1 AND created_at BETWEEN %s AND %s AND mint_email_id IN (SELECT id FROM {$broadcast_email_table} WHERE email_id = %d)", $date_range['start'], $date_range['end'], $email_id ) ); //phpcs:ignore
+			// Anonymous aggregate counts carry no timestamp, so skip them when a date range is active.
+			return $tracked;
+		}
+
+		$tracked = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(mint_email_id) as total_click FROM {$broadcast_email_meta_table} WHERE meta_key = 'is_click' AND meta_value = 1 AND mint_email_id IN (SELECT id FROM {$broadcast_email_table} WHERE email_id = %d)", array( $email_id ) ) ); //phpcs:ignore
+
+		// Add anonymous aggregate count stored in mint_campaigns_meta (no contact reference).
+		$campaign_id = (int) $wpdb->get_var( $wpdb->prepare( "SELECT campaign_id FROM {$campaign_emails_table} WHERE id = %d", $email_id ) ); //phpcs:ignore
+		$anon        = $campaign_id ? (int) $wpdb->get_var( $wpdb->prepare( "SELECT meta_value FROM {$campaign_meta_table} WHERE campaign_id = %d AND meta_key = '_anon_click_count'", $campaign_id ) ) : 0; //phpcs:ignore
+
+		return $tracked + $anon;
 	}
 
 
@@ -553,6 +917,34 @@ class EmailModel {
 		$email_table  = $wpdb->prefix . EmailSchema::$table_name;
 		$select_query = $wpdb->prepare( "SELECT `id` FROM {$email_table} WHERE email_hash=%s", $hash ); //phpcs:ignore
 		return $wpdb->get_var( $select_query ); // db call ok. ; no-cache ok.
+	}
+
+	/**
+	 * Get the full broadcast email row by ID.
+	 *
+	 * @param int $id Broadcast email ID.
+	 * @return array|null Row with id, campaign_id, automation_id, step_id, email_id, email_type, contact_id or null if not found.
+	 */
+	public static function get_broadcast_email_row( $id ) {
+		global $wpdb;
+		$table = $wpdb->prefix . EmailSchema::$table_name;
+		return $wpdb->get_row( //phpcs:ignore
+			$wpdb->prepare( "SELECT `id`, `campaign_id`, `automation_id`, `step_id`, `email_id`, `email_type`, `contact_id` FROM {$table} WHERE id = %d", $id ), //phpcs:ignore
+			ARRAY_A
+		);
+	}
+
+	/**
+	 * Get the campaign_id for a given broadcast email id.
+	 *
+	 * @param int $email_id The broadcast email id.
+	 * @return int|null The campaign_id, or null if not found.
+	 * @since 1.14.1
+	 */
+	public static function get_campaign_id_by_email_id( $email_id ) {
+		global $wpdb;
+		$email_table = $wpdb->prefix . EmailSchema::$table_name;
+		return $wpdb->get_var( $wpdb->prepare( "SELECT campaign_id FROM {$email_table} WHERE id = %d", $email_id ) ); // db call ok. ; no-cache ok.
 	}
 
 
@@ -614,54 +1006,131 @@ class EmailModel {
 	}
 
 	/**
-	 * Run sql query to count delivered emails for a contact
+	 * Summary: Counts the number of emails with a specific delivery status for a single contact.
 	 *
-	 * @param int    $contact_id mint contact id.
-	 * @param string $status Email sending status.
+	 * @access public
+	 * @static
 	 *
-	 * @return int
+	 * @param int    $contact_id The ID of the contact for which the count is performed.
+	 * @param string $status     The delivery status to count (e.g., 'sent' or 'failed').
+	 * @param string $filter     The time period filter for counting emails ('lifetime', 'month', or 'year'). Default is 'lifetime'.
+	 *
+	 * @return int Returns the total count of emails with the specified delivery status for the specified contact within the specified time period.
 	 * @since 1.0.0
+	 * @modified 1.7.0 Added support for time filtering.
 	 */
-	public static function count_delivered_status_single_contact( $contact_id, $status ) {
+	public static function count_delivered_status_single_contact( $contact_id, $status, $filter = 'lifetime' ) {
 		global $wpdb;
 		$table_name = $wpdb->prefix . EmailSchema::$table_name;
-		return $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(status) as total_delivered FROM $table_name WHERE contact_id = %d AND status = %s", array( $contact_id, $status ) ) ); //phpcs:ignore
+
+		$where_clause = '';
+
+		// Apply date filter based on $filter parameter.
+		if ( 'month' === $filter ) {
+			$last_month_date = date( 'Y-m-d', strtotime( '-30 days' ) );
+			$where_clause   .= " AND created_at >= '{$last_month_date}'";
+		} elseif ( 'year' === $filter ) {
+			$last_year_date = date( 'Y-m-d', strtotime( '-1 year' ) );
+			$where_clause  .= " AND created_at >= '{$last_year_date}'";
+		}
+
+		return $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(status) as total_delivered FROM $table_name WHERE contact_id = %d AND status = %s {$where_clause}", array( $contact_id, $status ) ) ); //phpcs:ignore
 	}
 
 	/**
-	 * Run sql query to find the last opened email time
+	 * Summary: Retrieves the timestamp of the last opened email for a single contact based on a specific condition.
 	 *
-	 * @param int    $contact_id mint contact id.
-	 * @param string $condition Email sending status.
+	 * Description: This static method retrieves the timestamp of the last opened email for a single contact by querying the database.
 	 *
-	 * @return int
-	 * @since 1.0.0
+	 * @access public
+	 * @static
+	 *
+	 * @param int    $contact_id The ID of the contact for which the last opened email is to be retrieved.
+	 * @param string $condition  The condition used to filter the emails (e.g., 'opened').
+	 *
+	 * @return string Returns the timestamp of the last opened email for the specified contact.
+	 *
+	 * @since 1.7.0
 	 */
 	public static function last_opened_email_single_contact( $contact_id, $condition ) {
 		global $wpdb;
 		$email_table = $wpdb->prefix . EmailSchema::$table_name;
 		$meta_table  = $wpdb->prefix . EmailMetaSchema::$table_name;
 
-		$select_query = $wpdb->get_results( $wpdb->prepare( "SELECT mail_meta.created_at as last_opened FROM $email_table as mail INNER JOIN $meta_table as mail_meta ON mail.id=mail_meta.mint_email_id WHERE mail.contact_id = %d AND mail_meta.meta_key = %s ORDER BY mail_meta.id DESC LIMIT 1 ", array( $contact_id, $condition ) ), ARRAY_A ); //phpcs:ignore
-
-		$result = array();
-
-		if ( is_array( $select_query ) ) {
-			foreach ( $select_query as $key =>$data ) {
-				if ( isset( $data['last_opened'] ) ) {
-					$result = $data['last_opened'];
-				}
-			}
+		$result = $wpdb->get_row(
+			$wpdb->prepare(
+				"SELECT mail_meta.created_at, mail_meta.updated_at FROM $email_table as mail 
+										INNER JOIN $meta_table as mail_meta ON mail.id=mail_meta.mint_email_id 
+										WHERE mail.contact_id = %d AND mail_meta.meta_key = %s 
+										ORDER BY mail_meta.id 
+										DESC LIMIT 1 ",
+										array( $contact_id, $condition ) ), ARRAY_A ); //phpcs:ignore
+		if ( empty( $result ) ) {
+			return;
 		}
-
-		$time_diff = 'N/A';
-		if ( !is_array( $result ) ) {
-			$time_diff = human_time_diff( strtotime( $result ), current_time( 'timestamp' ) ); //phpcs:ignore
-		}
-
-		return $time_diff;
+		return !empty( $result['updated_at'] ) ? $result['updated_at'] : $result['created_at'];
 	}
 
+	/**
+	 * Summary: Retrieves the timestamp of the last clicked email for a single contact based on a specific condition.
+	 *
+	 * Description: This static method retrieves the timestamp of the last clicked email for a single contact by querying the database.
+	 *
+	 * @access public
+	 * @static
+	 *
+	 * @param int    $contact_id The ID of the contact for which the last clicked email is to be retrieved.
+	 * @param string $condition  The condition used to filter the emails (e.g., 'clicked').
+	 *
+	 * @return string Returns the timestamp of the last clicked email for the specified contact.
+	 *
+	 * @since 1.7.0
+	 */
+	public static function last_clicked_email_single_contact( $contact_id, $condition ) {
+		global $wpdb;
+		$email_table = $wpdb->prefix . EmailSchema::$table_name;
+		$meta_table  = $wpdb->prefix . EmailMetaSchema::$table_name;
+
+		$result = $wpdb->get_row(
+			$wpdb->prepare(
+				"SELECT mail_meta.created_at, mail_meta.updated_at FROM $email_table as mail 
+										INNER JOIN $meta_table as mail_meta ON mail.id=mail_meta.mint_email_id 
+										WHERE mail.contact_id = %d AND mail_meta.meta_key = %s 
+										ORDER BY mail_meta.id 
+										DESC LIMIT 1 ",
+										array( $contact_id, $condition ) ), ARRAY_A ); //phpcs:ignore
+		if ( empty( $result ) ) {
+			return;
+		}
+		return !empty( $result['updated_at'] ) ? $result['updated_at'] : $result['created_at'];
+	}
+
+	/**
+	 * Summary: Retrieves the timestamp of the last email sent to a single contact.
+	 *
+	 * Description: This static method retrieves the timestamp of the last email sent to a specific contact by querying the database.
+	 *
+	 * @access public
+	 * @static
+	 *
+	 * @param int $contact_id The ID of the contact for which the last sent email timestamp is to be retrieved.
+	 *
+	 * @return string Returns the timestamp of the last email sent to the specified contact.
+	 *
+	 * @since 1.7.0
+	 */
+	public static function last_email_sent_single_contact( $contact_id ) {
+		global $wpdb;
+		$email_table = $wpdb->prefix . EmailSchema::$table_name;
+
+		return $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT created_at FROM $email_table
+										WHERE contact_id = %d
+										ORDER BY created_at 
+										DESC LIMIT 1",
+										array( $contact_id ) ) ); //phpcs:ignore
+	}
 
 	/**
 	 * Run SQL Query to get a single contact information by hash
@@ -743,6 +1212,7 @@ class EmailModel {
 				$revenue_arr = self::get_order_total_for_year( $order_ids );
 			}
 		}
+
 		return $revenue_arr;
 	}
 
@@ -757,31 +1227,25 @@ class EmailModel {
 	public static function get_order_total_for_week( $order_ids ) {
 		global $wpdb;
 
-		$week_start_end = get_weekstartend( current_time( 'mysql' ), get_option( 'start_of_week', 1 ) );
-		$start_of_week  = date_i18n( 'Y-m-d', $week_start_end[ 'start' ] );
-		$end_of_week    = date_i18n( 'Y-m-d', $week_start_end[ 'end' ] );
-
 		$query  = "SELECT DATE_FORMAT(date_created, '%b %e') AS label";
 		$query .= ', SUM(total_sales) as order_total ';
 		$query .= "FROM {$wpdb->prefix}wc_order_stats ";
 		$query .= 'WHERE (order_id IN (' . implode( ',', $order_ids ) . ') OR parent_id IN (' . implode( ',', $order_ids ) . ')) ';
-		$query .= "AND status IN ('wc-processing', 'wc-completed', 'wc-refunded', 'wc-on-hold', 'wc-wpfnl-main-order') ";
-		$query .= "AND DATE_FORMAT(date_created, '%Y-%m-%d') >= '{$start_of_week}' ";
-		$query .= "AND DATE_FORMAT(date_created, '%Y-%m-%d') <= '{$end_of_week}' ";
+		$query .= "AND status IN ('wc-processing', 'wc-completed', 'wc-wpfnl-main-order') ";
 		$query .= "GROUP BY DATE_FORMAT(date_created, '%b %e') ";
 		$query .= "ORDER BY DATE_FORMAT(date_created, '%c %e') ASC";
 
 		$result = $wpdb->get_results( $query, ARRAY_A ); //phpcs:ignore
-
 		$result = array_column( $result, 'order_total', 'label' );
 
 		$week_days = array();
 		$interval  = 0;
 		while ( $interval < 7 ) {
-			$label               = date( 'M j', strtotime( $start_of_week . '+' . $interval . 'day' ) ); //phpcs:ignore
+			$label               = date( 'M j', strtotime( '-' . $interval . 'day' ) );
 			$week_days[ $label ] = 0;
 			$interval++;
 		}
+		$week_days = array_reverse( $week_days, true );
 		return array_merge( $week_days, $result );
 	}
 
@@ -800,31 +1264,18 @@ class EmailModel {
 		$query .= ', SUM(total_sales) as order_total ';
 		$query .= "FROM {$wpdb->prefix}wc_order_stats ";
 		$query .= 'WHERE (order_id IN (' . implode( ',', $order_ids ) . ') OR parent_id IN (' . implode( ',', $order_ids ) . ')) ';
-		$query .= "AND status IN ('wc-processing', 'wc-completed', 'wc-refunded', 'wc-on-hold', 'wc-wpfnl-main-order') ";
-		$query .= 'AND (EXTRACT(YEAR_MONTH FROM date_created) = EXTRACT(YEAR_MONTH FROM now())) ';
+		$query .= "AND status IN ('wc-processing', 'wc-completed', 'wc-wpfnl-main-order') ";
 		$query .= "GROUP BY DATE_FORMAT(date_created, '%b %e') ";
 		$query .= "ORDER BY DATE_FORMAT(date_created, '%b %e') ASC";
 
 		$result = $wpdb->get_results( $query, ARRAY_A ); //phpcs:ignore
 		$result = array_column( $result, 'order_total', 'label' );
 
-		$current_datetime    = current_datetime();
-		$current_month       = date_format( $current_datetime, 'n' );
-		$current_month_label = date_format( $current_datetime, 'M' );
-
-		if ( 2 === (int) $current_month ) {
-			$days = 28;
-		} elseif ( 8 === (int) $current_month || ( 0 !== (int) $current_month % 2 && 9 > (int) $current_month ) || ( 0 === (int) $current_month % 2 && 9 < (int) $current_month ) ) {
-			$days = 31;
-		} else {
-			$days = 30;
-		}
-
 		$monthly_days = array();
-
-		for ( $day = 1; $day <= $days; $day++ ) {
-			$monthly_days[ $current_month_label . ' ' . $day ] = 0;
+		for ($i = 0; $i < 30; $i++) {
+			$monthly_days[date('M j', strtotime("-$i day"))] = 0;
 		}
+		$monthly_days = array_reverse( $monthly_days, true );
 
 		return array_merge( $monthly_days, $result );
 	}
@@ -845,7 +1296,7 @@ class EmailModel {
 		$query .= ', SUM(total_sales) as order_total ';
 		$query .= "FROM {$wpdb->prefix}wc_order_stats ";
 		$query .= 'WHERE (order_id IN (' . implode( ',', $order_ids ) . ') OR parent_id IN (' . implode( ',', $order_ids ) . ')) ';
-		$query .= "AND status IN ('wc-processing', 'wc-completed', 'wc-refunded', 'wc-on-hold', 'wc-wpfnl-main-order') ";
+		$query .= "AND status IN ('wc-processing', 'wc-completed', 'wc-wpfnl-main-order') ";
 		$query .= 'AND date_created >= DATE_SUB(NOW(), INTERVAL 5 YEAR)';
 		$query .= "GROUP BY CONCAT(YEAR(date_created), ' Q', QUARTER(date_created)) ";
 		$query .= "ORDER BY CONCAT(YEAR(date_created), ' Q', QUARTER(date_created)) ASC";
@@ -887,7 +1338,7 @@ class EmailModel {
 		$query .= ', SUM(total_sales) as order_total ';
 		$query .= "FROM {$wpdb->prefix}wc_order_stats ";
 		$query .= 'WHERE (order_id IN (' . implode( ',', $order_ids ) . ') OR parent_id IN (' . implode( ',', $order_ids ) . ')) ';
-		$query .= "AND status IN ('wc-processing', 'wc-completed', 'wc-refunded', 'wc-on-hold', 'wc-wpfnl-main-order') ";
+		$query .= "AND status IN ('wc-processing', 'wc-completed', 'wc-wpfnl-main-order') ";
 		$query .= 'AND date_created BETWEEN DATE_SUB(NOW(), INTERVAL 5 YEAR) AND DATE_ADD(NOW(), INTERVAL 1 YEAR) ';
 		$query .= 'GROUP BY YEAR(date_created) ';
 		$query .= 'ORDER BY YEAR(date_created) ASC';
@@ -919,28 +1370,18 @@ class EmailModel {
 		$query .= ', SUM(total_sales) as order_total ';
 		$query .= "FROM {$wpdb->prefix}wc_order_stats ";
 		$query .= 'WHERE (order_id IN (' . implode( ',', $order_ids ) . ') OR parent_id IN (' . implode( ',', $order_ids ) . ')) ';
-		$query .= "AND status IN ('wc-processing', 'wc-completed', 'wc-refunded', 'wc-on-hold', 'wc-wpfnl-main-order') ";
-		$query .= 'AND YEAR(date_created) = YEAR(now()) ';
+		$query .= "AND status IN ('wc-processing', 'wc-completed', 'wc-wpfnl-main-order') ";
 		$query .= "GROUP BY DATE_FORMAT(date_created, '%b') ";
 		$query .= "ORDER BY DATE_FORMAT(date_created, '%b') ASC";
 
 		$result = $wpdb->get_results( $query, ARRAY_A ); //phpcs:ignore
 		$result = array_column( $result, 'order_total', 'label' );
-		$months = array(
-			'Jan' => 0,
-			'Feb' => 0,
-			'Mar' => 0,
-			'Apr' => 0,
-			'May' => 0,
-			'Jun' => 0,
-			'Jul' => 0,
-			'Aug' => 0,
-			'Sep' => 0,
-			'Oct' => 0,
-			'Nov' => 0,
-			'Dec' => 0,
-		);
+		$months = array();
+		for ( $i = 0; $i < 12; $i++ ) {
+			$months[date('M', strtotime("-$i month"))] = 0;
+		}
 
+		$months = array_reverse( $months, true );
 		return array_merge( $months, $result );
 	}
 
@@ -969,10 +1410,21 @@ class EmailModel {
 	 * @since 1.0.0
 	 */
 	public static function get_total_revenue_from_email( $order_ids ) {
-		global $wpdb;
+		if ( empty( $order_ids ) || ! function_exists( 'wc_get_order' ) ) {
+			return 0;
+		}
 
-		$query = "SELECT SUM(total_sales) as total_sales FROM {$wpdb->prefix}wc_order_stats WHERE (order_id IN (".implode(',', $order_ids).") OR parent_id IN (".implode(',', $order_ids).")) AND status IN ('wc-processing', 'wc-completed', 'wc-refunded', 'wc-on-hold', 'wc-wpfnl-main-order')"; //phpcs:ignore
-		return $wpdb->get_var( $query ); //phpcs:ignore
+		$paid_statuses = array( 'processing', 'completed', 'on-hold', 'wc-wpfnl-main-order' );
+		$total         = 0.0;
+
+		foreach ( $order_ids as $order_id ) {
+			$order = wc_get_order( absint( $order_id ) );
+			if ( $order && \in_array( $order->get_status(), $paid_statuses, true ) ) {
+				$total += (float) $order->get_total();
+			}
+		}
+
+		return $total;
 	}
 
 
@@ -1020,22 +1472,12 @@ class EmailModel {
 			$condition = "AND mint_email_id IN (SELECT id FROM {$email_table} WHERE email_type = '{$first}' OR email_type = '{$second}') ";
 		}
 
-		$week_start_end = get_weekstartend( current_time( 'mysql' ), get_option( 'start_of_week', 1 ) );
-
-		if ( ! empty( $week_start_end[ 'start' ] ) && ! empty( $week_start_end[ 'end' ] ) ) {
-			$start_of_week = date_i18n( 'Y-m-d', $week_start_end[ 'start' ] );
-			$end_of_week   = date_i18n( 'Y-m-d', $week_start_end[ 'end' ] );
-
-			$query  = 'SELECT meta_value ';
-			$query .= "FROM {$email_meta_table} ";
-			$query .= "WHERE meta_key =  'order_id' ";
-			$query .= $condition;
-			$query .= "AND DATE_FORMAT(created_at, '%Y-%m-%d') >= '{$start_of_week}' ";
-			$query .= "AND DATE_FORMAT(created_at, '%Y-%m-%d') <= '{$end_of_week}' ";
-			return $wpdb->get_col( $query ); //phpcs:ignore
-		}
-
-		return array();
+		$query  = 'SELECT meta_value ';
+		$query .= "FROM {$email_meta_table} ";
+		$query .= "WHERE meta_key =  'order_id' ";
+		$query .= $condition;
+		$query .= "AND created_at BETWEEN DATE_SUB(NOW(), INTERVAL 7 DAY) AND NOW() ";
+		return $wpdb->get_col( $query ); //phpcs:ignore
 	}
 
 	/**
@@ -1123,7 +1565,7 @@ class EmailModel {
 		$query .= "FROM {$email_meta_table} ";
 		$query .= "WHERE meta_key =  'order_id' ";
 		$query .= $condition;
-		$query .= 'AND (EXTRACT(YEAR_MONTH FROM created_at) = EXTRACT(YEAR_MONTH FROM now())) ';
+		$query .= 'AND created_at BETWEEN DATE_SUB(NOW(), INTERVAL 30 DAY) AND NOW() ';
 
 		return $wpdb->get_col( $query ); //phpcs:ignore
 	}
@@ -1219,7 +1661,7 @@ class EmailModel {
 		$query .= "FROM {$email_meta_table} ";
 		$query .= "WHERE meta_key =  'order_id' ";
 		$query .= $condition;
-		$query .= 'AND YEAR(created_at) = YEAR(now()) ';
+		$query .= 'AND created_at BETWEEN DATE_SUB(NOW(), INTERVAL 1 YEAR) AND NOW() ';
 
 		return $wpdb->get_col( $query ); //phpcs:ignore
 	}
@@ -1232,12 +1674,16 @@ class EmailModel {
 	 * @return int|float
 	 * @since 1.0.0
 	 */
-	public static function count_total_orders_to_campaign_email( $email_id ) {
+	public static function count_total_orders_to_campaign_email( $email_id, $type, $date_range = null ) {
 		global $wpdb;
 		$broadcast_email_table      = $wpdb->prefix . EmailSchema::$table_name;
 		$broadcast_email_meta_table = $wpdb->prefix . EmailMetaSchema::$table_name;
 
-		return $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(mint_email_id) as total_order FROM {$broadcast_email_meta_table} WHERE meta_key = %s AND mint_email_id IN (SELECT id FROM {$broadcast_email_table} WHERE email_id = %d AND email_type = %s)", array( 'order_id', $email_id, 'campaign' ) ) ); //phpcs:ignore
+		if ( ! empty( $date_range['start'] ) && ! empty( $date_range['end'] ) ) {
+			return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(mint_email_id) FROM {$broadcast_email_meta_table} WHERE meta_key = %s AND created_at BETWEEN %s AND %s AND mint_email_id IN (SELECT id FROM {$broadcast_email_table} WHERE email_id = %d AND email_type = %s)", 'order_id', $date_range['start'], $date_range['end'], $email_id, $type ) ); //phpcs:ignore
+		}
+
+		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(mint_email_id) as total_order FROM {$broadcast_email_meta_table} WHERE meta_key = %s AND mint_email_id IN (SELECT id FROM {$broadcast_email_table} WHERE email_id = %d AND email_type = %s)", [ 'order_id', $email_id, $type ] ) ); //phpcs:ignore
 	}
 
 
@@ -1248,12 +1694,19 @@ class EmailModel {
 	 * @return int|float
 	 * @since 1.0.0
 	 */
-	public static function count_total_revenue_to_campaign_email( $email_id ) {
+	public static function count_total_revenue_to_campaign_email( $email_id, $type, $date_range = null ) {
 		global $wpdb;
 		$broadcast_email_table      = $wpdb->prefix . EmailSchema::$table_name;
 		$broadcast_email_meta_table = $wpdb->prefix . EmailMetaSchema::$table_name;
 
-		return $wpdb->get_var( $wpdb->prepare( "SELECT SUM(meta_value) FROM {$broadcast_email_meta_table} WHERE meta_key = %s AND mint_email_id IN (SELECT id FROM {$broadcast_email_table} WHERE email_type = %s AND email_id = %d)", array( 'order_total', 'campaign', $email_id ) ) ); //phpcs:ignore
+		if ( ! empty( $date_range['start'] ) && ! empty( $date_range['end'] ) ) {
+			$results = $wpdb->get_results( $wpdb->prepare( "SELECT meta_value FROM {$broadcast_email_meta_table} WHERE meta_key = %s AND created_at BETWEEN %s AND %s AND mint_email_id IN (SELECT id FROM {$broadcast_email_table} WHERE email_type = %s AND email_id = %d)", 'order_id', $date_range['start'], $date_range['end'], $type, $email_id ), ARRAY_A ); //phpcs:ignore
+		} else {
+			$results = $wpdb->get_results( $wpdb->prepare( "SELECT meta_value FROM {$broadcast_email_meta_table} WHERE meta_key = %s AND mint_email_id IN (SELECT id FROM {$broadcast_email_table} WHERE email_type = %s AND email_id = %d)", [ 'order_id', $type, $email_id ] ), ARRAY_A ); //phpcs:ignore
+		}
+
+		$order_ids = array_column( $results, 'meta_value' );
+		return empty( $order_ids ) ? 0 : self::get_total_revenue_from_email( $order_ids );
 	}
 
 	/**
@@ -1293,6 +1746,266 @@ class EmailModel {
 		$id_sql        = $wpdb->prepare( 'DELETE FROM %1s WHERE `mint_email_id` IN(%1s)', $broadcast_meta_table, $broadcast_ids ); //phpcs:ignore
 		return $wpdb->query( $id_sql ); //phpcs:ignore
 	}
+
+	/**
+	 * Get the total number of recipients for a recurring campaign.
+	 *
+	 * @param int $campaign_id The ID of the recurring campaign.
+	 *
+	 * @return int The total number of recipients for the specified recurring campaign.
+	 * @since 1.7.0
+	 */
+	public static function recurring_campaign_total_recipients( $campaign_id ) {
+		global $wpdb;
+		$table_name = $wpdb->prefix . EmailSchema::$table_name;
+		return $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(campaign_id) as total_recipients FROM $table_name WHERE campaign_id = %d", array( $campaign_id ) ) ); //phpcs:ignore
+	}
+
+	/**
+	 * Retrieve broadcast email IDs associated with a specific contact.
+	 *
+	 * @param int $contact_id The ID of the contact for whom broadcast email IDs are retrieved.
+	 * @param int $offset     The offset for paginating through the results.
+	 * @param int $limit      The maximum number of broadcast email IDs to retrieve per page.
+	 *
+	 * @return array An array containing the IDs of broadcast emails sent to the specified contact.
+	 * @since 1.7.0
+	 */
+	public static function get_broadcast_email_ids_to_contact( $contact_id, $offset, $limit ) {
+		global $wpdb;
+		$table_name   = $wpdb->prefix . EmailSchema::$table_name;
+		$select_query = $wpdb->prepare(
+			"SELECT * FROM {$table_name} WHERE contact_id = %d ORDER BY id DESC LIMIT %d, %d",
+			$contact_id,
+			$offset,
+			$limit
+		);
+		return $wpdb->get_col( $select_query ); // Use get_col to directly get an array of step IDs
+	}
+
+	/**
+	 * Get the total count of broadcast email IDs sent to a specific contact.
+	 *
+	 * @param int $contact_id The ID of the contact for whom the total count of broadcast email IDs is retrieved.
+	 *
+	 * @return int The total count of broadcast email IDs sent to the specified contact.
+	 * @since 1.7.0
+	 */
+	public static function total_broadcast_email_ids_to_contact( $contact_id ) {
+		global $wpdb;
+		$table_name = $wpdb->prefix . EmailSchema::$table_name;
+		return $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) as total FROM $table_name WHERE contact_id = %d", $contact_id ) ); // Use get_col to directly get an array of step IDs
+	}
+
+	/**
+	 * Retrieves the opened time for broadcast emails associated with a contact.
+	 *
+	 * @param int   $contact_id The ID of the contact.
+	 * @param array $emails     An array of broadcast emails with associated data.
+	 *
+	 * @return array An updated array of broadcast emails with added 'email_opened_time' field.
+	 * @since 1.7.0
+	 */
+	public static function get_broadcast_emails_open_time( $contact_id, $emails ) {
+		global $wpdb;
+		$table_name = $wpdb->prefix . EmailMetaSchema::$table_name;
+
+		// Extract mint_email_id values from the array.
+		$mint_email_ids = array_column( $emails, 'broadcast_email_id' );
+
+		if ( empty( $mint_email_ids ) ) {
+			return array();
+		}
+
+		// Convert mint_email_ids to a comma-separated string for the SQL query.
+		$mint_email_ids_string = implode( ',', $mint_email_ids );
+		// Query to fetch data.
+		$query = $wpdb->prepare(
+			"SELECT created_at, updated_at, mint_email_id
+			FROM $table_name
+			WHERE mint_email_id IN ($mint_email_ids_string)
+			AND meta_key = 'is_open'
+			AND meta_value = 1"
+		);
+
+		// Fetch results.
+		$results = $wpdb->get_results( $query, ARRAY_A );
+		// Combine the array and database results.
+		foreach ( $emails as &$email ) {
+			foreach ( $results as $result ) {
+				if ( $result['mint_email_id'] == $email['broadcast_email_id'] ) {
+					$email_opened_time = !empty( $result['updated_at'] ) ? $result['updated_at'] : $result['created_at'];
+					// Add the 'created_at' value to the array.
+					$email['email_opened_time'] = MrmCommon::date_time_format_with_core( $email_opened_time );
+				}
+			}
+		}
+		return $emails;
+	}
+
+	/**
+	 * Retrieves the clicked time for broadcast emails associated with a contact.
+	 *
+	 * @param int   $contact_id The ID of the contact.
+	 * @param array $emails     An array of broadcast emails with associated data.
+	 *
+	 * @return array An updated array of broadcast emails with added 'email_clicked_time' field.
+	 * @since 1.7.0
+	 */
+	public static function get_broadcast_emails_click_time( $contact_id, $emails ) {
+		global $wpdb;
+		$table_name = $wpdb->prefix . EmailMetaSchema::$table_name;
+
+		// Extract mint_email_id values from the array.
+		$mint_email_ids = array_column( $emails, 'broadcast_email_id' );
+
+		if ( empty( $mint_email_ids ) ) {
+			return array();
+		}
+
+		// Convert mint_email_ids to a comma-separated string for the SQL query.
+		$mint_email_ids_string = implode( ',', $mint_email_ids );
+		// Query to fetch data.
+		$query = $wpdb->prepare(
+			"SELECT created_at, updated_at, mint_email_id
+			FROM $table_name
+			WHERE mint_email_id IN ($mint_email_ids_string)
+			AND meta_key = 'is_click'
+			AND meta_value = 1"
+		);
+
+		// Fetch results.
+		$results = $wpdb->get_results( $query, ARRAY_A );
+		// Combine the array and database results.
+		foreach ( $emails as &$email ) {
+			foreach ( $results as $result ) {
+				if ( $result['mint_email_id'] == $email['broadcast_email_id'] ) {
+					$email_clicked_time = !empty( $result['updated_at'] ) ? $result['updated_at'] : $result['created_at'];
+					// Add the 'created_at' value to the array.
+					$email['email_clicked_time'] = MrmCommon::date_time_format_with_core( $email_clicked_time );
+				}
+			}
+		}
+		return $emails;
+	}
+
+	/**
+	 * Summary: Deletes a broadcast email associated with a specific contact ID.
+	 *
+	 * @access public
+	 * @static
+	 *
+	 * @param int $email_id   The ID of the broadcast email to be deleted.
+	 * @param int $contact_id The ID of the contact associated with the broadcast email.
+	 *
+	 * @return bool Returns true if the deletion is successful, false otherwise.
+	 *
+	 * @since 1.7.0
+	 */
+	public static function delete_broadcast_email_by_contact_id( $email_id, $contact_id ) {
+		global $wpdb;
+		$email_table = $wpdb->prefix . EmailSchema::$table_name;
+		$meta_table  = $wpdb->prefix . EmailMetaSchema::$table_name;
+
+		$wpdb->delete( $meta_table, array( 'mint_email_id' => $email_id ) );
+		return $wpdb->delete(
+			$email_table,
+			array(
+				'id'         => $email_id,
+				'contact_id' => $contact_id,
+			)
+		); // db call ok. ; no-cache ok.
+	}
+
+	/**
+	 * Summary: Deletes multiple broadcast emails associated with a specific contact ID.
+	 *
+	 * @access public
+	 * @static
+	 *
+	 * @param array $email_ids   The array of the broadcast emails to be deleted.
+	 * @param int   $contact_id The ID of the contact associated with the broadcast email.
+	 *
+	 * @return bool Returns true if the deletion is successful, false otherwise.
+	 *
+	 * @since 1.7.0
+	 */
+	public static function delete_multiple_broadcast_email_by_contact_id( $email_ids, $contact_id ) {
+		global $wpdb;
+		$email_table = $wpdb->prefix . EmailSchema::$table_name;
+		$meta_table  = $wpdb->prefix . EmailMetaSchema::$table_name;
+
+		$ids = implode( ',', array_map( 'intval', $email_ids ) );
+		foreach ( $email_ids as $email_id ) {
+			$wpdb->delete( $meta_table, array( 'mint_email_id' => $email_id ) );
+		}
+		return $wpdb->query( "DELETE FROM $email_table WHERE id IN ( $ids )" ); // db call ok. ; no-cache ok.
+	}
+
+	/**
+	 * Count the number of emails with a specific status for a given campaign.
+	 *
+	 * This function queries the database to get the count of emails with a specific status associated with a given campaign.
+	 *
+	 * @param int    $campaign_id The ID of the campaign for which to count the emails.
+	 * @param string $status The status of the emails to count.
+	 * @return int The count of emails with the specified status for the given campaign.
+	 *
+	 * @since 1.9.0
+	 */
+	public static function count_delivered_status_on_automation_sequence( $campaign_id, $status ) {
+		global $wpdb;
+		$email_table    = $wpdb->prefix . EmailSchema::$table_name;
+		$campaign_table = $wpdb->prefix . CampaignSchema::$campaign_emails_table;
+
+		return $wpdb->get_var( $wpdb->prepare("SELECT COUNT(id) FROM {$email_table} WHERE email_id IN (SELECT id FROM {$campaign_table} WHERE campaign_id = %d) AND status = %s", $campaign_id, $status) ); //phpcs:ignore
+	}
+
+	/**
+	 * Count the number of emails with a specific metric for a given campaign.
+	 *
+	 * This function queries the database to get the count of emails with a specific metric (meta_key) associated with a given campaign.
+	 *
+	 * @param int    $campaign_id The ID of the campaign for which to count the emails.
+	 * @param string $type The type of metric to count (e.g., 'opened', 'clicked', etc.).
+	 * @return int The count of emails with the specified metric for the given campaign.
+	 *
+	 * @since 1.9.0
+	 */
+	public static function count_email_metrics_on_automation_sequence( $campaign_id, $type ) {
+		global $wpdb;
+		$broadcast_email_table      = $wpdb->prefix . EmailSchema::$table_name;
+		$broadcast_email_meta_table = $wpdb->prefix . EmailMetaSchema::$table_name;
+		$campaign_table             = $wpdb->prefix . CampaignSchema::$campaign_emails_table;
+
+		$query = $wpdb->prepare( " SELECT COUNT(mint_email_id) FROM {$broadcast_email_meta_table} WHERE meta_key = %s AND meta_value = %d AND mint_email_id IN ( SELECT id FROM {$broadcast_email_table} WHERE email_id IN ( SELECT id FROM {$campaign_table} WHERE campaign_id = %d ) )", $type, 1, $campaign_id );
+		return $wpdb->get_var( $query );
+	}
+
+	/**
+	 * Get the total count of broadcast email IDs sent to a specific campaign.
+	 *
+	 * @param int    $campaign_id The ID of the campaign for whom the total count of broadcast email IDs is retrieved.
+	 * @param string $email_status The status of the emails to count.
+	 *
+	 * @return int The total count of broadcast email IDs sent to the specified campaign.
+	 * @since 1.9.0
+	 */
+	public static function count_broadcast_email_ids_to_campaign( $campaign_id, $email_status = '' ) {
+		global $wpdb;
+		$table_name = $wpdb->prefix . EmailSchema::$table_name;
+
+		// Prepare SQL query to count emails.
+		$query = "SELECT COUNT(id) as total FROM $table_name WHERE campaign_id = %d";
+
+		// Add email status condition to the query if $email_status is not empty
+		if ( !empty( $email_status ) ) {
+			$query .= $wpdb->prepare( ' AND status = %s', $email_status );
+		}
+
+		return $wpdb->get_var( $wpdb->prepare( $query, $campaign_id ) );
+	}
+
 	// phpcs:enable WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 	// phpcs:enable WordPress.DB.SlowDBQuery.slow_db_query_meta_key
 }

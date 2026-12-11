@@ -28,9 +28,10 @@ class Delay extends AbstractAutomationAction {
 	/**
 	 * Action scheduler.
 	 *
-	 * @var $action_scheduler
+	 * @object $action_scheduler
 	 */
 	private $action_scheduler;
+
 	/**
 	 * Initialization
 	 */
@@ -59,8 +60,17 @@ class Delay extends AbstractAutomationAction {
 			$step_data = HelperFunctions::get_step_data( $data['automation_id'], $data['step_id'] );
 			$next_step = HelperFunctions::get_next_step( $data['automation_id'], $data['step_id'] );
 			$maybe_run = true;
+			/*
+			 * Look past the delay: if the step it is waiting for cannot send to this contact,
+			 * there is nothing to wait for, so skip it and carry on from the step after.
+			 *
+			 * Asks the same question SendMail asks at send time (maybe_send_step) rather than
+			 * the contact's status alone. Checking only the status skipped transactional Send
+			 * Email steps for `transactional` contacts — the abandoned cart case, where the
+			 * automation then ran to the end inline with no scheduled action and no email.
+			 */
 			if ( $next_step && isset( $next_step['key'] ) && ( 'sendMail' === $next_step['key'] || 'sequence' === $next_step['key'] ) ) {
-				if ( !HelperFunctions::maybe_user( $data['data']['user_email'] ) ) {
+				if ( !HelperFunctions::maybe_send_step( $next_step, $data['data']['user_email'] ) ) {
 					$next_step = HelperFunctions::get_next_step( $data['automation_id'], $next_step['step_id'] );
 					$maybe_run = false;
 				}
@@ -79,8 +89,13 @@ class Delay extends AbstractAutomationAction {
 				if ( isset( $data['delay_time'] ) || !empty( $data['delay_time'] ) ) {
 					$time = $data['delay_time'];
 				}
-				if ( !$this->validate_delay( $time ) ) {
+				if ( !empty( $data['data']['mint_test_run']['skip_delays'] ) ) {
 					$time = 0;
+				}
+				if ( $time <= 0 ) {
+					$time = 0;
+				} elseif ( $time > 2 * YEAR_IN_SECONDS ) {
+					$time = 2 * YEAR_IN_SECONDS;
 				}
 				$payload = array(
 					'automation_id' => $data['automation_id'],
@@ -101,14 +116,15 @@ class Delay extends AbstractAutomationAction {
 				}
 				$scheduler_data = array( $next_step );
 
-				if ( $this->action_scheduler->hasScheduledAction( MINT_PROCESS_AUTOMATION ) ) {
+				if ( $this->action_scheduler->hasScheduledAction( MINT_PROCESS_AUTOMATION, $scheduler_data ) ) {
 					return;
 				}
+
 				if ( $maybe_run ) {
 					$this->action_scheduler->schedule( time() + $time, MINT_PROCESS_AUTOMATION, $scheduler_data );
 				} else {
 					if ( !isset( $data['double_optin'] ) ) {
-						$this->action_scheduler->enqueue( MINT_PROCESS_AUTOMATION, $scheduler_data );
+						do_action(MINT_PROCESS_AUTOMATION, $next_step);
 					}
 				}
 			}
@@ -125,7 +141,10 @@ class Delay extends AbstractAutomationAction {
 	private function calculate_seconds( $data ) {
 		$type  = isset( $data['unit'] ) ? strtoupper( $data['unit'] ) : 'MINUTES';
 		$delay = isset( $data['delay'] ) ? $data['delay'] : 1;
+
 		switch ( $type ) {
+			case 'SECONDS':
+				return $delay;
 			case 'MINUTES':
 				return $delay * MINUTE_IN_SECONDS;
 			case 'HOURS':
@@ -141,24 +160,6 @@ class Delay extends AbstractAutomationAction {
 			default:
 				return 0;
 		}
-	}
-
-
-	/**
-	 * Validate delay time
-	 *
-	 * @param array $seconds Set in seconds.
-	 *
-	 * @return bool
-	 */
-	private function validate_delay( $seconds ) {
-		if ( $seconds <= 0 ) {
-			return false;
-		}
-		if ( $seconds > 2 * YEAR_IN_SECONDS ) {
-			return false;
-		}
-		return true;
 	}
 
 }

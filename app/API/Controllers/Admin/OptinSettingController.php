@@ -93,13 +93,24 @@ class OptinSettingController extends SettingBaseController {
 	 * @param WP_REST_Request $request Request object used to generate the response.
 	 * @return WP_REST_Response
 	 * @since 1.0.0
+	 * @since 1.10.3 Added editor_type and json_data to the response.
 	 */
 	public function get( WP_REST_Request $request ) {
 		$default  = MrmCommon::double_optin_default_configuration();
 		$settings = get_option( $this->option_key, $default );
+
         if( !isset($settings['preview_text']) ){
             $settings['preview_text'] = 'Confirm your subscription to {{site_title}} for exclusive updates and offers.';
         }
+
+		if ( !array_key_exists( 'editor_type', $settings ) ) {
+			$settings['editor_type'] = $default['editor_type'];
+		}
+		
+		if ( !array_key_exists( 'json_data', $settings ) ) {
+			$settings['json_data'] = $default['json_data'];
+		}
+
 		$settings = is_array( $settings ) && ! empty( $settings ) ? $settings : $default;
 		return $this->get_success_response_data( $settings );
 	}

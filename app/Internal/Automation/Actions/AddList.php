@@ -100,10 +100,13 @@ class AddList extends AbstractAutomationAction {
 					}
 				} else {
 					$user_data   = array(
-						'first_name' => isset( $data['data']['first_name'] ) ? $data['data']['first_name'] : '',
-						'last_name'  => isset( $data['data']['last_name'] ) ? $data['data']['last_name'] : '',
-						'status'     => MrmCommon::is_double_optin_enable() ? 'pending' : 'subscribed',
-						'source'     => 'Automation',
+						'first_name'  => isset( $data['data']['first_name'] ) ? $data['data']['first_name'] : '',
+						'last_name'   => isset( $data['data']['last_name'] ) ? $data['data']['last_name'] : '',
+						'meta_fields' => array(
+							'phone_number' => isset( $data['data']['phone_number'] ) ? $data['data']['phone_number'] : '',
+						),
+						'status'      => MrmCommon::is_double_optin_enable() ? 'pending' : 'subscribed',
+						'source'      => !empty( $data['connector_name'] ) ? $data['connector_name'] : 'Automation',
 					);
 					$contact     = new ContactData( $email, $user_data );
 					$exist_email = ContactModel::is_contact_exist( $email );
@@ -135,17 +138,14 @@ class AddList extends AbstractAutomationAction {
 						HelperFunctions::update_log( $payload );
 					}
 				}
+				do_action('mailmint_automation_after_added_to_list', $data['automation_id'], $data['step_id'], $contact_id);
 			}
 			$next_step = HelperFunctions::get_next_step( $data['automation_id'], $data['step_id'] );
 			HelperFunctions::update_job( $data['automation_id'], isset( $next_step['step_id'] ) ? $next_step['step_id'] : null, isset( $next_step['step_id'] ) ? 'processing' : 'completed' );
 			if ( $next_step ) {
 				$next_step['data']       = $data['data'];
 				$next_step['identifier'] = $data['identifier'];
-				$scheduler_data          = array( $next_step );
-				if ( $this->action_scheduler->hasScheduledAction( MINT_PROCESS_AUTOMATION ) ) {
-					return;
-				}
-				$this->action_scheduler->enqueue( MINT_PROCESS_AUTOMATION, $scheduler_data );
+				do_action(MINT_PROCESS_AUTOMATION, $next_step);
 			}
 		}
 	}

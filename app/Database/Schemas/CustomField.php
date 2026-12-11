@@ -11,8 +11,6 @@
 
 namespace Mint\MRM\DataBase\Tables;
 
-require_once MRM_DIR_PATH . 'app/Interfaces/Schema.php';
-
 use Mint\MRM\Interfaces\Schema;
 
 /**
@@ -50,6 +48,7 @@ class CustomFieldSchema implements Schema {
                 `group_id` BIGINT(20) DEFAULT 1,
                 `type` VARCHAR(192) NOT NULL COMMENT 'text-input, text-number, text-area, dropdown, radio-button, checkbox date',
                 `meta` TEXT NOT NULL,
+                `position` INT UNSIGNED NOT NULL DEFAULT 0,
                 `created_at` TIMESTAMP,
                 `updated_at` TIMESTAMP
             ) ";

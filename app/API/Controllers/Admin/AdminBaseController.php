@@ -29,9 +29,13 @@ abstract class AdminBaseController extends BaseController {
 	 * @since 1.0.0
 	 */
     public function rest_permissions_check() {
-		if (!MrmCommon::rest_check_manager_permissions() ) {
-            return new \WP_Error('MailMint_rest_cannot_edit', __('Sorry, you cannot edit this resources.', 'mrm'), ['status' => rest_authorization_required_code()]);
-        }
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return new \WP_Error(
+				'rest_forbidden',
+				__( 'Sorry, you are not authorized to perform this action.', 'mrm' ),
+				array( 'status' => rest_authorization_required_code() )
+			);
+		}
 		return true;
 	}
 }

@@ -7,7 +7,7 @@
 
 namespace MintMail\App\Internal\Automation;
 
-use MailMintPro\Mint\Internal\AbandonedCart\Helper\Model;
+use Mint\MRM\DataBase\Tables\AutomationLogSchema;
 use Mint\Mrm\Internal\Traits\Singleton;
 use MintMail\App\Internal\Automation\Action\AutomationAction;
 /**
@@ -17,6 +17,15 @@ use MintMail\App\Internal\Automation\Action\AutomationAction;
  */
 class AutomationManager {
 	use Singleton;
+
+	/**
+	 * Upper bound on stuck (processing/hold) automation log rows per contact to
+	 * re-process inside an open/click/double-optin handler. Above this threshold
+	 * the row set is treated as corrupted data and the handler bails to protect
+	 * site performance. Normal flow has a handful of rows.
+	 */
+	public const MAX_STUCK_AUTOMATION_LOGS = 50;
+
 	/**
 	 * Initialization
 	 */
@@ -26,7 +35,7 @@ class AutomationManager {
 		add_action( MINT_AUTOMATION_AFTER_DOUBLE_OPTIN, array( $this, 'process_automation_after_double_optin' ), 10 );
 		add_action( 'mailmint_after_confirm_double_optin', array( $this, 'mintmail_contact_status_change' ), 10, 1 );
 		add_action( 'mailmint_after_email_open', array( $this, 'process_after_email_open' ), 10, 1 );
-		add_action( 'mailmint_after_email_click', array( $this, 'process_after_email_click' ), 10, 1 );
+		add_action( 'mailmint_after_email_click', array( $this, 'process_after_email_click' ), 10, 2 );
 	}
 
 
@@ -42,6 +51,7 @@ class AutomationManager {
 			} else {
 				$automations = HelperFunctions::get_all_automations_by_tigger( $data['trigger_name'] );
 			}
+
 			if ( is_array( $automations ) && !empty( $automations ) ) {
 				foreach ( $automations as $automation ) {
 					if ( isset( $automation['id'] ) ) {
@@ -73,10 +83,88 @@ class AutomationManager {
 							$data = apply_filters( 'mint_contact_form_7_fields_map', $data, $step_data );
 						}
 
+						if ( isset( $data['trigger_name'] ) && 'bricks_form_submit' === $data['trigger_name'] ) {
+							/**
+							 * Filters the data mapped from Bricks Form fields before processing.
+							 *
+							 * This filter allows modification of the data array before it is processed for a specific step in an automation.
+							 *
+							 * @param array $data      The data array mapped from Bricks Form fields.
+							 * @param array $step_data Additional data related to the step or automation.
+							 *
+							 * @return array The filtered data array.
+							 * @since 1.14.0
+							 */
+							$data = apply_filters( 'mint_bricks_form_fields_map', $data, $step_data );
+						}
+
+						if (isset($data['trigger_name']) && 'fluentform_submission_inserted' === $data['trigger_name']) {
+							/**
+							 * Filters the data mapped from Fluent Form fields before processing.
+							 *
+							 * This filter allows modification of the data array before it is processed for a specific step in an automation.
+							 *
+							 * @param array $data      The data array mapped from Fluent Form fields.
+							 * @param array $step_data Additional data related to the step or automation.
+							 *
+							 * @return array The filtered data array.
+							 * @since 1.14.0
+							 */
+							$data = apply_filters('mint_fluent_form_fields_map', $data, $step_data);
+						}
+
+
+						if (isset($data['trigger_name']) && 'wpforms_submission_inserted' === $data['trigger_name']) {
+							/**
+							 * Filters the data mapped from WPForms fields before processing.
+							 *
+							 * This filter allows modification of the data array before it is processed for a specific step in an automation.
+							 *
+							 * @param array $data      The data array mapped from WPForms fields.
+							 * @param array $step_data Additional data related to the step or automation.
+							 *
+							 * @return array The filtered data array.
+							 * @since 1.16.2
+							 */
+							$data = apply_filters('mint_wpforms_form_fields_map', $data, $step_data);
+
+						}
+
+						if (isset($data['trigger_name']) && 'gform_after_submission' === $data['trigger_name']) {
+							/**
+							 * Filters the data mapped from Fluent Form fields before processing.
+							 *
+							 * This filter allows modification of the data array before it is processed for a specific step in an automation.
+							 *
+							 * @param array $data      The data array mapped from Fluent Form fields.
+							 * @param array $step_data Additional data related to the step or automation.
+							 *
+							 * @return array The filtered data array.
+							 * @since 1.14.0
+							 */
+							$data = apply_filters('mint_gravity_form_fields_map', $data, $step_data);
+						}
+
+						if (isset($data['trigger_name']) && 'jetform_after_submit' === $data['trigger_name']) {
+							/**
+							 * Filters the data mapped from JetFormBuilder fields before processing.
+							 *
+							 * This filter allows modification of the data array before it is processed for a specific step in an automation.
+							 *
+							 * @param array $data      The data array mapped from JetFormBuilder fields.
+							 * @param array $step_data Additional data related to the step or automation.
+							 *
+							 * @return array The filtered data array.
+							 * @since 1.14.0
+							 */
+							$data = apply_filters('mint_jet_form_builder_fields_map', $data, $step_data);
+						}
+
 						if ( is_array( $step_data ) ) {
 							if ( isset( $step_data['step_type'], $step_data['step_id'] ) && 'trigger' === $step_data['step_type'] ) {
 								$maybe_validate_trigger_settings = true;
-								$class_name                      = "MintMail\\App\\Internal\\Automation\\Connector\\trigger\\" . $data['connector_name'] . 'Triggers';
+								$class_name                      = 'CreatorLms' ===  $data['connector_name'] ? "CreatorLmsPro\\Automation\\Triggers\\" . $data['connector_name'] . 'Triggers' :  "MintMail\\App\\Internal\\Automation\\Connector\\trigger\\" . $data['connector_name'] . 'Triggers';
+
 								if ( class_exists( $class_name ) ) {
 									$maybe_validate_trigger_settings = $class_name::get_instance()->validate_settings( $step_data, $data );
 								}
@@ -107,8 +195,11 @@ class AutomationManager {
 										'identifier'    => $identifier,
 										'data'          => $data['data'],
 									);
-									$key   = $step_data['key'];
-									$this->action_process( $_data, $key );
+
+									$key = $step_data['key'];
+									if ( $data['trigger_name'] ) {
+										$this->action_process( $_data, $key );
+									}
 								}
 							}
 						}
@@ -133,6 +224,17 @@ class AutomationManager {
 				return;
 			}
 			$prev_step = HelperFunctions::get_prev_step( $data['automation_id'], $data['step_id'] );
+
+			if ( $prev_step && isset( $prev_step['key'] ) && 'stopAutomation' === $prev_step['key'] ) {
+				global $wpdb;
+				$log_table = $wpdb->prefix . AutomationLogSchema::$table_name;
+
+				$id = $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$log_table} WHERE identifier = %s AND step_id = %s AND status = %s", $data['identifier'], $prev_step['step_id'], 'completed' ) );
+
+				if ( $id ) {
+					return;
+				}
+			}
 
 			if ( $prev_step && isset( $prev_step['key'] ) && ( 'delay' === $prev_step['key'] || 'specificTimeDelay' === $prev_step['key'] ) ) {
 				$data['step_id'] = $prev_step['step_id'];
@@ -172,7 +274,12 @@ class AutomationManager {
 		 */
 		$data = apply_filters( 'mailmint_before_automation_step_process', $data );
 		if ( $data && is_array( $data ) && isset( $data['automation_id'], $data['step_id'] ) ) {
-			$is_active = HelperFunctions::step_exist_with_active_automation( $data['automation_id'], $data['step_id'] );
+			// Test runs also work on draft and paused automations; they only need the step to exist.
+			if ( !empty( $data['data']['mint_test_run'] ) ) {
+				$is_active = HelperFunctions::step_exist_in_automation( $data['automation_id'], $data['step_id'] );
+			} else {
+				$is_active = HelperFunctions::step_exist_with_active_automation( $data['automation_id'], $data['step_id'] );
+			}
 			if ( !$is_active ) {
 				return;
 			}
@@ -223,16 +330,26 @@ class AutomationManager {
 				'processing',
 				'hold',
 			);
-			$automation_log = HelperFunctions::get_automaiton_log_data_by_email( $contact_email, $status );
+			$step_keys      = array( 'sendMail', 'sequence', 'SendMailNotification' );
+			$automation_log = HelperFunctions::get_automaiton_log_data_by_email( $contact_email, $status, $step_keys );
+
+			// Safety guard: an unusually high count signals stuck/orphaned automation log rows.
+			// Re-processing tens of thousands of them per double-opt-in confirmation is at best
+			// wasted work and at worst takes the site down. Skip and surface the contact for
+			// investigation. Normal flow has 1-3 rows.
+			if ( is_array( $automation_log ) && count( $automation_log ) > self::MAX_STUCK_AUTOMATION_LOGS ) {
+				return;
+			}
+
 			if ( is_array( $automation_log ) && !empty( $automation_log ) ) {
-				$delay_time = 0;
 				foreach ( $automation_log as $log ) {
+					$delay_time = 0;
 					if ( !empty( $log['automation_id'] ) && !empty( $log['step_id'] ) ) {
 						$step_id       = $log['step_id'];
 						$automation_id = $log['automation_id'];
 						$identifier    = $log['identifier'];
 						$step_data     = HelperFunctions::get_step_data( $automation_id, $step_id );
-						if ( isset( $step_data['key'] ) && ( 'sendMail' === $step_data['key'] || 'sequence' === $step_data['key'] ) ) {
+						if ( isset( $step_data['key'] ) && ( 'sendMail' === $step_data['key'] || 'sequence' === $step_data['key']|| 'SendMailNotification' === $step_data['key'] ) ) {
 							$data = array(
 								'automation_id' => $automation_id,
 								'step_id'       => $step_id,
@@ -249,8 +366,10 @@ class AutomationManager {
 								$step_data      = HelperFunctions::get_step_data( $prev_step['automation_id'], $prev_step['step_id'] );
 								$delay_settings = isset( $step_data['settings']['delay_settings'] ) ? $step_data['settings']['delay_settings'] : array();
 								$time           = $this->calculate_seconds( $delay_settings );
-								if ( !$this->validate_delay( $time ) ) {
+								if ( $time <= 0 ) {
 									$time = 0;
+								} elseif ( $time > 2 * YEAR_IN_SECONDS ) {
+									$time = 2 * YEAR_IN_SECONDS;
 								}
 								$delay_time         = $delay_time + $time;
 								$data['delay_time'] = $delay_time;
@@ -280,7 +399,12 @@ class AutomationManager {
 			'hold',
 		);
 
-		$automation_log = HelperFunctions::get_automaiton_log_data_by_email( $email_address, $status );
+		$step_keys      = array( 'condition' );
+		$automation_log = HelperFunctions::get_automaiton_log_data_by_email( $email_address, $status, $step_keys );
+
+		if ( is_array( $automation_log ) && count( $automation_log ) > self::MAX_STUCK_AUTOMATION_LOGS ) {
+			return;
+		}
 
 		if ( is_array( $automation_log ) && !empty( $automation_log ) ) {
 			foreach ( $automation_log as $log ) {
@@ -306,6 +430,8 @@ class AutomationManager {
 				}
 			}
 		}
+		// Unset the variable to free up memory.
+		unset( $automation_log );
 	}
 
 	/**
@@ -368,7 +494,7 @@ class AutomationManager {
 	 * @return void
 	 * @since 1.2.6
 	 */
-	public function process_after_email_click( $email_id ) {
+	public function process_after_email_click( $email_id, $target_url ) {
 		$email_address = HelperFunctions::get_email_address_by_email_id( $email_id );
 
 		$status = array(
@@ -376,7 +502,12 @@ class AutomationManager {
 			'hold',
 		);
 
-		$automation_log = HelperFunctions::get_automaiton_log_data_by_email( $email_address, $status );
+		$step_keys      = array( 'condition' );
+		$automation_log = HelperFunctions::get_automaiton_log_data_by_email( $email_address, $status, $step_keys );
+
+		if ( is_array( $automation_log ) && count( $automation_log ) > self::MAX_STUCK_AUTOMATION_LOGS ) {
+			return;
+		}
 
 		if ( is_array( $automation_log ) && !empty( $automation_log ) ) {
 			foreach ( $automation_log as $log ) {
@@ -393,6 +524,7 @@ class AutomationManager {
 							'key'           => $step_data['key'],
 							'data'          => array(
 								'user_email' => $email_address,
+								'target_url' => $target_url,
 							),
 
 						);
@@ -402,6 +534,8 @@ class AutomationManager {
 				}
 			}
 		}
+		// Unset the variable to free up memory.
+		unset( $automation_log );
 	}
 
 	/**
@@ -428,21 +562,4 @@ class AutomationManager {
 		}
 	}
 
-
-	/**
-	 * Validate delay time
-	 *
-	 * @param array $seconds Set in seconds.
-	 *
-	 * @return bool
-	 */
-	private function validate_delay( $seconds ) {
-		if ( $seconds <= 0 ) {
-			return false;
-		}
-		if ( $seconds > 2 * YEAR_IN_SECONDS ) {
-			return false;
-		}
-		return true;
-	}
 }

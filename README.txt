@@ -1,171 +1,233 @@
-=== Email Marketing and Email Automation for WordPress & WooCommerce – Mail Mint ===
+=== Mail Mint - Email Marketing, Automation & WooCommerce Emails with AI Assistance ===
 Contributors: coderexltd, getwpfunnels, coderexco
 Donate link: https://getwpfunnels.com/
-Tags: email, email marketing, email marketing automation, marketing automation, email campaigns, email automation, newsletter, marketing funnels, lead form, WooCommerce automation, WooCommerce abandoned cart, marketing campaign
+Tags: woocommerce emails, email automation, email marketing, AI, email, newsletter 
 Requires at least: 5.8
-Tested up to: 6.4
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag:  1.5.19
+Stable tag:  1.32.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-
-Power up your funnels on WordPress with email marketing automation to get more leads & sales.
+AI-powered email marketing automation plugin for WordPress & WooCommerce - capture leads, create campaigns, and automate workflows with AI assistance.
 
 == Description ==
+If you are looking to increase sales and repeat purchases using email marketing automation, then we introduce you to Mail Mint!
 
-Power up your funnels on WordPress with email marketing automation to get more leads & sales.
+**The self hosted, AI email marketing plugin for WordPress and WooCommerce stores.**
 
-💥 💥 <a href="https://getwpfunnels.com/email-marketing-automation-mail-mint/?utm_source=pro-cta&utm_medium=wp-repo&utm_campaign=BFCM23#price"> Grab A Huge 35% Off on All Mail Mint Plans During Black Friday & Cyber Monday! 💥 💥 
+✅ Capture unlimited leads & subscribers
+✅ Run targeted email campaigns
+✅ Automate lead nurturing
+✅ Design and send newsletter emails
+✅ Promote WooCommerce products via emails
+✅ Set up Behavior-based automation workflows (Pro)
+✅ Get everything done for you with AI assistance
 
-Mail Mint helps you optimize your marketing campaigns using a simple tool that is less cluttered and easy to use for managing unlimited leads, running targeted email campaigns, and simplifying automation flows.
+Mail Mint is built to work seamlessly with WooCommerce and traditional WordPress sites without having to leave your dashboard.
 
-It is specially built for marketers and funnel creators like you to use email marketing automation easily in a clutter-free UI and increase your conversions.
+Unlike SaaS email marketing tools, with Mail Mint, you get full ownership of data and scale up without growing fees or any tech-overwhelm.
 
-👉<a href="https://getwpfunnels.com/docs/mail-mint/" target="_blank"> Documentation </a>
+> No need to pay those hefty monthly fees or get tied to contact limits of SaaS tools.
+
+In short, you get to increase customer interactions, run conversion-focused campaigns, and automate email follow-ups (Pro) easily without the unfair high costs.
+
+= Key Solutions You Get To Scale Your Growth =
+
+**Self-Hosted, No Limits**
+All data and leads stay on your server and uses your default SMTP. So, you can collect unlimited leads and send unlimited emails with no cost on Mail Mint. 
+
+**Easy Email Campaign Builder**
+Use a visual drag-and-drop email builder to design conversion-optimized emails easily.
+
+**Product Promotion On Emails**
+Get dedicated products block to display WooCommerce products on your email campaigns and get more sales.
+
+**Visual Email Automation Workflows**
+Set up email automation flows on based leads collection, order status (Pro) or customer behavior (Pro) to trigger more conversions.
+
+**Customize Default WooCommerce Emails**
+Update the boring default emails by WooCommerce upon order placement, completion, etc., using our visual email builder.
+
+Learn more in the next section.
+
+👉<a href="https://getwpfunnels.com/docs/mail-mint/" target="_blank"> Documentation </a> | <a href="https://youtube.com/playlist?list=PLvw5RepmoKUuPyBUPYZRQtD10Hc6fI9g2&si=MehK9vvHcMHNj-cf" target="_blank"> Video Tutorials </a>
 👉 <a href="https://www.facebook.com/groups/wpfunnels/" target="_blank">Join our Facebook Community </a>
 👉 <a href="https://getwpfunnels.com/mail-mint-public-roadmap/?utm_source=repo-cta&utm_medium=wp-repo&utm_campaign=wp-repo-mm-public-roadmap" target="_blank">Check Out Our Public Roadmap</a>
 
+[youtube https://youtu.be/2JadM_v5Dz0?si=qQh6LMYA6pTxZW5b]
 
-[youtube https://youtu.be/Tja09ULY19g]
 
+👥 Generate Leads 👤 Segment leads 📧 Send Email Campaigns ⚙️ Email Automation Workflows
+🛒 Recover Abandoned Carts 🗞️ Weekly Newsletters 🎨 Customize WooCommerce Emails
 
 == Why Use Mail Mint? ==
-Email marketing is still the best way to get more leads and drive more sales. However, when creating marketing funnels, you have to go back and forth between multiple tools to run successful campaigns.
 
-You collect leads with one tool, plan the funnel journey in another, create your funnel pages with another, and then run email automation in yet another tool.
-So, just to create a single campaign, you have to learn and spend time with so many tools.
+Email marketing is one of the most effective ways to drive sales and retain customers.
 
-**With Mail Mint, you longer need to go back and forth with multiple tools.**
+So you need a reliable email marketing solution: quality lead generation, good email campaigns, email automation.
 
-For starters, the plugin has its own lead form builder, which will allow you to collect leads from anywhere on your website. You can then segment your leads and organize them to run targeted email marketing campaigns.
+But most solutions are incomplete. You need multiple tools pull it off. 
 
-Moreover, it has direct integration with **WordPress**, **WooCommerce (Pro)**, and **Easy Digital Downloads (Pro)** for contact management and automation workflows.
+**Mail Mint let's you do all of that.. No extra plugins needed!**
 
-You can easily plan and run automation flows in the same tool while also running email campaigns and sequences based on your marketing needs.
+* For starters, the plugin has its **<a href="https://getwpfunnels.com/lead-capture-form/?utm_source=repo-cta&utm_medium=wp-repo&utm_campaign=mm-lead-capture-form-1" target="_blank">lead form builder</a>**, which allow you to collect leads from anywhere on your website.
 
-But that’s not all. Mail Mint has a special integration with WPFunnels to help you build funnels as you've never done before.
+* You can *segment your leads* and organize them to run targeted **email marketing campaigns**.
 
-You can plan and craft complete funnel journeys, including funnel pages and email automation flows, on a single visual canvas.
+Moreover, it has direct integration with 
 
-This means if you have both Mail Mint Pro and WPFunnels Pro, you can create your funnels in one place without losing track of your funnel journey.
+– **WordPress ✅**
+– **WooCommerce (Pro) ✅**, and 
+– **Easy Digital Downloads (Pro) ✅**
+– and several other WordPress plugins.
 
-And eventually, launch successful sales or lead funnels with strategic email campaigns faster and get more results.
+So, you get lead management, email campaigns, and automation workflows, all in a single tool.
+
+Plus, you may **combine Mail Mint with WPFunnels**, the easiest funnel builder in WordPress, to plan and craft funnel journeys for WooCommerce, including custom checkout, order bump and upsell offers, and email automation flows, on a single visual canvas.
+
+> No more juggling multiple tools!
+
+<em>A complete solution for your customer journey - lead gen, conversion & sales funnels, email marketing and automation, customer retention.</em>
+
+Achieve 3x more results with less time and effort.
 
 == Everything You Need To Make Email Marketing Automation Effortless ==
-You will get everything you need to collect leads and convert your prospects without losing focus.
 
-**👉 Easy Contact Management**
+Mail Mint is your go-to WordPress email marketing plugin, packed with features to help you collect leads, promote products, run email campaigns, send newsletters, and set up email automation, without losing focus.
 
-You may add or import unlimited contacts easily and then organize them into lists, tags, or segments (Pro) in just a few clicks.
+= 👉 Easy Contact Management In WordPress =
 
-Its clutter-free UI means you will be in control of how you want to manage your leads.
+Mail Mint comes with an easy UI to manage leads for effective email campaigns, newsletters, and email automation.
 
-You will easily be able to import contacts by,
+* Unlimited contacts/leads
+* Add contacts manually
+* Bulk upload leads using CSV
+* Paste contact data
+* Create tags, lists.
 
-✅ Using a CSV file
-✅ Pasting contact data
-✅ WordPress users as contacts
-✅ WooCommerce customers
-✅ Easy Digital Downloads customers
-✅ Mailchimp Contact Import
+**Import as contacts**
+* WordPress users
+* WooCommerce customers
+* Easy Digital Downloads customers
+* Existing Mailchimp Contacts
 
-Or you may choose to add contacts manually.
+You may also <a href="https://getwpfunnels.com/docs/mail-mint-contacts/create-segments/?utm_source=repo-cta&utm_medium=wp-repo&utm_campaign=mm-lead-segment" target="_blank">segment your leads</a> (Pro) for targeted email marketing based on their attributes or data such as gender, location, etc.
 
-Then, you can edit any contact details, assign or change new tags and lists, update subscription status, check contact activity, and many more.
+Additionally, you get a full **<a href="https://youtu.be/8xhrIX1TX2s?si=q5XxjLdVW2Lesbj6?utm_source=repo-cta&utm_medium=wp-repo&utm_campaign=mm-lead-segment" target="_blank">360-degree contact view</a>** (Pro) to manage contact details and track interaction history, helping you build customer relationships via lightweight CRM functionality inside WordPress.
 
 
-**👉 Advanced Email Builder**
+> Learn More about <a href="https://getwpfunnels.com/manage-leads-and-contacts-360/?utm_source=repo-cta&utm_medium=wp-repo&utm_campaign=mm-contact-managemenet" target="_blank">Mail Mint's Contact Management</a>
 
-When running email campaigns, you will be able to experience one of the best email builders you have used till now.
+= 👉 Email Marketing Campaigns =
 
-Mail Mint comes with an advanced email builder that lets you design stunning emails using drag and drop blocks and full control over design so that you can stand out.
+Once you have leads, you can run email marketing campaigns to interact with your contacts. 
 
-Plus, you will love to choose from several pre-built email templates that you can use on the go with minimum tweaks required.
+* Regular Email Campaigns
+* Scheduled Email Campaigns
+* Email Sequences (with automated time delays) (Pro)
+* Weekly Newsletters
+* Recurring Campaigns (Daily, Weekly, Monthly)
+* Post Notification Emails
+* Product Launch Emails
+* Follow-up Emails
+* Event Invitation Emails
+* Lead Nurturing Emails
+* Upsell and Cross-sell email campaigns
+* Post-Purchase Email Campaigns
+… and many more.
 
-The email builder includes the following blocks
+Whether you are a WooCommerce store owner, blogger, or funnel agency, Mail Mint help you run effective email marketing campaigns for lead nurturing or promotional offers.
 
-* Text - _A way to input and format text content._
-* Image - _Upload images and place them anywhere in your email._
-* Button - _Place a button to let the reader take action._
-* Social - _Allow readers to visit your social profiles._
-* Divider - _Place a divider between two sections._
-* Spacer - _Leave a little bit of space._
-* Hero - _A pre-designed layout that you can customize as the hero section of your email._
-* Wrapper - _A container with full design control._
-* Footer - _Pre-designed footer section with full design control._
-* Products (Pro) - _Suggest products from a certain category (WooCommerce) in your email._
-* Posts (Pro) - _Display recent posts from a specific category._
+<em>You will get niche-specific email templates, or use AI-powered assistance to create email campaigns, newsletters, email automation workflows, abandoned cart recovery campaigns, etc., in just a few minutes.</em>
 
-And you will also get complete layout and style control for the whole email body.
+> Learn More about <a href="https://getwpfunnels.com/email-marketing-campaigns/?utm_source=repo-cta&utm_medium=wp-repo&utm_campaign=mm-email-campaigns" target="_blank">Mail Mint's Email Campaigns</a>
 
+= 👉 Visual Drag And Drop Email Builder =
+
+You will love the drag and drop email builder to design your emails in Mail Mint.
+
+* Drag and drop blocks
+* Full control over design and layout
+* Pre-made email templates
+* Custom social icons block
+* WooCommerce Product Details block
+* Posts block (Recent/specific articles) (Pro) 
+* Merge tags for dynamic data and personalization.
+
+Watch the visual email builder in action:
 [youtube https://youtu.be/FqKNzjVsmQE?feature=shared]
 
-Don't want to use a drag-and-drop email builder? No problem! Mail Mint has a Text Editor that lets you design emails in the way you like.
+You may also use a classic editor or plain text editor instead.
 
-**👉 Strategic Email Sequences (Pro)**
+= 👉 Self-Hosted and GDPR-Ready =
 
-Other than regular emails, you may also send or schedule email campaign sequences with controlled delays between each email.
+Mail Mint runs entirely inside your WordPress installation. So all contacts and campaign data stay on your own server's database, not on a third-party platform.
 
-This is especially effective when you want to run lead nurturing campaigns or well-planned promotional email marketing campaigns such as newsletters, launch campaigns, webinar funnels, lead conversion emails, upsell campaigns, etc.
+And it comes with GDPR compliance features:
+* Double opt-in email confirmation 
+* Unsubscribe and email preference links 
+* IP anonymization 
+* Privacy checkbox on forms
 
-== ⭐ Special Integration With The WPFunnels Visual Canvas ⭐ ==
+= 👉 Simplified Email Automation Workflows =
 
-Special integration of Mail Mint and WPFunnels will let you plan and create email marketing automation for your funnels on the same visual canvas.
+Mail Mint comes with a powerful visual automation workflow builder.
 
-This means you can plan & design your sales funnel journey and set up email automation flows on a single visual platform!
+Automate email marketing and lead management for several triggers to reduce effort while getting more results from your campaigns.
 
-<a href="https://getwpfunnels.com/single-visual-canvas-for-funnels-and-email-automation/?utm_source=wordpress&utm_medium=mmdesc&utm_campaign=mmandwpflaunch" target="_blank">Learn all about it here.</a>
+* Visual automation workflow builder
+* Pre-built automation recipes
+* Automation triggers for WordPress
+* Behavior and action-based triggers for WooCommerce (Pro)
+* Automation workflows based on user activity
+* 15+ Actions to create the workflow (Free + Pro)
+* Conditional flows (Pro) based on open rate, link clicks, contact details, segmentation, etc.
+… and many more.
 
-**⭐  ChatGPT Integration [Pro] ⭐**
-
-Now it will be easier for you to create targeted email campaigns for relevant clients. Your favorite email marketing automation tool Mail Mint is now integrated with ChatGPT - OpenAI to save you time and effort.
-
-*ChatGPT - OpenAI Integration* with Mail Mint to help you create targeted and engaging email campaigns effortlessly.
-
-Now you can tailor your emails to each subscriber's preferences, ensuring higher engagement rates.
-
-**👉 Simplified Automation Flows**
-
-One of the best aspects of Mail Mint is the ability to visually set up automation flows.
-
-You can either,
-
-* Use Pre-built Automation Recipes, or
-* Build Email Automation Workflow from scratch
-
-If you want to use a pre-built automation workflow, simply choose a suitable email automation recipe and import it with just one click.
-
-Or you can trigger meaningful email marketing automation workflows based on specific actions or events to save time and increase efficiency.
-
+Watch Mail Mint's Automation Workflows in action:
 [youtube https://youtu.be/3uCibk4eg_k]
 
-Following are the triggers you can use to enter users into the workflow:
+👉**Core Mail Mint Automation Triggers**
 
-= Basic Triggers =
+– Form submitted – triggered when a Mail Mint form is submitted.
+– Added To/Removed From List (Pro) – triggered when a contact is added/removed from specific lists.
+– Tag Assigned/Removed (Pro) – triggered when a contact is added/removed from specific tags.
 
-* Form Submitted - _Choose a Mail Mint form so that whoever submits that form, they’ll enter the workflow._
-* Added To List (Pro) - _When a contact is newly added to a list, they’ll enter this automation flow._
-* Tag Assigned (Pro)  - _If you assign a new tag to a contact, this automation will be triggered._
+👉**WordPress Email Automation Triggers**
 
+– New User Registration
+– User Login
+– Post Notification (Pro)
 
-= WordPress Automation Triggers =
+👉**WooCommerce Email Automation Triggers (Pro)**
 
-* New User Registration - _When a new user registers to your site, they will enter the workflow._
-- User Login - _A user will enter the workflow when they log in._
+– First Order In Store
+– 5 Triggers Based on Orders – new orders, orders completed, changes in order status, and failed orders. 
+– Product Review Received
+– Customer Win Back – automation to reach out to customers with no orders for a while.
+– Price Dropped – triggered when you reduce prices of selected products.
 
-= WooCommerce Automation Triggers (Pro) =
+👉**Other Integrated Automation Triggers**
 
-* First Order In Store - _If a customer places his first-ever order, they’ll enter the workflow._
-* New Order Placed - _Any orders placed, the associated customer will enter the automation flow._
-* Target Order Status - _If an order is changed to a specific status, the customer will enter the workflow_
-* Order Failed - _If an order is failed, this automation will be triggered._
+You can use email marketing automation for several other plugins that Mail Mint integrates with, including:
 
+– Easy Digital Downloads 
+– Gravity Form 
+– Jet Form Builder
+– Fluent Forms 
+– Contact Form 7 
+– Elementor Form
+– LearnDash 
+– MemberPress 
+– Tutor LMS
+– Pabbly Connect
 
-Once the automation is triggered, you can create a complete workflow using the following **actions**:
+For any trigger, you can create automation workflows using the **necessary actions** below:
 
 * Send An Email
 * Set Time Delay
+* Create Contact
 * Assign Tag(s)
 * Add To List(s)
 * Remove Tag(s) (Pro)
@@ -173,319 +235,231 @@ Once the automation is triggered, you can create a complete workflow using the f
 * Send Email Sequence (Pro)
 * Stop Automation (Pro)
 * Outgoing Webhook (Pro)
+* Create Automated Coupon (Pro)
+* Delete Coupon (Pro)
+* If/Else for conditions (Pro)
 
-Whether it is to create the *onboarding process*, run *drip campaigns*, or organize necessary automation flows to *manage leads*, Mail Mint automation helps you set it up without any complications.
+Whether it’s creating the **welcome email**, **onboarding process**, running **drip campaigns**, or organizing email automation flows to **manage leads**, Mail Mint simplifies it all.
 
-==⭐ WooCommerce Abandoned Cart Recovery [Pro] ⭐==
-Mail Mint has a powerful WooCommerce abandoned cart recovery feature to help you recover your lost sales efficiently.
+> Learn More about <a href="https://getwpfunnels.com/email-automation-workflows/?utm_source=repo-cta&utm_medium=wp-repo&utm_campaign=mm-email-automation" target="_blank">Mail Mint's Email Automation Workflows</a>
 
-It will easily track the customers who added products to their carts but didn't go through the checkout process. 🛒
+= 👉 Custom Lead Forms To Capture Emails =
 
-You can send personalized email campaigns to abandoned customers to bring them back to complete the purchase process.
+Mail Mint has its own lead form builder to collect leads from anywhere on your website. You can use segmentation and send targeted email campaigns to get more results.
 
-Easily Automate the whole process with advanced abandoned cart automation triggers,
+* Visual Form Builder (using Gutenberg)
+* 10+ Lead Form Templates
+* Form Types: Embedded, Pop-up, Fly In, Notification Bar
+* Design Control & Animations
+* Appearance Time Delay
 
-✅ **Abandoned Cart**: When a user adds items to the cart but doesn't complete the purchase, the cart is marked as "*abandoned*". Our WooCommerce Abandoned Cart Recovery captures essential details, including the add-to-cart date, customer email, cart items, cart total, and customer status.
+<em>Very convenient to collect leads and promote more products or to build customer rapport for repeat purchases.</em>
 
-✅ **Cart Lost**: This automation is triggered when a customer does not come back to purchase and the saved cart is lost. Send emails to them with coupons to encourage them to purchase.
+Watch how the Lead Form Builder Works:
+[youtube https://youtu.be/S87GivTps8Q?feature=shared]
 
-✅ **Cart Recovered**: If a customer purchases from you from the WooCommerce abandoned cart recovery campaign, then trigger this automation to send them post purchase product recommendation emails.
+= 👉 Mail Mint + WPFunnels For Free Lead Generation =
 
-Learn more from here 👉<a href="https://getwpfunnels.com/abandoned-cart-recovery-feature/?utm_source=repo-cta&utm_medium=wp-repo&utm_campaign=wp-repo-abandoned-cart-recovery-post" target="_blank"> The Abandoned Cart Recovery Feature in Mail Mint</a>
+You may use WPFunnnels with Mail Mint to create lead generation funnels easily!
+
+See how Darrel Wilson created a free lead generation funnel using WPFunnels and Mail Mint:
+
+[youtube https://www.youtube.com/watch?v=rEcChDYV2e8&t=4046s]
+
+<em>Plus, you can directly use Mail Mint forms on your funnel landing page through WPFunnels opt-in widget.</em>
+
+> Learn how to create a <a href="https://getwpfunnels.com/free-lead-generation-funnel-in-wordpress-video//?utm_source=repo-cta&utm_medium=wp-repo&utm_campaign=mm-wpf-free-lead-gen" target="_blank">free lead generation funnel in WordPress</a>.
 
 
-**👉 Conditions In Email Automation (Pro)**
+https://youtu.be/iEe_aW0o4UY?si=YH1dn5fFQQlggJO5
 
-You can now use conditions in email automation. This means you can set up different conditions based on your different user actions.
+= **👉 WPFunnels Integration For Marketing Funnel Automation [Pro] ** =
 
-The conditions that you can use in Email Automation currently are,
+If you use WPFunnels and Mail Mint together, you can **set up email automation workflows based on user actions in different stages of your funnel journey!**
 
-✅ Email Open
-✅ Email Click
-✅ Contact First Name
-✅ Contact Last Name
-✅ Segmentation by Lists and Tags
-
-**👉 Dynamic Lead Segmentation (Pro)**
-
-You will be able to prepare targeted lead segments so that you may run personalized email campaigns and get higher conversions.
-
-When managing contacts, you can create dynamic segments based on any contact data and intuitive conditions such as "Contact name contains", "Country is", etc.
-
-This will help you identify the right lead list to run your next email marketing campaign and drive greater results.
-
-**👉 Custom Lead Form**
-
-Mail Mint has its own lead form builder so that you can collect targeted leads from anywhere on your websites. You can easily collect necessary information from your leads and send targeted newsletters.
-
-But it's not just a simple opt-in form. You can embed forms on a page or use them as:
-
-* Pop up forms
-* Fly in forms
-* Fixed top/bottom form bars anywhere on your site.
-
-You will have full control over the design, and you will get to control where you want to display your forms.
-
-You can set a **time delayed form** to connect with your audience at the right time or you can set up an **on click pop up** form for more controlled lead generation.
-
-It's super convenient to collect more leads without relying on multiple tools.
-
-**👉 Real-time Analytics**
-
-For every activity you have within Mail Mint, you will get real-time analytics so that you can make data-driven decisions and optimize your campaigns.
-
-You will get an overview of leads growth rate, email campaign success, automation activity, and form entries. Plus, you will get more specific details (Pro) such as click rate, device usage, activity distribution based on time, etc.
-
-**👉 Advanced Integrations (Pro)**
-
-Mail Mint has direct integration with **WordPress**, **WooCommerce**, and **Easy Digital Downloads** so that you can import users & customers into contacts in just a few clicks and set up automation flows to carry out all the default or custom email campaigns that you want to run for your online business.
-
-It also has integration with
-1. *Gravity Forms* [Pro]
-2. *Elementor Forms* [Pro]
-3. *JetFormBuilder* [Pro]
-4. *Fluent Forms* [Pro]
-
-So once your potential leads submit data, the information will be added to Mail Mint for you to be able to trigger automation workflows.
-
-This will make it easy for you to start using Mail Mint without any barriers.
-
-**👉 Power Up Your Online Course Management With Tutor LMS**
-
-Manage your online courses more easily with Tutor LMS and automate the email marketing campaign for following up with your students. Get meaningful automation triggers based on students' actions to save time in course management.
-Here are the automation triggers for Tutor LMS,
-
-* Student Registration
-* After Course Enrollment
-* Instructor Approved
-* Enrollment Removed
-
-== ⭐ Crafts Funnels & Email Automation Flows On The Same Visual Canvas (Pro) ⭐ ==
+* Create a funnel in WPFunnels
+* Define conditions
+* Set up email automation workflows within the funnel building platform
 
 [youtube https://youtu.be/y2X4bDZzmsU]
 
-One of the most unique features of Mail Mint is its unique integration with WPFunnels.
+It will help you use personalized email marketing for your buyers within your funnels and increase conversions.
 
-WPFunnels is an easy-to-use canvas-based funnel builder that you can use to plan your funnel journey and craft the pages on a visual canvas.
+You may create email marketing automation for
+* Lead generation funnels
+* Launch funnels
+* Sales funnels
+* Affiliate funnels
+* Funnel cart abandonment recovery
+or any other funnel of your choice.
 
-And if you use Mail Mint along with **WPFunnels**, you can set up the email automation flows for your funnels on the same visual canvas.
+> <a href="https://getwpfunnels.com/?utm_source=repo-cta&utm_medium=wp-repo&utm_campaign=mm-wpf-and-mm" target="_blank">Get the complete solution today!</a>
 
-This is a feature that has never existed until today. It will make your job as a funnel creator so much easier as you no longer have to go back and forth in multiple tools to plan & design funnel pages and run email automation flows.
+= 👉 WooCommerce Abandoned Cart Recovery [Pro] =
 
-You can now do it all in a single platform!
+Mail Mint is a powerful plugin for WooCommerce cart abandonment recovery to win back lost sales on autopilot.
 
-Use Mail Mint to create email marketing automation for your lead generation funnels, launch funnels, sales funnels, affiliate funnels, lead nurturing campaigns, conversion flows, and any other funnel.
+* Automatic abandoned cart tracking
+* Cart details for abandoned customers
+* Automation workflow for when cart is abandoned, lost, or recovered
+* Cart block for abandoned products in email
+* Auto-coupons for easier recovery
 
-== All Mail Mint Features ==
+> Learn more about <a href="https://getwpfunnels.com/abandoned-cart-recovery/?utm_source=repo-cta&utm_medium=wp-repo&utm_campaign=mm-abandoned-cart-recovery" target="_blank">Abandoned Cart Recovery Automation</a>
 
-Check out the amazing features you get with Mail Mint to boost your lead generation and conversion process using email marketing automation.
+= 👉 Recurring Email Campaign [Pro] =
 
-= Contact Management =
+You can set up recurring email campaigns or newsletter automation.
 
-* Unlimited contacts
-* Add contacts manually
-* Import Contact List with CSV
-* Import Contact via Raw Data
-* Import WordPress users as contacts
-* Import WooCommerce customers as contacts
-* Option to Subscribe on the comments & registration section
-* Option to Subscribe on the WooCommerce checkout form
-* Create Lists & Tags to distribute contacts
-* Individual contact activity timeline (coming soon)
-* Send a personal email to a contact (Pro)
-* Dynamic Segments based on any contact data (Pro)
+When you collect leads, it is important to keep them nurtured and engaged via emails.
+
+With Mail Mint, you can set up automatic recurring email campaigns to be sent every week, month, or specific days of the week.
+
+You may send the latest posts, offer courses, send newsletters, or send monthly digests to subscribers automatically.
+
+[youtube https://youtu.be/yly2w6CtGPU?feature=shared]
+
+So, besides being a email marketing tool, Mail Mint is also a reliable WordPress newsletter plugin.
+
+= 👉 Detailed Email Analytics =
+
+For every activity within Mail Mint, you get real-time analytics to make data-driven decisions and optimize email campaigns.
+
+– Leads Growth Rate
+– Email Open Rate
+– Click Rate
+– Bounce Rate
+– Unsubscribe Rate
+– Form Entries
+– Performance over time
+– Lead engagement
+
+**More insight to fine-tune your strategy.**
+
+= 👉 AI Email Assistant To Create Complete Email Campaigns & Automation Workflows =
+
+When you use Mail Mint’s AI Email Assistant (or as we call it, AI Email Engine), you no longer need to manually create an email campaign or automation workflow.
+
+<em>You can command what you want, and the plugin will build everything for you. All you need to do is review. Here's what AI will do for you:</em>
+
+* Complete email campaign with subject line, preview text, design, and copy.
+* Set up full email automation workflows with necessary triggers, emails, delays, etc. 
+* Analyze campaign performance and get suggestions to improve results. 
+
+You can BYOK with ChatGPT, Claude, Gemini, or any AI model connected via WordPress AI Connector, or connect Mail Mint to your AI platform through an MCP server to execute instructions directly in Mail Mint.
 
 
-= Advanced Email Builder =
+> Learn more about <a href="https://getwpfunnels.com/introducing-ai-email-engine/?utm_source=repo-cta&utm_medium=wp-repo&utm_campaign=mm-ai-email-engine" target="_blank">Mail Mint’s AI Email Engine</a>
 
-* Text Editor
-* Drag and drop email builder
-* Text block with typography control
-* Use Dynamic Personification Data
-* Image block with size control
-* Button block
-* Social block with custom icons and text
-* Divider block
-* Spacer block
-* Hero block with pre-built layout
-* Content Wrapper
-* Custom Footer
-* Product Block (Pro)
-* Recent Posts Block (Pro)
-* Layout & Design Control
-* Save Email As Template
-* Mobile Responsive email design
-* Export email as HTML or MJML (copied to clipboard)
+= 👉 Customize WooCommerce Transactional Emails =
 
+Edit and customize the default WooCommerce Transactional Emails (order confirmation, receipts, etc.) via Mail Mint to make them more engaging and brand-optimized.
 
-= Email Campaigns Manager =
+* Text Editor to customize WooCommerce emails
+* Visual drag and drop builder to customize WooCommerce emails (Pro)
 
-* Single Email Campaign
-* Email Sequence with time delays (Pro)
-* Email Sequence to reuse in automation (Pro)
-* Option to Schedule campaign at a later date
-* Send Test Email
-* Pre-made email templates
-* Campaign Analytics (Open rate, click rate, unsubscribed, bounce rate)
-* Detailed Analytics (device usage, orders, sales, etc) (Pro)
+[youtube https://youtu.be/q7aAl5iXJiY?si=EzauFOJJJ1TEOboy]
 
-= Lead Form To Collect Leads =
+== All Mail Mint Features For Email Marketers ==
 
-* Pre-built Lead Forms
-* Custom Form Builder
-* Default opt-in fields (First Name, Last Name, Email)
-* Custom Fields (Pro) (Text, Radio buttons, Checkboxes, Dropdown)
-* Embed form with shortcode
-* Pop up form
-* Fly-ins
-* Opt-in bar (Fixed to top or bottom)
-* reCAPTCHA Support
-* Full design and typography customization
-* Option to display on specific pages only
-* Option to display form site-wide
-* Add subscribers to specific lists & tags
-* Form visibility after submission (Nothing, Hide, Reset)
-* Custom URL redirection after form submission
-* Redirect to an internal page after submission
-* Entries count on form submission
-* Time Delayed Form, On Click Pop Up form
+**Email Campaigns**
+
+* Regular Email Campaigns
+* Email Sequences (Pro)
+* Pre-made Email Templates
+* AI Email Writing (via ChatGPT, Gemini, Claude)
+* Drag and drop Email Builder
+* Layout, Typography, & Color Customization
+* Classic Text Editor
+* Plain Text Editor
+* Recurring Email Campaigns / Newsletter Automation (Pro)
+* Post Block In Emails (Pro)
+* Campaign & Engagement Analytics (Free + Pro)
+
+**WooCommerce-Specific Features**
+
+* Customize Default WooCommerce Emails
+* Import WooCommerce Customers as contacts
+* Subscription checkbox during WooCommerce checkout
+* Product Details Block In Emails
+* 4 Automation Recipes for WooCommerce
+* Order Specific Automation Triggers (First Order, New Order, Product Order, Order Completed, Order Status, Order Failed) (Pro)
+* More Automation Triggers (Review Received, Win Back Campaign, Price Drop / On Sale Notification) (Pro)
+* Abandoned Cart Recovery (Cart Tracking, Automated Email Follow Ups, Reports & Analytics) (Pro)
+
+**Contact Management**
+
+* Unlimited leads or contacts/subscribers
+* Unlimited Lists and Tags
+* Dynamic Segmentation (Pro)
+* Import contacts
+* Double Opt-in Email Confirmation
+* AI Analysis For Contact Details
+... and more.
+
+**Automation Workflows**
+
+* Visual Automation Workflow Builder
+* AI Email Automation Generation
+* Automation Triggers (Form Submission, WordPress, etc.)
+* Post Notification Triggers (Pro)
+* Automation Triggers Pabbly Connect, 4+ Form Builders & 3+ LMS Tools (Pro)
+* 8+ Actions After Trigger
+* GDPR Compliance Features
+... and more.
+
+**Lead Capture**
+
+* Lead Capture Form
+* Pre-built Form Templates
 * Admin Notification
+* Lead Capture from WPFunnels Opt-in Form
+... and more.
 
-= Automation Recipes =
+**Other Features**
 
-* Mail Mint Workflow: Opt-In Welcome Email
-* WordPress Workflow: New User Welcome Email
-* WordPress Workflow: User Login Notification
-* WooCommerce Workflow: First Order Engagement (Pro)
-* WooCommerce Workflow: New Order Follow-Up Emails (Pro)
-* WooCommerce Workflow: Complete Order Follow-Up (Pro)
-* WooCommerce Workflow: Recover Failed Orders (Pro)
-* EDD Workflow: Completed Order Follow-Up (Pro)
-* EDD Workflow: New Customer Onboarding Emails (Pro)
-* WooCommerce Abandoned Cart Recovery: Abandoned Cart
-* WooCommerce Abandoned Cart Recovery: Cart Recovered
-* WooCommerce Abandoned Cart Recovery: Cart Lost
+* Lead Magnets Management (Pro)
+* Link Triggers (Pro)
+* Email Automation on WPFunnels Visual Canvas (Pro)
 
-= Automation WorkFlow Builder =
+<em>Here's a list of <a href="https://getwpfunnels.com/docs/getting-started-with-mail-mint/all-features-of-mail-mint-listed/?utm_source=repo-cta&utm_medium=wp-repo&utm_campaign=mm-all-features-list" target="_blank">All Mail Mint Features</a></em>
 
-* Visual Workflow
-* Mail Mint Trigger: Form Submitted
-* Mail Mint Trigger: Added To List(s)
-* Mail Mint Trigger: Tag(s) Assigned
-* WordPress Trigger: New User Registration
-* WordPress Trigger: User Login
-* WooCommerce Automation Trigger: First Order In Store (Pro)
-* WooCommerce Automation Trigger: New Order Placed (Pro)
-* Woocommerce Automation Trigger - Specific Product Purchased (Pro)
-* WooCommerce Automation Trigger: Target Order Status (Pro)
-* WooCommerce Automation Trigger: Order Failed (Pro)
-* Gravity Forms Trigger: Form Submitted (Pro)
-* Gravity Forms Trigger: Confirmation Email Sent (Pro)
-* Gravity Forms Trigger: Confirmation Email Failed (Pro)
-* Action After Trigger: Send An Email
-* Action After Trigger: Assign Tag(s)
-* Action After Trigger: Add To List(s)
-* Action After Trigger: Set Time Delay
-* Action After Trigger: Remove Tag(s) (Pro)
-* Action After Trigger: Remove From List(s) (Pro)
-* Action After Trigger: Send Email Sequence (Pro)
-
-= GDPR Compliance Features =
-
-* Double Opt-in Email
-* Anonymization Of IP
-* Email Preference Link
-* Unsubscribe Link
-* Privacy Checkbox in Forms
-
-= WPFunnels Integration (Pro) =
-
-* Create Automation Workflows on WPFunnels visual canvas
-* Set automation actions based on user actions in funnels
-
-= WordPress Integration =
-
-* Import WordPress users as contacts
-* Add Commenters as subscribers
-* Add newly registered users as contacts
-* Trigger automation upon user login
-* Trigger automation on new registration
-* Option to remove contact upon user deletion
-
-= WooCommerce Integration (Pro) =
-
-* Import WooCommerce customers as contacts
-* Trigger automation on users' first order in store
-* Trigger automation on any new order placed in store
-* Trigger automation on changing order to a target status
-* Trigger automation when order is failed
-* Option to remove contact upon customer deletion
-
-
-= Gravity Forms Integration (Pro) =
-* Trigger automation after a specific form is submitted
-* Trigger automation after confirmation email is sent
-* Trigger automation if confirmation email is failed
-
-= Detailed Real Time Analytics =
-
-* Contacts Analytics: Subscriber Growth Rate
-* Contacts Analytics: Single Contact Email Open Rate
-* Contacts Analytics: Single Contact Email Click Rate
-* Contacts Analytics: Total Orders By A Single Contact
-* Contacts Analytics: Total Spent By A Single Contact
-* Email Campaign Analytics: Open Rate
-* Email Campaign Analytics: Click Rate
-* Email Campaign Analytics: Bounce Rate
-* Email Campaign Analytics: Unsubscribed Rate
-* Email Campaign Analytics: Device Usage (Pro)
-* Email Campaign Analytics: Gender Distribution (Pro)
-* Email Campaign Analytics: Demographics (coming soon)
-* Email Campaign Analytics: Open Time Distribution (Pro)
-* Automation Analytics: Entrance count
-* Automation Analytics: No. of emails sent
-* Automation Analytics: No. of entries with full journey completion.
-* Automation Analytics: Weekly Performance (Pro)
-
-><a href="https://getwpfunnels.com/email-marketing-automation-mail-mint/?utm_source=repo&utm_medium=repo&utm_campaign=mm_repo&utm_id=mm_pro">Get Mail Mint Pro</a>
-
-== Upcoming Features ==
-
-* MailPoet Contact Import
-* RTL Support
-* Translation Support
 
 == Join Our Facebook Community ==
+Connect with thousands of WooCommerce store owners growing their business with email marketing automation.
 
-[JOIN OUR FACEBOOK USERS COMMUNITY](https://www.facebook.com/groups/wpfunnels/): Discuss and learn how others are using WPFunnels and Mail Mint. Find out how and how you can effectively create complete funnel journeys for your WordPress or WooCommerce shop. Plus, stay up-to-date with our exciting upcoming features.
+[🤝 Join Now](https://www.facebook.com/groups/wpfunnels/)
 
+== Privacy Policy ==
+If you **opt in** to usage tracking, we collect telemetry via PostHog to improve performance and troubleshoot issues.
 
-## Privacy Policy
-Mail Mint uses [Appsero](https://appsero.com) SDK to collect some telemetry data upon user's confirmation. This helps us to troubleshoot problems faster & make product improvements.
+= What Data is Collected? =
+Only with your consent:
 
-Appsero SDK **does not gather any data by default.** The SDK only starts gathering basic telemetry data **when a user allows it via the admin notice**. We collect the data to ensure a great user experience for all our users.
+* **System Info:** WordPress version, PHP version, and active theme/plugin names.
+* **Plugin Details:** Mail Mint version and non-sensitive configuration settings.
+* **Usage Patterns:** Feature usage and in-plugin page views.
+* **Contact:** Site admin email address.
 
-Integrating Appsero SDK **DOES NOT IMMEDIATELY** start gathering data, **without confirmation from users in any case.**
-
-Learn more about how [Appsero collects and uses this data](https://appsero.com/privacy-policy/).
-
+= Request Data Removal =
+Revoke consent anytime. To delete past data, email [support@getwpfunnels.com](mailto:support@getwpfunnels.com)
 
 == Installation ==
-1. Upload the Mail Mint to the `/wp-content/plugins/` directory
-2. Activate the plugin through the 'Plugins' menu in WordPress
-3. Follow the setup wizard to configure the plugin for use
 
+1. Upload Mail Mint to the `/wp-content/plugins/` directory
+2. Activate it through the 'Plugins' menu in WordPress
+3. Follow the setup wizard.
 
 == Frequently Asked Questions ==
 
 = 1. Why use Mail Mint? =
-The main reason to use Mail Mint is to be able to fuse email marketing automation to your marketing funnels in a clutter-free UI and increase your conversions.
+The main reason to use Mail Mint is to be able to combine email marketing automation to your marketing funnels in a clutter-free UI and increase your conversions.
 
-Each feature of Mail Mint is carefully designed so that you do not lose focus when carrying out your marketing campaigns.
+Each feature of Mail Mint is carefully designed so that you do not lose focus when carrying out your email marketing campaigns.
 
 i. It’s super easy to add and manage your contacts list and manage them with proper segments.
 
-ii. You may create a custom form within Mail Mint to collect data from prospects without relying on other form builders. And the best part, it is not just a simple opt-in form. You may add custom fields, decide on the form type (basic, pop-up, fly-in, etc), and control the design of your form.
+ii. You may create a custom form within Mail Mint to collect data from prospects without relying on other form builders. The best part, it is not just a simple opt-in form. You may add custom fields, decide on the form type (basic, pop-up, fly-in, etc), and control the design of your form.
 
 iii. The plugin comes with an advanced email builder where you may design your email body using drag-and-drop blocks and full control over the design.
 
@@ -496,22 +470,22 @@ v. Creating automation workflows is no longer a complicated task. You may set up
 = 2. What are the core features of Mail Mint? =
 Mail Mint comes with everything you need to optimize your next marketing funnel with email automation.
 
-- Easy Contact Management
-- Advanced Email Builder
-- Strategic Email Sequences
-- Simplified Automation Flows
-- Real-time Analytics
-- Dynamic Segmentation
-- Stunning Email Templates
-- WooCommerce Integration (Pro)
-- Easy Digital Downloads Integration (Pro)
-- Custom Lead Form
-- Gravity Forms Integration (Pro)
-- JetForms Integration (Pro)
-- Elementor Forms Integration (Pro)
-- WPFunnels Integration (Pro)
-- TutorLMS Integration
-- Webhooks
+– Easy Contact Management
+– Advanced Email Builder
+– Strategic Email Sequences
+– Simplified Automation Flows
+– Real-time Analytics
+– Dynamic Segmentation
+– Stunning Email Templates
+– WooCommerce Integration (Pro)
+– Easy Digital Downloads Integration (Pro)
+– Custom Lead Form
+– Gravity Forms Integration (Pro)
+– JetForms Integration (Pro)
+– Elementor Forms Integration (Pro)
+– WPFunnels Integration (Pro)
+– TutorLMS Integration
+– Webhooks
 
 = 3. How is Mail Mint unique? =
 Mail Mint follows the goal of making it easy for funnel creators to use email marketing automation without any complications.
@@ -521,430 +495,551 @@ The whole plugin UI is built to ensure you do not lose focus when carrying out a
 Plus, it has a special integration with WPFunnels where you can plan the funnel pages and automation flows in a single visual canvas.
 
 = 4. How does Mail Mint compare to other similar solutions? =
-Even though it is quite a new plugin, Mail Mint has every feature you need to collect and manage leads, run email campaigns, and set up automation flows.
+Mail Mint has every feature you need to collect and manage leads, run email campaigns, and set up automation flows.
 
 When comparing it to other tools, we respect all the great tools out there. However, when using Mail Mint, you will notice that it eliminates the cluttered nature, which most email marketing and automation tools have, and doesn’t require much documentation to be able to use the tool right from the start.
 
 The main focus here is the ease of use. Of course, you will find similar features in most email marketing automation tools. But what Mail Mint does is, make the whole process clearer and more concise.
 
-Its visual integration with WPFunnels is a feature that never existed till now. The ability to plan and launch a functional funnel journey, along with email automation flows, on the same visual canvas is something you won’t find in any other tool (whether in or out of the WordPress ecosystem). So besides making it super easy for funnel creators, Mail Mint is creating a new era for crafting funnels in general.
+Its visual integration with WPFunnels is a feature that never existed till now. The ability to plan and launch a functional funnel journey, along with email automation flows, on the same visual canvas is something you won’t find in any other tool (whether in or out of the WordPress ecosystem).
 
-= 5. How many contacts can I store? =
+So besides making it super easy for funnel creators, Mail Mint is creating a new era for crafting funnels in general.
+
+= 5. Can I Use AI to Create Email Campaigns? =
+Yes. You will find an AI Assistant within Mail Mint where you can instruct what campaign you want to build, and AI will create the whole email campaign, including subject line, preview text, design, and copy. You simply have to review and send. Building a campaign will take less than 3-5 minutes.
+For this to work, you have to connect ChatGPT, Claude, or Gemini to Mail Mint, or allow the use of AI that you connected via WordPress AI Connector.
+
+= 6. Can I Use AI to Prepare My Email Copies? =
+Of Course! We have ChatGPT – OpenAI integration that lets you create unique email copies for your business.
+
+= 7. How many contacts can I store? =
 There is no limit. You may store as many contacts as you want.
 
-= 6. How can I import my existing contacts list? =
+= 8. How can I import my existing contacts list? =
 You may import your contacts manually (one by one), or you may use a CSV file to bulk upload your contacts. You may also paste raw data in the right format to import contacts.
 
 To import WordPress users and WooCommerce customers, you will find a 3-click option to import the users and customers into the Mail Mint contacts list.
 
 You can also migrate your MailChimp Contacts to Mail Mint within just a few clicks.
 
-= 7. How many email marketing campaigns can I run? =
+= 9. How many email marketing campaigns can I run? =
 You may run as many email marketing campaigns as you want. There's no limitation to this.
 
-= 8. How are the emails sent? =
+= 10. How are the emails sent? =
 Mail Mint will use the default SMTP that you have set up for your WordPress site to send emails. We do not provide delivery service of our own.
 
-= 9. Is Mail Mint GDPR compliant? =
+= 11. Is Mail Mint GDPR compliant? =
 Yes, you will get all the necessary features to meet GDPR compliances, such as double opt-in email, email preference, unsubscribe link, anonymizing IP, and the option to request the removal of data.
 
-= 10. Where are the contacts stored? Is it self-hosted? =
+= 12. Where are the contacts stored? Is it self-hosted? =
 All contacts are stored in your WordPress database, i.e., yes, it is 100% self-hosted. We do not have access to your contacts and contact details.
 
-= 11. How can I use Mail Mint with WooCommerce? =
+= 13. How can I use Mail Mint with WooCommerce? =
 You may import WooCommerce customers as contacts in just a few clicks.
 
 Then you may set up email automation workflows based on triggers in your WooCommerce store such as order placed, the order failed, target status changed, first order placed, etc.
 
-= 11. Does Mail Mint Have an Abandoned Cart Recovery Feature? =
+= 14. Does Mail Mint Have an Abandoned Cart Recovery Feature? =
 Yes! Mail Mint has its own WooCommerce Abandoned Cart Recovery feature that will let you bring back customers who left their cart and didn't complete their purchase.
 
 Then you may set up email automation workflows based on triggers such as Cart Abandoned, Cart Lost, or Cart Recovered. You'll also get advanced analytics for this.
 
-= 13. How do I collect leads? =
+= 15. How do I collect leads? =
 Mail Mint has its own form builder, which you may use to design custom forms and use anywhere on your website to collect leads.
 
 There are also pre-built email templates that will let you use forms easily without any extra effort.
 
-= 14. How can I customize my emails? =
+= 16. How can I customize my emails? =
 You may import our beautiful email templates or create one from scratch.
 You will have access to our advanced email builder which will help you design your email body easily using drag-and-drop blocks.
 
 Plus, you will have full control over the design and typography of your emails.
 
-= 15. Can I use dynamic, personalized contact details in my email? =
+= 17. Can I use dynamic, personalized contact details in my email? =
 Yes, you may use any customer's data as placeholders or merge tags in your email body (such as name, company name, custom fields, etc.) to make it more personalized.
 
-= 16. Do you have integration with any form builder? =
+= 18. Do you have integration with any form builder? =
 Right now, we have integration with Gravity Forms, Fluent Forms, Elementor Form, and JetFormBuilder. And we are planning to integrate with many more form builders soon.
 
-= 16. Can I Use AI to Prepare My Email Copies? =
-Of Course! We have ChatGPT - OpenAI integration that lets you create unique email copies for your business.
-
-= 18. How can I report security bugs? =
+= 19. How can I report security bugs? =
 You can report security bugs through the Patchstack Vulnerability Disclosure Program. The Patchstack team helps validate, triage, and handle any security vulnerabilities. [Report a security vulnerability.](https://patchstack.com/database/vdp/mail-mint)
+
+= 20. What Do I Need To Do Manually When Using The AI Email Engine? =
+With Mail Mint's AI Email Engine, the only manual tasks you will have are to provide instructions on what campaign or automation workflow you want to create and review the output that was generated. 
+You don't have to manually build campaigns or set up the workflow from scratch.
+
+= 21. Will AI Make Changes Without My Approval? =
+No! The AI Assistant at Mail Mint will not push anything live or change anything existing without final approval from you. It will first generate and show it to you for review. If you approve, only then will they be applied.
 
 == Screenshots ==
 
-1. Mail Mint Dashboard for Email Marketing Automation
-2. Mail Mint Contacts - Manage User List
-3. Organize Users by List
-4. Assign Specific Tags to Users
-5. Email Campaigns for Automation
-6. Automated Workflow for Email Marketing
-7. Lead Generation Forms - Mail Mint
-8. Mail Mint Business Settings
+1. AI-powered dashboard — ask anything to create campaigns, build automations, and surface insights from a single prompt.
+2. Email campaigns — create regular, recurring, and sequence campaigns to engage your audience.
+3. Visual automation builder — automate your entire subscriber journey with triggers, delays, and if/else conditions.
+4. Contacts management — view, filter, and organize all your subscribers by lists, tags, and status.
+5. AI email engine — generate and optimize email content with built-in AI assistance.
+6. Lead collection forms — turn visitors into subscribers with popups, inline forms, and slide-ins.
+7. Abandoned cart recovery — track and recover abandoned carts with automated follow-up emails.
+8. Advanced analytics — monitor contact growth, email deliverability, engagement, and WooCommerce revenue.
 9. Email Settings for Automation
 10. Visual Automation Workflow
 
 == Changelog ==
-
-= 1.5.19 (2023-11-23) =
-
-* Bugfix: reCAPTCHA verification spacing issue in forms
-* Bugfix: 1 year delay in Automation issue
-* Improvement: Automation Trigger selection UI improvement
-
-= 1.5.18 (2023-11-16) =
-
-* New: New UI for Pre-Built Email Template Selection Modal
-* New: Custom Avatars for Contact Image
-* New: RTL Support in the Email Builder
-* Bugfix: Form Tooltip Visibility Issue
-* Bugfix: External URL Redirection Issue
-
-= 1.5.17 (2023-11-08) =
-
-* New: Email Sending Limit Option Added
-* Improvement: UI Improvement on Email Template Pop-Up
-* Improvement: UI Improvement on Automation Module
-* Improvement: List and Tags Date Format Organization
-* Bugfix: Search Functionalities on Automation "Form Submitted" Trigger
-* Bugfix: Loader Issue on Form Publish and Update Button
-
-= 1.5.16 (2023-10-31) =
-
-* Bugfix: Automation step Tags and Lists showing wrong information in sidebar settings
-
-= 1.5.15 (2023-10-26) =
-
-* Bugfix: Pre-built email template issue
-
-= 1.5.14 (2023-10-26) =
-
-* Improvement: Contact UI Improvement
-* Improvement: Optimize Form Status Update
-* Bugfix: Tags and Lists information issue in Automation
-* Bugfix: Checkbox Selection Issue On Form Builder and Edit Campaign Page
-* Bugfix: Spelling Error in Automation Action - Outgoing Webhook
-* Bugfix: Double opt-in setting is conflicting with WP Editor plugin
-* Bugfix: Form Entry White Screen Issue
-* Bugfix: WordPress database error on the automation
-
-= 1.5.13 (2023-10-12) =
-* Bugfix: Unsubscribe & Preference page selection issue in Settings
-
-= 1.5.12 (2023-10-10) =
-* Improvement: Added cancel option in list and tag selection
-* Bugfix: Automation issue in multiple conditional step
-* Bugfix: Inconsistent design on the Form Builder
-* Bugfix: Phone number validation issue on the contact details page
-* Bugfix: Form template issue with email field
-* Bugfix: Attempt Block Recovery issue in the Form templates
-* Bugfix: Importing loading issue with zero WooCommerce users
-* Bugfix: Setup wizard Double Opt-in email body loading issue
-* Bugfix: Unresponsive Hex color selection & color picker in Footer
-* Bugfix: {{site_title}} showing inconsistent data in double optin email subject line and preview text
-
-= 1.5.11 (2023-10-05) =
-* Bugfix: Style attribute issue on the email builder footer block
-* Bugfix: Disabled multiple template select option while importing another template
-* Bugfix: Endless loading in contacts lists bulk actions
-* Improvement: Added lists and tags column in the forms listing page
-* Improvement: Form appearance settings for archive tags or categories
-
-= 1.5.10 (2023-09-22) =
-* Bugfix: Update Form Notice
-
-= 1.5.9 (2023-09-22) =
-* Bugfix: Blank Homepage Issue
-
-= 1.5.8 (2023-09-21) =
-* New: Separate Privacy Policy Checkbox on the Form Builder
-* Bugfix: Form Appearance Issue in WordPress Reading Page
-* Bugfix: Automation Statistics Issue
-* Bugfix: Custom Field Mismatch issue upon importing an Exported File
-* Bugfix: Validation error issue on the Form Builder
-* Bugfix: Abandoned Cart Emails spacing issue on the live emails
-* Bugfix: Theme settings issue on the email builder
-* Bugfix: Issue with deleting the company logo in Business settings
-* Bugfix: White screen issue after dropping a Text Block
-
-= 1.5.7 (2023-09-14) =
-* Bugfix: Auto Update Issue with Lead Form Block After Plugin Editor Page Changes
-
-= 1.5.6 (2023-09-07) =
-* Bugfix: Contact page view issue
-
-= 1.5.5 (2023-09-07) =
-* New: Implement RTL support in Setup Wizard
-* Improvement: Add warning sign in the Form Page for reloading or exiting
-* Improvement: Added Help Resource Component into Email builder
-* Bugfix: Watermark Placement Issue on Test Emails and Automation SendMail Action
-* Bugfix: 'Save as template` issue in Classic Editor
-* Bugfix: Bugfix Recipient count discrepancy issue on Campaign Details page
-* Bugfix: Multiple selection of posts issue in the form builder
-* Bugfix: Multiple pages, posts and product selection issue in the form builder
-* Bugfix: Issue with saving multiple automations.
-
-= 1.5.4 (2023-08-29) =
-* New: Admin notification upon new form submission.
-* New: Campaign filtering option based on current status.
-* New: Help icon to navigate to resource pages.
-* New: Implement RTL support in the Form Module.
-* Bugfix: Email builder hyperlink issue.
-* Bugfix: All tag selection issue in the form builder.
-* Bugfix: White screen issue on the empty text blocks in the email builder.
-* Bugfix: Misaligned Hover Display for Text Block Buttons of email builder.
-* Bugfix: Loading issue in reCAPTCHA in the Settings Tab.
-* Bugfix: Improve Validation for Delimiter Mismatch in Contact Import.
-* Bugfix: Automation Analytics back button issue.
-* Bugfix: Form Display issue with "To a page " and "Custom URL" Options.
-* Improvement: Add default social media icons to Email Builder Social Block.
-* Improvement: MySQL compatibility check upto 8.0.34
-* Improvement: Style issue in the Form Builder blocks.
-* Improvement: refresh button in all index pages for refreshing their list tables.
-* Improvement: Sorting Automation based on titles.
-* Improvement: Optimize preview text implementation in the campaign module
-
-= 1.5.3 (2023-08-24) =
-* Improvement: Added subfolder support in the Form Builder
-
-= 1.5.2 (2023-08-22) =
-* Improvement: OpenAI Secret Key hidden
-* Improvement: Irrelevant Email Templates removal
-* New: Edit the preview text in Double Opt-In Email
-* New: Placeholders in Email Subject & Preview text in Automation
-* Bugfix: Automation analytics showing conflicting data for monthly and weekly metrics
-* Bugfix: Search Functionality issue in Contact Form
-* Bugfix: Automation index page search was not working after filtering
-* Bugfix: All List or All Tag selection was not working in Forms
-* Bugfix: Double Optin Email for Automation was not being sent if it was enabled
-* Bugfix: Couldn't add recipients after suspending email campaign
-* Bugfix: Link not working on the Email builder
-
-= 1.5.1 (2023-08-17) =
-* Bugfix: Email was being sent twice in Automation in some use cases
-* Bugfix: Error in Campaign Analytics page when a placeholder was used in preview text and subject in the campaign.
-
-= 1.5.0 (2023-08-16) =
-
-* New: Abandoned Cart Recovery Feature [Pro]
-* New: Export email template as MJML, JSON, HTML, and Image from email builder
-* New: Import email template as MJML, JSON in email builder
-* New: Add 'Remove from tags' bulk action on the contacts listing module
-* New: Add 'Remove from lists' bulk action on the contacts listing module
-* New: Add 'Send Double Optin To Pending Contacts' bulk action on the contacts listing module
-* New: Bulk select contacts to change the subscription status
-* New: Bulk contact deletion
-* New: Mapping Subscription Status from CSV Upload
-* New: Implement RTL support in Contact Module
-* New: Implement RTL support in Dashboard Page
-* New: Implement RTL support in Licence Page
-* Improvement: Whole name display after hovering over the list name
-* Improvement: Drop down List/Tag display assigned to a contact
-* Improvement: Classic Editor email preview option
-* Improvement: Group Export and Import Options in Email Builder Dropdown
-* Improvement: Mobile responsive pre-built email template
-* Improvement: Email Builder Blocks style control issues
-* Bugfix: Hexadecimal code input issue in Email Builder color picker
-* Bugfix: Issue with Selecting Wrapper when padding is set to 0px
-* Bugfix: "Invalid Content" Validation Issue in MJML Source Section
-* Bugfix: Contact details were not showing after clicking on Form Entries
-* Bugfix: All contact selection wasn't working in the filtered list or tags
-* Bugfix: Re-subscription upon submitting the form
-* Bugfix: Issue Importing templates in ‘Forms’
-* Bugfix: Confirmation Messages get hidden behind the Settings Tab
-* Bugfix: Resolve PHP deprecation warnings
-* Bugfix: Issue with Text block bar responsiveness
-* Bugfix: Contact selection issue when status was filtered
-* Bugfix: Showing More than 10 in Pagination.
-
-= 1.4.9 (2023-08-02) =
-* Bugfix: Mail Mint popup issue in responsiveness
-* Bugfix: Contact import limit issue from MailChimp
-* Bugfix: The Phone Number field in the Form Builder was not taking data
-* Bugfix: Custom field mapping in Form
-* Bugfix: The list was not displaying more than 25
-* New: Contact export [Pro]
-
-= 1.4.8 (2023-07-11) =
-* Bugfix: Additional CSS class name support in the Form Builder
-* Bugfix: Letter case convert issue in the Lead Form Checkbox Field
-* Bugfix: Added red asterisk when the "Mark as Required" option in Forms is selected
-
-= 1.4.7 (2023-07-06) =
-* Bugfix: Email subject and preview text less than 190 contains
-* Bugfix: Send email setting design issue
-
-
-= 1.4.6 (2023-06-23) =
-* Bugfix: Bugfix php error
-
-= 1.4.5 (2023-06-23) =
-* Bugfix: Design issue in contact fields
-
-= 1.4.4 (2023-06-23) =
-* New: Map the mint custom field in Form Builder with existing contact fields
-* New: Theme compatibility with unsubscribe page, confirmation page, and preference page to design better
-* New: New Form widget introduced - Country
-* New: Expand Form Builder Templates to Include Regular Forms
-* Bugfix: Loading issue with form re-submission
-* Bugfix: Jetpack Compatibility with Mail Mint
-* Bugfix: Export to HTML & MJML functionality
-* Improvement: Update CSV Import Function to Handle Semicolon Delimiter
-* Improvement: Email Preview Introduced in Campaign
-* Improvement: Theme Compatibility with Forms
-* Improvement: Allow Modification of Existing Field Names
-* Improvement: Option to enable/disable multiple entries in Automation upon multiple form submission
-
-= 1.4.3 (2023-06-17) =
-* Bugfix: Issue with the email open rate in contact details
-
-= 1.4.2 (2023-06-14) =
-* Bugfix: PHP Warning issue in Mail Mint
-* Bugfix: If an existing contact submits another form then the existing data does not get updated.
-
-= 1.4.1 (2023-06-01) =
-* New: New action added to Automation – “Create User” (Pro)
-* New: New action added to Automation – “Stop Automation ” (Pro)
-* New: Support for Product Block in Column Layout
-* Bugfix: Missing multiple column support for post block
-* Bugfix: Loading Issue in Schedule Button for Past Dates in Email Scheduling
-* Bugfix: Duplicate Tag Length limited to 150 Characters for Automations and Campaigns
-
-= 1.4.0 (2023-05-29) =
-* New: New Condition added to Automation - First Name, Last Name, and Segmentation [Pro]
-* New: New action added to Automation - "Set Specific Time Delay"
-* New: Compatibility with WooCommerce HPOS
-* New: Introduced 10 New Email Templates
-* Bugfix: When MailPoet was active, activating Mail Mint caused an auto redirection to MailPoet Dashboard
-* Bugfix: Mail Mint Conflict with Cache Plugins causing Blank Screen of Contact, Campaign, Automation Modules
-* Bugfix: Back Button Issue in Email Builder of Automation Module
-* Bugfix: Inconsistent change in Webhook Hash URL
-* Improvement: Removed Unsubscribe Link from Double Opt-In Email
-* Improvement: Removed Preference Link From Double Opt-In Email
-
-= 1.3.0 (2023-05-17) =
-- New: Action-Based Conditions in Email Automation (Pro)
-- New: Fluent Form Integration with Mail Mint (Pro)
-- Bugfix: Form builder - Popup form did not hide when it was set not to be hidden within given days
-
-= 1.2.5 (2023-05-02) =
-* Bugfix: Form entries were unchanged for deleted contacts
-* Bugfix: Address bar saving issue in settings
-* Bugfix: Design issue with Blocksy Theme
-* Bugfix: Multiple Post Block not working in email builder
-* Bugfix: Multiple Product Block not working in email builder
-* Bugfix: Custom Blocks data conflicting issue when dropped in between two email blocks
-
-
-= 1.2.4 (2023-04-18) =
-* Bugfix: Hide Form Functionality
-* Bugfix: Sorting Feature on Lists and Tags Listing Pages
-* Bugfix: Delay in Form Cross Button on Desktop
-* Bugfix: Mismatched Records for Existing Contacts Update During Contact Import for WooCommerce
-
-= 1.2.3 (2023-04-11) =
-* Bugfix: Child rows were not getting deleted after deleting a campaign
-* Bugfix: Indexing Issue in Database Schema
-* Bugfix: Added Default Option to Custom Field Dropdown for Data Saving
-* Bugfix: Email Open/Click Tracking URL Using get_site_url()
-* Bugfix: User Deletion Issue from WP User List
-* Bugfix: Contact Import Issue Without Header Row
-* Bugfix: Cookie Setting Issue on Campaign/Automation Email Sequence
-* Bugfix: Custom Field Issue with Dropdown/Checkbox Field Type
-
-
-= 1.2.2 (2023-04-04) =
-* Bugfix: Version Compatibility with Free and Pro
-
-= 1.2.1 (2023-04-01) =
-* Bugfix: Automation Analytics issue
-
-= 1.2.0 (2023-03-29) =
-* New: reCAPTCHA Support On Custom Lead Form
-
-= 1.1.2 (2023-03-28) =
-* Improvement: Compatibility with WP version 6.2
-
-= 1.1.1 (2023-03-28) =
-* New: Custom Field In Dynamic Segmentation (Pro)
-* New: Automation Editor Zoom In/Out Functionality
-* New: Woocommerce Trigger - Specific Product Purchased (Pro)
-* Bugfix: Removed the Image tag shown in the Email
-* Bugfix: Compatibility issue with WPFunnels (Pro)
-
-= 1.1.0 (2023-03-22) =
-* New: Mailchimp Contact Import
-* New: OpenAI Integration (Pro)
-* Bugfix: Contact filters were not showing when refreshed
-* Bugfix: "+Add List" Button loading issue in individual contact
-* Bugfix: "+Add Tag" Button loading issue in individual contact
-* Improvement: Default Dashboard Analytics filter changed to "All"
-
-= 1.0.9 (2023-03-09) =
-
-* New: Post Block In Drag & Drop Email Builder
-* New: Product Block In Drag & Drop Email Builder
-* Bugfix: Blank Email Sent From Automation
-* Improvement: Custom Contact Field Is Shown While Importing CSV File
-
-
-= 1.0.8 (2023-03-01) =
-
-* New: Automation Recipe for WordPress, WooCommerce (Pro) & EDD (Pro)
-* Bugfix: Form Field showing Form ID on frontend
-* Bugfix: Hidden checkbox in checkout
-* Improvement: Step Validation Message For Automation Triggers
-
-= 1.0.7 (2023-02-23) =
-* Bugfix: Issue with Email builder dynamic tag overflow in text block.
-
-
-= 1.0.6 (2023-02-20) =
-* Bugfix: Issue while redirecting to any specific page after submitting forms.
-* Bugfix: Warning while updating contact info.
-
-= 1.0.5 (2023-02-16) =
-* New: Placeholder for Email Builder.
-* New: Option to Delete Plugin Database.
-* Bugfix: Issue with Hero section in Preview image.
-* Improvement: Placeholder removed for Classic Editor.
-
-= 1.0.4 (2023-02-15) =
-* New: Contact revenue summary in EDD order detail page.
-* New: Edd contact import.
-* Bugfix: Bug on Automation Update.
-
-= 1.0.3 (2023-02-14) =
-* New: 3 New Form Templates.
-* Bugfix: Missing required field validation for campaigns.
-* Bugfix: Bug on adding tag and list on the contact details page.
-
-= 1.0.2 (2023-02-13) =
-* New: Classic Editor support for email builder.
-* New: Appsero integration.
-* New: 3 New Email Templates.
-* Improvement: Add nonce on a form submission from frontend
-* Bugfix: Issue with Preference and Unsubscribe links on campaigns
-
-
-= 1.0.1 (2023-02-10) =
-* New: Automation Action - "Add to List".
-* New: Automation Action - "Assign Tag".
-* Improvement: PIPE support on dynamic tags for test emails.
-* Bugfix: Issue with deleting the draft campaign.
-
-= 1.0.0 (2023-02-09) =
-* Initial Release
+= 1.32.4 (2026-12-08) =
+* Fix: EDD segmentation table creation synchronization issue
+
+= 1.32.3 (2026-12-07) =
+* Fix: Mail Mint usage-tracking data no longer accumulates unnecessarily or resends previously queued events during daily data submissions.
+
+= 1.32.2 (2026-12-03) =
+* New: Email builder text toolbar now offers font sizes, including a custom size, and justified text alignment.
+* New: Undo and Redo buttons in the email builder header.
+* New: Email builder auto-saves your draft, and offers "Save and close" when you leave with unsaved changes.
+* New: Border picker in the email builder.
+* Improvement: Opened Email, Clicked Link and Email Bounced segment filters can now match any email (campaign, automation or single) when no campaign is selected.
+* Improvement: Email engagement segments keep their saved operator, timeframe and campaigns when opened for editing.
+* Improvement: New links in the email builder use a standard link color instead of the body text color.
+* Fix: Email engagement segments using "None" no longer match zero contacts when deleted contacts exist.
+* Fix: Delay date and time fields in email sequences appearing blank from the second email onward.
+* Fix: Improved Mail Mint dashboard security to prevent unauthorized requests to WordPress endpoints.
+* Fix: Strengthened contact data validation to prevent form submissions from modifying protected contact identity information used in email links.
+* Fix: Mail Mint form previews now respect WordPress password protection and no longer expose protected post content.
+* Fix: Strengthened administrator permission checks to prevent unauthorized changes to Mail Mint usage-tracking preferences.
+
+= 1.32.1 (2026-11-25) =
+* New: Segment contacts by their Easy Digital Downloads purchases, including specific downloads, price options, categories, tags and order totals. (Pro)
+* Fix: Security issue where abandoned cart data could be changed through cross-site requests.
+
+= 1.32.0 (2026-11-19) =
+* Fix: Security issue where form and opt-in confirmation shortcodes could run injected scripts.
+* Fix: reCAPTCHA token no longer shows up in form admin notification emails or gets saved to contact data.
+
+= 1.31.9 (2026-11-18) =
+* New: Redesigned setup wizard that gets business details, email sending and AI connection ready before your first campaign.
+* New: Getting Started page with a step-by-step checklist to track your setup progress.
+* New: Mail Mint now flags sending problems like a missing SMTP or off-domain sender, with a quick fix link for each.
+* New: Resume the setup wizard any time from the dashboard, WordPress dashboard or Tools & Utilities settings.
+* New: WordPress dashboard reminders for draft campaigns, draft automations, empty contact lists and abandoned cart recovery.
+* Improvement: Setup wizard shows a live preview of your email while you configure it.
+* Fix: Import Contacts no longer opens with CSV upload preselected.
+
+= 1.31.8 (2026-11-04) =
+* New: Test an automation from the trigger settings with an existing or new contact, with the option to skip delays.
+* New: Stop, resume or restart a contact's automation run from the automation report.
+* New: Send SMS through Vonage from automations with the new Send Vonage SMS step. (Pro)
+* New: Email Settings now warns about setup problems that stop emails from sending.
+* Improvement: Refresh automation step stats on the canvas without reloading the page.
+* Improvement: Pasting into the email editor no longer brings in unwanted inline styles.
+* Fix: Contact counts, pagination and export now respect the applied advanced filter.
+* Fix: Test emails now report whether they were actually sent.
+* Fix: Failed emails now keep and show the real error message.
+* Fix: Emails stuck in "sending" are now marked as failed instead of sent.
+* Fix: Forms now show the correct message when a signup succeeds or fails.
+* Fix: Emails failing to send on WordPress versions below 6.8 without Mail Mint Pro.
+
+= 1.31.7 (2026-10-26) =
+* New: Send Telegram messages from automations with the new Send Telegram Message step. (Pro)
+* New: Send WhatsApp messages from automations through the WhatsApp Cloud API. (Pro)
+* Improvement: Contact emails tab now shows the actual time each email was sent.
+* Improvement: Automation analytics emails tab now shows when each email was last sent.
+* Improvement: Cleaner settings layout for the Send Message automation step.
+* Fix: Product, post and coupon blocks no longer save empty in the email builder.
+* Fix: Three-column product layout no longer breaks the email layout.
+
+= 1.31.6 (2026-10-15) =
+* Improvement: UX Improvement on the Dashboard
+
+= 1.31.5 (2026-10-13) =
+* New: Import contacts from MailerLite, Drip, and Kit.
+* New: Import contacts from LearnDash, LifterLMS, MemberPress, Easy Digital Downloads, BuddyPress and Fluent Booking.
+* New: Connect AI clients to Mail Mint with one-click OAuth sign-in.
+* Improvement: Redesigned contact import journey.
+* Fix: Automations keep running in the background on LiteSpeed servers.
+* Fix: The pause icon in the campaign row actions menu no longer renders oversized.
+* Fix: Segment filters now handle contact field values more safely.
+
+= 1.31.4 (2026-09-30) =
+* Improvement: Redesigned the list tables with column sorting, header filters and a cleaner row actions menu.
+* Improvement: Dates in list tables now show as relative time with your site's date format on hover.
+* Improvement: Empty search or filter results now explain why nothing matched and let you clear them in one click.
+* Improvement: Sortable and filterable column headers now highlight on hover.
+* Improvement: Exporting forms and automations is now available in the free version.
+* Improvement: Cart analytics now open on the last 7 days including today.
+* Fix: Abandoned carts are tracked again on sites that upgraded from Pro's cart tracking.
+* Fix: Cart recovery links now take customers to the correct checkout page.
+* Fix: Failed orders no longer stop abandoned cart emails from being sent.
+* Fix: Recovering an abandoned cart now resumes failed orders as well as pending ones.
+* Fix: Checkout pages no longer trigger a "headers already sent" warning when remembering the page for cart recovery.
+* Fix: Abandoned cart emails now match orders correctly on sites in timezones ahead of UTC.
+* Fix: The GDPR notice on classic checkout no longer disappears after the checkout updates.
+* Fix: Selecting a file for a lead magnet no longer throws an error.
+
+
+= 1.31.3 (2026-09-24) =
+* Improvement: Redesigned the contacts page with a cleaner UI.
+* Improvement: List and tag dropdowns on contact pages now load on demand, page through results and support search.
+* Improvement: Redesigned the Incoming Webhook page with cards, a side panel for creating webhooks and search.
+* Improvement: Redesigned the Send a Test Email modal.
+* Fix: Automations can no longer be activated without a trigger or an action.
+* Fix: The AI panel in automations no longer crashes.
+* Fix: Fixed the Outgoing Webhook settings panel and added test and background sending controls.
+* Fix: Outgoing Webhook now shows the right category and docs link.
+
+
+= 1.31.2 (2026-09-15) =
+* Improvement: AI Assistant replies now stream live as they are written so you see results instantly.
+* Improvement: Search AI conversation history to quickly pick up any past chat.
+* Improvement: Add contacts, tags, and lists from a quick side panel without leaving the page.
+* Improvement: Add descriptions to tags so your team knows what each tag is for.
+* Improvement: Create Coupon step can now use an existing coupon as a template and limit it to a set number of items (Pro).
+* Improvement: Redesigned Lists, Tags, and Segments tables, now sortable by contact count.
+* Improvement: Redesigned Automation Recipes page with a searchable library of video guides.
+* Improvement: Easier AI setup with a redesigned provider connection screen and a one-click connection refresh.
+* Improvement: AI Assistant now shows what it is working on while thinking, and the drawer can be resized in both directions.
+* Improvement: Gemini now defaults to Gemini 2.5 Flash, and sites using retired models are switched automatically.
+* Improvement: Signup role mapping now lists every WordPress role on your site including custom roles.
+* Improvement: Form validation messages and preference page text are now fully translatable.
+* Fix: Gemini conversations no longer stop working after a failed reply.
+* Fix: AI now shows the real reason when your provider account is out of quota or billing is inactive.
+* Fix: AI chats no longer show an error before the response finishes or when the model returns an empty reply.
+* Fix: WPFunnels "Funnel Created" trigger no longer disappears from automations when Mail Mint Pro is active.
+* Fix: Fatal error when WPFunnels Pro loads Mail Mint automation analytics.
+* Fix: WooCommerce customer data table is now created correctly on new installations so segment filters and automation conditions return the correct contacts.
+* Fix: Sync Now on the WooCommerce settings page now reports an error instead of success when the customer table cannot be created.
+* Fix: Repeated database errors no longer fill the debug log on every WooCommerce order status change.
+* Fix: Segments can no longer be saved without a name.
+* Fix: Segment created dates now follow your site's timezone.
+* Fix: PHP 8.2+ deprecation notice during plugin upgrades.
+* Fix: Broken settings panel layout in the Delete Coupon automation step (Pro).
+
+= 1.31.1 (2026-09-01) =
+* New: Create Discount action for Easy Digital Downloads generates a unique coupon code per contact in automations (Pro)
+* Security: Contact action links now use unguessable tokens instead of email-derived ones, preventing link forgery
+* Security: Existing contact links are silently replaced with secure tokens on the next send
+* Security: Contact names on the preference page are now properly escaped before output
+* Security: Custom field submissions can no longer be used to instantiate arbitrary PHP objects
+* Fix: Diagnostic MCP line no longer written to the PHP error log on every REST API request
+* Fix: Starting an automation no longer fails with a "Failed to save" error
+* Fix: Form submit button no longer gets stuck loading on resubmission by an existing contact
+* Fix: Form submit button now shows an error message when a submission fails
+
+= 1.31.0 (2026-08-25) =
+* New: Abandoned cart tracking with recoverable, recovered, and lost cart list pages
+* New: Abandoned cart settings including GDPR consent, excluded user roles, and cool-off period
+* New: Carts are automatically marked as recovered based on configurable WooCommerce order statuses
+* New: Transactional contact status — reachable by transactional automation steps but excluded from campaigns
+* New: Recovered carts now record whether recovery was through an email link or the customer returning organically
+* New: Knowledge Base panel added to the admin header with documentation, video, and support links
+* New: AI Assistant is now a resizable drawer accessible from any page, with persistent chat history
+* New: AI Assistant can now write real email content directly into automation Send Email steps
+* New: License details (activation, deactivation, expiry) available under Settings → License (Pro)
+* New: Email blacklist to exclude specific addresses or domains from cart tracking (Pro)
+* Improvement: Redesigned Settings area with grouped navigation and consistent layout across all pages
+* Improvement: Cart details now open on a dedicated page instead of a popup
+* Improvement: AI Assistant now recognises all automation triggers, including abandoned cart triggers
+* Improvement: Cart analytics follow the same date filter as the rest of Analytics, with a per-product breakdown (Pro)
+* Improvement: Cart recovery link in automation emails is now included in click tracking (Pro)
+* Improvement: Cart details page now shows recovery emails with subject, status, and send time (Pro)
+* Security: Hardened filtered contacts query against SQL injection via status, search, and pagination parameters
+* Fix: Recovery emails could still send after a customer completed their purchase before the cart was marked abandoned
+* Fix: Recovery emails no longer continue for carts already marked as lost or after all open carts are purchased
+* Fix: Recovery emails are no longer sent to contacts who have unsubscribed, bounced, or reported spam
+* Fix: Abandoned cart no longer re-subscribes unsubscribed, bounced, or spam-reporting contacts
+* Fix: Incomplete email addresses entered at checkout are no longer saved as contacts
+* Fix: A Delay step no longer skips a transactional Send Email step for non-subscribed contacts
+* Fix: Saving a heavy email design as a template no longer fails with a request-too-large error
+* Fix: Email footer branding preference is now correctly ignored when Pro is inactive or unlicensed
+
+= 1.30.1 (2026-08-07) =
+* Improvement: Compatibility improvements with WPFunnels
+* Improvement: Reduced plugin size for faster load performance
+
+= 1.30.0 (2026-08-05) =
+* New: Write with AI – Generate email content and summaries with AI assistance
+* New: A/B testing campaign support introduced (Pro)
+* New: AI Assistant – Chat-based assistant panel to query analytics, contacts, campaigns, and automations in natural language
+* New: AI-powered contact summaries added to the Contacts module
+* New: AI-powered analytics summaries added to the Analytics module
+* New: MCP (Model Context Protocol) support introduced for AI agent integrations
+* New: Advanced filter options added to the Contacts list
+* New: DateTime type support added for custom fields
+* New: Redesigned bulk selection experience with expanded action options
+* Improvement: Comprehensive UI/UX refresh across the entire plugin for a more consistent and polished experience
+* Improvement: Custom fields now support reordering via position switching on the contact profile
+* Improvement: All custom field types are now supported in email personalization merge tags
+* Improvement: Enhanced WPML compatibility for multilingual WooCommerce stores
+* Fix: Lead magnet emails now assign a unique tracking token per link
+* Fix: Automation tracking pixel now respects the configured URL scheme
+* Fix: Removed trailing slash from segment REST API route path
+* Fix: WooCommerce automations now correctly match translated product IDs across WPML languages
+* Fix: WooCommerce checkout opt-in checkbox label can now be translated per language using WPML String Translation
+* Fix: WooCommerce purchase automations and product, category, and tag conditions now trigger correctly for purchases made on translated WPML pages (Pro)
+* Other: Security hardening, compatibility improvements, UI polish, and various bug fixes
+
+= 1.24.4 (2026-07-06) =
+* Bugfix: Click tracking not recording correctly on campaign emails.
+
+= 1.24.3 (2026-07-06) =
+* Security: SQL injection vulnerability in the contact status change action.
+* Bugfix: Form submission not working correctly when forms are rendered through page builders.
+
+= 1.24.2 (2026-06-30) =
+* New: Import BuddyBoss members directly as contacts in Mail Mint.
+* New: Added Bricksforge Pro Form integration in Automation (Pro).
+* New: Integration with BuddyBoss (Pro).
+* Improvement: Test emails for lead magnets, preference pages, and unsubscribe links.
+* Improvement: Contact export and lead magnet file download process.
+* Improvement: Usage reports can now be delivered to multiple users.
+* Improvement: Redesigned the recurring campaign UI and analytics for a better experience.
+* security: SQL injection vulnerability in the recipients parameter.
+* Bugfix: Source column showing raw form IDs instead of form names.
+* Bugfix: Countries not displaying on the Mail Mint form.
+* Bugfix: Contact list selector on imported form templates.
+
+
+= 1.24.1 (2026-06-19) =
+* Improvement: Lists, Tags, Segments, and Exclusions in the contact selection of campaign analytics.
+* Bugfix: Some contacts being silently skipped when a campaign targets multiple lists.
+* Bugfix: Active and paused campaign titles not linking to the correct page.
+* Bugfix: Pasted content from external tools breaking email rendering in some cases.
+* Bugfix: Sites going blank on every front-end page in special cases.
+
+= 1.24.0 (2026-06-15) =
+* New: An option to include all subscribers when sending a regular campaign.
+* New: An option to exclude specific subscribers from a regular campaign.
+* New: Archive regular campaign emails and make them accessible via a dedicated page.
+* New: A shortcode to display the email archive page anywhere on the site.
+* New: A merge tag to show a "View in Browser" link inside emails.
+* New: Social sharing options for the regular campaigns.
+* New: UTM parameter support to track campaign links in analytics tool.
+* New: A way to collect unsubscribe reasons from subscribers.
+* New: A dedicated unsubscribe survey page to gather feedback when someone unsubscribes.
+* New: A resubscription option so subscribers can easily opt back in after unsubscribing.
+* New: Assign or remove Lists and Tags based on how subscribers engage with campaign emails.
+* New: Resend a campaign to subscribers who did not open it the first time (Pro).
+* New: View detailed WooCommerce revenue data directly on campaign analytics (Pro).
+* New: See why subscribers unsubscribed directly from campaign analytics (Pro).
+* Improvement: Filter campaign analytics by date range for more focused insights (Pro).
+* Improvement: Redesigned the completed campaign view with a better layout for clearer insights.
+* Improvement: Redesigned the campaign creation experience with a better and cleaner UI.
+* Improvement: Campaign progress bar to more accurately reflect email scheduling and sending status.
+* Bugfix: Fixed multiple bugs for improved stability and reliability.
+
+= 1.23.3 (2026-06-09) =
+* Improvement: Campaign overview metrics on the analytics
+* Improvement: Performance optimization on email open and click
+* Improvement: Number of database queries on admin pages for faster load times
+* Bugfix: Time changing issue on the campaign scheduling
+
+= 1.23.2 (2026-06-02) =
+* Bugfix: Campaign recipients count issue for segmentation
+* Bugfix: Automation Log table performance issue
+
+= 1.23.1 (2026-06-01) =
+* New: Enable or disable or anonymous email open and click tracking for privacy compliance.
+* Improvement: Dashboard loading speed by collapsing eight statistic queries into two.
+* Improvement: Contact overview loading speed by combining five queries into one.
+* Improvement: Bulk contact import performance with optimized batch database writes.
+* Improvement: Bulk contact deletion speed by batching form-entry updates.
+* Improvement: Contact list query efficiency by loading only the columns shown in the table.
+* Improvement: Database structure for contact meta with a new unique key for more reliable data storage.
+* Improvement: Cleaned up unused code to improve overall plugin stability.
+* Security: PHP Object Injection vulnerability on the unauthenticated form submission.
+* Bugfix: Custom field columns now correctly appear in the contact list table.
+
+= 1.23.0 (2026-05-23) =
+* New: Support for WordPress privacy tools to export and erase contact data for GDPR compliance.
+* Improvement: Number of database queries on admin pages for faster load times.
+* Improvement: Dashboard loading speed with smarter data caching.
+* Improvement: Plugin uninstall process to properly clean up all stored data.
+* Improvement: Cleaned up unused code to improve overall plugin stability.
+* Improvement: Browser compatibility for copy-to-clipboard functionality.
+* Improvement: Form submission and user preference security with proper request verification.
+* Security: Strengthened access control on several admin API endpoints to prevent unauthorized access.
+* Security: Multiple SQL injection vulnerabilities to better protect site's data.
+* Security: Unvalidated entry point in the bounce handler that could be exploited.
+* Bugfix: Same email could be sent twice to a contact under certain conditions.
+* Bugfix: Automation running multiple times for the same contact unexpectedly.
+* Bugfix: Campaigns getting stuck when background email processing encountered errors.
+* Bugfix: Automation steps sometimes executing immediately instead of waiting as configured.
+* Bugfix: Contacts being unable to re-enter an automation after completing it.
+* Bugfix: Contact export feature crashing and not working.
+* Bugfix: Dropdowns and modals sometimes not closing properly.
+* Bugfix: User preferences like contacts per page not being saved correctly.
+
+= 1.22.1 (2026-05-21) =
+* Improvement: Faster loading of Frontend Assets for better Plugin performance.
+* Improvement: Multiple Security and Compatibility improvements.
+* Improvement: Search for Lists or Tags directly on the Analytics page.
+* Improvement: Better UI and UX for Automation Triggers and Actions.
+* Improvement: Custom Bounce Providers can now bypass all Token Validation.
+* Bugfix: Fixed Lists or Tags selection issue on the Campaign.
+* Bugfix: Fixed Automation Email Preview not showing in Email History.
+
+= 1.22.0 (2026-05-19) =
+* New: Track Contacts, Email Performance, and WooCommerce data with Advanced Analytics.
+* New: View a Full Log of all Email Activity in one Place.
+* New: Get Weekly or Monthly Usage Report Notification
+* New: Customize Subject and Preview text for WooCommerce Emails.
+* Compatibility: Mail Mint now fully Supports WordPress Multisite.
+* Improvement: Revamp the WooCommerce Email Customization
+* Improvement: Better Control over User Roles and Access on Multisite.
+
+= 1.21.5 (2026-05-11) =
+* New: Revamp the Dashboard Analytics
+* New: Form Submission Automation Trigger for Elementor Form
+* New: Rule-based Automation Triggers for all Supported Form Builders
+* Compatibility: Mail Mint Custom Fields with Latest Elementor Pro
+* Bugfix: PHP Warnings for Coupon Generation
+
+= 1.21.4 (2026-05-05) =
+* Improvement: Campaign Performance on Email Scheduling and Sending
+* Improvement: Improve Query Performance
+* Improvement: User Experience on the Form Editor
+* Improvement: User Experience on the Automation Editor
+
+= 1.21.3 (2026-04-29) =
+* New: Auto-deletes Expired Coupons Generated by Mail Mint (Pro)
+* Improvement: Automation Import Skips Conditional Actions and Nested Sub-Actions
+* Improvement: Business Profile and Email Sending Settings
+* Bugfix: WooCommerce Customer Segmentation Issue
+* Bugfix: resolves reCAPTCHA Conflicts when Multiple Forms appear on the Same Page
+
+= 1.21.2 (2026-04-23) =
+* New: Subscriber Win-Back Automation Trigger for Re-engagement Campaigns (Pro)
+* New: Contact Segmentation Based on Email Activities and Engagements (Pro)
+* New: Automation Trigger When a Contact Opens an Email (Pro)
+* New: WPFunnels Activity Timeline on the Contact Profile (Pro)
+* Improvement: OR Logic Support on the Automation Conditional Node (Pro)
+* Improvement: Email Engagement Conditions on the Automation Conditional Node (Pro)
+* Improvement: Improve Query Performance on WooCommerce Customer Import
+* Bugfix: Automation Import Issue from Pre-built Templates
+* Bugfix: Email Templates Creation Issue
+
+= 1.21.1 (2026-04-21) =
+* Bugfix: reCAPTCHA Secret Key Issue
+* Bugfix: Email Builder throughs PHP Error
+
+= 1.21.0 (2026-04-13) =
+* New: Add Webhook Support for Mail Mint Forms
+* New: Introduced Form Entries Tracking and Management
+* Bugfix: Resolved Nonce Verification Failure during Form Submission
+
+= 1.20.1 (2026-04-07) =
+* Bugfix: Cross-Site Request Forgery to Stored Cross-Site Scripting
+
+= 1.20.0 (2026-03-16) =
+* New: Introduce Campaign Pause and Resume Feature
+* New: Add Exit Intent Form Type
+* Improvement: Campaign Performance on Email Scheduling and Sending
+* Improvement: Add Customizable Title Display Options to Post Block
+* Compatibility: Compatible with the Latest WordPress
+* Bugfix: Contact Delete Issue on WP User Removal
+* Bugfix: Several Vulnerability Issues
+
+= 1.19.5 (2026-02-10) =
+* Compatibility: Compatible with the Latest WordPress
+* Bugfix: REST API Vulnerability Issue
+
+= 1.19.4 (2026-02-06) =
+* New: Contact Created Trigger on the Automation
+* New: Funnel Created Trigger on the Automation
+* Bugfix: UTM Parameters Break After Mail Mint Click-Tracking Redirect
+
+= 1.19.3 (2026-01-29) =
+* Bugfix: Cross-Site Request Forgery to Stored Cross-Site Scripting
+* Bugfix: SQL Injection via Multiple API Endpoints
+
+= 1.19.2 (2026-01-15) =
+* New: Enable Single & Multiple Entry Points in Automation
+* Bugfix: Multiple Emails Send from Automation
+
+= 1.19.1 (2025-12-19) =
+* New: Option to Delete Expired Coupons
+* Bugfix: TypeError in ProductBlock Component when Slicing non-array Products
+* Bugfix: Automated Coupon Code doesn't Generate Expiry Date for Fixed Date Option
+* Bugfix: Sort By Filter doesn’t Working on the Contacts Module
+* Bugfix: Proper Initialization of State Variables from LocalStorage and API responses
+
+= 1.19.0 (2025-12-11) =
+* New: Introduce Analytics on the Automation
+* Compatibility: Compatible with the Latest WordPress
+* Improvement: The Memory and Time Limit Check on the Background Process
+* Bugfix: Post Title Issue from the Post Block
+* Bugfix: Sequence Campaign Page Loading Issue
+* Bugfix: Redirection doesn’t Work on Form Submission
+
+= 1.18.13 (2025-11-26) =
+* Compatibility: Compatible with WP Rocket on Background Process
+* Bugfix: Campaign Analytics – Activity Tab Shows Empty Screen
+* Bugfix: Text Block Delete Issue on the Visual Builder
+
+= 1.18.12 (2025-11-20) =
+* Bugfix: Infinite Loop Triggered by Memory Exceeded on Campaign Scheduling
+* Bugfix: Reduce Payload Size for Automation Create/Update API to Prevent 403 Errors
+* Bugfix: Start from Scratch Issue on the Campaign and Automation
+* Bugfix: Contact Import Field Mapping UX Issue
+* Bugfix: Campaign Duplication Issue on the Free Version
+
+= 1.18.11 (2025-11-04) =
+* Bugfix: Arbitrary File Upload Vulnerability
+
+= 1.18.10 (2025-10-17) =
+* New: Campaign Progress Track on Campaign Details
+* Bugfix: Campaign Analytics Issues
+* Bugfix: Country Search Issue on Business Settings
+* Bugfix: List or Tag Assigning Issues
+
+= 1.18.9 (2025-10-10) =
+* Bugfix: Duplicate Emails Issue on the Campaign Scheduling
+
+= 1.18.8 (2025-09-19) =
+* Bugfix: Compatibility Issue with WPFunnels
+* Bugfix: Fatal error for DateTimeZone
+* Bugfix: Delay Calculation and Log Cleanup Issues in Mail Mint Automation
+
+= 1.18.7 (2025-09-12) =
+* Improvement: Opt-in Confirmation Page Customization Option
+* Improvement: Bulk Contacts Verification through ZeroBounce
+* Bugfix: SQL Security Vulnerability on Contact Import
+* Bugfix: Contact Information Update Issues on Multiple Forms Integration
+
+= 1.18.6 (2025-08-30) =
+* Bugfix: SQL Security Vulnerability and Performance Issues
+* Bugfix: Role Permission Issue on Form Module
+* Bugfix: Form Settings Tab UX Issue
+
+= 1.18.5 (2025-08-27) =
+* Improvement: Background Processing for the Campaigns
+* Bugfix: Visual Editor not Opening on the Safari Browser
+
+= 1.18.4 (2025-08-05) =
+* Bugfix: Abandoned Cart Email Template Import Issue
+* Bugfix: Contact Status Update Issue
+
+= 1.18.3 (2025-07-21) =
+* Improvement: Added Gravatar & Fallback Compliance for Contact Avatar
+* Improvement: Smoother One-click Unsubscribe
+* Bugfix: PHP Deprecation Warnings
+* Bugfix: Multi-line Text Custom Field Issue
+* Bugfix: Tooltip and Header UI Issues on the Automation Settings
+
+= 1.18.2 (2025-07-10) =
+* New: Attach Files on the Form Settings
+* Bugfix: Personalization Shortcodes for WP User Not Working
+
+= 1.18.1 (2025-07-03) =
+* Improvement: Tutorials Videos for the Free Users
+* Bugfix: PHP Warning on the Form Module
+* Bugfix: UX Issues on the Form Module
+* Bugfix: UX Responsiveness Issues on the Dashboard
+
+= 1.18.0 (2025-06-26) =
+* New: Onboarding Checklist on the Dashboard
+* Improvement: UX Improvement on the Dashboard
+* Improvement: Background Processing for the Campaigns
+* Bugfix: Existing Custom Fields Mapping Issues on the Form Builder
+* Bugfix: Custom Fields Issues on the Automation Logical Step
+* Bugfix : UX Issues on the Abandoned Cart Settings
+
+The full changelog is available [here](https://getwpfunnels.com/changelog/).

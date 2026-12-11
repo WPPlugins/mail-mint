@@ -149,7 +149,7 @@ class CampaignEmailBuilderModel {
 	 * @since 1.0.0
 	 */
 	public static function get_email_footer_watermark() {
-		if ( apply_filters( 'mail_mint_remove_email_footer_watermark', true ) ) {
+		if ( MrmCommon::is_footer_watermark() ) {
 			return '<div style="">
                     <!--[if mso | IE]><table align="center" border="0" cellpadding="0" cellspacing="0" class="" style="width:600px;" width="600" ><tr><td style="line-height:0px;font-size:0px;mso-line-height-rule:exactly;"><![endif]-->
                     <div style="margin:0px auto;max-width:600px;">
@@ -180,28 +180,6 @@ class CampaignEmailBuilderModel {
 		}
 
 		return '';
-	}
-
-	/**
-	 * Prepare and get email track url
-	 *
-	 * @param string $email_hash User email hash.
-	 *
-	 * @return string
-	 *
-	 * @since 1.0.0
-	 */
-	public static function get_email_track_url( $email_hash ) {
-		$domain_link = get_site_url();
-		$track_url   = add_query_arg(
-			array(
-				'mint'  => 1,
-				'route' => 'open',
-				'hash'  => $email_hash,
-			),
-			$domain_link . '/wp-json/mrm/v1/analytics/'
-		);
-		return "<img width='1' height='1' src= $track_url />";
 	}
 
 	/**

@@ -11,8 +11,6 @@
 
 namespace Mint\MRM\DataBase\Tables;
 
-require_once MRM_DIR_PATH . 'app/Interfaces/Schema.php';
-
 use Mint\MRM\Interfaces\Schema;
 
 /**
@@ -50,6 +48,6 @@ class ContactGroupSchema implements Schema {
             `created_at` TIMESTAMP,
             `updated_at` TIMESTAMP,
             INDEX `type` (`type`)
-        ) ;";
+        ) ";
 	}
 }

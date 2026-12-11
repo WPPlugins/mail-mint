@@ -14,11 +14,14 @@ namespace Mint\MRM\DataBase\Models;
 
 use MailMint\App\Helper;
 use Mint\MRM\DataBase\Tables\CampaignEmailBuilderSchema;
+use Mint\MRM\DataBase\Tables\ContactSchema;
 use Mint\MRM\DataBase\Tables\CustomFieldSchema;
 use Mint\MRM\DataBase\Tables\EmailSchema;
 use Mint\MRM\DataBase\Tables\CampaignSchema;
 use Mint\Mrm\Internal\Traits\Singleton;
 use MRM\Common\MrmCommon;
+use MailMintPro\Mint\Internal\Admin\Segmentation\FilterSegmentContacts;
+use Mint\MRM\Utilites\Helper\Campaign;
 
 /**
  * CampaignModel class
@@ -29,6 +32,9 @@ use MRM\Common\MrmCommon;
  * @namespace Mint\MRM\DataBase\Models
  *
  * @version 1.0.0
+ *
+ * @deprecated 1.20.0 Use {@see \Mint\MRM\Database\Repositories\CampaignRepository} instead.
+ * @see \Mint\MRM\Database\Repositories\CampaignRepository
  */
 class CampaignModel {
 
@@ -59,6 +65,28 @@ class CampaignModel {
 	}
 
 	/**
+	 * Check if a specific meta key exists for a campaign.
+	 *
+	 * This function checks if a given meta key exists for a specific campaign ID in the database.
+	 *
+	 * @param string $key         The meta key to check for.
+	 * @param int    $campaign_id The ID of the campaign.
+	 *
+	 * @return bool True if the meta key exists, false otherwise.
+	 * @since 1.6.0
+	 */
+	public static function is_campaign_meta_exist( $key, $campaign_id ) {
+		global $wpdb;
+		$table_name   = $wpdb->prefix . CampaignSchema::$campaign_meta_table;
+		$select_query = $wpdb->prepare( "SELECT id FROM $table_name WHERE campaign_id = %d AND meta_key = %s", array( $campaign_id, $key ) ); //phpcs:ignore
+		$results      = $wpdb->get_var( $select_query ); // db call ok. ; no-cache ok.
+		if ( $results ) {
+			return true;
+		}
+		return false;
+	}
+
+	/**
 	 * Run SQL query to insert campaign information into database
 	 *
 	 * @param mixed $args araguments to insert data.
@@ -77,12 +105,16 @@ class CampaignModel {
 		$args['updated_at'] = current_time( 'mysql', 1 );
 		$args['title']      = $args['title'] ? $args['title'] : 'No title';
 
-		$result = $wpdb->insert(
+		$result      = $wpdb->insert(
 			$campaign_table,
 			$args
 		); // db call ok. ; no-cache ok.
 
-		return $result ? self::get( $wpdb->insert_id ) : false;
+		$campaign_id = $wpdb->insert_id;
+
+		do_action( 'mailmint_campaign_created', $campaign_id, $args );
+
+		return $result ? self::get( $campaign_id ) : false;
 	}
 
 
@@ -132,6 +164,13 @@ class CampaignModel {
 		unset( $email['senderEmailError'] );
 		unset( $email['email_body'] );
 		unset( $email['email_json'] );
+		unset( $email['email_address'] );
+		unset( $email['contact_id'] );
+		unset( $email['email_hash'] );
+		unset( $email['email_type'] );
+		unset( $email['delay_option'] );
+		unset( $email['scheduleDate'] );
+
 		$email['campaign_id'] = $campaign_id;
 		$email['created_at']  = current_time( 'mysql' );
 		$email['email_index'] = $index;
@@ -152,9 +191,13 @@ class CampaignModel {
 	 * @since 1.0.0
 	 */
 	public static function update( $args, $id ) {
+		if ( 'schedule' === $args['status'] && 'recurring' === $args['type'] ) {
+			if ( !empty( $args[ 'scheduled_at' ] ) ) {
+				$args['scheduled_at'] = gmdate( 'Y-m-d 00:00:01', strtotime( $args['scheduled_at'] ) );
+			}
+		}
 		global $wpdb;
-		$fields_table = $wpdb->prefix . CampaignSchema::$campaign_table;
-
+		$fields_table       = $wpdb->prefix . CampaignSchema::$campaign_table;
 		$args['updated_at'] = current_time( 'mysql' );
 		unset( $args['campaign_id'] );
 		unset( $args['rest_route'] );
@@ -162,23 +205,23 @@ class CampaignModel {
 		unset( $args['emails'] );
 		unset( $args['totalRecipients'] );
 		unset( $args['_locale'] );
-
+		unset( $args['recurringData'] );
 		$result = $wpdb->update( $fields_table, $args, array( 'id' => $id ) ); // db call ok. ; no-cache ok.
 		return $result ? self::get( $id ) : false;
 	}
 
 
 	/**
-	 * Run SQL query to update campaign meta information into database
+	 * Insert campaign meta information into the database.
 	 *
-	 * @param int    $campaign_id Campaign ID.
-	 * @param string $key Campaign meta key.
-	 * @param mixed  $value Campaign meta value.
+	 * @param int    $campaign_id The ID of the campaign.
+	 * @param string $key         The meta key.
+	 * @param mixed  $value       The meta value.
 	 *
-	 * @return bool
-	 * @since 1.0.0
+	 * @return int|false The ID of the inserted record, or false on failure.
+	 * @since 1.6.0
 	 */
-	public static function update_campaign_meta( $campaign_id, $key, $value ) {
+	public static function insert_campaign_meta( $campaign_id, $key, $value ) {
 		// phpcs:disable WordPress.DB.SlowDBQuery.slow_db_query_meta_value
 		// phpcs:disable WordPress.DB.SlowDBQuery.slow_db_query_meta_key
 		global $wpdb;
@@ -197,6 +240,57 @@ class CampaignModel {
 		return $wpdb->insert_id;
 	}
 
+	/**
+	 * Update campaign meta information in the database.
+	 *
+	 * This function updates the specified meta key for a campaign with a new value.
+	 *
+	 * @param int    $campaign_id The ID of the campaign.
+	 * @param string $key         The meta key to update.
+	 * @param mixed  $value       The new value for the meta key.
+	 *
+	 * @return false|int The number of rows updated, or false on failure.
+	 * @since 1.6.0
+	 */
+	public static function update_campaign_meta( $campaign_id, $key, $value ) {
+		// phpcs:disable WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+		// phpcs:disable WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+		global $wpdb;
+		$fields_table = $wpdb->prefix . CampaignSchema::$campaign_meta_table;
+
+		return $wpdb->update(
+			$fields_table,
+			array(
+				'meta_value' => $value,
+			),
+			array(
+				'meta_key'    => $key,
+				'campaign_id' => $campaign_id,
+			)
+		); // db call ok. ; no-cache ok.
+	}
+
+	/**
+	 * Insert or update campaign meta information in the database.
+	 *
+	 * @param int    $campaign_id The ID of the campaign.
+	 * @param string $key         The meta key.
+	 * @param mixed  $value       The meta value.
+	 *
+	 * @return int|false The ID of the inserted or updated record, or false on failure.
+	 * @since 1.6.0
+	 */
+	public static function insert_or_update_campaign_meta( $campaign_id, $key, $value ) {
+		// phpcs:disable WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+		// phpcs:disable WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+
+		$meta_exist = self::is_campaign_meta_exist( $key, $campaign_id );
+		if ( ! $meta_exist ) {
+			return self::insert_campaign_meta( $campaign_id, $key, $value );
+		} else {
+			return self::update_campaign_meta( $campaign_id, $key, $value );
+		}
+	}
 
 	/**
 	 * Run SQL query to update campaign recipients into database
@@ -237,6 +331,8 @@ class CampaignModel {
 		$fields_table = $wpdb->prefix . CampaignSchema::$campaign_emails_table;
 		unset( $email['email_body'] );
 		unset( $email['email_json'] );
+		unset( $email['delay_option'] );
+		unset( $email['scheduleDate'] );
 		$campaign_email = self::get_campaign_email_by_index( $campaign_id, $email );
 		if ( $campaign_email ) {
 			$wpdb->update(
@@ -247,6 +343,7 @@ class CampaignModel {
 					'id'          => $email['id'],
 				)
 			); // db call ok. ; no-cache ok.
+			return $email['id'];
 		} else {
 			return self::insert_campaign_emails( $email, $campaign_id, $index );
 		}
@@ -267,7 +364,7 @@ class CampaignModel {
 		$campaign_table      = $wpdb->prefix . CampaignSchema::$campaign_table;
 		$campaign_meta_table = $wpdb->prefix . CampaignSchema::$campaign_meta_table;
 
-		$select_query = $wpdb->prepare( "SELECT * FROM $campaign_table as CT LEFT JOIN $campaign_meta_table as CMT on CT.id = CMT.campaign_id WHERE CT.id = %d", $id );
+		$select_query = $wpdb->prepare( "SELECT CT.*, CMT.id as meta_id, CMT.campaign_id, CMT.meta_key, CMT.meta_value FROM $campaign_table as CT LEFT JOIN $campaign_meta_table as CMT on CT.id = CMT.campaign_id WHERE CT.id = %d", $id );
 
 		$campaign           = $wpdb->get_row( $select_query, ARRAY_A ); // db call ok. ; no-cache ok.
 		$campaign['id']     = $id;
@@ -296,6 +393,15 @@ class CampaignModel {
 	public static function get_all( $wpdb, $offset = 0, $limit = 10, $search = '', $order_by = 'id', $order_type = 'desc', $filter = '', $filter_type = '', $status = '' ) {
 		$campaign_table = $wpdb->prefix . CampaignSchema::$campaign_table;
 
+		// Validate order_by against whitelist
+		$allowed_order_by = array( 'id', 'title', 'created_at', 'status', 'type' );
+		$order_by         = in_array( $order_by, $allowed_order_by, true ) ? $order_by : 'id';
+
+		// Validate order_type against whitelist (ASC or DESC only)
+		$allowed_order_types = array( 'asc', 'desc', 'ASC', 'DESC' );
+		$order_type_param    = strtolower( $order_type );
+		$order_type          = in_array( $order_type_param, array( 'asc', 'desc' ), true ) ? strtoupper( $order_type_param ) : 'DESC';
+
 		// Prepare search terms for query.
 		$search_terms = array();
 		if ( ! empty( $search ) ) {
@@ -303,9 +409,15 @@ class CampaignModel {
 		}
 
 		// Prepare filter terms for query.
-		$filter_terms = array();
-		if ( ! empty( $filter ) && 'all' !== $filter ) {
-			$filter_terms[] = $wpdb->prepare( "{$filter_type} = %s", $filter );
+		$filter_terms      = array();
+		$allowed_filter_by = array( 'type', 'status' );
+		if ( ! empty( $filter ) && 'all' !== $filter && in_array( $filter_type, $allowed_filter_by, true ) ) {
+			// When filtering by type=regular, include split test campaigns on the same listing page.
+			if ( 'type' === $filter_type && 'regular' === $filter ) {
+				$filter_terms[] = $wpdb->prepare( "`type` IN (%s, %s)", 'regular', 'split' );
+			} else {
+				$filter_terms[] = $wpdb->prepare( "`{$filter_type}` = %s", $filter );
+			}
 		}
 
 		// Prepare status filter terms for query.
@@ -319,38 +431,79 @@ class CampaignModel {
 			$where = 'WHERE ' . implode( ' AND ', array_merge( $search_terms, $filter_terms, $status_terms ) );
 		}
 
-		// Prepare sql results for list view.
-		$results = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $campaign_table $where ORDER BY $order_by $order_type  LIMIT %d, %d", $offset, $limit ), ARRAY_A ); // db call ok. ; no-cache ok.
+		// Prepare sql results for list view with validated ORDER BY clause.
+		$results = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $campaign_table $where ORDER BY {$order_by} {$order_type} LIMIT %d, %d", $offset, $limit ), ARRAY_A ); // db call ok. ; no-cache ok.
 
 		$count       = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) as total FROM $campaign_table $where" ) ); // db call ok. ; no-cache ok.
 		$total_pages = ceil( $count / $limit );
+
+		if( !MrmCommon::is_mailmint_pro_active() && 'regular' !== $filter ){
+			return array(
+				'campaigns' => array(
+					array(
+						'id' => 1,
+						'title' => 'Welcome New Subscribers',
+						'status' => 'active',
+						'type' => 'automation',
+						'scheduled_at' => '',
+						'created_by' => 1,
+						'created_at' => date('Y-m-d H:i:s'),
+						'updated_at' => date('Y-m-d H:i:s')
+					),
+					array(
+						'id' => 2,
+						'title' => 'Monthly Newsletter - June 2023',
+						'status' => 'scheduled',
+						'type' => 'regular',
+						'scheduled_at' => '2023-06-01 09:00:00',
+						'created_by' => 1,
+						'created_at' => date('Y-m-d H:i:s'),
+						'updated_at' => date('Y-m-d H:i:s')
+					),
+					array(
+						'id' => 3,
+						'title' => 'Customer Feedback Survey',
+						'status' => 'draft',
+						'type' => 'sequence',
+						'scheduled_at' => '',
+						'created_by' => 1,
+						'created_at' => date('Y-m-d H:i:s'),
+						'updated_at' => date('Y-m-d H:i:s')
+					)
+				),
+				'total_pages' => 1,
+				'count' => 3,
+				'groups' => self::get_campaign_groups()
+			);
+		}
+
 		return array(
 			'campaigns'   => $results,
 			'total_pages' => $total_pages,
 			'count'       => $count,
+			'groups'      => self::get_campaign_groups(),
 		);
 	}
 
-
 	/**
-	 * Returns campaign meta data
+	 * Get the count of campaigns grouped by their type.
 	 *
-	 * @param int $id   campaign ID.
-	 * @return array
-	 * @since 1.0.0
+	 * Retrieves the total number of campaigns for each campaign type from the database.
+	 * The function performs a SQL query to group and count campaigns by their type.
+	 *
+	 * @return array An associative array where the keys are campaign types and the values are their respective counts.
+	 * @since 1.17.10
 	 */
-	public static function get_campaign_meta( $id ) {
+	private static function get_campaign_groups() {
 		global $wpdb;
-		$campaign_meta_table = $wpdb->prefix . CampaignSchema::$campaign_meta_table;
-
-		$meta_results = $wpdb->get_results( $wpdb->prepare( "SELECT meta_key, meta_value FROM $campaign_meta_table  WHERE campaign_id = %d", array( $id ) ), ARRAY_A ); // db call ok. ; no-cache ok.
-
-		$campaign_meta = array();
-		foreach ( $meta_results as $result ) {
-			$campaign_meta[ $result['meta_key'] ] = maybe_unserialize( $result['meta_value'] );
+		$table   = $wpdb->prefix. CampaignSchema::$campaign_table;
+		$query   = "SELECT `type`, COUNT(*) as count FROM {$table} GROUP BY `type`";
+		$results = $wpdb->get_results($query, ARRAY_A);
+		$groups  = array();
+		foreach ($results as $result) {
+			$groups[$result['type']] = (int) $result['count'];
 		}
-
-		return $campaign_meta;
+		return $groups;
 	}
 
 	/**
@@ -387,30 +540,38 @@ class CampaignModel {
 
 		$campaign_emails_query = $wpdb->prepare(
 			"SELECT
-                                               CET.id, delay, delay_count, delay_value,
-                                               send_time, sender_email, sender_name, reply_email, reply_name,
-                                               email_index, email_subject, email_preview_text,
-                                               template_id, CET.status, scheduled_at,
-                                               EBT.json_data
-                                               FROM $campaign_emails_table
-                                               as CET LEFT JOIN $email_builder_table
-                                               as EBT
-                                               on CET.id = EBT.email_id
-                                               WHERE CET.campaign_id = %d",
+				CET.id, delay, delay_count, delay_value,
+				send_time, sender_email, sender_name, reply_email, reply_name,
+				email_index, email_subject, email_preview_text,
+				template_id, CET.status, scheduled_at,
+				EBT.json_data, EBT.email_body as body_data
+				FROM $campaign_emails_table
+				as CET LEFT JOIN $email_builder_table
+				as EBT
+				on CET.id = EBT.email_id
+				WHERE CET.campaign_id = %d",
 			$id
 		);
-		$emails                = $wpdb->get_results( $campaign_emails_query, ARRAY_A ); // db call ok. ; no-cache ok.
+		$emails = $wpdb->get_results( $campaign_emails_query, ARRAY_A ); // db call ok. ; no-cache ok.
 		if ( ! empty( $emails ) ) {
 			$emails = array_map(
 				function ( $email ) {
 					$email_json          = isset( $email['json_data'] ) ? $email['json_data'] : '';
 					$email['email_json'] = unserialize( $email_json );  		 //phpcs:ignore
+
+					$custom_date = self::get_campaign_email_meta( $email['id'], 'schedule_date' );
+					if ( $custom_date ) {
+						$email['scheduleDate'] = $custom_date;
+						$email['delay_option']  = 'customDate';
+					}else{
+						$email['delay_option'] = 'timePeriod';
+					}
+
 					return $email;
 				},
 				$emails
 			);
 		}
-
 		return $emails;
 	}
 
@@ -645,6 +806,32 @@ class CampaignModel {
 
 
 	/**
+	 * Count user-created campaigns still in draft, plus the most recently
+	 * updated one. Automation emails are stored as campaigns too, so the
+	 * `automation` type is left out.
+	 *
+	 * @return array { count: int, latest: array|null } latest holds id, title, type.
+	 * @since 1.32.0
+	 */
+	public static function get_draft_campaigns_summary() {
+		global $wpdb;
+		$campaign_table = $wpdb->prefix . CampaignSchema::$campaign_table;
+		$types          = array( 'regular', 'sequence', 'recurring', 'split' );
+		$placeholders   = implode( ', ', array_fill( 0, count( $types ), '%s' ) );
+		$args           = array_merge( $types, array( 'draft' ) );
+
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+		$count = absint( $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(`id`) FROM {$campaign_table} WHERE `type` IN ( {$placeholders} ) AND `status` = %s", $args ) ) ); // db call ok. ; no-cache ok.
+		$latest = $count ? $wpdb->get_row( $wpdb->prepare( "SELECT `id`, `title`, `type` FROM {$campaign_table} WHERE `type` IN ( {$placeholders} ) AND `status` = %s ORDER BY `updated_at` DESC, `id` DESC LIMIT 1", $args ), ARRAY_A ) : null; // db call ok. ; no-cache ok.
+		// phpcs:enable
+
+		return array(
+			'count'  => $count,
+			'latest' => $latest ? $latest : null,
+		);
+	}
+
+	/**
 	 * Returns all publish campaigns
 	 *
 	 * @return array
@@ -823,17 +1010,40 @@ class CampaignModel {
 	public static function get_campaign_email_ids( $campaign_id ) {
 		global $wpdb;
 		$campaign_emails_table = $wpdb->prefix . CampaignSchema::$campaign_emails_table;
+
+		$select_query = $wpdb->prepare( "SELECT id FROM {$campaign_emails_table} WHERE campaign_id = %d", $campaign_id );
+		return $wpdb->get_results( $select_query, ARRAY_A ); // db call ok. ; no-cache ok.
+	}
+
+	/**
+	 * Get attributes of a campaign email to be sent.
+	 *
+	 * This function retrieves the attributes of a campaign email, including its subject, preview text, and body,
+	 * for a given campaign ID and email ID from the database.
+	 *
+	 * @param int $campaign_id The ID of the campaign.
+	 * @param int $email_id    The ID of the email.
+	 *
+	 * @return array|null An array containing the campaign email attributes if found, or null if not found.
+	 *
+	 * @since 1.5.20
+	 */
+	public static function get_campaign_email_attributes_to_sent( $campaign_id, $email_id ) {
+		global $wpdb;
+		$campaign_emails_table = $wpdb->prefix . CampaignSchema::$campaign_emails_table;
 		$email_builder_table   = $wpdb->prefix . CampaignEmailBuilderSchema::$table_name;
 
 		$select_query = $wpdb->prepare(
-			"SELECT CET.id, sender_email, sender_name, email_subject, email_preview_text, EBT.email_body as body_data FROM $campaign_emails_table
-		as CET INNER JOIN $email_builder_table
-		as EBT
-		on CET.id = EBT.email_id
-		WHERE CET.campaign_id = %d",
-			$campaign_id
+			"SELECT ce.id AS campaign_email_id, ce.campaign_id, ce.email_subject, ce.email_preview_text, ceb.id AS email_builder_id, ceb.editor_type, ceb.email_body FROM $campaign_emails_table
+		as ce JOIN $email_builder_table
+		as ceb
+		on ce.id = ceb.email_id
+		WHERE ce.campaign_id = %d 
+		AND ceb.email_id = %d",
+			$campaign_id,
+			$email_id
 		);
-		return $wpdb->get_results( $select_query, ARRAY_A ); // db call ok. ; no-cache ok.
+		return $wpdb->get_row( $select_query, ARRAY_A ); // db call ok. ; no-cache ok.
 	}
 
 
@@ -885,7 +1095,7 @@ class CampaignModel {
 	 * Returns campaign meta value
 	 *
 	 * @param int $campaign_id Campaign ID.
-	 * @param int $key Campaign meta key.
+	 * @param int|string $key Campaign meta key.
 	 * @return array
 	 * @since 1.0.0
 	 */
@@ -910,26 +1120,6 @@ class CampaignModel {
 		$campaign_table = $wpdb->prefix . CampaignSchema::$campaign_table;
 
 		return $wpdb->get_var( $wpdb->prepare( "SELECT $key FROM $campaign_table  WHERE id = %d", array( $campaign_id ) ) ); // db call ok. ; no-cache ok.
-	}
-
-
-	/**
-	 * Check duplicate email address on campaign schedule emails
-	 *
-	 * @param int    $campaign_id Campaign ID.
-	 * @param int    $email_id Campaign email ID.
-	 * @param string $email_address Contact email address.
-	 *
-	 * @return bool
-	 * @since 1.0.0
-	 */
-	public static function is_exist_schedule_email( $campaign_id, $email_id, $email_address ) {
-		global $wpdb;
-		$scheduled_emails_table = $wpdb->prefix . EmailSchema::$table_name;
-
-		$result = $wpdb->get_row( $wpdb->prepare( "SELECT `id` FROM {$scheduled_emails_table}  WHERE `campaign_id` = %d AND `email_id` = %d AND `email_address` = %s", array( $campaign_id, $email_id, $email_address ) ) ); // db call ok. ; no-cache ok.
-
-		return !empty( $result );
 	}
 
 	/**
@@ -959,11 +1149,28 @@ class CampaignModel {
 		$country     = isset( $contact['meta_fields']['country'] ) ? $contact['meta_fields']['country'] : '';
 		$address_1   = isset( $contact['meta_fields']['address_line_1'] ) ? $contact['meta_fields']['address_line_1'] : '';
 		$address_2   = isset( $contact['meta_fields']['address_line_2'] ) ? $contact['meta_fields']['address_line_2'] : '';
-		$hash        = isset( $contact['hash'] ) ? $contact['hash'] : '#';
+		// Re-issue a legacy md5( email ) token on this one row before embedding it in
+		// a link. See MrmCommon::ensure_link_token().
+		$hash        = MrmCommon::ensure_link_token( $contact_id, $email, isset( $contact['hash'] ) ? $contact['hash'] : '' );
+		$hash        = $hash ? $hash : '#';
 		$meta_fields = !empty( $contact['meta_fields'] ) ? $contact['meta_fields'] : array();
 		$data        = Helper::replace_placeholder_email_subject_preview( $data, $first_name, $last_name, $email, $city, $state, $country, $company, $designation, $meta_fields );
 		$data        = Helper::replace_placeholder_email_body( $data, $first_name, $last_name, $email, $address_1, $address_2, $company, $designation, $meta_fields );
 		$data        = Helper::replace_placeholder_business_setting( $data, $hash );
+
+		// Replace subscribe link.
+		$subscribe_url = MrmCommon::get_site_url_with_configured_scheme( '?mrm=1&route=confirmation&hash=' . $hash );
+
+		$data = str_replace( '{{subscribe_link}}', $subscribe_url, $data );
+		$data = str_replace( '{{link.subscribe}}', $subscribe_url, $data );
+
+		$subscribe_text     = Helper::get_pipe_text( 'link.subscribe_html', $data, $subscribe_url );
+		$subscribe_url_html = '<a href ="' . $subscribe_url . '">' . $subscribe_text . '</a>';
+
+		$data = Helper::replace_pipe_data( 'link.subscribe_html', $data, $subscribe_url_html );
+		$data = str_replace( '{{link.subscribe_html|' . $subscribe_text . '}}', $subscribe_url_html, $data );
+
+		$data = str_replace( '#subscribe_link#', $subscribe_url, $data );
 		/**
 		 * Summary: Applies the 'mint_test_email_preview' filter to the provided data.
 		 *
@@ -1007,7 +1214,7 @@ class CampaignModel {
 	 *
 	 * @since 1.0.0
 	 */
-	public static function schedule_campaign_action( int $campaign_id, array $email, string $status, string $schedule = '', $offset = 0, $per_batch = 500 ) {
+	public static function schedule_campaign_action( int $campaign_id, array $email, string $status, string $schedule = '', $offset = 0, $per_batch = 200 ) {
 		if ( $campaign_id && ! empty( $email ) ) {
 			$args  = array(
 				array(
@@ -1020,7 +1227,23 @@ class CampaignModel {
 			);
 			$group = 'mailmint-campaign-schedule-' . $campaign_id;
 
-			if ( defined( 'MAILMINT_SCHEDULE_EMAILS' ) && ! as_has_scheduled_action( MAILMINT_SCHEDULE_EMAILS, $args, $group ) ) {
+			// Check if a PENDING (not in-progress) scheduling action exists for this campaign.
+			// We only check pending status to allow the currently running action to schedule
+			// the next batch without being blocked by itself.
+			$has_pending = false;
+			if ( function_exists( 'as_get_scheduled_actions' ) ) {
+				$pending_actions = as_get_scheduled_actions(
+					array(
+						'hook'   => MAILMINT_SCHEDULE_EMAILS,
+						'group'  => $group,
+						'status' => 'pending', // Only pending, not in-progress
+					),
+					'ids'
+				);
+				$has_pending = ! empty( $pending_actions );
+			}
+
+			if ( defined( 'MAILMINT_SCHEDULE_EMAILS' ) && ! $has_pending ) {
 				if ( empty( $email[ 'delay_count' ] ) && empty( $schedule ) ) {
 					as_enqueue_async_action( MAILMINT_SCHEDULE_EMAILS, $args, $group );
 				} else {
@@ -1156,8 +1379,10 @@ class CampaignModel {
 	public static function unschedule_campaign_actions( $campaign_id ) {
 		$campaign_group            = 'mailmint-campaign-schedule-' . $campaign_id;
 		$campaign_send_email_group = 'mailmint-campaign-email-sending-' . $campaign_id;
+		$recurring_campaign_group  = 'mailmint-recurring-campaign-schedule-' . $campaign_id;
 		MrmCommon::delete_as_actions( $campaign_group );
 		MrmCommon::delete_as_actions( $campaign_send_email_group );
+		MrmCommon::delete_as_actions( $recurring_campaign_group );
 	}
 
 	/**
@@ -1188,5 +1413,253 @@ class CampaignModel {
 			$results
 		);
 		return $formate_slug;
+	}
+
+	/**
+	 * Get the type of a campaign based on its ID.
+	 *
+	 * @param int $campaign_id The ID of the campaign.
+	 *
+	 * @return string|false The type of the campaign or false if not found.
+	 * @since 1.7.0
+	 */
+	public static function get_campaign_type( $campaign_id ) {
+		global $wpdb;
+		$campaign_table = $wpdb->prefix . CampaignSchema::$campaign_table;
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared
+		$select_query = $wpdb->prepare( "SELECT type FROM $campaign_table WHERE id = %d", array( $campaign_id ) );
+		return $wpdb->get_var( $select_query ); // db call ok. ; no-cache ok.
+	}
+
+	/**
+	 * Get campaign details for analytics.
+	 *
+	 * This function retrieves campaign details for analytics purposes, including the
+	 * emails associated with the campaign.
+	 *
+	 * @param int $id The ID of the campaign for which analytics data is requested.
+	 *
+	 * @return array The campaign details including associated emails.
+	 *
+	 * @since 1.9.0
+	 */
+	public static function get_campaign_to_analytics( $id ) {
+		global $wpdb;
+		$campaign_table = $wpdb->prefix . CampaignSchema::$campaign_table;
+		$select_query   = $wpdb->prepare( "SELECT * FROM $campaign_table WHERE id = %d", $id );
+
+		$campaign           = $wpdb->get_row( $select_query, ARRAY_A ); // db call ok. ; no-cache ok.
+		$campaign['emails'] = self::get_campaign_emails_to_analytics( $id );
+		return $campaign;
+	}
+
+	/**
+	 * Get campaign emails for analytics.
+	 *
+	 * This function retrieves emails associated with a campaign for analytics purposes.
+	 *
+	 * @param int $id The ID of the campaign for which emails are requested.
+	 *
+	 * @return array An array containing details of emails associated with the campaign.
+	 *
+	 * @since 1.9.0
+	 */
+	public static function get_campaign_emails_to_analytics( $id ) {
+		global $wpdb;
+		$campaign_emails_table = $wpdb->prefix . CampaignSchema::$campaign_emails_table;
+		$email_builder_table   = $wpdb->prefix . CampaignEmailBuilderSchema::$table_name;
+
+		$campaign_emails_query = $wpdb->prepare(
+			"SELECT
+                                               CET.id, send_time, sender_email, sender_name,
+                                               email_index, email_subject, email_preview_text, CET.status, scheduled_at,
+                                               EBT.email_body as body_data
+                                               FROM $campaign_emails_table
+                                               as CET LEFT JOIN $email_builder_table
+                                               as EBT
+                                               on CET.id = EBT.email_id
+                                               WHERE CET.campaign_id = %d",
+			$id
+		);
+		return $wpdb->get_results( $campaign_emails_query, ARRAY_A ); // db call ok. ; no-cache ok.
+	}
+
+	/**
+	 * Get campaign recipients email
+	 * 
+	 * This function retrieves the email addresses of the recipients of a campaign.
+	 *
+	 * @param int $campaign_id Campaign ID.
+	 * @param int $offset Offset.
+	 * @param int $per_batch Fetch per batch.
+	 *
+	 * @return array
+	 *
+	 * @since 1.13.6
+	 */
+	public static function get_campaign_recipients_email( $campaign_id, $offset = 0, $per_batch = 0 ){
+		$all_recipients = self::get_campaign_meta_value( $campaign_id, 'recipients' );
+		$all_recipients = maybe_unserialize( $all_recipients );
+		$contacts       = array();
+
+		// Build the set of contact IDs to exclude (from excluded lists + excluded tags).
+		$exclude_group_ids = array_merge(
+			array_column( $all_recipients['exclude_lists'] ?? array(), 'id' ),
+			array_column( $all_recipients['exclude_tags'] ?? array(), 'id' )
+		);
+		$exclude_contact_ids = array();
+		if ( ! empty( $exclude_group_ids ) ) {
+			$excluded_rows       = ContactGroupPivotModel::get_contacts_to_group( $exclude_group_ids );
+			$exclude_contact_ids = array_flip( array_column( $excluded_rows, 'contact_id' ) );
+		}
+
+		if ( !empty( $all_recipients['segments'] ) ) {
+			$segment_id = isset( $all_recipients['segments'][0]['id'] ) ? $all_recipients['segments'][0]['id'] : 0;
+
+			if (class_exists('MailMintPro\Mint\Internal\Admin\Segmentation\FilterSegmentContacts')) {
+				// Subscribed-only and exclusions go into the query, not a filter on the page it returns.
+				$segment      = ContactGroupModel::get( $segment_id );
+				$segment      = isset( $segment['data'] ) ? maybe_unserialize( $segment['data'] ) : array();
+				$where        = FilterSegmentContacts::get_filter_where_query( FilterSegmentContacts::get_prepared_data( isset( $segment['filters'] ) ? (array) $segment['filters'] : array() ) );
+				$segment_data = array();
+				if ( '' !== $where ) {
+					$where        = "( {$where} ) AND c1.status = 'subscribed'" . ContactGroupPivotModel::not_in_groups_sql( 'c1.id', $exclude_group_ids );
+					$segment_data = array( 'contacts' => FilterSegmentContacts::filter_contacts( $where, $offset, $per_batch, 'email', 'ASC', false, 'id, email, status' ) );
+				}
+
+				if (!empty($segment_data['contacts']['data'])) {
+					foreach ($segment_data['contacts']['data'] as $contact) {
+						if ($contact['status'] === 'subscribed' && ! isset( $exclude_contact_ids[ $contact['id'] ] ) ) {
+							$contacts[$contact['id']] = $contact;
+						}
+					}
+				}
+			}
+
+			return array_values( $contacts );
+		} else {
+			$group_ids = array_merge(
+				$all_recipients['lists'] ?? array(),
+				$all_recipients['tags'] ?? array()
+			);
+
+			if ( !empty( $group_ids ) ) {
+				$recipients_ids = ContactGroupPivotModel::get_contacts_to_group( array_column( $group_ids, 'id' ), $offset, $per_batch, false, $exclude_group_ids );
+				$recipients_ids = array_column( $recipients_ids, 'contact_id' );
+				if ( ! empty( $exclude_contact_ids ) ) {
+					$recipients_ids = array_values( array_filter( $recipients_ids, function( $cid ) use ( $exclude_contact_ids ) {
+						return ! isset( $exclude_contact_ids[ $cid ] );
+					} ) );
+				}
+				$contacts = ContactModel::get_single_email( $recipients_ids );
+			} else {
+				// No lists, tags, or segments — send to all subscribed contacts.
+				global $wpdb;
+				$contact_table = esc_sql( $wpdb->prefix . ContactSchema::$table_name );
+				$sql           = $wpdb->prepare( "SELECT `id`, `email` FROM `{$contact_table}` WHERE `status` = %s", 'subscribed' ); //phpcs:ignore
+				if ( ! empty( $exclude_contact_ids ) ) {
+					$ids_placeholder = implode( ',', array_fill( 0, count( $exclude_contact_ids ), '%d' ) );
+					$sql            .= $wpdb->prepare( " AND `id` NOT IN ({$ids_placeholder})", array_keys( $exclude_contact_ids ) ); //phpcs:ignore
+				}
+				if ( $per_batch ) {
+					$sql .= $wpdb->prepare( ' LIMIT %d, %d', (int) $offset, (int) $per_batch );
+				}
+				$contacts = $wpdb->get_results( $sql, ARRAY_A ); //phpcs:ignore
+			}
+
+			return $contacts;
+		}
+	}
+
+	/**
+	 * Retrieve URLs from the email body of a specified campaign.
+	 *
+	 * This function queries the database to get the email body content of a specified campaign
+	 * and extracts all URLs from the email body.
+	 *
+	 * @param int $campaign_id The ID of the campaign.
+	 * 
+	 * @return array An array of URLs with each URL as an associative array containing 'value' and 'label'.
+	 * @since 1.17.0
+	 */
+	public static function get_urls_from_campaign_email( $campaign_id ) {
+		global $wpdb;
+		$campaign_emails_table = $wpdb->prefix . CampaignSchema::$campaign_emails_table;
+		$email_builder_table   = $wpdb->prefix . CampaignEmailBuilderSchema::$table_name;
+
+		// Query to get email_body
+		$select_query = $wpdb->prepare( "SELECT b.email_body FROM {$campaign_emails_table} e
+				INNER JOIN {$email_builder_table} b
+				ON e.id = b.email_id
+				WHERE e.campaign_id = %d
+        	",
+			$campaign_id
+		);
+
+		$emails = $wpdb->get_results( $select_query, ARRAY_A ); // db call ok. ; no-cache ok.
+
+		$urls = array();
+		if (! empty($emails)) {
+			foreach ($emails as $email) {
+				// Merge the arrays of URLs from each email
+				$urls = array_merge($urls, Campaign::extract_urls_from_html($email['email_body']));
+			}
+		}
+
+		// Remove duplicates and return the array of URLs.
+		$urls      = array_unique($urls);
+		$url_pairs = array_map(function($url) {
+			return array('value' => $url, 'label' => $url);
+		}, $urls);
+
+		return $url_pairs;
+	}
+
+	public static function get_campaign_count(){
+		global $wpdb;
+		$campaign_table = $wpdb->prefix . CampaignSchema::$campaign_table;
+
+		return absint($wpdb->get_var($wpdb->prepare('SELECT COUNT(`id`) FROM %1s', $campaign_table))); //phpcs:ignore
+	}
+
+	public static function get_sent_campaign_count() {
+		global $wpdb;
+		$campaign_table = $wpdb->prefix . CampaignSchema::$campaign_table;
+
+		return absint( $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(`id`) FROM %1s WHERE `status` != %s', $campaign_table, 'draft' ) ) ); //phpcs:ignore
+	}
+
+	/**
+	 * Check duplicate email address on campaign schedule emails
+	 *
+	 * @param int    $campaign_id Campaign ID.
+	 * @param int    $email_id Campaign email ID.
+	 * @param string $email_address Contact email address.
+	 *
+	 * @return bool
+	 * @since 1.0.0
+	 */
+	public static function is_exist_schedule_email( $campaign_id, $email_id, $email_address ) {
+		global $wpdb;
+		$scheduled_emails_table = $wpdb->prefix . EmailSchema::$table_name;
+
+		$result = $wpdb->get_row( $wpdb->prepare( "SELECT `id` FROM {$scheduled_emails_table}  WHERE `campaign_id` = %d AND `email_id` = %d AND `email_address` = %s", array( $campaign_id, $email_id, $email_address ) ) ); // db call ok. ; no-cache ok.
+
+		return !empty( $result );
+	}
+
+	/**
+	 * Returns specific campaign status
+	 *
+	 * @param int $campaign_id Campaign ID.
+	 * @return string|false
+	 * @since 1.18.10
+	 */
+	public static function get_campaign_status( $campaign_id ) {
+		global $wpdb;
+		$campaign_table = $wpdb->prefix . CampaignSchema::$campaign_table;
+
+		return $wpdb->get_var( $wpdb->prepare( "SELECT `status` FROM {$campaign_table}  WHERE `id` = %d", array( $campaign_id ) ) ); // db call ok. ; no-cache ok.
 	}
 }

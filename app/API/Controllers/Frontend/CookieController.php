@@ -10,7 +10,7 @@
 namespace Mint\MRM\Frontend\API\Controllers;
 
 use Mint\MRM\API\Actions\CookieActionCreator;
-use MRM\Common\MRMCommon;
+use MRM\Common\MrmCommon;
 use WP_REST_Request;
 use WP_REST_Response;
 
@@ -28,7 +28,7 @@ class CookieController extends FrontendBaseController {
 	 * @return WP_REST_Response
 	 */
 	public function set_mint_mail_cookie_for_form( WP_REST_Request $request ) {
-		$params         = MRMCommon::get_api_params_values( $request );
+		$params         = MrmCommon::get_api_params_values( $request );
 		$params         = filter_var_array( $params );
 		$action_creator = new CookieActionCreator();
 		$action         = $action_creator->makeAction();

@@ -13,6 +13,7 @@ namespace Mint\MRM\Admin\API\Routes;
 
 use Mint\MRM\Admin\API\Controllers\TagController;
 use WP_REST_Server;
+use Mint\MRM\Utilities\Helper\PermissionManager;
 
 /**
  * [Manage Tag Module related API callbacks]
@@ -59,7 +60,6 @@ class TagRoute extends AdminRoute {
 
 		/**
 		 * Create Tag endpoint
-		 * Delete Tag endpoint
 		 * Read Tag endpoint
 		 *
 		 * @since 1.0.0
@@ -71,17 +71,29 @@ class TagRoute extends AdminRoute {
 				array(
 					'methods'             => WP_REST_Server::CREATABLE,
 					'callback'            => array( $this->controller, 'create_or_update' ),
-					'permission_callback' => array( $this->controller, 'rest_permissions_check' ),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_contact_cats'),
 				),
 				array(
 					'methods'             => WP_REST_Server::READABLE,
 					'callback'            => array( $this->controller, 'get_all' ),
-					'permission_callback' => array( $this->controller, 'rest_permissions_check' ),
-				),
+					'permission_callback' => PermissionManager::current_user_can( 'mint_read_contacts' ),
+				)
+			)
+		);
+
+		/**
+		 * Delete Tag endpoint
+		 *
+		 * @since 1.8.2
+		*/
+		register_rest_route(
+			$this->namespace,
+			$this->rest_base . '/delete',
+			array(
 				array(
-					'methods'             => WP_REST_Server::DELETABLE,
+					'methods'             => WP_REST_Server::CREATABLE,
 					'callback'            => array( $this->controller, 'delete_all' ),
-					'permission_callback' => array( $this->controller, 'rest_permissions_check' ),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_contact_cats_delete'),
 				),
 			)
 		);
@@ -100,7 +112,7 @@ class TagRoute extends AdminRoute {
 				array(
 					'methods'             => WP_REST_Server::EDITABLE,
 					'callback'            => array( $this->controller, 'create_or_update' ),
-					'permission_callback' => array( $this->controller, 'rest_permissions_check' ),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_contact_cats'),
 					'args'                => array(
 						'tag_id' => array(
 							'type'     			=> 'integer',
@@ -109,10 +121,22 @@ class TagRoute extends AdminRoute {
 						),
 					),
 				),
+			)
+		);
+
+		/**
+		 * Tag delete endpoint
+		 *
+		 * @since 1.0.0
+		*/
+		register_rest_route(
+			$this->namespace,
+			$this->rest_base . '/(?P<tag_id>[\d]+)/delete',
+			array(
 				array(
-					'methods'             => WP_REST_Server::DELETABLE,
+					'methods'             => WP_REST_Server::CREATABLE,
 					'callback'            => array( $this->controller, 'delete_single' ),
-					'permission_callback' => array( $this->controller, 'rest_permissions_check' ),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_contact_cats_delete'),
 					'args'                => array(
 						'tag_id' => array(
 							'type'     			=> 'integer',
@@ -131,7 +155,7 @@ class TagRoute extends AdminRoute {
 				array(
 					'methods'             => WP_REST_Server::READABLE,
 					'callback'            => array( $this->controller, 'get_tags_for_dropdown' ),
-					'permission_callback' => array( $this->controller, 'rest_permissions_check' ),
+					'permission_callback' => PermissionManager::current_user_can( 'mint_read_contacts' ),
 				),
 			)
 		);

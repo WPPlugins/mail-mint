@@ -53,6 +53,14 @@ class Model {
 				'automation_step_meta'          => 'AutomationStepMetaSchema',
 				'automation_job'                => 'AutomationJobSchema',
 				'automation_log'                => 'AutomationLogSchema',
+				'email_templates'				=> 'EmailTemplatesSchema',
+				'form_submissions'              => 'FormSubmissionsSchema',
+				'form_entry_details'            => 'FormEntryDetailsSchema',
+				'ai_conversations'              => 'AIConversationSchema',
+				'ai_messages'                   => 'AIMessageSchema',
+				'abandoned_cart'                => 'AbandonedCartSchema',
+				'wc_customers'                  => 'WCCustomerSchema',
+				'edd_customers'                 => 'EDDCustomerSchema',
 			)
 		);
 	}

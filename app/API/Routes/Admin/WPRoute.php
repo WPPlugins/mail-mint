@@ -12,6 +12,7 @@
 namespace Mint\MRM\Admin\API\Routes;
 
 use Mint\MRM\Admin\API\Controllers\WPController;
+use Mint\MRM\Utilities\Helper\PermissionManager;
 
 /**
  * [Manage WP Page related API]
@@ -67,10 +68,7 @@ class WPRoute {
 						$this->controller,
 						'get_pages',
 					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
+					'permission_callback' => PermissionManager::current_user_is_mint_user(),
 				),
 			)
 		);
@@ -86,10 +84,7 @@ class WPRoute {
 						$this->controller,
 						'get_posts',
 					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
+					'permission_callback' => PermissionManager::current_user_is_mint_user(),
 				),
 			)
 		);
@@ -105,10 +100,7 @@ class WPRoute {
 						$this->controller,
 						'get_products',
 					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
+					'permission_callback' => PermissionManager::current_user_is_mint_user(),
 				),
 			)
 		);
@@ -125,7 +117,7 @@ class WPRoute {
 				array(
 					'methods'             => \WP_REST_Server::READABLE,
 					'callback'            => array( $this->controller, 'get_categories' ),
-					'permission_callback' => array( $this->controller, 'rest_permissions_check' ),
+					'permission_callback' => PermissionManager::current_user_is_mint_user(),
 				),
 			)
 		);
@@ -142,7 +134,62 @@ class WPRoute {
 				array(
 					'methods'             => \WP_REST_Server::READABLE,
 					'callback'            => array( $this->controller, 'get_tags' ),
-					'permission_callback' => array( $this->controller, 'rest_permissions_check' ),
+					'permission_callback' => PermissionManager::current_user_is_mint_user(),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/countries',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::READABLE,
+					'callback'            => array( $this->controller, 'get_countries' ),
+					'permission_callback' => PermissionManager::current_user_is_mint_user(),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/states',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::READABLE,
+					'callback'            => array( $this->controller, 'get_states' ),
+					'permission_callback' => PermissionManager::current_user_is_mint_user(),
+					'args'                => array(
+						'country' => array(
+							'type'              => 'string',
+							'required'          => true,
+							'sanitize_callback' => 'sanitize_text_field',
+						),
+					),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/timezones',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::READABLE,
+					'callback'            => array( $this->controller, 'get_timezones' ),
+					'permission_callback' => PermissionManager::current_user_is_mint_user(),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/admins',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::READABLE,
+					'callback'            => array( $this->controller, 'get_admins' ),
+					'permission_callback' => PermissionManager::current_user_can( 'manage_options' ),
 				),
 			)
 		);

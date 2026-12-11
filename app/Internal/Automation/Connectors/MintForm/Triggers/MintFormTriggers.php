@@ -10,6 +10,7 @@ namespace MintMail\App\Internal\Automation\Connector\trigger;
 use Mint\MRM\DataBase\Models\ContactModel;
 use Mint\Mrm\Internal\Traits\Singleton;
 use MintMail\App\Internal\Automation\HelperFunctions;
+use Mint\MRM\DataBase\Models\ContactGroupPivotModel;
 
 /**
  * WordPress triggers
@@ -34,8 +35,7 @@ class MintFormTriggers {
 	 */
 	public function init() {
 		add_action( 'mailmint_after_form_submit', array( $this, 'mrm_after_form_submission' ), 10, 3 );
-		add_action( 'mailmint_tag_applied', array( $this, 'mrm_after_tag_applied' ), 10, 2 );
-		add_action( 'mailmint_list_applied', array( $this, 'mrm_after_list_applied' ), 10, 2 );
+		add_action( 'mint_after_contact_creation', array( $this, 'mint_process_after_contact_creation' ), 10, 1 );
 	}
 
 
@@ -49,45 +49,49 @@ class MintFormTriggers {
 	public function validate_settings( $step_data, $data ) {
 		$step_data    = HelperFunctions::get_step_data( $step_data['automation_id'], $step_data['step_id'] );
 		$trigger_name = isset( $data['trigger_name'] ) ? $data['trigger_name'] : '';
-		if ( 'mint_tag_applied' === $trigger_name || 'mint_list_applied' === $trigger_name ) {
-			$group_name = '';
-			if ( 'mint_tag_applied' === $trigger_name ) {
-				$group_name = 'tag_applied';
-			}
-			if ( 'mint_list_applied' === $trigger_name ) {
-				$group_name = 'list_applied';
-			}
-			if ( isset( $step_data['settings'] ) ) {
-				if ( isset( $step_data['settings'][ $group_name ]['type'] ) && 'any' === $step_data['settings'][ $group_name ]['type'] ) {
-					return true;
-				} elseif ( isset( $step_data['settings'][ $group_name ]['type'] ) && 'selected' === $step_data['settings'][ $group_name ]['type'] ) {
-					if ( isset( $step_data['settings'][ $group_name ]['group'] ) && is_array( $step_data['settings'][ $group_name ]['group'] ) ) {
-						foreach ( $step_data['settings'][ $group_name ]['group'] as $group ) {
-							$key            = false;
-							$group_contacts = array_column( $data['data']['groups'], 'id' );
-							if ( !$group_contacts ) {
-								$form_group_data = $data['data']['groups'];
-								if ( !empty( $form_group_data ) ) {
-									if ( in_array( $group['id'], $form_group_data ) ) {  //phpcs:ignore
-										$key = true;
-									}
-								}
-							} else {
-								$key = array_search( $group['id'], array_column( $data['data']['groups'], 'id' ) ); //phpcs:ignore
-                                if ( false !== $key ) { //phpcs:ignore
-									return true;
-								}
-							}
-							return $key;
-						}
-					}
-				}
-				return false;
-			}
-		}
 
 		if ( 'mint_form_submission' === $trigger_name && !empty( $step_data['settings']['mailmint_form_settings']['form_id'] ) ) {
-			return $step_data['settings']['mailmint_form_settings']['form_id'] == $data['data']['form_id']; //phpcs:ignore
+			$automation_id = isset( $step_data['automation_id'] )? $step_data['automation_id'] : '';
+			$user_email    = isset( $data['data']['user_email'] )? $data['data']['user_email'] : '';
+			if ( HelperFunctions::if_already_in_automation( $user_email, $automation_id ) ){
+				$allow_entry = isset( $step_data['settings']['mailmint_form_settings']['allow_entry'] )? $step_data['settings']['mailmint_form_settings']['allow_entry'] : false;
+				if ( ! $allow_entry ) {
+					return false;
+				}
+			}
+
+			$form_id          = $step_data['settings']['mailmint_form_settings']['form_id'];
+			$settings_form_id = is_array($form_id) && isset($form_id['value']) ? (int)$form_id['value'] : (int)$form_id;
+			return $data['data']['form_id'] == $settings_form_id; //phpcs:ignore
+		}
+
+		// Validate Create Contact trigger settings
+		if ( 'mint_create_contact' === $trigger_name ) {
+			$automation_id       = isset( $step_data['automation_id'] ) ? $step_data['automation_id'] : '';
+			$email               = isset( $data['data']['user_email'] ) ? $data['data']['user_email'] : '';
+			$entry_rule          = isset( $step_data['settings']['create_contact_settings']['entry_rule'] ) ? $step_data['settings']['create_contact_settings']['entry_rule'] : 'only_once';
+			$contact_status      = isset( $data['data']['contact_status'] ) ? $data['data']['contact_status'] : '';
+			$subscription_status = isset( $step_data['settings']['create_contact_settings']['subscription_status'] ) ? $step_data['settings']['create_contact_settings']['subscription_status'] : 'all';
+
+			// Check entry rule
+			if ( 'only_once' === $entry_rule ) {
+				if ( HelperFunctions::if_already_in_automation( $email, $automation_id ) ) {
+					return false;
+				}
+			} elseif ( 'only_after_exit' === $entry_rule ) {
+				if ( HelperFunctions::if_already_in_automation( $email, $automation_id ) ) {
+					if ( ! HelperFunctions::if_contact_has_exited_automation( $email, $automation_id ) ) {
+						return false;
+					}
+				}
+			}
+
+			// Check subscription status filter
+			if ( 'all' !== $subscription_status && $subscription_status !== $contact_status ) {
+				return false;
+			}
+
+			return true;
 		}
 
 		return true;
@@ -97,9 +101,9 @@ class MintFormTriggers {
 	/**
 	 * Mail Mint form submission
 	 *
-	 * @param int   $form_id Submitted Form ID.
-	 * @param int   $contact_id Get Contact ID.
-	 * @param array $contact Get contact Array.
+	 * @param int    $form_id Submitted Form ID.
+	 * @param int    $contact_id Get Contact ID.
+	 * @param object $contact Get contact Array.
 	 */
 	public function mrm_after_form_submission( $form_id, $contact_id, $contact ) {
 		$data = array(
@@ -115,53 +119,36 @@ class MintFormTriggers {
 		do_action( MINT_TRIGGER_AUTOMATION, $data );
 	}
 
-
 	/**
-	 * Mint list applied
+	 * Process the 'mint_create_contact' trigger.
 	 *
-	 * @param array $lists Get lists array.
-	 * @param int   $contact_ids Get Contact IDs.
+	 * This function is called when a new contact is created and initiates the automation process.
+	 *
+	 * @param int $contact_id The ID of the newly created contact.
+	 * @return void
 	 */
-	public function mrm_after_list_applied( $lists, $contact_ids ) {
-		$contacts = is_array( $contact_ids ) ? $contact_ids : array( $contact_ids );
-		foreach ( $contacts as $contact_id ) {
-			$contact = ContactModel::get( $contact_id );
-			$data    = array(
-				'connector_name' => $this->connector_name,
-				'trigger_name'   => 'mint_list_applied',
-				'data'           => array(
-					'user_email' => isset( $contact['email'] ) ? $contact['email'] : '',
-					'first_name' => isset( $contact['first_name'] ) ? $contact['first_name'] : '',
-					'last_name'  => isset( $contact['last_name'] ) ? $contact['last_name'] : '',
-					'groups'     => $lists,
-				),
-			);
-			do_action( MINT_TRIGGER_AUTOMATION, $data );
+	public function mint_process_after_contact_creation( $contact_id ) {
+		$contact = ContactModel::get($contact_id);
+		if ( empty( $contact ) ) {
+			return;
 		}
-	}
+		$email  = isset( $contact['email'] ) ? $contact['email'] : '';
+		$status = isset( $contact['status'] ) ? $contact['status'] : '';
 
-	/**
-	 * Mint tag applied
-	 *
-	 * @param array $tags Get tags Array.
-	 * @param int   $contact_ids Get Contact IDs.
-	 */
-	public function mrm_after_tag_applied( $tags, $contact_ids ) {
-		$contacts = is_array( $contact_ids ) ? $contact_ids : array( $contact_ids );
-		foreach ( $contacts as $contact_id ) {
-			$contact = ContactModel::get( $contact_id );
-			$data    = array(
-				'connector_name' => $this->connector_name,
-				'trigger_name'   => 'mint_tag_applied',
-				'data'           => array(
-					'user_email' => isset( $contact['email'] ) ? $contact['email'] : '',
-					'first_name' => isset( $contact['first_name'] ) ? $contact['first_name'] : '',
-					'last_name'  => isset( $contact['last_name'] ) ? $contact['last_name'] : '',
-					'groups'     => $tags,
-				),
-			);
-			do_action( MINT_TRIGGER_AUTOMATION, $data );
-		}
+		$data = array(
+			'connector_name' => $this->connector_name,
+			'trigger_name'   => 'mint_create_contact',
+			'data'           => array(
+				'user_email'    => $email,
+				'contact_status'=> $status,
+				'contact_array' => $contact,
+			),
+		);
+
+		/**
+		 * Trigger the automation process for contact creation.
+		 */
+		do_action( MINT_TRIGGER_AUTOMATION, $data );
 	}
 }
 

@@ -11,9 +11,11 @@
 
 namespace Mint\MRM\Admin\API\Routes;
 
+use Mint\MRM\Admin\API\Controllers\AdvancedSettingController;
 use Mint\MRM\Admin\API\Controllers\ComplianceSettingController;
 use Mint\MRM\Admin\API\Controllers\GeneralSettingController;
-use Mint\MRM\Admin\API\Controllers\OpenAISettingController;
+use Mint\MRM\Admin\API\Controllers\TrackingSettingController;
+use Mint\MRM\Admin\API\Controllers\UsageReportSettingController;
 use Mint\MRM\Admin\API\Controllers\WCSettingController;
 use Mint\MRM\Admin\API\Controllers\BusinessBasicSettingController;
 use Mint\MRM\Admin\API\Controllers\BusinessSocialSettingController;
@@ -21,6 +23,7 @@ use Mint\MRM\Admin\API\Controllers\EmailSettingController;
 use Mint\MRM\Admin\API\Controllers\OptinSettingController;
 use Mint\MRM\Admin\API\Controllers\reCaptchaSettingController;
 use Mint\MRM\Admin\API\Controllers\SMTPSettingController;
+use Mint\MRM\Utilities\Helper\PermissionManager;
 
 /**
  * [Manage double opt-in settings API routes]
@@ -127,6 +130,21 @@ class SettingRoute {
 	 */
 	protected $recaptcha_controller;
 
+	/**
+	 * AdvancedSettingsController class instance variable
+	 *
+	 * @var object
+	 * @since 1.15.5
+	 */
+	protected $advanced_settings_controller;
+
+	/**
+	 * TrackingSettingController class instance variable
+	 *
+	 * @var object
+	 */
+	protected $tracking_controller;
+
 
 	/**
 	 * Register API endpoints routes for tags module
@@ -136,7 +154,7 @@ class SettingRoute {
 	 */
 	public function register_routes() {
 		// WCSettingController class instance.
-		$this->wc_controller = WCSettingController::get_instance();
+		$this->wc_controller = new WCSettingController();
 
 		// API routes for WooCommerce settings.
 		register_rest_route(
@@ -149,10 +167,7 @@ class SettingRoute {
 						$this->wc_controller,
 						'create_or_update',
 					),
-					'permission_callback' => array(
-						$this->wc_controller,
-						'rest_permissions_check',
-					),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_settings'),
 				),
 				array(
 					'methods'             => \WP_REST_Server::READABLE,
@@ -160,10 +175,39 @@ class SettingRoute {
 						$this->wc_controller,
 						'get',
 					),
-					'permission_callback' => array(
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_settings'),
+				),
+			)
+		);
+
+		// API route to trigger a background sync of WooCommerce customer data.
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/wc/sync-customers',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::CREATABLE,
+					'callback'            => array(
 						$this->wc_controller,
-						'rest_permissions_check',
+						'sync_customers',
 					),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_settings'),
+				),
+			)
+		);
+
+		// API route to trigger a background sync of Easy Digital Downloads customer data.
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/edd/sync-customers',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::CREATABLE,
+					'callback'            => array(
+						$this->wc_controller,
+						'sync_edd_customers',
+					),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_settings'),
 				),
 			)
 		);
@@ -185,10 +229,7 @@ class SettingRoute {
 						$this->email_controller,
 						'create_or_update',
 					),
-					'permission_callback' => array(
-						$this->email_controller,
-						'rest_permissions_check',
-					),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_settings'),
 				),
 				array(
 					'methods'             => \WP_REST_Server::READABLE,
@@ -196,10 +237,27 @@ class SettingRoute {
 						$this->email_controller,
 						'get',
 					),
-					'permission_callback' => array(
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_settings'),
+				),
+			)
+		);
+
+		/**
+		 * Sending health checks (SMTP, sender address, background jobs, recent failures).
+		 *
+		 * @since 1.31.8
+		 */
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/email/health',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::READABLE,
+					'callback'            => array(
 						$this->email_controller,
-						'rest_permissions_check',
+						'get_sending_health',
 					),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_settings'),
 				),
 			)
 		);
@@ -223,10 +281,7 @@ class SettingRoute {
 						$this->optin_controller,
 						'create_or_update',
 					),
-					'permission_callback' => array(
-						$this->optin_controller,
-						'rest_permissions_check',
-					),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_settings'),
 				),
 
 				// GET request for retrieving double opt-in settings.
@@ -236,10 +291,7 @@ class SettingRoute {
 						$this->optin_controller,
 						'get',
 					),
-					'permission_callback' => array(
-						$this->optin_controller,
-						'rest_permissions_check',
-					),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_settings'),
 				),
 			)
 		);
@@ -265,10 +317,7 @@ class SettingRoute {
 						$this->business_basic_controller,
 						'create_or_update',
 					),
-					'permission_callback' => array(
-						$this->business_basic_controller,
-						'rest_permissions_check',
-					),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_settings'),
 				),
 
 				// GET request for retrieving Business settings.
@@ -278,10 +327,7 @@ class SettingRoute {
 						$this->business_basic_controller,
 						'get',
 					),
-					'permission_callback' => array(
-						$this->business_basic_controller,
-						'rest_permissions_check',
-					),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_settings'),
 				),
 			)
 		);
@@ -307,10 +353,7 @@ class SettingRoute {
 						$this->business_social_controller,
 						'create_or_update',
 					),
-					'permission_callback' => array(
-						$this->business_social_controller,
-						'rest_permissions_check',
-					),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_settings'),
 				),
 
 				// GET request for retrieving Business settings.
@@ -320,10 +363,7 @@ class SettingRoute {
 						$this->business_social_controller,
 						'get',
 					),
-					'permission_callback' => array(
-						$this->business_social_controller,
-						'rest_permissions_check',
-					),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_settings'),
 				),
 			)
 		);
@@ -342,10 +382,7 @@ class SettingRoute {
 						$this->general_controller,
 						'create_or_update',
 					),
-					'permission_callback' => array(
-						$this->general_controller,
-						'rest_permissions_check',
-					),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_settings'),
 				),
 				array(
 					'methods'             => \WP_REST_Server::READABLE,
@@ -353,10 +390,7 @@ class SettingRoute {
 						$this->general_controller,
 						'get',
 					),
-					'permission_callback' => array(
-						$this->general_controller,
-						'rest_permissions_check',
-					),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_settings'),
 				),
 			)
 		);
@@ -376,10 +410,7 @@ class SettingRoute {
                         $this->compliance_controller,
                         'create_or_update',
                     ),
-                    'permission_callback' => array(
-                        $this->compliance_controller,
-                        'rest_permissions_check',
-                    ),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_settings'),
                 ),
                 array(
                     'methods'             => \WP_REST_Server::READABLE,
@@ -387,43 +418,7 @@ class SettingRoute {
                         $this->compliance_controller,
                         'get',
                     ),
-                    'permission_callback' => array(
-                        $this->compliance_controller,
-                        'rest_permissions_check',
-                    ),
-                ),
-            )
-        );
-
-        // Open AI APi Setting
-        $this->openai_controller = OpenAISettingController::get_instance();
-
-        // API routes for compliance settings.
-        register_rest_route(
-            $this->namespace,
-            '/' . $this->rest_base . '/open-ai-key',
-            array(
-                array(
-                    'methods'             => \WP_REST_Server::CREATABLE,
-                    'callback'            => array(
-                        $this->openai_controller,
-                        'create_or_update',
-                    ),
-                    'permission_callback' => array(
-                        $this->openai_controller,
-                        'rest_permissions_check',
-                    ),
-                ),
-                array(
-                    'methods'             => \WP_REST_Server::READABLE,
-                    'callback'            => array(
-                        $this->openai_controller,
-                        'get',
-                    ),
-                    'permission_callback' => array(
-                        $this->openai_controller,
-                        'rest_permissions_check',
-                    ),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_settings'),
                 ),
             )
         );
@@ -447,10 +442,7 @@ class SettingRoute {
 						$this->recaptcha_controller,
 						'create_or_update',
 					),
-					'permission_callback' => array(
-						$this->recaptcha_controller,
-						'rest_permissions_check',
-					),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_settings'),
 				),
 
 				// GET request for retrieving double opt-in settings.
@@ -460,13 +452,111 @@ class SettingRoute {
 						$this->recaptcha_controller,
 						'get',
 					),
-					'permission_callback' => array(
-						$this->recaptcha_controller,
-						'rest_permissions_check',
-					),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_settings'),
 				),
 			)
 		);
 
+		// API routes for advanced settings.
+		$this->advanced_settings_controller = new AdvancedSettingController();
+        register_rest_route(
+            $this->namespace,
+            '/' . $this->rest_base . '/advanced',
+            array(
+                array(
+                    'methods'             => \WP_REST_Server::CREATABLE,
+                    'callback'            => array(
+                        $this->advanced_settings_controller,
+                        'create_or_update',
+                    ),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_settings'),
+                ),
+                array(
+                    'methods'             => \WP_REST_Server::READABLE,
+                    'callback'            => array(
+                        $this->advanced_settings_controller,
+                        'get',
+                    ),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_settings'),
+                ),
+            )
+        );
+
+		register_rest_route(
+			$this->namespace,
+			'transient/delete',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::CREATABLE,
+					'callback'            => array($this->advanced_settings_controller, 'delete_transients'),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_settings'),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
+			'coupons/delete',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::CREATABLE,
+					'callback'            => array($this->advanced_settings_controller, 'delete_coupons'),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_settings'),
+				),
+			)
+		);
+
+		// API routes for usage tracking settings.
+		$this->tracking_controller = TrackingSettingController::get_instance();
+
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/tracking',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::READABLE,
+					'callback'            => array( $this->tracking_controller, 'get' ),
+					'permission_callback' => PermissionManager::current_user_can( 'mint_manage_settings' ),
+				),
+				array(
+					'methods'             => \WP_REST_Server::CREATABLE,
+					'callback'            => array( $this->tracking_controller, 'create_or_update' ),
+					'permission_callback' => PermissionManager::current_user_can( 'mint_manage_settings' ),
+				),
+			)
+		);
+
+		// Usage report digest settings.
+		$usage_report_controller = UsageReportSettingController::get_instance();
+
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/usage-report',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::READABLE,
+					'callback'            => array( $usage_report_controller, 'get' ),
+					'permission_callback' => PermissionManager::current_user_can( 'mint_manage_settings' ),
+				),
+				array(
+					'methods'             => \WP_REST_Server::CREATABLE,
+					'callback'            => array( $usage_report_controller, 'create_or_update' ),
+					'permission_callback' => PermissionManager::current_user_can( 'mint_manage_settings' ),
+				),
+			)
+		);
+
+		// Send a one-off test digest email.
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/usage-report/send-test',
+			array(
+				array(
+					'methods'             => \WP_REST_Server::CREATABLE,
+					'callback'            => array( $usage_report_controller, 'send_test' ),
+					'permission_callback' => PermissionManager::current_user_can( 'mint_manage_settings' ),
+				),
+			)
+		);
 	}
 }

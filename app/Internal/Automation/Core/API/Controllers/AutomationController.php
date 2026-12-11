@@ -13,11 +13,9 @@
 namespace Mint\MRM\Admin\API\Controllers;
 
 use MintMail\App\Internal\Automation\AutomationModel;
-use Mint\Mrm\Internal\Traits\Singleton;
 use MintMail\App\Internal\Automation\AutomationStepModel;
 use MintMail\App\Internal\Automation\Recipe\AutomationRecipe;
 use WP_REST_Request;
-use Exception;
 use MintMail\App\Internal\Automation\HelperFunctions;
 use MRM\Common\MrmCommon;
 use WP_REST_Response;
@@ -60,13 +58,33 @@ class AutomationController extends AdminBaseController {
 	 */
 	public function create_or_update( WP_REST_Request $request ) {
 		$params           = MrmCommon::get_api_params_values( $request );
+
+		// A half-built automation may be saved as a draft, but never activated.
+		if ( isset( $params['status'] ) && 'active' === strtolower( $params['status'] ) ) {
+			$activation_error = $this->get_activation_error(
+				isset( $params['trigger_name'] ) ? $params['trigger_name'] : '',
+				isset( $params['steps'] ) ? $params['steps'] : array()
+			);
+			if ( $activation_error ) {
+				return $this->get_error_response( $activation_error, 400 );
+			}
+		}
+
 		$get_at_most_date = isset( $params['atMostDate'] ) ? $params['atMostDate'] : '';
 		$stat             = !empty( $params['showAnalyticsStat'] ) ? $params['showAnalyticsStat'] : false;
 		unset( $params['atMostDate'] );
 		unset( $params['showAnalyticsStat'] );
 		$automation_id = AutomationModel::get_instance()->create_or_update( $params );
 		if ( $automation_id ) {
-			HelperFunctions::update_automation_meta( $automation_id, 'source', 'mint' );
+			// Only stamp the source when the automation does not already have one.
+			// Integrations that store automations in these tables mark ownership with
+			// their own source (WPFunnels uses 'wpf') and list their automations by
+			// filtering on it, so overwriting it here would hide the automation from
+			// the integration that created it.
+			$existing_source = HelperFunctions::get_automation_meta( $automation_id, 'source' );
+			if ( empty( $existing_source ) ) {
+				HelperFunctions::update_automation_meta( $automation_id, 'source', 'mint' );
+			}
 			HelperFunctions::update_automation_meta( $automation_id, 'enable_stats', $stat );
 
 			HelperFunctions::update_automation_meta( $automation_id, '_at_most_date', maybe_serialize( $get_at_most_date ) );
@@ -93,6 +111,13 @@ class AutomationController extends AdminBaseController {
 
 		$status = isset( $params['status'] ) ? strtolower( $params['status'] ) : '';
 
+		if ( $automation_id && 'active' === $status ) {
+			$activation_error = $this->get_activation_error( '', HelperFunctions::get_all_step_by_automation_id( $automation_id ) );
+			if ( $activation_error ) {
+				return $this->get_error_response( $activation_error, 400 );
+			}
+		}
+
 		if ( $automation_id ) {
 			HelperFunctions::update_status( $automation_id, $status );
 			$data = array(
@@ -101,6 +126,48 @@ class AutomationController extends AdminBaseController {
 			return $this->get_success_response( __( 'Automation status been saved successfully', 'mrm' ), 201, $data );
 		}
 		return $this->get_error_response( __( 'Failed to save', 'mrm' ), 400 );
+	}
+
+
+	/**
+	 * Check whether an automation is complete enough to be activated.
+	 *
+	 * An automation without a trigger is never entered, and one without an
+	 * action does nothing once entered, so neither may go live.
+	 *
+	 * @param string $trigger_name Trigger key stored on the automation. May be empty when
+	 *                             the steps themselves are the source of truth.
+	 * @param array  $steps        Automation steps, the trigger step included.
+	 * @return string Empty string when the automation may be activated, the reason otherwise.
+	 * @since 1.0.0
+	 */
+	private function get_activation_error( $trigger_name, $steps ) {
+		$steps       = is_array( $steps ) ? $steps : array();
+		$has_trigger = !empty( $trigger_name );
+		$has_action  = false;
+
+		foreach ( $steps as $step ) {
+			$type = isset( $step['type'] ) ? $step['type'] : '';
+
+			if ( 'trigger' === $type ) {
+				$has_trigger = true;
+				continue;
+			}
+
+			if ( !empty( $type ) ) {
+				$has_action = true;
+			}
+		}
+
+		if ( !$has_trigger ) {
+			return __( 'A trigger is required to activate this automation.', 'mrm' );
+		}
+
+		if ( !$has_action ) {
+			return __( 'At least one action is required to activate this automation.', 'mrm' );
+		}
+
+		return '';
 	}
 
 
@@ -180,6 +247,12 @@ class AutomationController extends AdminBaseController {
 						$automation_id = isset( $automation['id'] ) ? $automation['id'] : '';
 
 						$automation['created_ago'] = human_time_diff( strtotime( $created_at ), current_time( 'timestamp' ) ); //phpcs:disable
+						if ( $created_at ) {
+							// Same date fields as the Tags/Lists tables: a site-format display
+							// string plus a timezone-annotated ISO copy for the "time ago" label.
+							$automation['created_at_iso']       = ( new \DateTimeImmutable( $created_at, wp_timezone() ) )->format( \DateTimeImmutable::ATOM );
+							$automation['created_at_formatted'] = MrmCommon::date_time_format_with_core( $created_at );
+						}
 						$automation['enterance']   = HelperFunctions::count_total_enterance( $automation_id );
 						$automation['completed']   = HelperFunctions::count_completed_automation( $automation_id );
 						$automation['processing']  = $automation['enterance'] - $automation['completed'];
@@ -373,20 +446,71 @@ class AutomationController extends AdminBaseController {
                                 }else{
                                     $step_data[$key]['step_id'] = $step_data[$key-1]['next_step_id'];
                                 }
-
+                                if ( 'logical' === $step['type'] ) {
+                                    $step_data[$key]['node_data']            = isset( $step['node_data'] ) ? $step['node_data'] : array( 'yes' => array(), 'no' => array() );
+                                    $step_data[$key]['logical_next_step_id'] = isset( $step['logical_next_step_id'] ) ? $step['logical_next_step_id'] : array();
+                                }
                             }
                         }
                         foreach ($step_data as $key => $dup_step ){
                             if ( isset( $dup_step['step_id'] ) ) {
+                                $next_step_id = isset( $dup_step['next_step_id'] ) ? $dup_step['next_step_id'] : '';
+                                if ( 'logical' === $dup_step['type'] ) {
+                                    $yes_steps = !empty( $dup_step['node_data']['yes'] ) ? $dup_step['node_data']['yes'] : array();
+                                    $no_steps  = !empty( $dup_step['node_data']['no'] )  ? $dup_step['node_data']['no']  : array();
+                                    foreach ( $yes_steps as $value => $logical_step ) {
+                                        $logical_step_data = array(
+                                            'automation_id' => $automation_id,
+                                            'step_id'       => $logical_step['step_id'],
+                                            'key'           => $logical_step['key'],
+                                            'type'          => $logical_step['type'],
+                                            'settings'      => isset( $logical_step['settings'] ) ? $logical_step['settings'] : array(),
+                                            'next_step_id'  => isset( $logical_step['next_step_id'] ) ? $logical_step['next_step_id'] : '',
+                                        );
+                                        $logical_step_id = AutomationStepModel::get_instance()->create_or_update( $logical_step_data );
+                                        $dup_step['node_data']['yes'][ $value ]['id'] = $logical_step_id;
+                                        $step_meta_value = array(
+                                            'popover_type'   => isset( $logical_step['popover_type'] )   ? $logical_step['popover_type']   : 'condition',
+                                            'parent_index'   => isset( $logical_step['parent_index'] )   ? $logical_step['parent_index']   : $key,
+                                            'condition_type' => 'yes',
+                                        );
+                                        HelperFunctions::update_automation_step_meta( $logical_step_id, 'conditional_data', maybe_serialize( $step_meta_value ) );
+                                    }
+                                    foreach ( $no_steps as $no_value => $logical_step ) {
+                                        $logical_step_data = array(
+                                            'automation_id' => $automation_id,
+                                            'step_id'       => $logical_step['step_id'],
+                                            'key'           => $logical_step['key'],
+                                            'type'          => $logical_step['type'],
+                                            'settings'      => isset( $logical_step['settings'] ) ? $logical_step['settings'] : array(),
+                                            'next_step_id'  => isset( $logical_step['next_step_id'] ) ? $logical_step['next_step_id'] : '',
+                                        );
+                                        $logical_step_id = AutomationStepModel::get_instance()->create_or_update( $logical_step_data );
+                                        $dup_step['node_data']['no'][ $no_value ]['id'] = $logical_step_id;
+                                        $step_meta_value = array(
+                                            'popover_type'   => isset( $logical_step['popover_type'] )   ? $logical_step['popover_type']   : 'condition',
+                                            'parent_index'   => isset( $logical_step['parent_index'] )   ? $logical_step['parent_index']   : $key,
+                                            'condition_type' => 'no',
+                                        );
+                                        HelperFunctions::update_automation_step_meta( $logical_step_id, 'conditional_data', maybe_serialize( $step_meta_value ) );
+                                    }
+                                    $next_step_id = array(
+                                        'next_step_id'         => $next_step_id,
+                                        'logical_next_step_id' => $dup_step['logical_next_step_id'],
+                                    );
+                                }
                                 $duplicate_step = array(
                                     'automation_id' => $automation_id,
                                     'step_id'       => $dup_step['step_id'],
                                     'key'           => $dup_step['key'],
                                     'type'          => $dup_step['type'],
                                     'settings'      => isset( $dup_step['settings'] ) ? $dup_step['settings'] : array(),
-                                    'next_step_id'  => isset( $dup_step['next_step_id'] ) ? $dup_step['next_step_id'] : '',
+                                    'next_step_id'  => $next_step_id,
                                 );
-                                AutomationStepModel::get_instance()->create_or_update( $duplicate_step );
+                                $step_id = AutomationStepModel::get_instance()->create_or_update( $duplicate_step );
+                                if ( 'logical' === $dup_step['type'] ) {
+                                    HelperFunctions::update_automation_step_meta( $step_id, 'conditional_node_step', maybe_serialize( $dup_step['node_data'] ) );
+                                }
                             }
                         }
 
@@ -394,6 +518,7 @@ class AutomationController extends AdminBaseController {
                     HelperFunctions::update_automation_meta( $automation_id, 'source', 'mint' );
                     $data = array(
                         'automation_id' => $automation_id,
+                        'steps'         => HelperFunctions::get_all_step_by_automation_id( $automation_id ),
                     );
                     return $this->get_success_response( __( 'Automation has been duplicate successfully', 'mrm' ), 200, $data );
                 }
@@ -479,4 +604,13 @@ class AutomationController extends AdminBaseController {
         );
     }
 
+    public function search_automation( WP_REST_Request $request ){
+        $params      = MrmCommon::get_api_params_values( $request );
+        $response    = array();
+        $automations = AutomationModel::search_automation( $params );
+
+        $response['success']     = true;
+		$response['automations'] = $automations;
+		return rest_ensure_response( $response );
+    }
 }

@@ -12,6 +12,7 @@
 namespace Mint\MRM\Admin\API\Routes;
 
 use Mint\MRM\Admin\API\Controllers\CampaignEmailController;
+use Mint\MRM\Utilities\Helper\PermissionManager;
 use WP_REST_Server;
 
 /**
@@ -61,6 +62,18 @@ class CampaignEmailRoute {
 
 		register_rest_route(
 			$this->namespace,
+			'/' . $this->rest_base . '/emails/search',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this->controller, 'search_campaign_emails' ),
+					'permission_callback' => PermissionManager::current_user_can('mint_read_campaigns'),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
 			'/' . $this->rest_base . '/email/create/',
 			array(
 				array(
@@ -69,10 +82,7 @@ class CampaignEmailRoute {
 						$this->controller,
 						'create_email',
 					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
+					'permission_callback' => PermissionManager::current_user_can('mint_read_campaigns'),
 				),
 			)
 		);
@@ -87,10 +97,7 @@ class CampaignEmailRoute {
 						$this->controller,
 						'get_single',
 					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
+					'permission_callback' => PermissionManager::current_user_can('mint_read_campaigns'),
 				),
 				array(
 					'methods'             => WP_REST_Server::EDITABLE,
@@ -98,10 +105,7 @@ class CampaignEmailRoute {
 						$this->controller,
 						'create_or_update',
 					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_campaigns'),
 				),
 			)
 		);
@@ -116,10 +120,7 @@ class CampaignEmailRoute {
 						$this->controller,
 						'create_new_campaign_email',
 					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
+					'permission_callback' => PermissionManager::current_user_can('mint_read_campaigns'),
 				),
 			)
 		);
@@ -139,10 +140,7 @@ class CampaignEmailRoute {
 						$this->controller,
 						'send_test_email',
 					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
+					'permission_callback' => PermissionManager::current_user_can('mint_read_campaigns'),
 				),
 			)
 		);
@@ -158,10 +156,7 @@ class CampaignEmailRoute {
 						$this->controller,
 						'upload_media',
 					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
+					'permission_callback' => PermissionManager::current_user_can('mint_read_campaigns'),
 				),
 			)
 		);
@@ -176,10 +171,7 @@ class CampaignEmailRoute {
 						$this->controller,
 						'get_email_builder_data',
 					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
+					'permission_callback' => PermissionManager::current_user_can('mint_read_campaigns'),
 				),
 			)
 		);
@@ -194,10 +186,7 @@ class CampaignEmailRoute {
 						$this->controller,
 						'save_campaign_email_template',
 					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_campaigns'),
 				),
 				array(
 					'methods'             => WP_REST_Server::READABLE,
@@ -205,21 +194,22 @@ class CampaignEmailRoute {
 						$this->controller,
 						'get_email_templates',
 					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
+					'permission_callback' => PermissionManager::current_user_can('mint_read_campaigns'),
 				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/email/template(?:/(?P<per_batch>[\d]+))?(?:/(?P<offset>[\d]+))?(?:/(?P<user_id>[\d]+))?(?:/(?P<template_id>[\d]+))?/delete',
+			array(
 				array(
-					'methods'             => WP_REST_Server::DELETABLE,
+					'methods'             => WP_REST_Server::CREATABLE,
 					'callback'            => array(
 						$this->controller,
 						'delete_template',
 					),
-					'permission_callback' => array(
-						$this->controller,
-						'rest_permissions_check',
-					),
+					'permission_callback' => PermissionManager::current_user_can('mint_manage_campaigns'),
 				),
 			)
 		);
@@ -234,10 +224,22 @@ class CampaignEmailRoute {
 						$this->controller,
 						'get_default_email_templates',
 					),
-					'permission_callback' => array(
+					'permission_callback' => PermissionManager::current_user_can('mint_read_campaigns'),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
+			'/' . $this->rest_base . '/email/default-template/(?P<id>[\d]+)',
+			array(
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array(
 						$this->controller,
-						'rest_permissions_check',
+						'get_single_default_email_template',
 					),
+					'permission_callback' => PermissionManager::current_user_can('mint_read_campaigns'),
 				),
 			)
 		);

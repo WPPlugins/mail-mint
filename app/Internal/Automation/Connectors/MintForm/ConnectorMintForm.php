@@ -47,7 +47,7 @@ class ConnectorMintForm extends Automation_Connector {
 	 * @since  1.0.0
 	 */
 	public function get_name() {
-		return __( 'MintForm', 'mrm' );
+		return 'MintForm';
 	}
 
 
@@ -83,6 +83,10 @@ class ConnectorMintForm extends Automation_Connector {
 			array(
 				'key'   => 'mint_list_applied',
 				'label' => 'List applied',
+			),
+			array(
+				'key'   => 'mint_create_contact',
+				'label' => 'Create Contact',
 			),
 		);
 		return $mm_triggers;

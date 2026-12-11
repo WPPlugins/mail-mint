@@ -12,8 +12,13 @@
  * @subpackage Mrm/includes
  */
 
+use MailMintPro\Mint\Internal\LinkTrigger\LinkTriggerHandler;
+use Mint\App\Classes\Mailer;
+use Mint\App\Classes\WPRemoteRequestHandler;
+use Mint\App\Internal\Actions\Handlers\RedirectionHandler;
 use Mint\MRM\App;
 use Mint\MRM\Internal\Constants;
+use MRM\Common\MrmCommon;
 
 /**
  * The core plugin class.
@@ -76,6 +81,38 @@ class MailMint {
 	protected $app;
 
 	/**
+	 * Mailer object
+	 *
+	 * @var object|Mailer
+	 * @since 1.10.0
+	 */
+	public $mailer;
+
+	/**
+	 * WPRemoteRequestHandler object
+	 * 
+	 * @var object|WPRemoteRequestHandler
+	 * @since 1.12.0
+	 */
+	public $wp_remote_request_handler = null;
+
+	/**
+	 * RedirectionHandler object
+	 * 
+	 * @var object|RedirectionHandler
+	 * @since 1.14.0
+	 */
+	public $redirection_handler;
+
+	/**
+	 * LinkTriggerHandler object
+	 * 
+	 * @var object|LinkTriggerHandler
+	 * @since 1.14.0
+	 */
+	public $link_trigger_handler;
+
+	/**
 	 * Main MRM Instance.
 	 *
 	 * Ensures only one instance of MRM is loaded or can be loaded.
@@ -87,6 +124,14 @@ class MailMint {
 		if ( is_null( self::$instance ) ) {
 			self::$instance = new self();
 		}
+
+		self::$instance->mailer                    = new Mailer();
+		self::$instance->wp_remote_request_handler = new WPRemoteRequestHandler();
+		self::$instance->redirection_handler       = new RedirectionHandler();
+		if( MrmCommon::is_mailmint_pro_active() && class_exists('MailMintPro\Mint\Internal\LinkTrigger\LinkTriggerHandler' ) ) {
+			self::$instance->link_trigger_handler = new LinkTriggerHandler();
+		}
+
 		return self::$instance;
 	}
 
@@ -184,7 +229,7 @@ class MailMint {
 		 * The class responsible for auto loading all files of the
 		 * core plugin.
 		 */
-		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'vendor/autoload.php';
+		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'vendor/autoload_packages.php';
 
 		/**
 		 * The class responsible for defining internationalization functionality
@@ -210,7 +255,7 @@ class MailMint {
 	private function set_locale() {
 		$plugin_i18n = new Mrmi18n();
 
-		add_action( 'plugins_loaded', array( $plugin_i18n, 'load_plugin_textdomain' ) );
+		add_action( 'init', array( $plugin_i18n, 'load_plugin_textdomain' ) );
 	}
 
 

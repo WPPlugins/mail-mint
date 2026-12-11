@@ -12,7 +12,6 @@ namespace Mint\MRM\Internal\Optin;
 
 use Mint\MRM\DataBase\Models\ContactModel;
 use Mint\MRM\DataBase\Models\NoteModel;
-use Mint\MRM\DataStores\NoteData;
 use MRM\Common\MrmCommon;
 
 /**
@@ -65,10 +64,18 @@ class OptinConfirmation {
 			$settings          = get_option( '_mrm_optin_settings', $default );
 			$confirmation_type = isset( $settings['confirmation_type'] ) ? $settings['confirmation_type'] : '';
 			// Get contact information by unique hash.
+			//
+			// SECURITY: this token confirms a double opt-in, i.e. it is the record of
+			// consent. Before 1.31.2 it was md5( email ), so anyone who knew an address
+			// could confirm that contact's opt-in on their behalf. The token is now
+			// random, and resolution goes through the shared validated helper.
+			// The previous `$hash === $contact['hash']` comparison also dereferenced
+			// $contact before checking it existed, warning on every unknown token.
 			$hash       = isset( $get['hash'] ) ? $get['hash'] : '';
-			$contact    = ContactModel::get_by_hash( $hash );
-			$contact_id = isset( $contact['id'] ) ? $contact['id'] : '';
-			if ( $hash === $contact['hash'] ) {
+			$contact_id = MrmCommon::resolve_contact_id_by_link_hash( $hash );
+			$contact    = $contact_id ? ContactModel::get( $contact_id ) : array();
+
+			if ( $contact_id && ! empty( $contact ) ) {
 				$args = array(
 					'contact_id' => $contact_id,
 					'status'     => 'subscribed',
@@ -78,16 +85,14 @@ class OptinConfirmation {
 				ContactModel::update( $args, $contact_id );
 				do_action( 'mailmint_after_confirm_double_optin', $contact );
 				// Create a note for the contact subscription.
-				$notes = array(
+				$note = array(
 					'title'       => __( 'Subscriber double opt-in confirmed', 'mrm' ),
 					'description' => __( 'Subscriber confirmed double opt-in', 'mrm' ),
-					'type'        => 'MRM Note',
+					'type'        => 'note',
 					'is_public'   => 1,
 					'status'      => 1,
-					'created_by'  => 1,
+					'created_by'  => get_current_user_id(),
 				);
-
-				$note = new NoteData( $notes );
 
 				NoteModel::insert( $note, $contact_id );
 			}

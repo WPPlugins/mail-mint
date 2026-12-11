@@ -11,11 +11,17 @@
 
 namespace MRM\Common;
 
+use DateTime;
+use DateTimeZone;
+use MailMint\App\Helper;
 use MailMintPro\Mint\Internal\Admin\Segmentation\FilterSegmentContacts;
 use Mint\MRM\Constants;
 use Mint\MRM\DataBase\Models\ContactGroupModel;
 use Mint\MRM\DataBase\Models\ContactGroupPivotModel;
+use Mint\MRM\DataBase\Models\ContactModel;
 use Mint\MRM\DataBase\Models\CustomFieldModel;
+use Mint\MRM\DataBase\Models\EmailModel;
+use Mint\MRM\DataBase\Tables\ContactSchema;
 use Mint\MRM\Utilites\Helper\Import;
 use WC_Customer;
 use WC_Order;
@@ -31,15 +37,302 @@ use WP_REST_Request;
 class MrmCommon {
 
 	/**
-	 * Returns alphanumeric hash
+	 * Returns an unguessable alphanumeric token for a contact.
 	 *
-	 * @param string $email get email .
-	 * @param mixed  $len  get lengh .
+	 * SECURITY: this value is the *only* credential protecting the contact-facing
+	 * links Mail Mint emails out — preference centre, unsubscribe, resubscribe,
+	 * unsubscribe survey and double opt-in confirmation. It must therefore be
+	 * unpredictable to anyone who does not already hold the link.
 	 *
-	 * @return string
+	 * Until 1.31.2 this returned `md5( $email )`, which meant anybody who knew a
+	 * contact's email address could compute their token offline and read or modify
+	 * that contact's record, unsubscribe them, or confirm their double opt-in.
+	 * The token is now drawn from a CSPRNG and carries no relationship to the email
+	 * address. The `$email` parameter is retained only for call-site compatibility
+	 * and is deliberately unused.
+	 *
+	 * @param string $email Unused. Kept so existing call sites keep working.
+	 * @param mixed  $len   Token length in characters (max 64, min 32).
+	 *
+	 * @return string Hex token of `$len` characters.
 	 */
-	public static function get_rand_hash( $email, $len = 32 ) {
-		return substr( md5( $email ), -$len );
+	public static function get_rand_hash( $email = '', $len = 32 ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter
+		$len = min( 64, max( 32, (int) $len ) );
+
+		// 32 bytes => 64 hex characters, enough to satisfy the maximum length.
+		return substr( bin2hex( self::random_bytes_compat( 32 ) ), 0, $len );
+	}
+
+
+	/**
+	 * Cryptographically secure random bytes with a graceful fallback.
+	 *
+	 * `random_bytes()` is available on every supported PHP version (7.4+), but it
+	 * throws when the platform has no usable entropy source. Fall back to
+	 * `openssl_random_pseudo_bytes()` and finally to WordPress' own salted
+	 * generator so token creation can never fatal a contact import.
+	 *
+	 * @param int $length Number of bytes required.
+	 *
+	 * @return string Raw bytes.
+	 * @since 1.31.2
+	 */
+	private static function random_bytes_compat( $length ) {
+		$length = max( 1, (int) $length );
+
+		try {
+			return random_bytes( $length );
+		} catch ( \Exception $e ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement
+			// Fall through to the alternatives below.
+		} catch ( \Error $e ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement
+			// Fall through to the alternatives below.
+		}
+
+		if ( function_exists( 'openssl_random_pseudo_bytes' ) ) {
+			$strong = false;
+			$bytes  = openssl_random_pseudo_bytes( $length, $strong );
+			if ( $strong && false !== $bytes ) {
+				return $bytes;
+			}
+		}
+
+		// Last resort: wp_generate_password() seeds from wp_rand(), which itself
+		// prefers random_int(). Weaker than the above but never predictable from
+		// the contact's email address, which is the property that matters here.
+		return substr( hash( 'sha256', wp_generate_password( 64, true, true ) . microtime( true ), true ), 0, $length );
+	}
+
+
+	/**
+	 * Validate the shape of a contact/email link token before it is used in a lookup.
+	 *
+	 * Tokens are hex strings. Rejecting malformed input up front keeps obviously
+	 * bogus values (probes, fuzzing payloads) from reaching the database at all.
+	 *
+	 * @param mixed $hash Candidate token.
+	 *
+	 * @return bool
+	 * @since 1.31.2
+	 */
+	public static function is_valid_link_hash( $hash ) {
+		return is_string( $hash ) && (bool) preg_match( '/^[a-f0-9]{16,64}$/i', $hash );
+	}
+
+
+	/**
+	 * Whether a stored token is a legacy, forgeable one.
+	 *
+	 * Before 1.31.2 a contact's token was `md5( $email )` — computable offline by
+	 * anyone who knew the address. Recognising those at lookup time closes the hole
+	 * for every existing contact instantly and without a single write, which is why
+	 * Mail Mint does not rewrite the whole contacts table on upgrade: `hash` carries
+	 * no index, so a mass UPDATE would scan and rewrite every row on lists that can
+	 * run to hundreds of thousands of contacts.
+	 *
+	 * The cost is one md5() per lookup on a row already in memory.
+	 *
+	 * @param mixed  $hash  Stored token.
+	 * @param string $email The contact's email address.
+	 *
+	 * @return bool True when the token must be refused and re-issued.
+	 * @since 1.31.2
+	 */
+	public static function is_legacy_link_token( $hash, $email ) {
+		if ( ! is_string( $hash ) || '' === $hash ) {
+			return true;
+		}
+
+		$email = (string) $email;
+
+		// Both spellings were produced over the plugin's history.
+		return hash_equals( md5( $email ), $hash )
+			|| hash_equals( md5( strtolower( trim( $email ) ) ), $hash );
+	}
+
+
+	/**
+	 * Return a contact's link token, re-issuing it first if it is still a legacy one.
+	 *
+	 * This is the migration, spread out: instead of rewriting the whole contacts table
+	 * on upgrade, a contact's token is replaced on the single row, at the moment a link
+	 * is actually generated for them. Contacts who are never emailed are never written
+	 * to — and they are also never at risk, because is_legacy_link_token() already
+	 * refuses their old token at lookup.
+	 *
+	 * Costs one indexed UPDATE per contact, once, spread across normal sending.
+	 *
+	 * @param int    $contact_id Contact id. Pass 0 to resolve by `$email` instead.
+	 * @param string $email      Contact email, when the caller already has it.
+	 * @param string $hash       Current stored token, when the caller already has it.
+	 *
+	 * @return string A usable, unpredictable token, or '' when the contact is unknown.
+	 * @since 1.31.2
+	 */
+	public static function ensure_link_token( $contact_id, $email = null, $hash = null ) {
+		global $wpdb;
+		// `$hash` is intentionally unused: the stored value is the only trusted source.
+		unset( $hash );
+
+		static $cache = array();
+
+		$contact_id = (int) $contact_id;
+		$table      = $wpdb->prefix . ContactSchema::$table_name;
+
+		if ( $contact_id <= 0 ) {
+			// Some senders build a contact array by hand (transactional automation mail)
+			// and carry no id. `email` is indexed, so recovering the row is cheap — and
+			// without it those messages would carry no unsubscribe link at all.
+			if ( empty( $email ) || ! is_string( $email ) ) {
+				return '';
+			}
+
+			$contact_id = (int) $wpdb->get_var( $wpdb->prepare( "SELECT `id` FROM {$table} WHERE `email` = %s", $email ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			if ( $contact_id <= 0 ) {
+				return '';
+			}
+		}
+
+		if ( isset( $cache[ $contact_id ] ) ) {
+			return $cache[ $contact_id ];
+		}
+
+		// Caller-supplied email/hash are never trusted when an id is known: they can
+		// originate from visitor-controlled contact meta. Always read the stored row.
+		$row = $wpdb->get_row( $wpdb->prepare( "SELECT `email`, `hash` FROM {$table} WHERE `id` = %d", $contact_id ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		if ( empty( $row ) ) {
+			return '';
+		}
+		$stored_email = isset( $row['email'] ) ? $row['email'] : '';
+		$stored_hash  = isset( $row['hash'] ) ? (string) $row['hash'] : '';
+
+		if ( ! self::is_legacy_link_token( $stored_hash, $stored_email ) ) {
+			$cache[ $contact_id ] = $stored_hash;
+			return $stored_hash;
+		}
+
+		$token = self::get_rand_hash();
+
+		// Compare-and-set on the old stored hash so concurrent senders never overwrite
+		// each other's freshly issued token.
+		if ( null === $row['hash'] ) {
+			$updated = $wpdb->query( $wpdb->prepare( "UPDATE {$table} SET `hash` = %s WHERE `id` = %d AND `hash` IS NULL", $token, $contact_id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		} else {
+			$updated = $wpdb->query( $wpdb->prepare( "UPDATE {$table} SET `hash` = %s WHERE `id` = %d AND `hash` = %s", $token, $contact_id, $stored_hash ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		}
+
+		// A failed write must not hand out a token the database does not hold, or the
+		// link would 404 for the recipient. Fall back to no link rather than a broken one.
+		if ( false === $updated ) {
+			return '';
+		}
+
+		if ( 0 === $updated ) {
+			// Lost the race: another process rotated it. Return what is stored now.
+			$current = (string) $wpdb->get_var( $wpdb->prepare( "SELECT `hash` FROM {$table} WHERE `id` = %d", $contact_id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			if ( '' === $current || self::is_legacy_link_token( $current, $stored_email ) ) {
+				return '';
+			}
+			$cache[ $contact_id ] = $current;
+			return $current;
+		}
+
+		$cache[ $contact_id ] = $token;
+		return $token;
+	}
+
+	/**
+	 * Contact keys that visitor-controlled meta must never override.
+	 *
+	 * Every `mint_contacts` column plus the `meta_fields` container.
+	 *
+	 * @return string[]
+	 * @since 1.32.2
+	 */
+	public static function get_reserved_contact_keys() {
+		return array(
+			'id',
+			'wp_user_id',
+			'hash',
+			'email',
+			'first_name',
+			'last_name',
+			'scores',
+			'source',
+			'status',
+			'stage',
+			'last_activity',
+			'created_by',
+			'created_at',
+			'updated_at',
+			'meta_fields',
+		);
+	}
+
+	/**
+	 * Flatten `meta_fields` into the contact array without letting meta shadow real columns.
+	 *
+	 * @param array $contact Contact row, optionally holding a `meta_fields` array.
+	 *
+	 * @return array Contact with meta merged in; real columns always win. `meta_fields` removed.
+	 * @since 1.32.2
+	 */
+	public static function flatten_contact_meta( $contact ) {
+		if ( ! is_array( $contact ) ) {
+			return array();
+		}
+		$meta = isset( $contact['meta_fields'] ) && is_array( $contact['meta_fields'] ) ? $contact['meta_fields'] : array();
+		unset( $contact['meta_fields'] );
+		$reserved = array_flip( self::get_reserved_contact_keys() );
+		foreach ( array_keys( $meta ) as $key ) {
+			if ( is_string( $key ) && isset( $reserved[ strtolower( trim( $key ) ) ] ) ) {
+				unset( $meta[ $key ] );
+			}
+		}
+		return array_merge( $meta, $contact );
+	}
+
+
+	/**
+	 * Resolve a contact id from a link token, with format validation.
+	 *
+	 * Single entry point for every contact-facing link Mail Mint emails out — the
+	 * preference centre, unsubscribe, resubscribe, the unsubscribe survey and double
+	 * opt-in confirmation. Each of those had its own copy of the lookup, so a fix
+	 * applied to one did not reach the others.
+	 *
+	 * The token is checked against the per-send email token first (mint_emails.email_hash)
+	 * and falls back to the contact's own token (mint_contacts.hash), matching the
+	 * previous behaviour of every caller.
+	 *
+	 * Note the two token families age differently. A legacy `email_hash` was
+	 * `random16 . md5( email )16` — the leading half was always random, so the whole
+	 * 32 characters were never guessable and those tokens stay valid. Only the
+	 * contact's own `hash` was fully derived from the address; ContactModel::get_by_hash()
+	 * refuses those, so unsubscribe links in already-delivered *campaign* mail (which
+	 * carry the per-send token) keep working, while contact-token links do not.
+	 *
+	 * SECURITY: malformed tokens are rejected before any query runs, and legacy
+	 * derived tokens are refused at the model layer.
+	 *
+	 * @param mixed $hash Candidate token from the request.
+	 *
+	 * @return int Contact id, or 0 when the token does not resolve.
+	 * @since 1.31.2
+	 */
+	public static function resolve_contact_id_by_link_hash( $hash ) {
+		if ( ! self::is_valid_link_hash( $hash ) ) {
+			return 0;
+		}
+
+		$row        = EmailModel::get_contact_id_by_hash( $hash );
+		$contact_id = ! empty( $row['contact_id'] ) ? (int) $row['contact_id'] : 0;
+
+		if ( ! $contact_id ) {
+			$row        = ContactModel::get_by_hash( $hash );
+			$contact_id = ! empty( $row['id'] ) ? (int) $row['id'] : 0;
+		}
+
+		return $contact_id;
 	}
 
 
@@ -80,7 +373,7 @@ class MrmCommon {
 			$method = $request->get_method();
 
 			if ( 'GET' === $method ) {
-				$params = $request->get_query_params();
+				$params = $request->get_params();
 			} elseif ( 'POST' === $method ) {
 				$body_params = $request->get_body_params();
 				$file_params = $request->get_file_params();
@@ -167,20 +460,52 @@ class MrmCommon {
 	/**
 	 * Sanitize global variables
 	 *
-	 * @param array $data get data.
+	 * @param array $data An optional array of data to sanitize.
 	 *
-	 * @return array
+	 * @return array An array containing sanitized data from $_GET, $_POST, $_COOKIE, and $_SERVER.
 	 * @since 1.0.0
+	 * @modified 1.8.2 Use htmlspecialchars function instead of deprecated FILTER_SANITIZE_STRING
 	 */
 	public static function get_sanitized_get_post( $data = array() ) {
 		if ( is_array( $data ) && ! empty( $data ) ) {
-            return filter_var_array( $data, FILTER_SANITIZE_STRING ); //phpcs:ignore
+			return array_map(
+				function( $item ) {
+					return is_string( $item ) ? htmlspecialchars( $item, ENT_QUOTES, 'UTF-8' ) : $item;
+				},
+				$data
+			);
 		}
+
+		$get    = filter_input_array( INPUT_GET, FILTER_DEFAULT );
+		$post   = filter_input_array( INPUT_POST, FILTER_DEFAULT );
+		$cookie = filter_input_array( INPUT_COOKIE, FILTER_DEFAULT );
+		$server = filter_input_array( INPUT_SERVER, FILTER_DEFAULT );
+
 		return array(
-            'get'     => filter_input_array( INPUT_GET, FILTER_SANITIZE_STRING ), //phpcs:ignore
-            'post'    => filter_input_array( INPUT_POST, FILTER_SANITIZE_STRING ), //phpcs:ignore
-            'cookie'  => filter_input_array( INPUT_COOKIE, FILTER_SANITIZE_STRING ), //phpcs:ignore
-            'server'  => filter_input_array( INPUT_SERVER, FILTER_SANITIZE_STRING ), //phpcs:ignore
+			'get'    => is_array( $get ) ? array_map(
+				function( $item ) {
+					return is_string( $item ) ? htmlspecialchars( $item, ENT_QUOTES, 'UTF-8' ) : $item;
+				},
+				$get
+			) : array(),
+			'post'   => is_array( $post ) ? array_map(
+				function( $item ) {
+					return is_string( $item ) ? htmlspecialchars( $item, ENT_QUOTES, 'UTF-8' ) : $item;
+				},
+				$post
+			) : array(),
+			'cookie' => is_array( $cookie ) ? array_map(
+				function( $item ) {
+					return is_string( $item ) ? htmlspecialchars( $item, ENT_QUOTES, 'UTF-8' ) : $item;
+				},
+				$cookie
+			) : array(),
+			'server' => is_array( $server ) ? array_map(
+				function( $item ) {
+					return is_string( $item ) ? htmlspecialchars( $item, ENT_QUOTES, 'UTF-8' ) : $item;
+				},
+				$server
+			) : array(),
 		);
 	}
 
@@ -293,14 +618,19 @@ class MrmCommon {
 	 * @return false|string
 	 */
 	public static function get_default_preference_page_id_title() {
-		$settings              = get_option( '_mrm_general_preference' ); //phpcs:ignore
+		$settings = get_option( '_mrm_general_preference' ); //phpcs:ignore
 		if ( isset( $settings['preference_page_id'] ) ) {
 			$page_id = isset( $settings['preference_page_id'] ) ? $settings['preference_page_id'] : '';
-			return get_permalink( $page_id );
 		} else {
 			$page_id = self::get_mint_page_id( 'preference_page' );
-			return get_permalink( $page_id );
 		}
+		// Force the admin-configured scheme so preference links stay https:// behind
+		// TLS-terminating proxies (e.g. Cloudflare Flexible SSL), where get_permalink()
+		// would otherwise inherit is_ssl()'s http:// on the origin. Matches the behaviour
+		// of self::get_site_url_with_configured_scheme() for the other in-email links.
+		$permalink = get_permalink( $page_id );
+		$scheme    = wp_parse_url( get_option( 'siteurl' ), PHP_URL_SCHEME );
+		return $scheme ? set_url_scheme( $permalink, $scheme ) : $permalink;
 	}
 
 	/**
@@ -332,6 +662,7 @@ class MrmCommon {
 	 *
 	 * @return array
 	 * @since 1.0.0
+	 * @since 1.10.3 Added editor_type and json_data to the response.
 	 */
 	public static function double_optin_default_configuration() {
 		return array(
@@ -340,13 +671,15 @@ class MrmCommon {
 			'preview_text'      => 'Confirm your subscription to {{site_title}} for exclusive updates and offers.',
 			'email_body'        => '<p>Hello,</p>
 			<p>You&#039;ve received this message because you subscribed to {{site_title}}. Please confirm your subscription to receive emails from us:</p>
-			<p>Click <a href="http://{{subscribe_link}}" data-wplink-url-error="true">here</a> to confirm your subscription.</p>
+			<p>Click <a href="{{subscribe_link}}" data-wplink-url-error="true">here</a> to confirm your subscription.</p>
 			<p>If you received this email by mistake, simply delete it. You won&#039;t receive any more emails from us unless you confirm your subscription.</p>
 			<p>Thank you,</p>
             <p>{{site_title}}</p>',
 			'confirmation_type' => 'redirect-page',
 			'page_id'           => self::get_page_id_by_slug( 'optin_confirmation' ),
 			'page_title'        => self::get_page_title_by_slug( 'optin_confirmation' ),
+			'editor_type'       => 'classic-editor',
+			'json_data'         => array(),
 		);
 	}
 
@@ -425,8 +758,9 @@ class MrmCommon {
 	 * @since 1.0.0
 	 */
 	public static function business_settings_default_configuration() {
+		$business_name = get_bloginfo() ;	
 		return array(
-			'business_name'    => '',
+			'business_name'    => $business_name ? html_entity_decode( $business_name, ENT_QUOTES ) : '',
 			'phone'            => '',
 			'business_address' => array(
 				'address_line_1' => '',
@@ -469,6 +803,31 @@ class MrmCommon {
 	}
 
 	/**
+	 * Build a site URL whose scheme is taken from the saved Site Address
+	 * (the `siteurl` option) rather than from is_ssl().
+	 *
+	 * WordPress core's site_url()/get_site_url() overwrite the stored URL's
+	 * scheme with whatever is_ssl() returns at request time. Behind a TLS-
+	 * terminating proxy such as Cloudflare Flexible SSL, the origin server
+	 * receives plain HTTP, so is_ssl() is false and links are emitted as
+	 * http:// even though the admin configured an https:// Site Address.
+	 * Because these URLs are frozen into outgoing emails (tracking pixel,
+	 * click-tracking wrapper, unsubscribe/subscribe/preference links), the
+	 * wrong scheme cannot be corrected by the recipient's browser later.
+	 * Deriving the scheme from the saved option keeps the links on the
+	 * scheme the admin actually configured. When the option has no parseable
+	 * scheme, we fall back to core's default behaviour.
+	 *
+	 * @param string $path Optional path relative to the site URL.
+	 * @return string Site URL with the admin-configured scheme.
+	 * @since 1.24.5
+	 */
+	public static function get_site_url_with_configured_scheme( $path = '' ) {
+		$scheme = wp_parse_url( get_option( 'siteurl' ), PHP_URL_SCHEME );
+		return get_site_url( null, $path, $scheme ? $scheme : null );
+	}
+
+	/**
 	 * Returns alphanumeric hash for email
 	 *
 	 * @param string $email email address.
@@ -477,9 +836,104 @@ class MrmCommon {
 	 * @return string
 	 */
 	public static function get_rand_email_hash( $email, $id ) {
-		$rand_hash  = substr( md5( openssl_random_pseudo_bytes( $id ) ), -16 );
+		// $id is the random byte length for openssl_random_pseudo_bytes(), which
+		// requires a positive int. Cast defensively so a non-numeric caller value
+		// cannot raise a TypeError on PHP 8+; fall back to a sane default when the
+		// cast yields a non-positive length.
+		$length     = max( 1, (int) $id );
+		$rand_hash  = substr( md5( openssl_random_pseudo_bytes( $length ) ), -16 );
 		$email_hash = substr( md5( $email ), -16 );
 		return $rand_hash . $email_hash;
+	}
+
+	/**
+	 * HTML-entity-decode email content without corrupting HTML attributes.
+	 *
+	 * Email bodies are run through entity decoding before sending (e.g. so that click
+	 * tracking can read clean `&` in URLs and double-encoded text is normalised). A plain
+	 * `html_entity_decode()` also decodes quote entities (`&quot;`, `&#34;`, `&#39;`, …).
+	 * When content is pasted from rich editors — Word, Google Docs, Notion, Lark/Feishu —
+	 * those editors embed JSON or quoted values inside attributes (e.g.
+	 * `data-*="{&quot;a&quot;:1}"`). Decoding the quotes turns them back into real `"`,
+	 * which prematurely closes the attribute and makes clients such as Gmail render the raw
+	 * markup as visible text (the broken footer users reported).
+	 *
+	 * This decoder preserves quote entities so attribute boundaries always survive, while
+	 * still decoding every other entity (`&amp;`, `&lt;`, `&gt;`, named/numeric, …) exactly
+	 * like `html_entity_decode()`. Quote entities left in text still render as quotes in all
+	 * mail clients, so visible output is unchanged. Source-agnostic: works for any paste
+	 * origin, not a single editor.
+	 *
+	 * Use this for HTML email bodies. For genuine plain-text bodies (no markup), keep using
+	 * `html_entity_decode()` so quotes are decoded for display.
+	 *
+	 * @param string $content HTML email content.
+	 * @return string Decoded content with attribute-safe quote handling.
+	 * @since 1.24.1
+	 */
+	public static function safe_html_entity_decode( $content ) {
+		if ( ! is_string( $content ) || '' === $content ) {
+			return $content;
+		}
+
+		// Shield quote entities from decoding; they delimit HTML attributes.
+		$protected = array(
+			'&quot;'  => "\x01MMDQ\x01",
+			'&#34;'   => "\x01MMDQ\x01",
+			'&#034;'  => "\x01MMDQ\x01",
+			'&#x22;'  => "\x01MMDQ\x01",
+			'&apos;'  => "\x01MMSQ\x01",
+			'&#39;'   => "\x01MMSQ\x01",
+			'&#039;'  => "\x01MMSQ\x01",
+			'&#x27;'  => "\x01MMSQ\x01",
+		);
+
+		$content = str_ireplace( array_keys( $protected ), array_values( $protected ), $content );
+		$content = html_entity_decode( $content );
+
+		return str_replace( array( "\x01MMDQ\x01", "\x01MMSQ\x01" ), array( '&quot;', '&#39;' ), $content );
+	}
+
+	/**
+	 * Strip rich-editor clipboard metadata from an outgoing email body.
+	 *
+	 * Pasting into the email builder from rich editors (Lark/Feishu, and similar) injects
+	 * empty wrapper elements carrying huge serialized blobs in `data-*` attributes (e.g.
+	 * `data-lark-record-data` can be 10-15 KB each). These blobs:
+	 *   - break rendering: once any `html_entity_decode()` turns their escaped quotes into
+	 *     real quotes, the attribute closes early and clients such as Gmail dump the raw JSON
+	 *     as visible text (the broken footer users reported);
+	 *   - bloat the email: several of them push the message past Gmail's ~102 KB clipping
+	 *     threshold, which hides the footer behind "View entire message".
+	 *
+	 * They carry no visible content, so they are removed entirely. This runs at the single
+	 * mailer chokepoint, so it cleans every send path (campaign, test, automation) no matter
+	 * how the body was encoded upstream, and it is robust to both still-escaped and
+	 * already-corrupted (raw-quote) markup.
+	 *
+	 * @param string $html Final email HTML.
+	 * @return string Cleaned HTML.
+	 * @since 1.24.1
+	 */
+	public static function clean_pasted_clipboard_artifacts( $html ) {
+		if ( ! is_string( $html ) || '' === $html ) {
+			return $html;
+		}
+
+		// 1) Remove empty clipboard wrapper spans (e.g. Lark/Feishu `lark-record-clipboard`).
+		//    `[^<]` (not `[^>]`) lets the match survive even when the metadata JSON has already
+		//    been corrupted into raw quotes/brackets by an earlier decode.
+		$cleaned = preg_replace( '/<span\b[^<]*?lark-record-clipboard[^<]*?>\s*<\/span>/i', '', $html );
+		if ( null === $cleaned ) {
+			return $html; // preg failure — keep original rather than risk data loss.
+		}
+
+		// 2) Source-agnostic safety net: drop any `data-*` attribute whose value is an
+		//    oversized serialized blob. Legitimate email markup never needs a 400+ char data
+		//    attribute, so this catches metadata from any editor without an allow-list.
+		$stripped = preg_replace( '/\s+data-[\w:-]+="[^"]{400,}"/i', '', $cleaned );
+
+		return null === $stripped ? $cleaned : $stripped;
 	}
 
 	/**
@@ -554,16 +1008,58 @@ class MrmCommon {
 
 
 	/**
+	 * Build the list of post types offered as recurring-campaign sending-condition
+	 * sources (e.g. "Blog posts", "Pages", "WooCommerce products", plus any public
+	 * custom post type registered on the site).
+	 *
+	 * Returns the WordPress public post types as `{ value, label }` pairs so the
+	 * recurring-campaign condition dropdowns can render them directly. The
+	 * `attachment` type is excluded — media has no "published within N days"
+	 * meaning for content digests.
+	 *
+	 * @return array<int,array{value:string,label:string}> List of post type options.
+	 * @since 1.20.4
+	 */
+	public static function get_condition_post_types() {
+		$post_types = get_post_types( array( 'public' => true ), 'objects' );
+		unset( $post_types['attachment'] );
+
+		/**
+		 * Filters the post types offered as recurring-campaign sending-condition
+		 * sources. Allows sites to add or remove content sources from the dropdown.
+		 *
+		 * @param WP_Post_Type[] $post_types Public post type objects, keyed by name.
+		 * @since 1.20.4
+		 */
+		$post_types = apply_filters( 'mint_condition_post_types', $post_types );
+
+		$options = array();
+		foreach ( $post_types as $name => $post_type ) {
+			$options[] = array(
+				'value' => $name,
+				'label' => isset( $post_type->label ) ? $post_type->label : $name,
+			);
+		}
+
+		return $options;
+	}
+
+
+	/**
 	 * Check if wc is installed
 	 *
 	 * @return bool
 	 * @since  1.0.0
+	 * @since 1.10.7 Added EDD Pro plugin check.
 	 */
 	public static function is_edd_active() {
-		if ( in_array( 'easy-digital-downloads/easy-digital-downloads.php', apply_filters( 'active_plugins', get_option( 'active_plugins' ) ) ) ) { //phpcs:ignore
+		$active_plugins = apply_filters('active_plugins', get_option('active_plugins'));
+		if (in_array('easy-digital-downloads/easy-digital-downloads.php', $active_plugins) || 
+			in_array('easy-digital-downloads-pro/easy-digital-downloads.php', $active_plugins)) { //phpcs:ignore
 			return true;
-		} elseif ( function_exists( 'is_plugin_active' ) ) {
-			if ( is_plugin_active( 'easy-digital-downloads/easy-digital-downloads.php' ) ) {
+		} elseif (function_exists('is_plugin_active')) {
+			if (is_plugin_active('easy-digital-downloads/easy-digital-downloads.php') || 
+				is_plugin_active('easy-digital-downloads-pro/easy-digital-downloads.php')) {
 				return true;
 			}
 		}
@@ -586,55 +1082,66 @@ class MrmCommon {
 		global $wpdb;
 
 		// Result, select from "wc_customer_lookup".
-		$result = $wpdb->get_results( //phpcs:ignore
-			$wpdb->prepare(
-				"
-					SELECT customer_id FROM {$wpdb->prefix}wc_customer_lookup
-					WHERE email = %s
-				",
-				$email
-			),
-			ARRAY_A
-		); // db-call ok; no-cache ok.
+		$result = $wpdb->get_row( $wpdb->prepare( "SELECT customer_id, date_last_active FROM {$wpdb->prefix}wc_customer_lookup WHERE email = %s", $email ), ARRAY_A ); //phpcs:ignore
 		// NOT empty.
 		if ( ! empty( $result ) ) {
 			return $result;
 		}
 
-		return 0;
+		return array();
 	}
 
 	/**
-	 * Get woocommerce orders by customer id.
+	 * Summary: Retrieves orders based on customer ID and optional time filter.
 	 *
-	 * @param int $customer_id customer id.
-	 * @return int
-	 * @since  1.0.0
+	 * Description: This static method retrieves orders associated with a specific customer ID.
+	 * Optionally, a time filter ('lifetime', 'month', or 'year') can be applied to narrow down the orders based on their creation date.
+	 *
+	 * @access public
+	 * @static
+	 *
+	 * @param string $email  The email address of the customer for which orders are to be retrieved.
+	 * @param string $filter The time period filter for retrieving orders ('lifetime', 'month', or 'year'). Default is 'lifetime'.
+	 *
+	 * @return array Returns an array containing order details for the specified customer ID within the specified time period and with certain order statuses.
+	 *
+	 * @since 1.0.0
+	 * @modified 1.7.2 Use email address instead of customer ID.
 	 */
-	public static function get_orders_by_customer_id( $customer_id ) {
-		if ( empty( $customer_id ) ) {
-			return;
+	public static function get_orders_by_customer_email( $email, $filter = 'lifetime' ) {
+		if ( empty( $email ) || !self::is_wc_active() ) {
+			return array();
 		}
 
-		// Global.
-		global $wpdb;
+		$last_order_date = '';
 
-		// Result, select from "wc_customer_lookup".
-		$result = $wpdb->get_results( //phpcs:ignore
-			$wpdb->prepare(
-				"
-					SELECT * FROM {$wpdb->prefix}wc_order_stats
-					WHERE customer_id = %d AND status IN ('wc-processing', 'wc-completed', 'wc-refunded')
-				",
-				$customer_id
-			)
-		); // db-call ok; no-cache ok.
-		// NOT empty.
-		if ( ! empty( $result ) ) {
-			return $result;
+		// Apply date filter based on $filter parameter.
+		if ( 'month' === $filter ) {
+			$last_order_date = date( 'Y-m-d', strtotime( '-30 days' ) );
+		} elseif ( 'year' === $filter ) {
+			$last_order_date = date( 'Y-m-d', strtotime( '-1 year' ) );
 		}
 
-		return 0;
+		$args = array(
+			'customer'   => $email,
+			'status'     => array( 'wc-processing', 'wc-completed' ),
+			'date_after' => $last_order_date,
+			'limit'      => -1,
+		);
+
+		$customer_orders = wc_get_orders( $args );
+		if ( empty( $customer_orders ) ) {
+			return array();
+		}
+
+		$formatted_orders = array();
+
+		foreach ( $customer_orders as $order ) {
+			$formatted_orders[] = array(
+				'total_amount' => $order->get_total(),
+			);
+		}
+		return $formatted_orders;
 	}
 
 
@@ -683,9 +1190,7 @@ class MrmCommon {
 			$order = wc_get_order( $order_id );
 			// Get the customer ID.
 			if ( $order ) {
-				$customer_id = $order->get_customer_id();
-				$wc_customer = new WC_Customer( $customer_id );
-				return $customer_id ? $wc_customer->get_email() : $order->get_billing_email();
+				return $order->get_billing_email();
 			}
 			return false;
 		}
@@ -768,17 +1273,26 @@ class MrmCommon {
 	}
 
 	/**
-	 * Check email footer watermark settings option.
+	 * Decide whether the "Powered by Mail Mint" email footer branding must be shown.
 	 *
-	 * @return bool
+	 * Hiding the branding is a licensed Pro capability. The stored
+	 * `_mrm_general_footer_watermark` preference is therefore only honoured while
+	 * Pro is active AND its license is valid; otherwise the branding is restored
+	 * regardless of what the user saved while they were licensed.
+	 *
+	 * @return bool True when the footer branding should be rendered.
+	 *
+	 * @since 1.0.0
 	 */
 	public static function is_footer_watermark() {
-		$condition = get_option( '_mrm_general_footer_watermark', 'yes' );
+		$show = apply_filters( 'mail_mint_remove_email_footer_watermark', true );
 
-		if ( 'yes' === $condition ) {
+		// Pro missing or license expired: the saved 'no' preference no longer applies.
+		if ( ! self::is_mailmint_pro_active() || ! self::is_mailmint_pro_license_active() ) {
 			return true;
 		}
-		return false;
+
+		return (bool) $show;
 	}
 
 
@@ -789,32 +1303,34 @@ class MrmCommon {
 	 * @since 1.0.0
 	 */
 	public static function get_last_day_hours() {
-		return array(
-			'12 AM' => 0,
-			'01 AM' => 0,
-			'02 AM' => 0,
-			'03 AM' => 0,
-			'04 AM' => 0,
-			'05 AM' => 0,
-			'06 AM' => 0,
-			'07 AM' => 0,
-			'08 AM' => 0,
-			'09 AM' => 0,
-			'10 AM' => 0,
-			'11 AM' => 0,
-			'12 PM' => 0,
-			'13 PM' => 0,
-			'14 PM' => 0,
-			'15 PM' => 0,
-			'16 PM' => 0,
-			'17 PM' => 0,
-			'18 PM' => 0,
-			'19 PM' => 0,
-			'20 PM' => 0,
-			'21 PM' => 0,
-			'22 PM' => 0,
-			'23 PM' => 0,
-		);
+		$current_time = date_i18n( get_option( 'time_format' ) );
+		$current_hour = date( 'H', strtotime( $current_time ) );
+
+		// Create an array to store hourly values.
+		$hour_array = array();
+
+		// Loop through 24 hours and initialize values to 0.
+		$current_hour = intval( $current_hour );
+
+		// Loop through the last 24 hours and create array keys.
+		for ( $i = 0; $i < 24; $i++ ) {
+			// Calculate the hour for the current iteration.
+			$hour = ( $current_hour - $i + 24 ) % 24;
+
+			// Determine whether it's AM or PM.
+			$am_pm = ( $hour < 12 ) ? 'AM' : 'PM';
+
+			// Adjust the hour if it's 0 to represent 12 AM.
+			$hour = ( $hour == 0 ) ? 12 : $hour;
+
+			// Format the hour with leading zeros if it's a single digit.
+			$formatted_hour = sprintf( '%02d', $hour );
+
+			// Combine the hour and AM/PM and add to the array as a key.
+			$hour_array[ $formatted_hour . ' ' . $am_pm ] = 0;
+		}
+
+		return $hour_array;
 	}
 
 
@@ -832,7 +1348,7 @@ class MrmCommon {
 			return 0;
 		}
 		global $wpdb;
-		return $wpdb->get_var( $wpdb->prepare( "SELECT `group_id` FROM {$wpdb->actionscheduler_groups} WHERE `slug` = %s", $slug ) ); //phpcs:ignore
+		return $wpdb->get_var( $wpdb->prepare( "SELECT `group_id` FROM {$wpdb->prefix}actionscheduler_groups WHERE `slug` = %s", $slug ) ); //phpcs:ignore
 	}
 
 	/**
@@ -858,7 +1374,7 @@ class MrmCommon {
 
 		global $wpdb;
 
-		$query = $wpdb->prepare( "DELETE FROM {$wpdb->actionscheduler_actions} WHERE `group_id` = %d", $group_id );
+		$query = $wpdb->prepare( "DELETE FROM {$wpdb->prefix}actionscheduler_actions WHERE `group_id` = %d", $group_id );
 
 		if ( $status ) {
 			$query .= $wpdb->prepare( ' AND `status` = %s', $status );
@@ -868,23 +1384,26 @@ class MrmCommon {
 	}
 
 	/**
-	 * Check if a action already exists
+	 * Check if an action already exists
 	 *
-	 * @param string $hook Hook.
+	 * @param string $hook     Hook.
+	 * @param array  $statuses Action statuses to check. Default: array( 'pending' ).
 	 *
 	 * @return string|null
 	 *
 	 * @since 1.0.0
+	 * @since 1.x.x Added $statuses parameter to check multiple statuses (e.g. 'pending', 'in-progress').
 	 */
-	public static function mailmint_as_has_scheduled_action( $hook ) {
+	public static function mailmint_as_has_scheduled_action( $hook, $statuses = array( 'pending' ) ) {
 		global $wpdb;
-		$query  = "SELECT `action_id` FROM {$wpdb->actionscheduler_actions} ";
+		$placeholders = implode( ', ', array_fill( 0, count( $statuses ), '%s' ) );
+		$query  = "SELECT `action_id` FROM {$wpdb->prefix}actionscheduler_actions ";
 		$query .= 'WHERE `hook` = %s ';
-		$query .= 'AND `status` = %s ';
+		$query .= "AND `status` IN ($placeholders) ";
 		$query .= 'ORDER BY `action_id` ASC ';
 		$query .= 'LIMIT 1';
 
-		return $wpdb->get_var( $wpdb->prepare( $query, $hook, 'pending' ), ARRAY_A ); //phpcs:ignore
+		return $wpdb->get_var( $wpdb->prepare( $query, array_merge( array( $hook ), $statuses ) ) ); //phpcs:ignore
 	}
 
 	/**
@@ -907,6 +1426,25 @@ class MrmCommon {
 			}
 		}
 		return '';
+	}
+
+	/**
+	 * Delete completed Action Scheduler actions by hook and status.
+	 *
+	 * This function deletes Action Scheduler actions from the database that match the specified hook and status.
+	 * It is particularly useful for cleaning up completed actions to manage the size of the database.
+	 *
+	 * @param string $hook   The hook of the Action Scheduler action.
+	 * @param string $status The status of the Action Scheduler action (e.g., 'completed').
+	 *
+	 * @return false|int|void The number of rows affected or false on error.
+	 *
+	 * @since 1.5.20
+	 */
+	public static function delete_completed_action_scheduler( $hook, $status ) {
+		global $wpdb;
+		$query = $wpdb->prepare( "DELETE FROM {$wpdb->prefix}actionscheduler_actions WHERE `hook` = %s AND `status` = %s", $hook, $status );
+		$wpdb->query( $query ); //phpcs:ignore
 	}
 
 
@@ -945,12 +1483,26 @@ class MrmCommon {
 				'name'  => true,
 				'id'    => true,
 				'style' => true,
+				'required' => array()
 			),
 			'option' => array(
-				'value' => true,
+				'value'    => true,
+				'disabled' => true,
+				'selected' => true,
+				'hidden'   => true,
 			),
 			'script' => array(
 				'src' => array(),
+			),
+			'textarea' => array(
+				'name'        => array(),
+				'id'          => array(),
+				'class'       => array(),
+				'rows'        => array(),
+				'cols'        => array(),
+				'required'    => array(),
+				'placeholder' => array(),
+				'style'       => array(),
 			),
 		);
 
@@ -969,11 +1521,12 @@ class MrmCommon {
 	 * @since 1.0.0
 	 */
 	public static function filter_recipients( $recipients, $status ) {
-		$group_ids   = ContactGroupModel::get_all_group_ids();
+		// get_col() returns strings; cast to int so strict in_array() works against int IDs from the frontend.
+		$group_ids   = array_map( 'intval', ContactGroupModel::get_all_group_ids() );
 		$subscribers = 0;
 		if ( !empty( $recipients[ 'lists' ] ) ) {
 			foreach ( $recipients[ 'lists' ] as $index => $list ) {
-				if ( !empty( $list[ 'id' ] ) && !in_array( $list[ 'id' ], $group_ids, true ) ) {
+				if ( !empty( $list[ 'id' ] ) && !in_array( (int) $list[ 'id' ], $group_ids, true ) ) {
 					unset( $recipients[ 'lists' ][ $index ] );
 				}
 			}
@@ -981,7 +1534,7 @@ class MrmCommon {
 		}
 		if ( !empty( $recipients[ 'tags' ] ) ) {
 			foreach ( $recipients[ 'tags' ] as $index => $tag ) {
-				if ( !empty( $tag[ 'id' ] ) && !in_array( $tag[ 'id' ], $group_ids, true ) ) {
+				if ( !empty( $tag[ 'id' ] ) && !in_array( (int) $tag[ 'id' ], $group_ids, true ) ) {
 					unset( $recipients[ 'tags' ][ $index ] );
 				}
 			}
@@ -989,7 +1542,7 @@ class MrmCommon {
 		}
 		if ( !empty( $recipients[ 'segments' ] ) ) {
 			foreach ( $recipients[ 'segments' ] as $index => $segment ) {
-				if ( !empty( $segment[ 'id' ] ) && !in_array( $segment[ 'id' ], $group_ids, true ) ) {
+				if ( !empty( $segment[ 'id' ] ) && !in_array( (int) $segment[ 'id' ], $group_ids, true ) ) {
 					unset( $recipients[ 'segments' ][ $index ] );
 				}
 			}
@@ -1037,8 +1590,10 @@ class MrmCommon {
 			$contact [ 'total_orders' ] = ! empty( $wc_data[ 'total_orders' ] ) ? $wc_data[ 'total_orders' ] : 0;
 			$contact [ 'total_spent' ]  = ! empty( $wc_data[ 'total_spent' ] ) ? $wc_data[ 'total_spent' ] : 0;
 
-			$divide_by         = 0 === $contact [ 'total_orders' ] ? 1 : $contact [ 'total_orders' ];
-			$contact [ 'aov' ] = number_format( (float) ( $contact [ 'total_spent' ] / $divide_by ), 2, '.', '' );
+			$divide_by = 0 === $contact [ 'total_orders' ] ? 1 : $contact [ 'total_orders' ];
+
+			$contact['aov']         = self::price_format_with_wc_currency( $contact['total_spent'] / $divide_by );
+			$contact['total_spent'] = self::price_format_with_wc_currency( $contact['total_spent'] );
 		}
 
 		return $contact;
@@ -1076,49 +1631,30 @@ class MrmCommon {
 	 *
 	 * @return array
 	 * @since 1.0.0
+	 * @modified 1.7.3 Use email address instead of customer ID to get order details.
 	 */
 	public static function contact_woocommerce_purchase_history( $email ) {
-		$is_wc_active = self::is_wc_active();
+		$total_spent  = 0;
+		$total_orders = 0;
 
-		if ( $is_wc_active ) {
-			$customer_ids = self::get_customer_id_by_email( $email );
+		$order_details = self::get_orders_by_customer_email( $email, 'lifetime' );
 
-			if ( ! $customer_ids ) {
-				$get_register_user = get_user_by( 'email', $email );
-				$customer_ids      = array(
-					array(
-						'customer_id' => isset( $get_register_user->ID ) ? $get_register_user->ID : 0,
-					),
-				);
-			}
-
-			$customer_ids = !empty( $customer_ids ) ? $customer_ids : array();
-			$total_spent  = 0;
-			$total_orders = 0;
-
-			foreach ( $customer_ids as $customer_id ) {
-				$order_details = !empty( $customer_id['customer_id'] ) ? self::get_orders_by_customer_id( $customer_id['customer_id'] ) : array();
-
-				if ( !empty( $order_details ) ) {
-					foreach ( (array) $order_details as $order ) {
-						$total_spent += $order->net_total;
-
-						if ( ! $order->parent_id ) {
-							$total_orders ++;
-						}
-					}
-				}
-			}
-
+		if ( empty( $order_details ) ) {
 			return array(
 				'total_orders' => $total_orders,
 				'total_spent'  => $total_spent,
 			);
 		}
 
+		foreach ( $order_details as $order ) {
+			if ( $order ) {
+				$total_spent += $order['total_amount'];
+			}
+		}
+
 		return array(
-			'total_orders' => 0,
-			'total_spent'  => 0,
+			'total_orders' => count( $order_details ),
+			'total_spent'  => $total_spent,
 		);
 	}
 
@@ -1235,25 +1771,25 @@ class MrmCommon {
 	 * @return array An array of objects containing the names and labels of allowed post types.
 	 *
 	 * @since 1.0.8
+	 * @since 1.14.4 Remove default post type checking and retrieve all post types.
 	 */
 	public static function get_all_post_types() {
-		$args       = array(
-			'public' => true,
-		);
-		$post_types = get_post_types( $args, 'objects' );
+		$post_types = get_post_types( array(), 'objects' );
 
-		$allowed_post_types = array();
-		foreach ( $post_types as $post_type ) {
-			if ( 'product' !== $post_type->name ) {
-				$single_type          = (object) array(
-					'value' => $post_type->name,
-					'label' => $post_type->label,
-				);
-				$allowed_post_types[] = $single_type;
-			}
+		// Early return if no post types are found.
+		if ( empty( $post_types ) ) {
+			return array();
 		}
 
-		return $allowed_post_types;
+		// Use array_map for cleaner array transformation.
+		$allowed_types = array_map( function ( $post_type ) {
+			return array(
+				'value' => $post_type->name,
+				'label' => $post_type->label,
+			);
+		}, array_values($post_types) );
+
+		return $allowed_types;
 	}
 
 	/**
@@ -1345,9 +1881,11 @@ class MrmCommon {
 		$plugins        = Constants::get_smtp_plugin_list();
 		$active_plugins = array();
 		if ( empty( $plugins ) || !is_array( $plugins ) ) {
-			return array(
-				'status' => 'failed',
-			);
+			return false;
+		}
+		// is_plugin_active() is not loaded on REST requests before WP 6.8.
+		if ( ! function_exists( 'is_plugin_active' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
 		}
 		foreach ( $plugins as $plugin ) {
 			if ( isset( $plugin['slug'] ) && is_plugin_active( $plugin['slug'] ) ) {
@@ -1359,15 +1897,19 @@ class MrmCommon {
 			}
 		}
 		$get_notice = get_option( 'mint_notice_update', false );
-		if ( empty( $active_plugins ) && !$get_notice ) {
+		if ( !empty( $active_plugins ) ) {
 			return array(
-				'status'  => 'success',
-				'message' => __( 'You do not have any SMTP setup on your website.Please note that your website is using the default WP sending service, which is not recommended for sending promotional emails.', 'mrm' ),
+				'configured' => true,
+				'name'       => $active_plugins[0]['name'] ?? '',
 			);
 		}
-		return array(
-			'status' => 'failed',
-		);
+		if ( !$get_notice ) {
+			return array(
+				'configured' => false,
+				'name'       => '',
+			);
+		}
+		return false;
 	}
 
 	/**
@@ -1431,6 +1973,33 @@ class MrmCommon {
 	}
 
 	/**
+	 * Retrieves every registered WordPress user role.
+	 *
+	 * Returns all roles registered on the site — including roles added by themes
+	 * and other plugins — so role based settings screens are not limited to the
+	 * five WordPress defaults.
+	 *
+	 * @access public
+	 *
+	 * @return array Array of roles, each as an array with `role` and `name` keys.
+	 * @since 1.31.2
+	 */
+	public static function get_wp_user_roles() {
+		$roles     = array();
+		$wp_roles  = wp_roles();
+		$all_names = $wp_roles ? $wp_roles->get_names() : array();
+
+		foreach ( $all_names as $role => $name ) {
+			$roles[] = array(
+				'role' => $role,
+				'name' => translate_user_role( $name ),
+			);
+		}
+
+		return $roles;
+	}
+
+	/**
 	 * Retrieves the general contact fields.
 	 *
 	 * Retrieves the general contact fields from the options or default values and formats them into an array.
@@ -1455,6 +2024,7 @@ class MrmCommon {
 			'address_line_1',
 			'address_line_2',
 			'date_of_birth',
+			'phone_number',
 		);
 		$primary_fields              = array();
 
@@ -1489,12 +2059,11 @@ class MrmCommon {
 		// Iterate through each custom field and extract relevant information.
 		foreach ( $customer_fields as $customer_field ) {
 			$meta  = isset( $customer_field['meta'] ) ? maybe_unserialize( $customer_field['meta'] ) : array();
-			$type  = isset( $customer_field['type'] ) ? $customer_field['type'] : '';
 			$label = isset( $meta['label'] ) ? $meta['label'] : '';
 			$value = isset( $customer_field['value'] ) ? $customer_field['value'] : '';
 
-			// Check if the field type is 'text' or 'textArea'.
-			if ( in_array( $type, array( 'text', 'textArea' ), true ) ) {
+			// Every field type is a valid merge tag — the stored value is inserted as text.
+			if ( ! empty( $value ) ) {
 				$new_fields[ $value ] = $label;
 			}
 		}
@@ -1548,5 +2117,274 @@ class MrmCommon {
 			}
 		}
 		return false;
+	}
+
+	/**
+	 * Check if Mail Mint is running in Right-to-Left (RTL) mode.
+	 *
+	 * @return bool True if Mail Mint is set to render emails in RTL mode, false otherwise.
+	 * @since 1.5.18
+	 */
+	public static function mail_mint_is_rtl() {
+		/**
+		 * Filter to determine if Mail Mint should render emails in RTL mode.
+		 *
+		 * @param bool $is_rtl Whether to render Mail Mint emails in RTL mode.
+		 * @since 1.5.18
+		 */
+		return apply_filters( 'mail_mint_is_rtl', is_rtl() );
+	}
+
+	/**
+	 * Retrieve placeholder data for a contact.
+	 *
+	 * @param array $data The input data.
+	 *
+	 * @return array The modified data with placeholder values replaced.
+	 */
+	public static function get_contact_placeholder_data( $data ) {
+		$contact_id  = wp_rand( 1, 100 );
+		$user_ID     = get_current_user_id();
+		$user_info   = get_userdata( $user_ID );
+		$contact     = ContactModel::get( $contact_id );
+		$email       = isset( $contact['email'] ) ? $contact['email'] : $user_info->user_email;
+		$first_name  = isset( $contact['first_name'] ) ? $contact['first_name'] : $user_info->first_name;
+		$last_name   = isset( $contact['last_name'] ) ? $contact['last_name'] : $user_info->user_lastname;
+		$company     = isset( $contact['meta_fields']['company'] ) ? $contact['meta_fields']['company'] : $user_info->user_url;
+		$designation = isset( $contact['meta_fields']['designation'] ) ? $contact['meta_fields']['designation'] : '';
+		$address_1   = isset( $contact['meta_fields']['address_line_1'] ) ? $contact['meta_fields']['address_line_1'] : '';
+		$address_2   = isset( $contact['meta_fields']['address_line_2'] ) ? $contact['meta_fields']['address_line_2'] : '';
+		// Re-issue a legacy md5( email ) token on this one row before embedding it in
+		// a link. See MrmCommon::ensure_link_token().
+		$hash        = self::ensure_link_token( $contact_id, $email, isset( $contact['hash'] ) ? $contact['hash'] : '' );
+		$hash        = $hash ? $hash : '#';
+		$meta_fields = !empty( $contact['meta_fields'] ) ? $contact['meta_fields'] : array();
+		$data        = Helper::replace_placeholder_email_body( $data, $first_name, $last_name, $email, $address_1, $address_2, $company, $designation, $meta_fields );
+		$data        = Helper::replace_placeholder_business_setting( $data, $hash );
+
+		return $data;
+	}
+
+	public static function get_timezone_offset() {
+		$timezone = get_option( 'timezone_string' );
+		if ( $timezone ) {
+			$timezone_object = new DateTimeZone( $timezone );
+
+			return $timezone_object->getOffset( new DateTime( 'now' ) ) / HOUR_IN_SECONDS;
+		} else {
+			return floatval( get_option( 'gmt_offset', 0 ) );
+		}
+	}
+
+	/**
+	 * Get the site timezone details for display in the admin UI.
+	 *
+	 * Returns the configured timezone string (or a UTC offset when no named zone is set),
+	 * the numeric hour offset, and a human-readable label such as "Asia/Dhaka (UTC+6)".
+	 *
+	 * @return array{ string: string, offset: float, label: string }
+	 * @since 1.20.0
+	 */
+	public static function get_site_timezone_info() {
+		$offset = self::get_timezone_offset();
+		$sign   = $offset < 0 ? '-' : '+';
+		$abs    = abs( $offset );
+		$hours  = (int) $abs;
+		$mins   = (int) round( ( $abs - $hours ) * 60 );
+		$utc    = sprintf( 'UTC%s%d%s', $sign, $hours, $mins ? ':' . sprintf( '%02d', $mins ) : '' );
+
+		$timezone_string = get_option( 'timezone_string' );
+		$label           = $timezone_string ? sprintf( '%s (%s)', $timezone_string, $utc ) : $utc;
+
+		return array(
+			'string' => $timezone_string ? $timezone_string : $utc,
+			'offset' => $offset,
+			'label'  => $label,
+		);
+	}
+
+	public static function get_total_batches() {
+		$batch_size = 500;
+		$contacts   = ContactModel::get_contacts_count();
+		$batches    = ceil( $contacts / $batch_size );
+		return $batches;
+	}
+
+	/**
+	 * Get the business full address
+	 *
+	 * @return string
+	 * @since 1.14.0
+	 */
+	public static function get_business_full_address() {
+		$settings = get_option('_mrm_business_basic_info_setting', array(
+			'business_name' => '',
+			'phone'         => '',
+			'business_address' => array(
+				'address_line_1' => '',
+				'postal'         => '',
+				'city'           => '',
+				'address_line_2' => '',
+				'country'        => '',
+				'state'          => '',
+			),
+			'logo_url'      => '',
+		));
+
+		$address = $settings['business_address'];
+
+		$full_address = '';
+		if (!empty($address['address_line_1'])) {
+			$full_address .= $address['address_line_1'] . ', ';
+		}
+		if (!empty($address['address_line_2'])) {
+			$full_address .= $address['address_line_2'] . ', ';
+		}
+		if (!empty($address['city'])) {
+			$full_address .= $address['city'] . ', ';
+		}
+		if (!empty($address['state'])) {
+			$full_address .= $address['state'] . ', ';
+		}
+		if (!empty($address['postal'])) {
+			$full_address .= $address['postal'] . ', ';
+		}
+		if (!empty($address['country'])) {
+			$full_address .= $address['country'];
+		}
+
+		return rtrim($full_address, ', ');
+	}
+
+	/**
+	 * Get the business name
+	 *
+	 * @return string
+	 * @since 1.14.0
+	 */
+	public static function get_business_name() {
+		$settings = get_option('_mrm_business_basic_info_setting', array(
+			'business_name' => '',
+			'phone'         => '',
+			'business_address' => array(
+				'address_line_1' => '',
+				'postal'         => '',
+				'city'           => '',
+				'address_line_2' => '',
+				'country'        => '',
+				'state'          => '',
+			),
+			'logo_url'      => '',
+		));
+
+		return $settings['business_name'];
+	}
+
+	/**
+	 * Retrieve the bounce handler configurations for various email services.
+	 *
+	 * @return array An array containing the bounce handler configurations for various email services.
+	 * @since 1.15.0
+	 */
+	public static function get_bounce_configs(){
+        $security_code = get_option('mint_bounce_key');
+        if ( !$security_code ) {
+            $security_code = 'mint_' . substr( md5( wp_generate_uuid4() ), 0, 14 );
+            update_option('mint_bounce_key', $security_code);
+        }
+
+        $bounce_settings = array(
+			'ses' => array(
+				'label'       => __('Amazon SES', 'mrm'),
+				'webhook_url' => get_rest_url(null, 'mint-mail/v1/bounce_handler/ses/handle/' . $security_code),
+				'doc_url'     => 'https://getwpfunnels.com/docs/mail-mint-email-bounce-handling/amazon-ses/',
+				'input_title' => __('Amazon SES Bounce Handler Webhook URL', 'mrm'),
+				'input_info'  => __('Please use this bounce handler url in your Amazon SES + SNS settings to enable Bounce Handling with Mail Mint.', 'mrm')
+			),
+            'mailgun' => array(
+				'label'       => __('Mailgun', 'mrm'),
+                'webhook_url' => get_rest_url(null, 'mint-mail/v1/bounce_handler/mailgun/handle/' . $security_code),
+                'doc_url'     => 'https://getwpfunnels.com/docs/mail-mint-email-bounce-handling/bounce-handling-with-mailgun/',
+                'input_title' => __('Mailgun Bounce Handler Webhook URL', 'mrm'),
+                'input_info'  => __('Please paste this URL into your Mailgun\'s Webhook settings to enable Bounce Handling with Mail Mint.', 'mrm')
+			),
+            'sendgrid' => array(
+				'label'       => __('SendGrid', 'mrm'),
+                'webhook_url' => get_rest_url(null, 'mint-mail/v1/bounce_handler/sendgrid/handle/' . $security_code),
+                'doc_url'     => 'https://getwpfunnels.com/docs/mail-mint-email-bounce-handling/bounce-handling-with-sendgrid/',
+                'input_title' => __('SendGrid Bounce Handler Webhook URL', 'mrm'),
+                'input_info'  => __('Please paste this URL into your SendGrid\'s Webhook settings to enable Bounce Handling with Mail Mint.', 'mrm')
+			),
+			'postmark' => array(
+				'label'       => __('Postmark', 'mrm'),
+				'webhook_url' => get_rest_url(null, 'mint-mail/v1/bounce_handler/postmark/handle/' . $security_code),
+				'doc_url'     => 'https://getwpfunnels.com/docs/mail-mint-email-bounce-handling/bounce-handling-with-postmark/',
+				'input_title' => __('Postmark Bounce Handler Webhook URL', 'mrm'),
+				'input_info'  => __('Please paste this URL into your Postmark\'s Webhook settings to enable Bounce Handling with Mail Mint.', 'mrm')
+			),
+			'brevo' => array(
+				'label'       => __('Brevo (Sendinblue)', 'mrm'),
+				'webhook_url' => get_rest_url(null, 'mint-mail/v1/bounce_handler/brevo/handle/' . $security_code),
+				'doc_url'     => 'https://getwpfunnels.com/docs/mail-mint-email-bounce-handling/bounce-handling-with-brevo-sendinblue/',
+				'input_title' => __('Brevo Bounce Handler Webhook URL', 'mrm'),
+				'input_info'  => __('Please paste this URL into your Brevo\'s Webhook settings to enable Bounce Handling with Mail Mint.', 'mrm')
+			),
+			'sparkpost' => array(
+				'label'       => __('SparkPost', 'mrm'),
+				'webhook_url' => get_rest_url(null, 'mint-mail/v1/bounce_handler/sparkpost/handle/' . $security_code),
+				'doc_url'     => 'https://getwpfunnels.com/docs/mail-mint-email-bounce-handling/bounce-handling-with-sparkpost/',
+				'input_title' => __('SparkPost Bounce Handler Webhook URL', 'mrm'),
+				'input_info'  => __('Please paste this URL into your SparkPost\'s Webhook settings to enable Bounce Handling with Mail Mint.', 'mrm')
+			),
+			'pepipost' => array(
+				'label'       => __('Pepipost', 'mrm'),
+				'webhook_url' => get_rest_url(null, 'mint-mail/v1/bounce_handler/pepipost/handle/' . $security_code),
+				'doc_url'     => 'https://getwpfunnels.com/docs/mail-mint-email-bounce-handling/bounce-handling-with-pepipost/',
+				'input_title' => __('Pepipost Bounce Handler Webhook URL', 'mrm'),
+				'input_info'  => __('Please paste this URL into your Pepipost\'s Webhook settings to enable Bounce Handling with Mail Mint.', 'mrm')
+			),
+			'mailjet' => array(
+				'label'       => __('Mailjet', 'mrm'),
+				'webhook_url' => get_rest_url(null, 'mint-mail/v1/bounce_handler/mailjet/handle/' . $security_code),
+				'doc_url'     => '',
+				'input_title' => __('Mailjet Bounce Handler Webhook URL', 'mrm'),
+				'input_info'  => __('Please paste this URL into your Mailjet\'s Webhook settings to enable Bounce Handling with Mail Mint.', 'mrm')
+			),
+			'elasticemail' => array(
+				'label'       => __('Elastic Email', 'mrm'),
+				'webhook_url' => get_rest_url(null, 'mint-mail/v1/bounce_handler/elasticemail/handle/' . $security_code),
+				'doc_url'     => 'https://getwpfunnels.com/docs/mail-mint-email-bounce-handling/bounce-handling-with-elastic-email/',
+				'input_title' => __('Elastic Email Bounce Handler Webhook URL', 'mrm'),
+				'input_info'  => __('Please paste this URL into your Elastic Email\'s Webhook settings to enable Bounce Handling with Mail Mint.', 'mrm')
+			),
+			'postalserver' => array(
+				'label'       => __('Postal Server', 'mrm'),
+				'webhook_url' => get_rest_url(null, 'mint-mail/v1/bounce_handler/postalserver/handle/' . $security_code),
+				'doc_url'     => 'https://getwpfunnels.com/docs/mail-mint-email-bounce-handling/bounce-handling-with-postal-server/',
+				'input_title' => __('Postal Server Bounce Handler Webhook URL', 'mrm'),
+				'input_info'  => __('Please paste this URL into your Postal Server\'s Webhook settings to enable Bounce Handling with Mail Mint.', 'mrm')
+			),
+			'smtp2go' => array(
+				'label'       => __('SMTP2GO', 'mrm'),
+				'webhook_url' => get_rest_url(null, 'mint-mail/v1/bounce_handler/smtp2go/handle/' . $security_code),
+				'doc_url'     => 'https://getwpfunnels.com/docs/mail-mint-email-bounce-handling/bounce-handling-with-smtp2go/',
+				'input_title' => __('SMTP2GO Bounce Handler Webhook URL', 'mrm'),
+				'input_info'  => __('Please paste this URL into your SMTP2GO\'s Webhook settings to enable Bounce Handling with Mail Mint.', 'mrm')
+			),
+		);
+
+        return apply_filters('mint_bounce_handlers', $bounce_settings, $security_code);
+    }
+
+	/**
+	 * Retrieve the default advanced settings for the plugin.
+	 * 
+	 * @return array An array containing the default advanced settings for the plugin.
+	 * @since 1.15.5
+	 */
+	public static function default_advanced_settings() {
+		return array(
+			'load_3rd_party_libraries' => 'no',
+		);
 	}
 }

@@ -12,17 +12,18 @@
 
 namespace Mint\MRM\DataBase\Models;
 
-use DateTime;
-use Mint\MRM\DataBase\Tables\AutomationMetaSchema;
-use Mint\MRM\DataBase\Tables\ContactMetaSchema;
+use Mint\MRM\DataBase\Tables\AutomationSchema;
 use Mint\MRM\DataBase\Tables\FormSchema;
+use Mint\MRM\DataBase\Tables\FormMetaSchema;
 use Mint\MRM\DataBase\Tables\CampaignSchema;
 use Mint\MRM\DataBase\Tables\ContactSchema;
-use Mint\Mrm\Internal\Traits\Singleton;
 use MRM\Common\MrmCommon;
 use Mint\MRM\DataBase\Models\CampaignModel as ModelsCampaign;
-
-
+use Mint\MRM\DataBase\Tables\EmailTemplatesSchema;
+use Mint\MRM\DataBase\Tables\EmailSchema;
+use Mint\MRM\DataBase\Tables\EmailMetaSchema;
+use MintMail\App\Internal\Automation\AutomationModel;
+use MintMail\App\Internal\Automation\HelperFunctions;
 
 /**
  * DashboardModel class
@@ -36,36 +37,179 @@ use Mint\MRM\DataBase\Models\CampaignModel as ModelsCampaign;
  */
 class DashboardModel {
 
-	use Singleton;
+	const CACHE_VERSION_KEY = 'mint_dashboard_cache_version';
+	const CACHE_TTL         = 300; // 5 minutes
 
 	/**
-	 * Get top card data
-	 *
-	 * @param string $filter Filter by all, monthly, weekly, yearly and custom range.
-	 * @param string $start_date Start date for custom range.
-	 * @param string $end_date End date for custom range.
-	 *
-	 * @return array
-	 * @since 1.0.0
+	 * Bump the cache version, effectively invalidating all cached dashboard data.
 	 */
-	public static function get_top_cards_data( $filter = 'all', $start_date = '', $end_date = '' ) {
-		global $wpdb;
-		$contact_table    = $wpdb->prefix . ContactSchema::$table_name;
-		$form_table       = $wpdb->prefix . FormSchema::$table_name;
-		$campaign_table   = $wpdb->prefix . CampaignSchema::$campaign_table;
-		$automation_table = $wpdb->prefix . AutomationMetaSchema::$table_name;
+	public static function flush_cache() {
+		update_option( self::CACHE_VERSION_KEY, self::get_cache_version() + 1, false );
+	}
 
-		$contact_data    = self::fetch_data( $contact_table, $filter, $start_date, $end_date );
-		$campaign_data   = self::fetch_data( $campaign_table, $filter, $start_date, $end_date );
-		$form_data       = self::fetch_data( $form_table, $filter, $start_date, $end_date );
-		$automation_data = self::fetch_automation_data( $automation_table, $filter, $start_date, $end_date );
+	private static function get_cache_version() {
+		return (int) get_option( self::CACHE_VERSION_KEY, 1 );
+	}
+
+	private static function make_cache_key( $id, ...$params ) {
+		$v = self::get_cache_version();
+		return 'mint_dash_' . $v . '_' . $id . ( $params ? '_' . md5( implode( '|', array_map( 'strval', $params ) ) ) : '' );
+	}
+
+	/**
+	 * Get top card data for the dashboard based on a filter.
+	 *
+	 * Retrieves metrics for the five stat cards: contacts, unsubscribed, emails sent, open rate, click rate.
+	 *
+	 * @param string $filter     Filter key: last_7_days | last_30_days | last_90_days | custom.
+	 * @param string $start_date Used only when $filter === 'custom'.
+	 * @param string $end_date   Used only when $filter === 'custom'.
+	 *
+	 * @return array Keys: contacts, unsubscribed, emails_sent, open_rate, click_rate.
+	 * 
+	 * @since 1.18.0
+	 */
+	public static function get_top_cards_data( $filter = 'last_30_days', $start_date = '', $end_date = '' ) {
+		$cache_key = self::make_cache_key( 'top_cards', $filter, $start_date, $end_date );
+		$cached    = get_transient( $cache_key );
+		if ( false !== $cached ) {
+			return $cached;
+		}
+
+		global $wpdb;
+		$contact_table = $wpdb->prefix . ContactSchema::$table_name;
+		$email_stats   = self::fetch_email_stats_for_filter( $filter, $start_date, $end_date );
+
+		$result = array(
+			'contacts'     => self::fetch_data( $contact_table, $filter, $start_date, $end_date ),
+			'unsubscribed' => self::fetch_unsubscribed_contacts_for_filter( $contact_table, $filter, $start_date, $end_date ),
+			'emails_sent'  => $email_stats['sent'],
+			'open_rate'    => $email_stats['open_rate'],
+			'click_rate'   => $email_stats['click_rate'],
+		);
+		set_transient( $cache_key, $result, self::CACHE_TTL );
+		return $result;
+	}
+
+	/**
+	 * Fetch unsubscribed contact counts for a given filter period.
+	 *
+	 * @param string $contact_table Full table name including prefix.
+	 * @param string $filter        Filter key (e.g. 'last_30_days').
+	 *
+	 * @return array current, previous, change, trend.
+	 *
+	 * @since 1.19.0
+	 */
+	private static function fetch_unsubscribed_contacts_for_filter( $contact_table, $filter, $start_date = '', $end_date = '' ) {
+		global $wpdb;
+
+		$contact_table = esc_sql( $contact_table );
+		$conditions    = self::resolve_where_conditions( $filter, $start_date, $end_date );
+
+		if ( empty( $conditions ) ) {
+			return array( 'current' => 0, 'previous' => 0, 'change' => '0.00%', 'trend' => 'equal' );
+		}
+
+		$current_count  = (float) $wpdb->get_var( self::build_query( "SELECT COUNT(`id`) FROM `{$contact_table}` WHERE status = 'unsubscribed' AND ", $conditions['conditions_1'] ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		$previous_count = (float) $wpdb->get_var( self::build_query( "SELECT COUNT(`id`) FROM `{$contact_table}` WHERE status = 'unsubscribed' AND ", $conditions['conditions_2'] ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+
+		return self::format_email_metric( $current_count, $previous_count );
+	}
+
+	/**
+	 * Fetch email sent count, open rate, and click rate for a given filter period.
+	 *
+	 * @param string $filter Filter key (e.g. 'last_30_days').
+	 *
+	 * @return array sent, open_rate, click_rate — each with current, previous, change, trend.
+	 *
+	 * @since 1.19.0
+	 */
+	private static function fetch_email_stats_for_filter( $filter, $start_date = '', $end_date = '' ) {
+		global $wpdb;
+
+		$empty = array(
+			'sent'       => array( 'current' => '0', 'previous' => '0', 'change' => '0.00%', 'trend' => 'equal', 'delivered_rate' => '0.00%' ),
+			'open_rate'  => array( 'current' => '0.00%', 'previous' => '0.00%', 'change' => '0.00%', 'trend' => 'equal' ),
+			'click_rate' => array( 'current' => '0.00%', 'previous' => '0.00%', 'change' => '0.00%', 'trend' => 'equal' ),
+		);
+
+		$conditions = self::resolve_where_conditions( $filter, $start_date, $end_date );
+		if ( empty( $conditions ) ) {
+			return $empty;
+		}
+
+		$cond_current  = $conditions['conditions_1'];
+		$cond_previous = $conditions['conditions_2'];
+
+		$emails_table = esc_sql( $wpdb->prefix . 'mint_broadcast_emails' );
+		$meta_table   = esc_sql( $wpdb->prefix . 'mint_broadcast_email_meta' );
+
+		// One query replaces 4 separate sent/delivered counts.
+		$sent_sql    = "SELECT
+			SUM(CASE WHEN {$cond_current['clause']} THEN 1 ELSE 0 END)                       AS current_sent,
+			SUM(CASE WHEN {$cond_previous['clause']} THEN 1 ELSE 0 END)                      AS previous_sent,
+			SUM(CASE WHEN status = 'sent' AND {$cond_current['clause']} THEN 1 ELSE 0 END)   AS current_delivered,
+			SUM(CASE WHEN status = 'sent' AND {$cond_previous['clause']} THEN 1 ELSE 0 END)  AS previous_delivered
+		FROM `{$emails_table}`"; // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		$sent_values = array_merge( $cond_current['values'], $cond_previous['values'], $cond_current['values'], $cond_previous['values'] );
+		$sent_row    = $wpdb->get_row( // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+			empty( $sent_values ) ? $sent_sql : $wpdb->prepare( $sent_sql, $sent_values ) // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+		);
+
+		$current_sent       = (float) ( $sent_row->current_sent ?? 0 );
+		$previous_sent      = (float) ( $sent_row->previous_sent ?? 0 );
+		$current_delivered  = (float) ( $sent_row->current_delivered ?? 0 );
+		$previous_delivered = (float) ( $sent_row->previous_delivered ?? 0 );
+
+		$delivered_rate = $current_sent > 0 ? round( ( $current_delivered / $current_sent ) * 100, 1 ) : 0.0;
+
+		$bm_clause_current  = str_replace( array( 'created_at', 'updated_at' ), array( 'bm.created_at', 'bm.updated_at' ), $cond_current['clause'] );
+		$bm_clause_previous = str_replace( array( 'created_at', 'updated_at' ), array( 'bm.created_at', 'bm.updated_at' ), $cond_previous['clause'] );
+
+		// One query replaces 4 separate open/click counts.
+		$meta_sql    = "SELECT
+			COUNT(DISTINCT CASE WHEN bm.meta_key = 'is_open'  AND {$bm_clause_current}  THEN bm.mint_email_id END) AS current_open,
+			COUNT(DISTINCT CASE WHEN bm.meta_key = 'is_open'  AND {$bm_clause_previous} THEN bm.mint_email_id END) AS previous_open,
+			COUNT(DISTINCT CASE WHEN bm.meta_key = 'is_click' AND {$bm_clause_current}  THEN bm.mint_email_id END) AS current_click,
+			COUNT(DISTINCT CASE WHEN bm.meta_key = 'is_click' AND {$bm_clause_previous} THEN bm.mint_email_id END) AS previous_click
+		FROM `{$meta_table}` bm
+		WHERE bm.meta_key IN ('is_open', 'is_click') AND bm.meta_value = '1'"; // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		$meta_values = array_merge( $cond_current['values'], $cond_previous['values'], $cond_current['values'], $cond_previous['values'] );
+		$meta_row    = $wpdb->get_row( // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+			empty( $meta_values ) ? $meta_sql : $wpdb->prepare( $meta_sql, $meta_values ) // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+		);
+
+		$current_open   = (float) ( $meta_row->current_open ?? 0 );
+		$previous_open  = (float) ( $meta_row->previous_open ?? 0 );
+		$current_click  = (float) ( $meta_row->current_click ?? 0 );
+		$previous_click = (float) ( $meta_row->previous_click ?? 0 );
+
+		$sent_data = self::format_email_metric( $current_sent, $previous_sent );
+		$sent_data['delivered_rate'] = $delivered_rate . '%';
 
 		return array(
-			'contact_data'    => $contact_data,
-			'campaign_data'   => $campaign_data,
-			'form_data'       => $form_data,
-			'automation_data' => $automation_data,
+			'sent'       => $sent_data,
+			'open_rate'  => self::format_email_metric( $current_open, $previous_open ),
+			'click_rate' => self::format_email_metric( $current_click, $previous_click ),
 		);
+	}
+
+	/**
+	 * Calculate the percentage-point change between two rate values.
+	 *
+	 * @param float $current  Current rate (0–100).
+	 * @param float $previous Previous rate (0–100).
+	 *
+	 * @return string Formatted change string, e.g. "+2.10%".
+	 *
+	 * @since 1.19.0
+	 */
+	private static function calc_rate_change( $current, $previous ) {
+		$diff = $current - $previous;
+		$sign = $diff >= 0 ? '+' : '';
+		return $sign . number_format( $diff, 2 ) . '%';
 	}
 
 	/**
@@ -77,61 +221,106 @@ class DashboardModel {
 	 * @param string $end_date End date.
 	 *
 	 * @return float[]
+	 *
+	 * @since 1.18.0
 	 */
 	private static function fetch_data( string $table_name, string $filter, string $start_date = '', string $end_date = '' ) {
 		global $wpdb;
 
-		$callback_function = 'get_where_query_for_' . $filter;
-		$conditions        = self::$callback_function( $start_date, $end_date );
+		$table_name = esc_sql( $table_name );
+		$empty      = array( 'current' => 0, 'previous' => 0, 'change' => '0.00%', 'trend' => 'equal' );
 
-		$conditions1 = ! empty( $conditions[ 'conditions_1' ] ) ? $conditions[ 'conditions_1' ] : '1<>1';
-		$conditions2 = ! empty( $conditions[ 'conditions_2' ] ) ? $conditions[ 'conditions_2' ] : '1<>1';
+		$conditions = self::resolve_where_conditions( $filter, $start_date, $end_date );
+		if ( empty( $conditions ) ) {
+			return $empty;
+		}
 
-		$current_data  = (float) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(`id`) FROM %1s WHERE %1s", array( $table_name, $conditions1 ) ) ); //phpcs:ignore
-		$previous_data = (float) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(`id`) FROM %1s WHERE %1s", array( $table_name, $conditions2 ) ) ); //phpcs:ignore
+		$current_data  = (float) $wpdb->get_var( self::build_query( "SELECT COUNT(`id`) FROM `{$table_name}` WHERE ", $conditions['conditions_1'] ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+		$previous_data = (float) $wpdb->get_var( self::build_query( "SELECT COUNT(`id`) FROM `{$table_name}` WHERE ", $conditions['conditions_2'] ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 
-		$diff_rate = ( $current_data - $previous_data ) * 100.00;
-		$diff_rate = $previous_data > 0 ? $diff_rate / $previous_data : $diff_rate;
+		$diff_rate      = $previous_data > 0 ? ( ( $current_data - $previous_data ) / $previous_data ) * 100 : ( $current_data > 0 ? 100.0 : 0.0 );
+		$formatted_diff = number_format( $diff_rate, 2 ) . '%';
+
+		$trend = 'equal';
+		if ( $current_data > $previous_data ) {
+			$trend = 'up';
+		} elseif ( $current_data < $previous_data ) {
+			$trend = 'down';
+		}
 
 		return array(
-			'current'  => $current_data,
-			'previous' => $previous_data,
-			'rate'     => $diff_rate - intval( $diff_rate ) != 0 ? number_format( $diff_rate, 2 ) : $diff_rate, //phpcs:ignore
+			'current'  => number_format( $current_data ),
+			'previous' => number_format( $previous_data ),
+			'change'   => $formatted_diff,
+			'trend'    => $trend,
 		);
 	}
 
+
 	/**
-	 * Perform database query and fetch required data
+	 * Resolve WHERE conditions for any filter, including custom date ranges.
 	 *
-	 * @param string $table_name Database table name.
-	 * @param string $filter Filter name (MONTH, WEEK, YEAR).
-	 * @param string $start_date Start date.
-	 * @param string $end_date End date.
+	 * Centralises the dispatch logic so every fetch method stays DRY.
+	 * Returns an array with 'conditions_1' (current period) and 'conditions_2'
+	 * (previous/comparison period), or an empty array when the filter is unknown.
 	 *
-	 * @return float[]
+	 * @param string $filter     Filter key: last_7_days | last_30_days | last_90_days | last_60_days | custom | all.
+	 * @param string $start_date Used only when $filter === 'custom'.
+	 * @param string $end_date   Used only when $filter === 'custom'.
+	 *
+	 * @return array
+	 *
+	 * @since 1.19.0
 	 */
-	private static function fetch_automation_data( string $table_name, string $filter, string $start_date = '', string $end_date = '' ) {
+	private static function resolve_where_conditions( $filter, $start_date = '', $end_date = '' ) {
+		if ( 'custom' === $filter ) {
+			if ( empty( $start_date ) || empty( $end_date ) ) {
+				return array();
+			}
+			return self::get_where_query_for_custom( $start_date, $end_date );
+		}
+
+		$callback = 'get_where_query_for_' . $filter;
+		if ( ! method_exists( __CLASS__, $callback ) ) {
+			return array();
+		}
+
+		$conditions = call_user_func( array( __CLASS__, $callback ) );
+		if ( empty( $conditions['conditions_1']['clause'] ) || empty( $conditions['conditions_2']['clause'] ) ) {
+			return array();
+		}
+
+		return $conditions;
+	}
+
+	/**
+	 * Build a query string, calling $wpdb->prepare() when the condition carries bound values.
+	 *
+	 * @param string $sql_prefix  SQL up to (not including) the WHERE condition clause.
+	 * @param array  $condition   Array with 'clause' (string) and 'values' (array) keys.
+	 *
+	 * @return string Ready-to-run SQL string.
+	 */
+	private static function build_query( $sql_prefix, array $condition ) {
 		global $wpdb;
+		$sql = $sql_prefix . $condition['clause'];
+		if ( ! empty( $condition['values'] ) ) {
+			return $wpdb->prepare( $sql, $condition['values'] ); // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+		}
+		return $sql;
+	}
 
-		$callback_function = 'get_where_query_for_' . $filter;
-		$conditions        = self::$callback_function( $start_date, $end_date );
-
-		$conditions1 = ! empty( $conditions[ 'conditions_1' ] ) ? $conditions[ 'conditions_1' ] : '1<>1';
-		$conditions2 = ! empty( $conditions[ 'conditions_2' ] ) ? $conditions[ 'conditions_2' ] : '1<>1';
-
-		$query1 = $wpdb->prepare( "SELECT COUNT(`id`) FROM %1s WHERE %1s AND meta_key = %s AND meta_value = %s", array( $table_name, $conditions1, 'source', 'mint' ) ); //phpcs:ignore
-		$query2 = $wpdb->prepare( "SELECT COUNT(`id`) FROM %1s WHERE %1s AND meta_key = %s AND meta_value = %s", array( $table_name, $conditions2, 'source', 'mint' ) ); //phpcs:ignore
-
-		$current_data  = (float) $wpdb->get_var( $query1 ); //phpcs:ignore
-		$previous_data = (float) $wpdb->get_var( $query2 ); //phpcs:ignore
-
-		$diff_rate = ( $current_data - $previous_data ) * 100.00;
-		$diff_rate = $previous_data > 0 ? $diff_rate / $previous_data : $diff_rate;
-
+	/**
+	 * Get where query for last 90 days filter.
+	 *
+	 * @return string[]
+	 *
+	 * @since 1.19.0
+	 */
+	private static function get_where_query_for_last_90_days() {
 		return array(
-			'current'  => $current_data,
-			'previous' => $previous_data,
-			'rate'     => $diff_rate - intval( $diff_rate ) != 0 ? number_format( $diff_rate, 2 ) : $diff_rate, //phpcs:ignore
+			'conditions_1' => array( 'clause' => 'created_at >= CURDATE() - INTERVAL 90 DAY AND created_at < CURDATE()', 'values' => array() ),
+			'conditions_2' => array( 'clause' => 'created_at >= CURDATE() - INTERVAL 180 DAY AND created_at < CURDATE() - INTERVAL 90 DAY', 'values' => array() ),
 		);
 	}
 
@@ -144,8 +333,6 @@ class DashboardModel {
 	 * @return array
 	 */
 	private static function get_where_query_for_custom( $start_date, $end_date ) {
-		global $wpdb;
-
 		$start_date = date_format( date_create( $start_date ), 'Y-m-d H:i:s' );
 		$end_date   = date_format( date_create( $end_date ), 'Y-m-d' ) . ' 23:59:59';
 		$range      = strtotime( $end_date ) - strtotime( $start_date );
@@ -159,12 +346,15 @@ class DashboardModel {
 		date_sub( $prev_end_date, date_interval_create_from_date_string( $time_span . ' days' ) );
 		$prev_end_date = date_format( $prev_end_date, 'Y-m-d' );
 
-		$conditions1 = $wpdb->prepare( '((created_at BETWEEN %s AND %s) OR (updated_at BETWEEN %s AND %s))', $start_date, $end_date, $start_date, $end_date ); //phpcs:ignore
-		$conditions2 = $wpdb->prepare( '((created_at BETWEEN %s AND %s) OR (updated_at BETWEEN %s AND %s))', $prev_start_date, $prev_end_date, $prev_start_date, $prev_end_date ); //phpcs:ignore
-
 		return array(
-			'conditions_1' => $conditions1,
-			'conditions_2' => $conditions2,
+			'conditions_1' => array(
+				'clause' => '((created_at BETWEEN %s AND %s) OR (updated_at BETWEEN %s AND %s))',
+				'values' => array( $start_date, $end_date, $start_date, $end_date ),
+			),
+			'conditions_2' => array(
+				'clause' => '((created_at BETWEEN %s AND %s) OR (updated_at BETWEEN %s AND %s))',
+				'values' => array( $prev_start_date, $prev_end_date, $prev_start_date, $prev_end_date ),
+			),
 		);
 	}
 
@@ -175,10 +365,10 @@ class DashboardModel {
 	 *
 	 * @since 1.0.0
 	 */
-	private static function get_where_query_for_weekly() {
+	private static function get_where_query_for_last_7_days() {
 		return array(
-			'conditions_1' => '(YEARWEEK(created_at)=YEARWEEK(NOW()) OR YEARWEEK(updated_at)=YEARWEEK(NOW()))',
-			'conditions_2' => '(YEARWEEK(created_at)=YEARWEEK(NOW())-1 OR YEARWEEK(updated_at)=YEARWEEK(NOW())-1)',
+			'conditions_1' => array( 'clause' => 'created_at >= CURDATE() - INTERVAL 7 DAY AND created_at < CURDATE()', 'values' => array() ),
+			'conditions_2' => array( 'clause' => 'created_at >= CURDATE() - INTERVAL 14 DAY AND created_at < CURDATE() - INTERVAL 7 DAY', 'values' => array() ),
 		);
 	}
 
@@ -191,8 +381,8 @@ class DashboardModel {
 	 */
 	private static function get_where_query_for_all() {
 		return array(
-			'conditions_1' => '1=1',
-			'conditions_2' => '1=1',
+			'conditions_1' => array( 'clause' => '1=1', 'values' => array() ),
+			'conditions_2' => array( 'clause' => '1=1', 'values' => array() ),
 		);
 	}
 
@@ -203,10 +393,10 @@ class DashboardModel {
 	 *
 	 * @since 1.0.0
 	 */
-	private static function get_where_query_for_monthly() {
+	private static function get_where_query_for_last_30_days() {
 		return array(
-			'conditions_1' => '(EXTRACT(YEAR_MONTH FROM created_at) = EXTRACT(YEAR_MONTH FROM now()))',
-			'conditions_2' => '(EXTRACT(YEAR_MONTH FROM created_at) = EXTRACT(YEAR_MONTH FROM now()) - 1)',
+			'conditions_1' => array( 'clause' => 'created_at >= CURDATE() - INTERVAL 30 DAY AND created_at < CURDATE()', 'values' => array() ),
+			'conditions_2' => array( 'clause' => 'created_at >= CURDATE() - INTERVAL 60 DAY AND created_at < CURDATE() - INTERVAL 30 DAY', 'values' => array() ),
 		);
 	}
 
@@ -217,123 +407,12 @@ class DashboardModel {
 	 *
 	 * @since 1.0.0
 	 */
-	private static function get_where_query_for_yearly() {
+	private static function get_where_query_for_last_60_days() {
 		return array(
-			'conditions_1' => '(YEAR(created_at)=YEAR(NOW()) OR YEAR(updated_at)=YEAR(NOW()))',
-			'conditions_2' => '(YEAR(created_at)=YEAR(NOW())-1 OR YEAR(updated_at)=YEAR(NOW())-1)',
+			'conditions_1' => array( 'clause' => 'created_at >= CURDATE() - INTERVAL 60 DAY AND created_at < CURDATE()', 'values' => array() ),
+			'conditions_2' => array( 'clause' => 'created_at >= CURDATE() - INTERVAL 120 DAY AND created_at < CURDATE() - INTERVAL 60 DAY', 'values' => array() ),
 		);
 	}
-
-	/**
-	 * Get top email campaign data
-	 *
-	 * @param string $filter Filter by monthly, weekly, yearly and custom range.
-	 *
-	 * @return array
-	 * @since 1.0.0
-	 */
-	public static function get_email_campaign_data( $filter ) {
-		global $wpdb;
-		$campaign_table = $wpdb->prefix . CampaignSchema::$campaign_table;
-
-		$date_field = 'updated_at';
-		switch ( $filter ) {
-			case 'monthly':
-				$date_condition = 'EXTRACT(YEAR_MONTH FROM ' . $date_field . ') = EXTRACT(YEAR_MONTH FROM now())';
-				break;
-			case 'weekly':
-				$date_condition = 'YEARWEEK(' . $date_field . ') = YEARWEEK(NOW())';
-				break;
-			case 'yearly':
-				$date_condition = 'YEAR(' . $date_field . ') = YEAR(NOW())';
-				break;
-			default:
-				$date_condition = '1=1';
-				break;
-		}
-
-		if ( ! empty( $date_condition ) ) {
-			$curr_draft_campaigns = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM %1s WHERE status=%s AND %1s", array( $campaign_table, 'archived', $date_condition ) ) ); //phpcs:ignore
-			$curr_sent_campaigns  = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM %1s WHERE status=%s AND %1s", array( $campaign_table, 'active', $date_condition ) ) ); //phpcs:ignore
-
-			return array(
-				'completed' => $curr_draft_campaigns,
-				'running'   => $curr_sent_campaigns,
-			);
-		}
-
-		return array();
-	}
-
-	/**
-	 * Get contact chart data
-	 *
-	 * @param string $filter Filter by monthly, weekly, yearly and custom range.
-	 * @param string $start_date Start date for custom range.
-	 * @param string $end_date End date for custom range.
-	 *
-	 * @return array|void
-	 * @since 1.0.0
-	 */
-	public static function get_contact_chart_data( $filter, $start_date = '', $end_date = '' ) {
-		global $wpdb;
-		$contact_table = $wpdb->prefix . ContactSchema::$table_name;
-
-		if ( 'monthly' === $filter ) {
-			$curr_month_pending_contacts      = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM %1s WHERE status=%s AND EXTRACT(YEAR_MONTH FROM created_at) = EXTRACT(YEAR_MONTH FROM now())", array( $contact_table, 'pending' ) ) ); //phpcs:ignore
-			$curr_month_subscribed_contacts   = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM %1s WHERE status=%s AND EXTRACT(YEAR_MONTH FROM created_at) = EXTRACT(YEAR_MONTH FROM now())", array( $contact_table, 'subscribed' ) ) ); //phpcs:ignore
-			$curr_month_unsubscribed_contacts = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM %1s WHERE status=%s AND EXTRACT(YEAR_MONTH FROM created_at) = EXTRACT(YEAR_MONTH FROM now())", array( $contact_table, 'unsubscribed' ) ) ); //phpcs:ignore
-
-			$contact_chart_data = array(
-				'total_subscriber'   => $curr_month_subscribed_contacts,
-				'total_unsubscriber' => $curr_month_unsubscribed_contacts,
-				'total_pending'      => $curr_month_pending_contacts,
-			);
-
-			$contact_chart_data['total_contacts'] = $curr_month_subscribed_contacts + $curr_month_unsubscribed_contacts + $curr_month_pending_contacts;
-			return $contact_chart_data;
-		} elseif ( 'all' === $filter ) {
-			$curr_month_pending_contacts      = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM %1s WHERE status=%s", array( $contact_table, 'pending' ) ) ); //phpcs:ignore
-			$curr_month_subscribed_contacts   = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM %1s WHERE status=%s", array( $contact_table, 'subscribed' ) ) ); //phpcs:ignore
-			$curr_month_unsubscribed_contacts = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM %1s WHERE status=%s", array( $contact_table, 'unsubscribed' ) ) ); //phpcs:ignore
-
-			$contact_chart_data = array(
-				'total_subscriber'   => $curr_month_subscribed_contacts,
-				'total_unsubscriber' => $curr_month_unsubscribed_contacts,
-				'total_pending'      => $curr_month_pending_contacts,
-			);
-
-			$contact_chart_data['total_contacts'] = $curr_month_subscribed_contacts + $curr_month_unsubscribed_contacts + $curr_month_pending_contacts;
-			return $contact_chart_data;
-		} elseif ( 'weekly' === $filter ) {
-			$curr_week_pending_contacts      = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM %1s WHERE status=%s AND YEARWEEK(created_at)=YEARWEEK(NOW())", array( $contact_table, 'pending' ) ) ); //phpcs:ignore
-			$curr_week_subscribed_contacts   = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM %1s WHERE status=%s AND YEARWEEK(created_at)=YEARWEEK(NOW())", array( $contact_table, 'subscribed' ) ) ); //phpcs:ignore
-			$curr_week_unsubscribed_contacts = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM %1s WHERE status=%s AND YEARWEEK(created_at)=YEARWEEK(NOW())", array( $contact_table, 'unsubscribed' ) ) ); //phpcs:ignore
-
-			$contact_chart_data = array(
-				'total_subscriber'   => $curr_week_subscribed_contacts,
-				'total_unsubscriber' => $curr_week_unsubscribed_contacts,
-				'total_pending'      => $curr_week_pending_contacts,
-			);
-
-			$contact_chart_data['total_contacts'] = $curr_week_subscribed_contacts + $curr_week_unsubscribed_contacts + $curr_week_pending_contacts;
-			return $contact_chart_data;
-		} elseif ( 'yearly' === $filter ) {
-			$curr_year_pending_contacts      = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM %1s WHERE status=%s AND YEAR(created_at)=YEAR(NOW())", array( $contact_table, 'pending' ) ) ); //phpcs:ignore
-			$curr_year_subscribed_contacts   = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM %1s WHERE status=%s AND YEAR(created_at)=YEAR(NOW())", array( $contact_table, 'subscribed' ) ) ); //phpcs:ignore
-			$curr_year_unsubscribed_contacts = $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM %1s WHERE status=%s AND YEAR(created_at)=YEAR(NOW())", array( $contact_table, 'unsubscribed' ) ) ); //phpcs:ignore
-
-			$contact_chart_data = array(
-				'total_subscriber'   => $curr_year_subscribed_contacts,
-				'total_unsubscriber' => $curr_year_unsubscribed_contacts,
-				'total_pending'      => $curr_year_pending_contacts,
-			);
-
-			$contact_chart_data['total_contacts'] = $curr_year_subscribed_contacts + $curr_year_unsubscribed_contacts + $curr_year_pending_contacts;
-			return $contact_chart_data;
-		}
-	}
-
 
 	/**
 	 * Return campaign and automation based revenue reports
@@ -366,6 +445,7 @@ class DashboardModel {
 		if ( !empty( $order_ids ) ) {
 			$total_revenue = EmailModel::get_total_revenue_from_email( $order_ids );
 		}
+
 		$total_revenue = MrmCommon::price_format_with_WC_currency( $total_revenue );
 
 		$campaign_max   = ! empty( $cam_values ) ? max( $cam_values ) : 0;
@@ -388,416 +468,952 @@ class DashboardModel {
 	}
 
 	/**
-	 * Get subscribers for current year (monthly)
-	 *
-	 * @return array|object|\stdClass[]|null
-	 *
-	 * @since 1.0.0
-	 */
-	public static function get_subscribers_for_yearly() {
-		global $wpdb;
-		$contact_meta_table = $wpdb->prefix . ContactMetaSchema::$table_name;
-
-		$query  = "SELECT DATE_FORMAT(created_at, '%b') AS label";
-		$query .= ', COUNT(contact_id) as subscribers ';
-		$query .= 'FROM %1s ';
-		$query .= 'WHERE meta_key = %s ';
-		$query .= 'AND meta_value = %s ';
-		$query .= 'AND YEAR(created_at) = YEAR(now()) ';
-		$query .= "GROUP BY DATE_FORMAT(created_at, '%b') ";
-		$query .= "ORDER BY DATE_FORMAT(created_at, '%b') ASC";
-
-		$result = $wpdb->get_results( $wpdb->prepare( $query, array( $contact_meta_table, 'status_changed', 'subscribed' ) ), ARRAY_A ); //phpcs:ignore
-		$result = array_column( $result, 'subscribers', 'label' );
-
-		$months = array(
-			'Jan' => 0,
-			'Feb' => 0,
-			'Mar' => 0,
-			'Apr' => 0,
-			'May' => 0,
-			'Jun' => 0,
-			'Jul' => 0,
-			'Aug' => 0,
-			'Sep' => 0,
-			'Oct' => 0,
-			'Nov' => 0,
-			'Dec' => 0,
-		);
-
-		return array(
-			'new_subscribers'   => array_merge( $months, $result ),
-			'total_subscribers' => self::get_total_subscribers(),
-		);
-	}
-
-	/**
-	 * Get subscribers for current month (daily)
-	 *
-	 * @return array|\stdClass[]
-	 *
-	 * @since 1.0.0
-	 */
-	public static function get_subscribers_for_monthly() {
-		global $wpdb;
-		$contact_meta_table = $wpdb->prefix . ContactMetaSchema::$table_name;
-
-		$query  = "SELECT DATE_FORMAT(created_at, '%b %e') AS label";
-		$query .= ', COUNT(contact_id) as subscribers ';
-		$query .= 'FROM %1s ';
-		$query .= 'WHERE meta_key = %s ';
-		$query .= 'AND meta_value = %s ';
-		$query .= 'AND (EXTRACT(YEAR_MONTH FROM created_at) = EXTRACT(YEAR_MONTH FROM now())) ';
-		$query .= "GROUP BY DATE_FORMAT(created_at, '%b %e') ";
-		$query .= "ORDER BY DATE_FORMAT(created_at, '%b %e') ASC";
-
-		$result = $wpdb->get_results( $wpdb->prepare( $query, array( $contact_meta_table, 'status_changed', 'subscribed' ) ), ARRAY_A ); //phpcs:ignore
-		$result = array_column( $result, 'subscribers', 'label' );
-
-		$current_datetime    = current_datetime();
-		$current_month       = date_format( $current_datetime, 'n' );
-		$current_month_label = date_format( $current_datetime, 'M' );
-
-		if ( 2 === (int) $current_month ) {
-			$days = 28;
-		} elseif ( 8 === (int) $current_month || ( 0 !== (int) $current_month % 2 && 9 > (int) $current_month ) || ( 0 === (int) $current_month % 2 && 9 < (int) $current_month ) ) {
-			$days = 31;
-		} else {
-			$days = 30;
-		}
-
-		$monthly_days = array();
-
-		for ( $day = 1; $day <= $days; $day++ ) {
-			$monthly_days[ $current_month_label . ' ' . $day ] = 0;
-		}
-
-		return array(
-			'new_subscribers'   => array_merge( $monthly_days, $result ),
-			'total_subscribers' => self::get_total_subscribers(),
-		);
-	}
-
-	/**
-	 * Get subscribers for current week (daily)
-	 *
-	 * @return array|\stdClass[]
-	 *
-	 * @since 1.0.0
-	 */
-	public static function get_subscribers_for_weekly() {
-		global $wpdb;
-		$contact_meta_table = $wpdb->prefix . ContactMetaSchema::$table_name;
-
-		$week_start_end = get_weekstartend( current_time( 'mysql' ), get_option( 'start_of_week', 1 ) );
-
-		if ( ! empty( $week_start_end[ 'start' ] ) && ! empty( $week_start_end[ 'end' ] ) ) {
-			$start_of_week = date_i18n( 'Y-m-d', $week_start_end[ 'start' ] );
-			$end_of_week   = date_i18n( 'Y-m-d', $week_start_end[ 'end' ] );
-
-			$query  = "SELECT DATE_FORMAT(created_at, '%b %e') AS label";
-			$query .= ', COUNT(contact_id) as subscribers ';
-			$query .= $wpdb->prepare( "FROM %1s ", array( $contact_meta_table ) ); //phpcs:ignore
-			$query .= $wpdb->prepare( "WHERE meta_key = %s ", array( 'status_changed' ) ); //phpcs:ignore
-			$query .= $wpdb->prepare( "AND meta_value = %s ", array( 'subscribed' ) ); //phpcs:ignore
-			$query .= "AND DATE_FORMAT(created_at, '%Y-%m-%d') >= ";
-			$query .= $wpdb->prepare( '%s ', array( $start_of_week ) ); //phpcs:ignore
-			$query .= "AND DATE_FORMAT(created_at, '%Y-%m-%d') <= ";
-			$query .= $wpdb->prepare( '%s ', array( $end_of_week ) ); //phpcs:ignore
-			$query .= "GROUP BY DATE_FORMAT(created_at, '%b %e') ";
-			$query .= "ORDER BY DATE_FORMAT(created_at, '%c %e') ASC";
-
-			$result = $wpdb->get_results( $query, ARRAY_A ); //phpcs:ignore
-
-			$result = array_column( $result, 'subscribers', 'label' );
-
-			$week_days = array();
-			$interval  = 0;
-			while ( $interval < 7 ) {
-				$label               = date( 'M j', strtotime( $start_of_week . '+' . $interval . 'day' ) ); //phpcs:ignore
-				$week_days[ $label ] = 0;
-				$interval++;
-			}
-
-			return array(
-				'new_subscribers'   => array_merge( $week_days, $result ),
-				'total_subscribers' => self::get_total_subscribers(),
-			);
-		}
-
-		return array(
-			'new_subscribers'   => array(),
-			'total_subscribers' => array(),
-		);
-	}
-
-	/**
-	 * Get subscribers for all filter tag
-	 *
-	 * @return array|\stdClass[]
-	 *
-	 * @since 1.0.0
-	 */
-	public static function get_subscribers_for_all() {
-		global $wpdb;
-		$contact_table = $wpdb->prefix . ContactSchema::$table_name;
-
-		$first_date = $wpdb->get_row( $wpdb->prepare( 'SELECT created_at FROM %1s LIMIT 1', $contact_table ), ARRAY_A ); //phpcs:ignore
-		$first_date = isset( $first_date['created_at'] ) ? $first_date['created_at'] : '';
-		$prev_date  = new DateTime( $first_date );
-		$curt_date  = new DateTime();
-		$interval   = $prev_date->diff( $curt_date );
-		$days       = $interval->days;
-
-		if ( $days <= 7 ) {
-			return self::get_subscribers_for_weekly();
-		} elseif ( $days > 7 && $days <= 31 ) {
-			return self::get_subscribers_for_monthly();
-		} elseif ( $days > 31 && $days <= 365 ) {
-			return self::get_subscribers_for_yearly();
-		} elseif ( $days > 365 && $days <= 1460 ) {
-			return self::get_subscribers_for_quarterly( $first_date );
-		} else {
-			return self::get_subscribers_for_all_yearly( $first_date );
-		}
-	}
-
-	/**
-	 * Retrieves the subscriber growth rate for every quarter from the current year to the next four years.
-	 *
-	 * @param string $first_date First date while data inserted on contacts table.
-	 * @return array An array containing the yearly subscriber growth rate data.
-	 * @since 1.0.0
-	 */
-	public static function get_subscribers_for_quarterly( $first_date ) {
-		global $wpdb;
-		$contact_meta_table = $wpdb->prefix . ContactMetaSchema::$table_name;
-
-		$query  = "SELECT CONCAT(YEAR(created_at), ' Q', QUARTER(created_at)) AS label";
-		$query .= ', COUNT(contact_id) as subscribers ';
-		$query .= 'FROM %1s ';
-		$query .= 'WHERE meta_key = %s ';
-		$query .= 'AND meta_value = %s ';
-		$query .= 'AND created_at >= DATE_SUB(NOW(), INTERVAL 5 YEAR)';
-		$query .= 'GROUP BY YEAR(created_at), QUARTER(created_at) ';
-		$query .= 'ORDER BY YEAR(created_at) ASC, QUARTER(created_at) ASC';
-		$result = $wpdb->get_results( $wpdb->prepare( $query, array( $contact_meta_table, 'status_changed', 'subscribed' ) ), ARRAY_A ); //phpcs:ignore
-		$result = array_column( $result, 'subscribers', 'label' );
-
-		$current_year = gmdate( 'Y', strtotime( $first_date ) );
-
-		$quarters = array();
-		$count    = 0;
-
-		for ( $year = $current_year; $year < $current_year + 4; $year++ ) {
-			for ( $quarter = 1; $quarter <= 4; $quarter++ ) {
-				$count++;
-				if ( $count > 20 ) {
-					break 2;
-				}
-
-				$label       = $year . ' Q' . $quarter;
-				$subscribers = isset( $result[ $label ] ) ? $result[ $label ] : 0;
-
-				$quarters[ $label ] = $subscribers;
-			}
-		}
-
-		return array(
-			'new_subscribers'   => $quarters,
-			'total_subscribers' => self::get_total_subscribers(),
-		);
-	}
-
-	/**
-	 * Retrieves the subscriber growth rate for every year from the current year to the next five years.
-	 *
-	 * @param string $first_date First date while data inserted on contacts table.
-	 * @return array An array containing the yearly subscriber growth rate data.
-	 * @since 1.0.0
-	 */
-	public static function get_subscribers_for_all_yearly( $first_date ) {
-		global $wpdb;
-		$contact_meta_table = $wpdb->prefix . ContactMetaSchema::$table_name;
-
-		$query  = "SELECT DATE_FORMAT(created_at, '%Y') AS label";
-		$query .= ', COUNT(contact_id) as subscribers ';
-		$query .= 'FROM %1s ';
-		$query .= 'WHERE meta_key = %s ';
-		$query .= 'AND meta_value = %s ';
-		$query .= 'AND created_at BETWEEN DATE_SUB(NOW(), INTERVAL 5 YEAR) AND DATE_ADD(NOW(), INTERVAL 1 YEAR) ';
-		$query .= "GROUP BY DATE_FORMAT(created_at, '%Y') ";
-		$query .= "ORDER BY DATE_FORMAT(created_at, '%Y') ASC";
-
-		$result = $wpdb->get_results( $wpdb->prepare( $query, array( $contact_meta_table, 'status_changed', 'subscribed' ) ), ARRAY_A ); //phpcs:ignore
-		$result = array_column( $result, 'subscribers', 'label' );
-
-		$start_year = gmdate( 'Y', strtotime( $first_date ) );
-		$last_year  = $start_year + 5;
-
-		$yearly_data = array();
-		for ( $year = $start_year; $year <= $last_year; $year++ ) {
-			$yearly_data[ $year ] = isset( $result[ $year ] ) ? $result[ $year ] : 0;
-		}
-
-		return array(
-			'new_subscribers'   => $yearly_data,
-			'total_subscribers' => self::get_total_subscribers(),
-		);
-	}
-
-	/**
-	 * Get total subscribers till date
-	 *
-	 * @return string|null
-	 *
-	 * @since 1.0.0
-	 */
-	public static function get_total_subscribers() {
-		global $wpdb;
-		$contact_meta_table = $wpdb->prefix . ContactMetaSchema::$table_name;
-
-		$query  = 'SELECT COUNT(contact_id) total_subscribers ';
-		$query .= 'FROM %1s ';
-		$query .= 'WHERE meta_key = %s ';
-		$query .= 'AND meta_value = %s';
-
-		return $wpdb->get_var( $wpdb->prepare( $query, array( $contact_meta_table, 'status_changed', 'subscribed' ) ) ); //phpcs:ignore
-	}
-
-	/**
-	 * Helper function to get subscriber growth
-	 *
-	 * @param string $filter Filter option.
-	 *
-	 * @return array
-	 *
-	 * @since 1.0.0
-	 */
-	public static function get_subscribers_report( string $filter ) {
-		$get_subscribers = 'get_subscribers_for_' . strtolower( $filter );
-		$subscribers     = self::$get_subscribers();
-
-		$total_subscribers = ! empty( $subscribers[ 'total_subscribers' ] ) ? $subscribers[ 'total_subscribers' ] : 0;
-		$labels            = array();
-		$values            = array();
-
-		if ( ! empty( $subscribers[ 'new_subscribers' ] ) ) {
-			$labels = array_keys( $subscribers[ 'new_subscribers' ] );
-			$values = array_values( $subscribers[ 'new_subscribers' ] );
-		}
-
-		$existing_subscribers = self::prepare_existing_subscribers( $total_subscribers, $labels, $values, $filter );
-
-		$existing_max = ! empty( $existing_subscribers[ 'values' ] ) ? max( $existing_subscribers[ 'values' ] ) : 0;
-		$new_max      = ! empty( $values ) ? max( $values ) : 0;
-
-		$max = max( array( $existing_max, $new_max ) );
-
-		return array(
-			'new_subscribers'      => array(
-				'labels' => $labels,
-				'values' => $values,
-			),
-			'existing_subscribers' => self::prepare_existing_subscribers( $total_subscribers, $labels, $values, $filter ),
-			'total_subscribers'    => $total_subscribers,
-			'max_today'            => $max,
-		);
-	}
-
-	/**
-	 * Prepare existing users
-	 *
-	 * @param int    $total_subscribers Total subscribers.
-	 * @param array  $labels Labels.
-	 * @param array  $new_values New subscribers count.
-	 * @param string $filter Filter.
-	 *
-	 * @return array|array[]
-	 *
-	 * @since 1.0.0
-	 */
-	public static function prepare_existing_subscribers( $total_subscribers, $labels, $new_values, $filter ) {
-		global $wpdb;
-		$contact_table        = $wpdb->prefix . ContactSchema::$table_name;
-		$existing_subscribers = array( 'values' => array() );
-		$label                = '';
-
-		$first_date = $wpdb->get_row( $wpdb->prepare( 'SELECT created_at FROM %1s LIMIT 1', $contact_table ), ARRAY_A ); //phpcs:ignore
-		$first_date = isset( $first_date['created_at'] ) ? $first_date['created_at'] : '';
-		$prev_date  = new DateTime( $first_date );
-		$curt_date  = new DateTime();
-		$interval   = $prev_date->diff( $curt_date );
-		$days       = $interval->days;
-
-		if ( 'yearly' === strtolower( $filter ) ) {
-			$label = date_format( current_datetime(), 'M' );
-		} elseif ( 'monthly' === strtolower( $filter ) || 'weekly' === strtolower( $filter ) ) {
-			$label = date_format( current_datetime(), 'M j' );
-		} else {
-			switch ( true ) {
-				case ( $days <= 7 ):
-					$label = date_format( current_datetime(), 'M j' );
-					break;
-				case ( $days <= 31 ):
-					$label = date_format( current_datetime(), 'M j' );
-					break;
-				case ( $days <= 365 ):
-					$label = date_format( current_datetime(), 'M' );
-					break;
-				default:
-					$label = date_format( current_datetime(), 'M' );
-					break;
-			}
-		}
-
-		$label_index = array_search( $label, $labels, true );
-
-		for ( $key = 0; $key <= $label_index; $key++ ) {
-			$total = 0;
-
-			for ( $index = $key; $index <= $label_index; $index ++ ) {
-				$total += isset( $new_values[ $index ] ) ? (int) $new_values[ $index ] : 0;
-			}
-			$existing_subscribers[ 'values' ][] = $total_subscribers - $total;
-		}
-
-		return $existing_subscribers;
-	}
-
-
-	/**
-	 * Get last five campaign analytics data (archived and running)
+	 * Get last five campaign analytics data (archived and running, optionally including drafts)
 	 *
 	 * @return array
 	 * @since 1.0.0
 	 */
-	public static function get_campaigns_short_analytics() {
+	public static function get_recent_campaign_performance() {
+		$cache_key = self::make_cache_key( 'campaigns' );
+		$cached    = get_transient( $cache_key );
+		if ( false !== $cached ) {
+			return $cached;
+		}
+
 		global $wpdb;
 		$campaigns_table = $wpdb->prefix . CampaignSchema::$campaign_table;
 
-		$sql = 'SELECT `id`, `title`, `updated_at`, `type` FROM %1s WHERE `status` IN (%s, %s) LIMIT 0, 5';
+		$sql     = 'SELECT `id`, `title`, `status`, `updated_at`, `type` FROM %1s WHERE `status` IN (%s, %s, %s) ORDER BY updated_at DESC LIMIT 0, 5';
+		$results = $wpdb->get_results( $wpdb->prepare( $sql, $campaigns_table, 'active', 'schedule', 'archived' ), ARRAY_A ); //phpcs:ignore
 
-		$results = $wpdb->get_results( $wpdb->prepare( $sql, $campaigns_table, 'archived', 'active' ) ); //phpcs:ignore
+		if ( empty( $results ) ) {
+			$draft_count = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(`id`) FROM %1s WHERE `status` = %s', $campaigns_table, 'draft' ) ); //phpcs:ignore
+			$result = array( 'items' => array(), 'draft_count' => $draft_count );
+		} else {
+			$campaign_ids    = array_map( 'intval', array_column( $results, 'id' ) );
+			$ids_placeholder = implode( ',', $campaign_ids );
 
-		$campaigns = array();
-		foreach ( $results as $campaign ) {
-			$campaign_id      = $campaign->id;
-			$title            = $campaign->title;
-			$total_bounced    = EmailModel::count_delivered_status_on_campaign( $campaign_id, 'failed' );
-			$total_recipients = ModelsCampaign::get_campaign_meta_value( $campaign_id, 'total_recipients' );
-			$campaigns[]      = array(
-				'id'               => $campaign_id,
-				'title'            => $title,
-				'type'             => $campaign->type,
-				'updated_at'       => gmdate( get_option( 'date_format' ), strtotime( $campaign->updated_at ) ),
-				'total_recipients' => $total_recipients,
-				'open_rate'        => ModelsCampaign::prepare_campaign_open_rate( $campaign_id, $total_recipients, $total_bounced ),
-				'click_rate'       => ModelsCampaign::prepare_campaign_click_rate( $campaign_id, $total_recipients, $total_bounced ),
-				'unsubscribe'      => EmailModel::count_unsubscribe_on_campaign( $campaign_id ),
-			);
+			$broadcast_emails_table = $wpdb->prefix . EmailSchema::$table_name;
+			$broadcast_meta_table   = $wpdb->prefix . EmailMetaSchema::$table_name;
+			$campaign_meta_table    = $wpdb->prefix . CampaignSchema::$campaign_meta_table;
+			$campaign_emails_table  = $wpdb->prefix . CampaignSchema::$campaign_emails_table;
+
+			// Batch 1: failed (bounced) count per campaign.
+			$bounced_rows = $wpdb->get_results( "SELECT campaign_id, COUNT(*) AS cnt FROM {$broadcast_emails_table} WHERE status = 'failed' AND campaign_id IN ({$ids_placeholder}) GROUP BY campaign_id", ARRAY_A ); //phpcs:ignore
+			$bounced_map  = array_column( $bounced_rows, 'cnt', 'campaign_id' );
+
+			// Batch 2: total_recipients meta per campaign.
+			$recipients_rows = $wpdb->get_results( $wpdb->prepare( "SELECT campaign_id, meta_value FROM {$campaign_meta_table} WHERE meta_key = %s AND campaign_id IN ({$ids_placeholder})", 'total_recipients' ), ARRAY_A ); //phpcs:ignore
+			$recipients_map  = array_column( $recipients_rows, 'meta_value', 'campaign_id' );
+
+			// Batch 3: campaign email count per campaign (used in open/click rate denominator).
+			$email_count_rows = $wpdb->get_results( "SELECT campaign_id, COUNT(id) AS cnt FROM {$campaign_emails_table} WHERE campaign_id IN ({$ids_placeholder}) GROUP BY campaign_id", ARRAY_A ); //phpcs:ignore
+			$email_count_map  = array_column( $email_count_rows, 'cnt', 'campaign_id' );
+
+			// Batch 4: open count per campaign (tracked contacts).
+			$open_rows = $wpdb->get_results( "SELECT be.campaign_id, COUNT(bem.mint_email_id) AS cnt FROM {$broadcast_meta_table} bem INNER JOIN {$broadcast_emails_table} be ON bem.mint_email_id = be.id WHERE bem.meta_key = 'is_open' AND bem.meta_value = 1 AND be.campaign_id IN ({$ids_placeholder}) GROUP BY be.campaign_id", ARRAY_A ); //phpcs:ignore
+			$open_map  = array_column( $open_rows, 'cnt', 'campaign_id' );
+
+			// Batch 5: click count per campaign (tracked contacts).
+			$click_rows = $wpdb->get_results( "SELECT be.campaign_id, COUNT(bem.mint_email_id) AS cnt FROM {$broadcast_meta_table} bem INNER JOIN {$broadcast_emails_table} be ON bem.mint_email_id = be.id WHERE bem.meta_key = 'is_click' AND bem.meta_value = 1 AND be.campaign_id IN ({$ids_placeholder}) GROUP BY be.campaign_id", ARRAY_A ); //phpcs:ignore
+			$click_map  = array_column( $click_rows, 'cnt', 'campaign_id' );
+
+			// Batch 6: unsubscribe count per campaign.
+			$unsub_rows = $wpdb->get_results( "SELECT be.campaign_id, COUNT(bem.mint_email_id) AS cnt FROM {$broadcast_meta_table} bem INNER JOIN {$broadcast_emails_table} be ON bem.mint_email_id = be.id WHERE bem.meta_key = 'is_unsubscribe' AND bem.meta_value = 1 AND be.campaign_id IN ({$ids_placeholder}) GROUP BY be.campaign_id", ARRAY_A ); //phpcs:ignore
+			$unsub_map  = array_column( $unsub_rows, 'cnt', 'campaign_id' );
+
+			// Batch 7: anonymous open/click aggregate counts (no contact reference).
+			// $ids_placeholder is safe: built from array_map( 'intval', ... ) above.
+			$anon_rows     = $wpdb->get_results( "SELECT campaign_id, meta_key, meta_value FROM {$campaign_meta_table} WHERE meta_key IN ('_anon_open_count', '_anon_click_count') AND campaign_id IN ({$ids_placeholder})", ARRAY_A ); //phpcs:ignore
+			$anon_open_map  = array();
+			$anon_click_map = array();
+			foreach ( $anon_rows as $row ) {
+				if ( '_anon_open_count' === $row['meta_key'] ) {
+					$anon_open_map[ $row['campaign_id'] ] = (int) $row['meta_value'];
+				} elseif ( '_anon_click_count' === $row['meta_key'] ) {
+					$anon_click_map[ $row['campaign_id'] ] = (int) $row['meta_value'];
+				}
+			}
+
+			$campaigns = array();
+			foreach ( $results as $campaign ) {
+				$campaign_id      = isset( $campaign['id'] ) ? (int) $campaign['id'] : 0;
+				$total_bounced    = isset( $bounced_map[ $campaign_id ] ) ? (int) $bounced_map[ $campaign_id ] : 0;
+				$total_recipients = isset( $recipients_map[ $campaign_id ] ) ? (int) $recipients_map[ $campaign_id ] : 0;
+				$email_count      = isset( $email_count_map[ $campaign_id ] ) ? (int) $email_count_map[ $campaign_id ] : 0;
+				$total_opened     = ( isset( $open_map[ $campaign_id ] ) ? (int) $open_map[ $campaign_id ] : 0 ) + ( isset( $anon_open_map[ $campaign_id ] ) ? $anon_open_map[ $campaign_id ] : 0 );
+				$total_clicked    = ( isset( $click_map[ $campaign_id ] ) ? (int) $click_map[ $campaign_id ] : 0 ) + ( isset( $anon_click_map[ $campaign_id ] ) ? $anon_click_map[ $campaign_id ] : 0 );
+				$divide_by        = ( $total_recipients * $email_count ) - $total_bounced;
+				$divide_by        = 0 === $divide_by ? 1 : $divide_by;
+				$campaigns[]      = array(
+					'id'               => $campaign_id,
+					'title'            => isset( $campaign['title'] ) ? $campaign['title'] : '',
+					'status'           => isset( $campaign['status'] ) ? $campaign['status'] : '',
+					'type'             => isset( $campaign['type'] ) ? $campaign['type'] : '',
+					'total_recipients' => $total_recipients,
+					'open_rate'        => number_format( (float) ( $total_opened / $divide_by ) * 100, 2, '.', '' ) . '%',
+					'click_rate'       => number_format( (float) ( $total_clicked / $divide_by ) * 100, 2, '.', '' ) . '%',
+					'unsubscribe'      => isset( $unsub_map[ $campaign_id ] ) ? (int) $unsub_map[ $campaign_id ] : 0,
+				);
+			}
+			$result = array( 'items' => $campaigns, 'draft_count' => 0 );
 		}
-		return $campaigns;
+
+		set_transient( $cache_key, $result, self::CACHE_TTL );
+		return $result;
 	}
 
+	/**
+	 * Get performance data for the 5 most recent active automations.
+	 *
+	 * Retrieves basic metrics for each automation, including how long ago it was created,
+	 * how many contacts entered it, how many completed it, and how many are still processing.
+	 *
+	 * @return array List of recent automation data with performance metrics.
+	 * 
+	 * @since 1.18.0
+	 */
+	public static function get_recent_automation_performance() {
+		$cache_key = self::make_cache_key( 'automations' );
+		$cached    = get_transient( $cache_key );
+		if ( false !== $cached ) {
+			return $cached;
+		}
+
+		global $wpdb;
+		$automation_table = $wpdb->prefix . AutomationSchema::$table_name;
+
+		$results = AutomationModel::get_all('id', 'desc', 0, 5, '', 'active');
+		if ( ! isset( $results['data'] ) || empty( $results['data'] ) ) {
+			$draft_count = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(`id`) FROM %1s WHERE `status` = %s', $automation_table, 'draft' ) ); //phpcs:ignore
+			$result = array( 'items' => array(), 'draft_count' => $draft_count );
+		} else {
+			$automations = array_map(
+				function( $automation ) {
+					if ( is_array( $automation ) && !empty( $automation ) ) {
+						$created_at    = isset( $automation['created_at'] ) ? $automation['created_at'] : '';
+						$automation_id = isset( $automation['id'] ) ? $automation['id'] : '';
+
+						$automation['created_ago'] = human_time_diff( strtotime( $created_at ), current_time( 'timestamp' ) );
+						$automation['entered']     = HelperFunctions::count_total_enterance( $automation_id );
+						$automation['completed']   = HelperFunctions::count_completed_automation( $automation_id );
+						$automation['processing']  = $automation['entered'] - $automation['completed'];
+					}
+					return $automation;
+				},
+				$results['data']
+			);
+			$result = array( 'items' => $automations, 'draft_count' => 0 );
+		}
+
+		set_transient( $cache_key, $result, self::CACHE_TTL );
+		return $result;
+	}
+
+	/**
+	 * Get recent published forms with submission counts.
+	 * Falls back to a draft count when no published forms exist.
+	 *
+	 * @return array { items: array, draft_count: int }
+	 * @since 1.18.0
+	 */
+	public static function get_recent_form_performance() {
+		$cache_key = self::make_cache_key( 'forms' );
+		$cached    = get_transient( $cache_key );
+		if ( false !== $cached ) {
+			return $cached;
+		}
+
+		global $wpdb;
+		$form_table      = $wpdb->prefix . FormSchema::$table_name;
+		$form_meta_table = $wpdb->prefix . FormMetaSchema::$table_name;
+
+		$results = $wpdb->get_results( //phpcs:ignore
+			$wpdb->prepare(
+				"SELECT f.id, f.title, f.status, IFNULL(m.meta_value, 0) AS entries FROM %1s AS f LEFT JOIN %1s AS m ON f.id = m.form_id AND m.meta_key = %s WHERE f.status = %s ORDER BY f.id DESC LIMIT 5",
+				$form_table,
+				$form_meta_table,
+				'entries',
+				'published'
+			),
+			ARRAY_A
+		);
+
+		if ( empty( $results ) ) {
+			$draft_count = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(`id`) FROM %1s WHERE `status` = %s', $form_table, 'draft' ) ); //phpcs:ignore
+			$result = array( 'items' => array(), 'draft_count' => $draft_count );
+		} else {
+			$result = array( 'items' => $results, 'draft_count' => 0 );
+		}
+
+		set_transient( $cache_key, $result, self::CACHE_TTL );
+		return $result;
+	}
+
+	/**
+	 * Get onboarding checklist stats for the dashboard.
+	 *
+	 * Calculates how many onboarding steps are completed and returns the full checklist with progress info.
+	 *
+	 * @return array Contains total steps, completed count, checklist steps, percentage, and show flag.
+	 * 
+	 * @since 1.18.0
+	 */
+	public static function get_onboarding_stats() {
+
+		global $wpdb;
+		$email_builder_table = $wpdb->prefix . EmailTemplatesSchema::$table_name;
+
+		$boarding_steps = [
+			[
+				'label'     => __('Add your contacts', 'mrm'),
+				'completed' => ContactModel::get_contacts_count() > 0,
+				'link'      => 'contacts',
+			],
+			[
+				'label'     => __('Create your first email', 'mrm'),
+				'completed' => (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %1s', $email_builder_table ) ) > 0, // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+				'link'      => 'campaigns/regular/create',
+			],
+			[
+				'label'     => __('Send your first campaign', 'mrm'),
+				'completed' => CampaignModel::get_sent_campaign_count() > 0,
+				'link'      => 'campaigns',
+			],
+			[
+				'label'     => __('Create a form', 'mrm'),
+				'completed' => FormModel::get_form_count() > 0,
+				'link'      => 'forms',
+			],
+			[
+				'label'     => __('Set up automation', 'mrm'),
+				'completed' => AutomationModel::get_automation_count() > 0,
+				'link'      => 'automations',
+			],
+		];		
+
+		$completed = 0;
+		$total     = count($boarding_steps);
+
+		foreach ($boarding_steps as $step) {
+			if ($step['completed']) {
+				$completed++;
+			}
+		}
+
+		$percentage = $total > 0 ? round(($completed / $total) * 100) : 0;
+
+		return [
+			'total'      => $total,
+			'completed'  => $completed,
+			'steps'      => $boarding_steps,
+			'percentage' => $percentage,
+			'show'       => self::should_show_checklist(),      
+		];
+	}
+
+	/**
+	 * Prepare dashboard metrics based on the selected metric type.
+	 *
+	 * Returns email or revenue data for the given date range.
+	 *
+	 * @param string $metric     The type of metric to fetch ('emails' or 'revenue').
+	 * @param string $start_date Optional. Start date for the data range.
+	 * @param string $end_date   Optional. End date for the data range.
+	 *
+	 * @return array Requested metric data or an empty array if metric type is invalid.
+	 * 
+	 * @since 1.18.0
+	 */
+	public static function prepare_dashboard_metrics( $metric, $start_date = '', $end_date = '' ) {
+		$cache_key = self::make_cache_key( 'metrics', $metric, $start_date, $end_date );
+		$cached    = get_transient( $cache_key );
+		if ( false !== $cached ) {
+			return $cached;
+		}
+
+		if ( 'emails' === $metric ) {
+			$result = self::get_emails_data( $start_date, $end_date );
+		} elseif ( 'revenue' === $metric ) {
+			$result = self::get_revenue_data( $start_date, $end_date );
+		} else {
+			return [];
+		}
+
+		set_transient( $cache_key, $result, self::CACHE_TTL );
+		return $result;
+	}
+
+	/**
+	 * Get email performance metrics within a date range or all-time.
+	 *
+	 * Returns counts for sent, opened, and unsubscribed emails along with trend info.
+	 * If no date range is given, it returns all-time totals without trends.
+	 *
+	 * @param string $start_date Optional. Start date for the report (Y-m-d).
+	 * @param string $end_date   Optional. End date for the report (Y-m-d).
+	 *
+	 * @return array Email stats including sent, open, and unsubscribe data.
+	 * 
+	 * @since 1.18.0
+	 */
+	private static function get_emails_data($start_date = '', $end_date = '')
+	{
+		global $wpdb;
+
+		$emails_table = $wpdb->prefix . 'mint_broadcast_emails';
+		$meta_table   = $wpdb->prefix . 'mint_broadcast_email_meta';
+
+		// If no dates → fetch all-time totals (no trend calculation)
+		if (empty($start_date) && empty($end_date)) {
+			// Total sent emails (all time)
+			$total_sent = (int) $wpdb->get_var("SELECT COUNT(*) FROM {$emails_table} WHERE status = 'sent'");
+
+			// Total opened emails (all time)
+			$total_open = (int) $wpdb->get_var("
+				SELECT COUNT(DISTINCT bm.mint_email_id)
+				FROM {$meta_table} bm
+				INNER JOIN {$emails_table} be ON be.id = bm.mint_email_id
+				WHERE bm.meta_key = 'is_open' AND bm.meta_value = '1'
+			");
+
+			// Total unsubscribed emails (adjust if needed based on your data)
+			$total_unsub = (int) $wpdb->get_var("
+				SELECT COUNT(DISTINCT bm.mint_email_id)
+				FROM {$meta_table} bm
+				INNER JOIN {$emails_table} be ON be.id = bm.mint_email_id
+				WHERE bm.meta_key = 'is_unsubscribe' AND bm.meta_value = '1'
+			");
+
+			return array(
+				'sent'        => array(
+					'current'  => number_format($total_sent),
+					'previous' => 0,
+					'change'   => 0.0,
+					'trend'    => 'equal',
+				),
+				'open'        => array(
+					'current'  => number_format($total_open),
+					'previous' => 0,
+					'change'   => 0.0,
+					'trend'    => 'equal',
+				),
+				'unsubscribe' => array(
+					'current'  => number_format($total_unsub),
+					'previous' => 0,
+					'change'   => 0.0,
+					'trend'    => 'equal',
+				),
+			);
+		}
+
+		// Date filter is provided → Calculate with trend and percentage
+		$interval_days  = ( strtotime( $end_date ) - strtotime( $start_date ) ) / ( 60 * 60 * 24 );
+		$previous_start = date( 'Y-m-d', strtotime( $start_date . " -{$interval_days} days" ) );
+		$previous_end   = date( 'Y-m-d', strtotime( $start_date . ' -1 day' ) );
+
+		// Sent Emails Count
+		$current_sent  = (int) $wpdb->get_var( $wpdb->prepare(
+			"SELECT COUNT(*) FROM `{$emails_table}` WHERE status = 'sent' AND created_at BETWEEN %s AND %s",
+			$start_date, $end_date
+		) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$previous_sent = (int) $wpdb->get_var( $wpdb->prepare(
+			"SELECT COUNT(*) FROM `{$emails_table}` WHERE status = 'sent' AND created_at BETWEEN %s AND %s",
+			$previous_start, $previous_end
+		) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+
+		// Open Emails Count
+		$current_open  = (int) $wpdb->get_var( $wpdb->prepare(
+			"SELECT COUNT(DISTINCT bm.mint_email_id)
+			FROM `{$meta_table}` bm
+			INNER JOIN `{$emails_table}` be ON be.id = bm.mint_email_id
+			WHERE bm.meta_key = 'is_open' AND bm.meta_value = '1'
+			AND be.created_at BETWEEN %s AND %s",
+			$start_date, $end_date
+		) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+
+		$previous_open = (int) $wpdb->get_var( $wpdb->prepare(
+			"SELECT COUNT(DISTINCT bm.mint_email_id)
+			FROM `{$meta_table}` bm
+			INNER JOIN `{$emails_table}` be ON be.id = bm.mint_email_id
+			WHERE bm.meta_key = 'is_open' AND bm.meta_value = '1'
+			AND be.created_at BETWEEN %s AND %s",
+			$previous_start, $previous_end
+		) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+
+		$current_unsub  = (int) $wpdb->get_var( $wpdb->prepare(
+			"SELECT COUNT(DISTINCT bm.mint_email_id)
+			FROM `{$meta_table}` bm
+			INNER JOIN `{$emails_table}` be ON be.id = bm.mint_email_id
+			WHERE bm.meta_key = 'is_unsubscribe' AND bm.meta_value = '1'
+			AND be.created_at BETWEEN %s AND %s",
+			$start_date, $end_date
+		) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+
+		$previous_unsub = (int) $wpdb->get_var( $wpdb->prepare(
+			"SELECT COUNT(DISTINCT bm.mint_email_id)
+			FROM `{$meta_table}` bm
+			INNER JOIN `{$emails_table}` be ON be.id = bm.mint_email_id
+			WHERE bm.meta_key = 'is_unsubscribe' AND bm.meta_value = '1'
+			AND be.created_at BETWEEN %s AND %s",
+			$previous_start, $previous_end
+		) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+
+		return array(
+			'sent'        => self::format_email_metric($current_sent, $previous_sent),
+			'open'        => self::format_email_metric($current_open, $previous_open),
+			'unsubscribe' => self::format_email_metric($current_unsub, $previous_unsub),
+		);
+	}
+
+	/**
+	 * Format email metric data with change percentage and trend.
+	 *
+	 * Calculates the percentage change and trend (up, down, or equal) between current and previous values.
+	 *
+	 * @param float|int $current  Current period value.
+	 * @param float|int $previous Previous period value.
+	 *
+	 * @return array Formatted metric with current, previous, change percentage, and trend direction.
+	 * 
+	 *  @since 1.18.0
+	 */
+	private static function format_email_metric($current, $previous)
+	{
+		$current = (float) $current;
+		$previous = (float) $previous;
+
+		if ($previous == 0) {
+			$change = $current > 0 ? 100.0 : 0.0;
+		} else {
+			$change = (($current - $previous) / $previous) * 100;
+		}
+
+		$trend = 'equal';
+		if ($current > $previous) {
+			$trend = 'up';
+		} elseif ($current < $previous) {
+			$trend = 'down';
+		}
+
+		return array(
+			'current'  => number_format($current),
+			'previous' => number_format($previous),
+			'change'   => number_format($change, 2) . '%',
+			'trend'    => $trend,
+		);
+	}
+
+	/**
+	 * Get revenue metrics within a date range or all-time.
+	 *
+	 * Returns total orders, revenue, and average order value (AOV), with trend and percentage change.
+	 * Automatically adjusts query based on HPOS or legacy WooCommerce storage.
+	 *
+	 * @param string $start_date Optional. Start date for the report (Y-m-d).
+	 * @param string $end_date   Optional. End date for the report (Y-m-d).
+	 *
+	 * @return array Revenue metrics including orders, revenue, and AOV.
+	 * 
+	 * @since 1.18.0
+	 */
+	private static function get_revenue_data($start_date = '', $end_date = ''){
+		global $wpdb;
+
+		$is_hpos = MrmCommon::is_hpos_enable();
+
+		$emails_meta_table   = $wpdb->prefix . 'mint_broadcast_email_meta';
+		$orders_table        = $is_hpos ? $wpdb->prefix . 'wc_orders' : $wpdb->prefix . 'posts';
+		$order_id_column     = $is_hpos ? 'id' : 'ID';
+		$order_type_column   = $is_hpos ? 'type' : 'post_type';
+		$order_status_column = $is_hpos ? 'status' : 'post_status';
+		$meta_table          = $is_hpos ? '' : $wpdb->prefix . 'postmeta';
+		$meta_key_clause     = $is_hpos ? '' : "AND pm.meta_key = '_order_total'";
+
+		// All time data if no dates provided
+		if (empty($start_date) && empty($end_date)) {
+			$order_ids = $wpdb->get_col("
+			SELECT DISTINCT bm.meta_value
+			FROM {$emails_meta_table} bm
+			INNER JOIN {$orders_table} o ON o.{$order_id_column} = bm.meta_value
+			WHERE bm.meta_key = 'order_id'
+			AND o.{$order_type_column} = 'shop_order'
+			AND o.{$order_status_column} IN ('wc-completed', 'wc-processing', 'wc-wpfnl-main-order')");
+
+			if (empty($order_ids)) {
+				return self::empty_orders_response();
+			}
+
+			$order_ids_in = implode(',', array_map('intval', $order_ids));
+
+			$total_orders = count($order_ids);
+
+			if ($is_hpos) {
+				$total_revenue = (float) $wpdb->get_var("
+				SELECT SUM(total_amount)
+				FROM {$orders_table}
+				WHERE {$order_id_column} IN ({$order_ids_in})");
+			} else {
+				$total_revenue = (float) $wpdb->get_var("
+				SELECT SUM(CAST(pm.meta_value AS DECIMAL(10,2)))
+				FROM {$meta_table} pm
+				WHERE pm.post_id IN ({$order_ids_in})
+				{$meta_key_clause}");
+			}
+
+			$aov = $total_orders > 0 ? $total_revenue / $total_orders : 0;
+
+			return array(
+				'orders'  => self::format_email_metric($total_orders, 0),
+				'revenue' => self::format_email_metric($total_revenue, 0),
+				'aov'     => self::format_email_metric($aov, 0),
+			);
+		}
+
+		// Dates provided → calculate current and previous
+		$start_date      = esc_sql($start_date);
+		$end_date        = esc_sql($end_date);
+		$interval_days   = (strtotime($end_date) - strtotime($start_date)) / (60 * 60 * 24);
+		$previous_start  = date('Y-m-d', strtotime($start_date . " -{$interval_days} days"));
+		$previous_end    = date('Y-m-d', strtotime($start_date . " -1 day"));
+
+		$current_data  = self::fetch_orders_metric($start_date, $end_date, $is_hpos);
+		$previous_data = self::fetch_orders_metric($previous_start, $previous_end, $is_hpos);
+
+		return array(
+			'orders'  => self::format_email_metric($current_data['count'], $previous_data['count']),
+			'revenue' => self::format_email_metric($current_data['revenue'], $previous_data['revenue']),
+			'aov'     => self::format_email_metric($current_data['aov'], $previous_data['aov']),
+		);
+	}
+
+	/**
+	 * Fetch order metrics for a date range.
+	 *
+	 * @param string $start  Start date (Y-m-d).
+	 * @param string $end    End date (Y-m-d).
+	 * @param bool   $is_hpos Whether WooCommerce HPOS is enabled.
+	 *
+	 * @return array Returns order count, total revenue, and average order value.
+	 * 
+	 * @since 1.18.0
+	 */
+	private static function fetch_orders_metric($start, $end, $is_hpos)
+	{
+		global $wpdb;
+
+		$emails_meta_table   = $wpdb->prefix . 'mint_broadcast_email_meta';
+		$orders_table        = $is_hpos ? $wpdb->prefix . 'wc_orders' : $wpdb->prefix . 'posts';
+		$order_id_column     = $is_hpos ? 'id' : 'ID';
+		$order_type_column   = $is_hpos ? 'type' : 'post_type';
+		$order_date_column   = $is_hpos ? 'date_created_gmt' : 'post_date';
+		$order_status_column = $is_hpos ? 'status' : 'post_status';
+		$meta_table          = $is_hpos ? '' : $wpdb->prefix . 'postmeta';
+		$meta_key_clause     = $is_hpos ? '' : "AND pm.meta_key = '_order_total'";
+		$start_datetime      = $start . ' 00:00:00';
+		$end_datetime        = $end . ' 23:59:59';
+
+		$order_ids = $wpdb->get_col($wpdb->prepare("
+			SELECT DISTINCT bm.meta_value
+			FROM {$emails_meta_table} bm
+			INNER JOIN {$orders_table} o ON o.{$order_id_column} = bm.meta_value
+			WHERE bm.meta_key = 'order_id'
+			AND o.{$order_type_column} = 'shop_order'
+			AND o.{$order_status_column} IN ('wc-completed', 'wc-processing', 'wc-wpfnl-main-order')
+			AND o.{$order_date_column} BETWEEN %s AND %s
+		", $start_datetime, $end_datetime));
+
+
+		if (empty($order_ids)) {
+			return array('count' => 0, 'revenue' => 0.0, 'aov' => 0.0);
+		}
+
+		$order_ids_in = implode(',', array_map('intval', $order_ids));
+
+		$total_orders = count($order_ids);
+
+		if ($is_hpos) {
+			$total_revenue = (float) $wpdb->get_var("
+			SELECT SUM(total_amount)
+			FROM {$orders_table}
+			WHERE {$order_id_column} IN ({$order_ids_in})
+		");
+		} else {
+			$total_revenue = (float) $wpdb->get_var("
+			SELECT SUM(CAST(pm.meta_value AS DECIMAL(10,2)))
+			FROM {$meta_table} pm
+			WHERE pm.post_id IN ({$order_ids_in})
+			  {$meta_key_clause}
+		");
+		}
+
+		$aov = $total_orders > 0 ? $total_revenue / $total_orders : 0;
+
+		return array(
+			'count'   => $total_orders,
+			'revenue' => $total_revenue,
+			'aov'     => $aov,
+		);
+	}
+
+	/**
+	 * Return a default empty response for order metrics.
+	 *
+	 * @return array Metrics for orders, revenue, and AOV all set to zero.
+	 *
+	 * @since 1.18.0
+	 */
+	private static function empty_orders_response()
+	{
+		return array(
+			'orders'  => self::format_email_metric(0, 0),
+			'revenue' => self::format_email_metric(0, 0),
+			'aov'     => self::format_email_metric(0, 0),
+		);
+	}
+
+	/**
+	 * Resolve a date window from a filter key.
+	 *
+	 * Returns an array with 'start' and 'end' as Y-m-d strings.
+	 * Falls back to the last 30 days when the filter is unrecognised.
+	 *
+	 * @param string $filter     One of: last_7_days, last_30_days, last_60_days, all, custom.
+	 * @param string $start_date Used only when $filter === 'custom'.
+	 * @param string $end_date   Used only when $filter === 'custom'.
+	 *
+	 * @return array{ start: string, end: string }
+	 *
+	 * @since 1.19.0
+	 */
+	private static function resolve_date_window( $filter, $start_date = '', $end_date = '' ) {
+		$yesterday = date( 'Y-m-d', strtotime( '-1 day' ) );
+
+		switch ( $filter ) {
+			case 'last_7_days':
+				return array(
+					'start' => date( 'Y-m-d', strtotime( '-7 days' ) ),
+					'end'   => $yesterday,
+				);
+			case 'last_90_days':
+				return array(
+					'start' => date( 'Y-m-d', strtotime( '-90 days' ) ),
+					'end'   => $yesterday,
+				);
+			case 'last_60_days':
+				return array(
+					'start' => date( 'Y-m-d', strtotime( '-60 days' ) ),
+					'end'   => $yesterday,
+				);
+			case 'custom':
+				if ( ! empty( $start_date ) && ! empty( $end_date ) ) {
+					return array(
+						'start' => date( 'Y-m-d', strtotime( $start_date ) ),
+						'end'   => date( 'Y-m-d', strtotime( $end_date ) ),
+					);
+				}
+				// fall through to default
+			case 'last_30_days':
+			default:
+				return array(
+					'start' => date( 'Y-m-d', strtotime( '-30 days' ) ),
+					'end'   => $yesterday,
+				);
+		}
+	}
+
+	/**
+	 * Build an ordered list of date labels (e.g. "Mar 1") for a date window.
+	 *
+	 * @param string $start Y-m-d start date.
+	 * @param string $end   Y-m-d end date.
+	 *
+	 * @return string[] Array of label strings.
+	 *
+	 * @since 1.19.0
+	 */
+	private static function build_date_labels( $start, $end ) {
+		$labels   = array();
+		$current  = strtotime( $start );
+		$finish   = strtotime( $end );
+
+		while ( $current <= $finish ) {
+			$labels[] = date( 'M j', $current );
+			$current  = strtotime( '+1 day', $current );
+		}
+
+		return $labels;
+	}
+
+	/**
+	 * Build week-start labels (e.g. "Mar 1") for a date window.
+	 * Each entry represents the Monday (or $start if mid-week) that begins each 7-day bucket.
+	 *
+	 * @param string $start Y-m-d.
+	 * @param string $end   Y-m-d.
+	 * @return string[]
+	 */
+	private static function build_week_labels( $start, $end ) {
+		$labels  = array();
+		$current = strtotime( $start );
+		$finish  = strtotime( $end );
+
+		while ( $current <= $finish ) {
+			$labels[] = date( 'M j', $current );
+			$current  = strtotime( '+7 days', $current );
+		}
+
+		return $labels;
+	}
+
+	/**
+	 * Get the Email Performance Section (EPS) data for the dashboard.
+	 *
+	 * Returns deliverability metrics + daily chart series and (when WooCommerce is
+	 * active) WooCommerce revenue/order metrics + daily chart series.
+	 *
+	 * @param string $filter     Filter key: last_7_days | last_30_days | last_60_days | custom | all.
+	 * @param string $start_date Used only when $filter === 'custom'.
+	 * @param string $end_date   Used only when $filter === 'custom'.
+	 *
+	 * @return array
+	 *
+	 * @since 1.19.0
+	 */
+	public static function get_eps_data( $filter = 'last_30_days', $start_date = '', $end_date = '', $granularity = 'daily' ) {
+		$cache_key = self::make_cache_key( 'eps', $filter, $start_date, $end_date, $granularity );
+		$cached    = get_transient( $cache_key );
+		if ( false !== $cached ) {
+			return $cached;
+		}
+
+		global $wpdb;
+
+		$window = self::resolve_date_window( $filter, $start_date, $end_date );
+		$start  = $window['start'];
+		$end    = $window['end'];
+
+		$use_weekly = ( 'weekly' === $granularity );
+		$labels     = $use_weekly
+			? self::build_week_labels( $start, $end )
+			: self::build_date_labels( $start, $end );
+
+		$deliverability = self::get_eps_deliverability( $start, $end, $labels, $use_weekly );
+
+		/**
+		 * Filter to provide WooCommerce EPS (Email Performance Section) data.
+		 *
+		 * Pro plugin hooks into this filter to supply WooCommerce revenue and order metrics
+		 * attributed to email sends. Returns null when pro is not active or WC is not available.
+		 *
+		 * @param null|array $woocommerce  WooCommerce metrics array, or null if unavailable.
+		 * @param string     $start        Start date (Y-m-d).
+		 * @param string     $end          End date (Y-m-d).
+		 * @param string[]   $labels       Chart date labels.
+		 * @param bool       $use_weekly   Whether to aggregate data in weekly buckets.
+		 *
+		 * @since 1.19.0
+		 */
+		$woocommerce = apply_filters( 'mint_eps_woocommerce_data', null, $start, $end, $labels, $use_weekly );
+
+		$result = array(
+			'deliverability' => $deliverability,
+			'woocommerce'    => $woocommerce,
+		);
+		set_transient( $cache_key, $result, self::CACHE_TTL );
+		return $result;
+	}
+
+	/**
+	 * Build deliverability summary stats and per-day chart series.
+	 *
+	 * @param string   $start  Y-m-d.
+	 * @param string   $end    Y-m-d.
+	 * @param string[] $labels Ordered date labels (same length as chart arrays).
+	 *
+	 * @return array
+	 *
+	 * @since 1.19.0
+	 */
+	private static function get_eps_deliverability( $start, $end, $labels, $use_weekly = false ) {
+		global $wpdb;
+
+		$emails_table = esc_sql( $wpdb->prefix . 'mint_broadcast_emails' );
+		$meta_table   = esc_sql( $wpdb->prefix . 'mint_broadcast_email_meta' );
+
+		$start_dt = $start . ' 00:00:00';
+		$end_dt   = $end   . ' 23:59:59';
+
+		// ── Summary stats ────────────────────────────────────────────────────
+		$total_sent = (int) $wpdb->get_var( $wpdb->prepare(
+			"SELECT COUNT(*) FROM `{$emails_table}` WHERE created_at BETWEEN %s AND %s",
+			$start_dt, $end_dt
+		) );
+
+		$total_delivered = (int) $wpdb->get_var( $wpdb->prepare(
+			"SELECT COUNT(*) FROM `{$emails_table}` WHERE status = 'sent' AND created_at BETWEEN %s AND %s",
+			$start_dt, $end_dt
+		) );
+
+		// Count distinct campaigns/sends in range (use campaign_id grouping).
+		$sends_count = (int) $wpdb->get_var( $wpdb->prepare(
+			"SELECT COUNT(DISTINCT campaign_id) FROM `{$emails_table}` WHERE created_at BETWEEN %s AND %s",
+			$start_dt, $end_dt
+		) );
+
+		$total_bounced = (int) $wpdb->get_var( $wpdb->prepare(
+			"SELECT COUNT(*) FROM `{$emails_table}` WHERE status = 'failed' AND created_at BETWEEN %s AND %s",
+			$start_dt, $end_dt
+		) );
+
+		$total_opened = (int) $wpdb->get_var( $wpdb->prepare(
+			"SELECT COUNT(DISTINCT bm.mint_email_id)
+			 FROM `{$meta_table}` bm
+			 WHERE bm.meta_key = 'is_open' AND bm.meta_value = '1'
+			   AND bm.created_at BETWEEN %s AND %s",
+			$start_dt, $end_dt
+		) );
+
+		$total_spam = (int) $wpdb->get_var( $wpdb->prepare(
+			"SELECT COUNT(DISTINCT bm.mint_email_id)
+			 FROM `{$meta_table}` bm
+			 INNER JOIN `{$emails_table}` be ON be.id = bm.mint_email_id
+			 WHERE bm.meta_key = 'is_spam' AND bm.meta_value = '1'
+			   AND be.created_at BETWEEN %s AND %s",
+			$start_dt, $end_dt
+		) );
+
+		$delivered_rate = $total_sent > 0 ? round( ( $total_delivered / $total_sent ) * 100, 2 ) : 0.0;
+		$bounce_rate    = $total_sent > 0 ? round( ( $total_bounced  / $total_sent ) * 100, 4 ) : 0.0;
+		$spam_rate      = $total_sent > 0 ? round( ( $total_spam     / $total_sent ) * 100, 4 ) : 0.0;
+		$open_rate      = $total_sent > 0 ? round( ( $total_opened   / $total_sent ) * 100, 2 ) : 0.0;
+
+		// Best send time: hour-of-day with most opens.
+		$best_hour_row = $wpdb->get_row( $wpdb->prepare(
+			"SELECT HOUR(bm.created_at) AS hr, COUNT(*) AS cnt
+			 FROM `{$meta_table}` bm
+			 WHERE bm.meta_key = 'is_open' AND bm.meta_value = '1'
+			   AND bm.created_at BETWEEN %s AND %s
+			 GROUP BY hr
+			 ORDER BY cnt DESC
+			 LIMIT 1",
+			$start_dt, $end_dt
+		) );
+
+		$best_send_time = '—';
+		if ( $best_hour_row ) {
+			$hr             = (int) $best_hour_row->hr;
+			$day_row        = $wpdb->get_row( $wpdb->prepare(
+				"SELECT DAYOFWEEK(bm.created_at) AS dow, COUNT(*) AS cnt
+				 FROM `{$meta_table}` bm
+				 WHERE bm.meta_key = 'is_open' AND bm.meta_value = '1'
+				   AND HOUR(bm.created_at) = %d
+				   AND bm.created_at BETWEEN %s AND %s
+				 GROUP BY dow
+				 ORDER BY cnt DESC
+				 LIMIT 1",
+				$hr, $start_dt, $end_dt
+			) );
+
+			$days = array( '', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat' );
+			$day  = $day_row ? ( $days[ (int) $day_row->dow ] ?? 'Mon' ) : 'Mon';
+			$ampm = $hr >= 12 ? 'pm' : 'am';
+			$h12  = $hr % 12 ?: 12;
+			$best_send_time = "{$day} {$h12}{$ampm}";
+		}
+
+		// ── Per-day chart series ─────────────────────────────────────────────
+		$daily_sent = $wpdb->get_results( $wpdb->prepare(
+			"SELECT DATE(created_at) AS day, COUNT(*) AS cnt
+			 FROM `{$emails_table}`
+			 WHERE created_at BETWEEN %s AND %s
+			 GROUP BY day",
+			$start_dt, $end_dt
+		), OBJECT_K );
+
+		$daily_opened = $wpdb->get_results( $wpdb->prepare(
+			"SELECT DATE(bm.created_at) AS day, COUNT(DISTINCT bm.mint_email_id) AS cnt
+			 FROM `{$meta_table}` bm
+			 WHERE bm.meta_key = 'is_open' AND bm.meta_value = '1'
+			   AND bm.created_at BETWEEN %s AND %s
+			 GROUP BY day",
+			$start_dt, $end_dt
+		), OBJECT_K );
+
+		$daily_bounced = $wpdb->get_results( $wpdb->prepare(
+			"SELECT DATE(created_at) AS day, COUNT(*) AS cnt
+			 FROM `{$emails_table}`
+			 WHERE status = 'failed' AND created_at BETWEEN %s AND %s
+			 GROUP BY day",
+			$start_dt, $end_dt
+		), OBJECT_K );
+
+		$sent_chart   = array();
+		$open_chart   = array();
+		$bounce_chart = array();
+
+		$current_day = strtotime( $start );
+		$finish_day  = strtotime( $end );
+		$step        = $use_weekly ? '+7 days' : '+1 day';
+
+		while ( $current_day <= $finish_day ) {
+			$bucket_end = $use_weekly
+				? min( strtotime( '+6 days', $current_day ), $finish_day )
+				: $current_day;
+
+			$bucket_sent = 0;
+			$bucket_open = 0;
+			$bucket_bnc  = 0;
+
+			for ( $d = $current_day; $d <= $bucket_end; $d = strtotime( '+1 day', $d ) ) {
+				$day_key      = date( 'Y-m-d', $d );
+				$bucket_sent += isset( $daily_sent[ $day_key ] )    ? (int) $daily_sent[ $day_key ]->cnt    : 0;
+				$bucket_open += isset( $daily_opened[ $day_key ] )  ? (int) $daily_opened[ $day_key ]->cnt  : 0;
+				$bucket_bnc  += isset( $daily_bounced[ $day_key ] ) ? (int) $daily_bounced[ $day_key ]->cnt : 0;
+			}
+
+			$sent_chart[]   = $bucket_sent;
+			$open_chart[]   = $bucket_open;
+			$bounce_chart[] = $bucket_bnc;
+
+			$current_day = strtotime( $step, $current_day );
+		}
+
+		return array(
+			'sent_count'      => number_format( $total_sent ),
+			'sends_count'     => $sends_count,
+			'delivered_count' => number_format( $total_delivered ),
+			'delivered_rate'  => $delivered_rate . '%',
+			'bounce_count'    => number_format( $total_bounced ),
+			'bounce_rate'     => $bounce_rate . '%',
+			'spam_count'      => number_format( $total_spam ),
+			'spam_rate'       => $spam_rate . '%',
+			'open_rate'       => $open_rate . '%',
+			'best_send_time'  => $best_send_time,
+			'chart_labels'    => $labels,
+			'sent_chart'      => $sent_chart,
+			'open_chart'      => $open_chart,
+			'bounce_chart'    => $bounce_chart,
+		);
+	}
+
+	/**
+	 * Determine whether to show the onboarding checklist.
+	 *
+	 * Checks if the onboarding checklist is permanently hidden via a transient.
+	 *
+	 * @return bool True if the checklist should be shown, false otherwise.
+	 * 
+	 * @since 1.18.0
+	 */
+	private static function should_show_checklist()
+	{
+		// Check if the user has completed the onboarding checklist.
+		$permanently_hidden = get_transient('mint_hide_checklist');
+		if ($permanently_hidden) {
+			return false;
+		}
+
+		return true;
+	}
 }

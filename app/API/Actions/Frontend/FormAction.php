@@ -12,15 +12,13 @@
 
 namespace Mint\MRM\API\Actions;
 
+use MailMintPro\App\Utilities\Helper\Integration;
 use Mint\MRM\Internal\Constants;
 use Mint\MRM\DataBase\Models\ContactGroupModel;
-use Mint\MRM\DataBase\Models\ListModel;
 use MRM\Common\MrmCommon;
 use Mint\MRM\DataStores\ContactData;
 use Mint\MRM\DataBase\Models\FormModel;
 use Mint\MRM\DataBase\Models\ContactModel;
-use Mint\MRM\Admin\API\Controllers\TagController;
-use Mint\MRM\DataBase\Models\ContactGroupPivotModel;
 use Mint\MRM\Admin\API\Controllers\MessageController;
 
 /**
@@ -47,8 +45,16 @@ class FormAction implements Action {
 
 		$form_data                = array();
 		$form_data['meta_fields'] = array();
+		// Internal, non-contact keys (e.g. the reCAPTCHA token) are read straight from
+		// $post_data where needed and must never reach meta_fields, otherwise they end
+		// up in the admin notification email and get stored as contact meta.
+		$internal_keys = self::get_internal_form_keys();
 		if ( $post_data ) {
 			foreach ( $post_data as $key => $value ) {
+				if ( in_array( $key, $internal_keys, true ) ) {
+					continue;
+				}
+
 				if ( 'email' === $key ) {
 					$form_data['email'] = sanitize_email( $value );
 				} elseif ( 'last_name' === $key ) {
@@ -58,7 +64,27 @@ class FormAction implements Action {
 				} elseif ( 'form_id' === $key ) {
 					$form_data['form_id'] = intval( $value );
 				} else {
-					$form_data['meta_fields'][ $key ] = $value;
+					$sanitized_key = sanitize_key( $key );
+					// Identity columns are never settable through meta (link-token takeover).
+					if ( in_array( $sanitized_key, \MRM\Common\MrmCommon::get_reserved_contact_keys(), true ) ) {
+						continue;
+					}
+					if ( ! empty( $sanitized_key ) ) {
+						$sanitized_value = is_array( $value )
+							? array_map( 'sanitize_textarea_field', $value )
+							: sanitize_textarea_field( $value );
+
+						// Defence in depth: a genuine form field never submits a PHP-serialized
+						// string. Multi-value fields arrive as arrays and are serialized later,
+						// server-side. Rejecting these here keeps object-injection payloads out
+						// of the database entirely, rather than relying only on read-side guards.
+						$sanitized_value = self::reject_serialized_input( $sanitized_value );
+						if ( null === $sanitized_value ) {
+							continue;
+						}
+
+						$form_data['meta_fields'][ $sanitized_key ] = $sanitized_value;
+					}
 				}
 			}
 		}
@@ -98,15 +124,40 @@ class FormAction implements Action {
 			$response['message'] = __( "<p style='color: #F9B333'> Email Field Not found.</p>", 'mrm' );
 			return $response;
 		}
+
+		$settings = get_option( '_mint_integration_settings', array(
+            'zero_bounce' => array(
+                'api_key' => '',
+                'email_address' => '',
+                'is_integrated' => false,
+            ),
+        ) );
+
+        $zero_bounce   = isset( $settings['zero_bounce'] ) ? $settings['zero_bounce'] : array();
+		$api_key       = isset( $zero_bounce['api_key'] ) ? $zero_bounce['api_key'] : '';
+		$is_integrated = isset( $zero_bounce['is_integrated'] ) ? $zero_bounce['is_integrated'] : false;
+
+		if( $is_integrated ) {
+			$zero_bounce_response = Integration::handle_zero_bounce_request( $api_key, $form_email );
+
+			if ( isset( $zero_bounce_response['body']['status'] ) && 'invalid' === $zero_bounce_response['body']['status'] ) {
+				$response = array(
+					'status'  => 'failed',
+					'message' => __( 'The email address does not exist. Please check the spelling and try again.', 'mrm' ),
+				);
+				return $response;
+			}
+		}
+
 		$parms = array(
 			'first_name' => isset( $form_data['first_name'] ) ? $form_data['first_name'] : '',
 			'last_name'  => isset( $form_data['last_name'] ) ? $form_data['last_name'] : '',
 			'source'     => 'Form-' . $form_id,
-			'status'     => MRMCommon::is_double_optin_enable() ? 'pending' : 'subscribed',
+			'status'     => MrmCommon::is_double_optin_enable() ? 'pending' : 'subscribed',
 		);
 
 		$get_group_id = FormModel::get( $form_id );
-		$group_ids    = isset( $get_group_id['group_ids'] ) ? unserialize( $get_group_id['group_ids'] ) : array(); //phpcs:ignore
+		$group_ids    = self::decode_group_ids( isset( $get_group_id['group_ids'] ) ? $get_group_id['group_ids'] : '' );
 		$group_tag    = isset( $group_ids['tags'] ) ? $group_ids['tags'] : array();
 		$group_list   = isset( $group_ids['lists'] ) ? $group_ids['lists'] : array();
 		$group_data   = array_merge( $group_tag, $group_list );
@@ -146,6 +197,9 @@ class FormAction implements Action {
 			}
 		}
 
+		// Fallback when the form has no confirmation settings, so the "Form is not valid" default is not shown on success.
+		$response['message'] = __( 'Form submitted successfully.', 'mrm' );
+
 		$confirmation_type = isset( $form_setting->settings->confirmation_type ) ? $form_setting->settings->confirmation_type : array();
 		if ( ! empty( $confirmation_type->same_page ) ) {
 			$same_page                         = $confirmation_type->same_page;
@@ -168,6 +222,17 @@ class FormAction implements Action {
 			$response['confirmation_type'] = 'to_a_custom_url';
 			$response['custom_url']        = $to_a_custom_url->custom_url;
 			$response['message']           = $to_a_custom_url->custom_redirection_message;
+		}
+		if ( ! empty( $confirmation_type->download ) ) {
+			$download = $confirmation_type->download;
+
+			$file_url = wp_get_attachment_url($download->attachment_id);
+
+			$response['confirmation_type']     = 'download';
+			$response['file_url']              = $file_url;
+			$response['file_name']             = $download->attachment_name;
+			$response['message']               = $download->success_message;
+			$response['after_form_submission'] = $download->after_form_submission;
 		}
 		$contact     = new ContactData( $form_email, $parms );
 		$exist_email = ContactModel::is_contact_exist( $form_email );
@@ -195,17 +260,8 @@ class FormAction implements Action {
 		}
 		do_action( 'mailmint_before_form_submit', $form_id, $contact );
 		$contact_id = ContactModel::insert( $contact );
+
 		if ( $contact_id ) {
-			/**
-			 * Fires after a form submission in the MailMint plugin.
-			 *
-			 * @param int    $form_id    The ID of the submitted form.
-			 * @param int    $contact_id The ID of the contact associated with the form submission.
-			 * @param object $contact    The contact object containing information about the submitted form.
-			 *
-			 * @since 1.5.0
-			 */
-			do_action( 'mailmint_after_form_submit', $form_id, $contact_id, $contact );
 			/**
 			 * Send Double Optin Email
 			 */
@@ -229,7 +285,7 @@ class FormAction implements Action {
 			$is_ip_store                = get_option( '_mint_compliance' );
 			$is_ip_store                = isset( $is_ip_store['anonymize_ip'] ) ? $is_ip_store['anonymize_ip'] : 'no';
 			if ( 'no' === $is_ip_store ) {
-				$meta_fields['meta_fields']['_ip_address'] = MRMCommon::get_user_ip(); //phpcs:ignore
+				$meta_fields['meta_fields']['_ip_address'] = MrmCommon::get_user_ip(); //phpcs:ignore
 			}
 			$meta_fields['meta_fields']['_form_id'] = $form_id;
 			ContactModel::update_meta_fields( $contact_id, $meta_fields );
@@ -237,10 +293,23 @@ class FormAction implements Action {
 			$response['status'] = 'success';
 
 			/**
+			 * Fires after a form submission in the MailMint plugin.
+			 *
+			 * @param int    $form_id    The ID of the submitted form.
+			 * @param int    $contact_id The ID of the contact associated with the form submission.
+			 * @param object $contact    The contact object containing information about the submitted form.
+			 *
+			 * @since 1.5.0
+			 */
+			do_action( 'mailmint_after_form_submit', $form_id, $contact_id, $contact );
+			/**
 			 * This filter was documented in the upper section where it was first initialized
 			 */
 			return apply_filters( 'mailmint_after_form_submit_response', $response, $form_id, $contact );
 		}
+
+		// Contact could not be saved; don't show the confirmation (success) message.
+		$response['message'] = __( 'Something went wrong. Please try again.', 'mrm' );
 
 		/**
 		 * This filter was documented in the upper section where it was first initialized
@@ -297,7 +366,7 @@ class FormAction implements Action {
 		$last_name  = !empty( $contact_data['last_name'] ) ? $contact_data['last_name'] : '';
 		$status     = !empty( $contact_data['status'] ) ? $contact_data['status'] : '';
 		if ( 'unsubscribed' === $status ) {
-			$status = MRMCommon::is_double_optin_enable() ? 'pending' : 'subscribed';
+			$status = MrmCommon::is_double_optin_enable() ? 'pending' : 'subscribed';
 			/**
 			 * Send Double Optin Email
 			 */
@@ -306,10 +375,11 @@ class FormAction implements Action {
 		$meta_fields         = !empty( $contact_data['meta_fields'] ) ? $contact_data['meta_fields'] : array();
 		$args['first_name']  = !empty( $form_data['first_name'] ) ? $form_data['first_name'] : $first_name;
 		$args['last_name']   = !empty( $form_data['last_name'] ) ? $form_data['last_name'] : $last_name;
-		$args['source']      = 'Form-' . $form_id;
 		$args['status']      = $status;
 		$args['meta_fields'] = !empty( $form_data['meta_fields'] ) ? $form_data['meta_fields'] : $meta_fields;
+
 		ContactModel::update( $args, $contact_id );
+		ContactModel::insert_form_submission( $contact_id, $form_id );
 		ContactModel::update_meta_fields( $contact_id, $args );
 		ContactGroupModel::set_tags_to_contact( $ids, $contact_id );
 		ContactGroupModel::set_lists_to_contact( $ids, $contact_id );
@@ -338,7 +408,7 @@ class FormAction implements Action {
 		$headers    = $this->get_email_headers( $email );
 
 		if ( $email ) {
-			return wp_mail( $email, $subject, $email_body, $headers );
+			return MM()->mailer->send( $email, $subject, $email_body, $headers );
 		}
 	}
 
@@ -452,7 +522,7 @@ class FormAction implements Action {
 		$current_date = date( 'd M Y' );  //phpcs:ignore
 		$current_time = ( new \DateTimeImmutable( 'now', wp_timezone() ) )->format( 'h:i A' ); //phpcs:ignore
 		$powered_by   = '';
-		if ( apply_filters( 'mail_mint_remove_email_footer_watermark', true ) ) {
+		if ( MrmCommon::is_footer_watermark() ) {
 			$powered_by = __( 'Powered by : Mail Mint', 'mrm' );
 		}
 		$info = "<br>----<br><br>Date : $current_date <br>Time : $current_time <br>$powered_by <br>";
@@ -474,5 +544,69 @@ class FormAction implements Action {
 			'From: ' . $email,
 			'Reply-To: ' . $email,
 		);
+	}
+
+	/**
+	 * Keys posted by the form that are not contact data.
+	 *
+	 * These are consumed directly from the raw post data (e.g. reCAPTCHA
+	 * verification) and must be kept out of meta_fields and form entries so they
+	 * are not printed in the admin notification email, saved as contact meta or
+	 * stored as form entry details.
+	 *
+	 * @return array
+	 * @since 1.31.10
+	 */
+	public static function get_internal_form_keys() {
+		return array( 'g-recaptcha-response' );
+	}
+
+	/**
+	 * Discard visitor-submitted values that look like PHP-serialized data.
+	 *
+	 * Contact meta written by the public form endpoint is stored verbatim, so a
+	 * serialized string submitted here would sit in the database as a ready-made
+	 * object-injection payload. No legitimate form field produces one.
+	 *
+	 * @param mixed $value Sanitized submitted value (string or array of strings).
+	 * @return mixed|null Filtered value, or null if the whole field is rejected.
+	 * @since 1.31.2
+	 */
+	private static function reject_serialized_input( $value ) {
+		if ( is_array( $value ) ) {
+			foreach ( $value as $item ) {
+				if ( is_string( $item ) && is_serialized( $item ) ) {
+					return null;
+				}
+			}
+			return $value;
+		}
+
+		return ( is_string( $value ) && is_serialized( $value ) ) ? null : $value;
+	}
+
+	/**
+	 * Safely decode a group_ids value from the database.
+	 *
+	 * Accepts JSON (new storage format) or legacy PHP-serialized strings.
+	 * Only returns arrays — PHP objects are rejected to prevent object injection.
+	 *
+	 * @param string $raw Raw value from the group_ids column.
+	 * @return array
+	 * @since 1.24.0
+	 */
+	private static function decode_group_ids( $raw ) {
+		if ( empty( $raw ) ) {
+			return array();
+		}
+
+		$decoded = json_decode( $raw, true );
+		if ( JSON_ERROR_NONE === json_last_error() && is_array( $decoded ) ) {
+			return $decoded;
+		}
+
+		// Legacy: PHP-serialized data stored before the JSON migration.
+		$decoded = maybe_unserialize( $raw );
+		return is_array( $decoded ) ? $decoded : array();
 	}
 }
